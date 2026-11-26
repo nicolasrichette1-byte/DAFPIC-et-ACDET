@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage en Nouvelle-Calédonie — Mise en relation & Conventions</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts : Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        lagon: '#0B4F6C',
+                        lagonDark: '#07364A',
+                        pacifique: '#01BAEF',
+                        corail: '#FF6B6B',
+                        corailHover: '#E85858',
+                        fond: '#F4F7F9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7F9;
+            color: #1E293B;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Animations douces */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Styles spécifiques pour l'impression officielle de la convention */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+                font-size: 10.5pt !important;
+                line-height: 1.38 !important;
+                color: #000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #334155 !important;
+                padding: 4px 6px !important;
+            }
+        }
+
+        /* Barre de défilement discrète */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F7F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NOTIFICATION TOAST (Remplace alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- MODAL DE CONFIRMATION PERSONNALISÉ (Remplace confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirmation</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Annuler</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-corail text-white hover:bg-corailHover transition shadow-sm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CANDIDATURE RAPIDE -->
+    <div id="contact-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 fade-in my-8">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-pacifique/15 text-lagon mb-2">Postuler en direct</span>
+                    <h3 id="contact-offer-title" class="text-xl font-bold text-slate-900">Titre de l'offre</h3>
+                    <p id="contact-offer-company" class="text-sm text-slate-500 font-medium">Entreprise • Commune</p>
+                </div>
+                <button onclick="closeContactModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="contact-offer-body"></div>
+        </div>
+    </div>
+
+    <!-- EN-TÊTE INSTITUTIONNEL & NAVIGATION -->
+    <header class="bg-lagon text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- Logo & Titre -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('jeunes')">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pacifique to-sky-300 flex items-center justify-center text-lagon shadow-inner shrink-0">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
+                                <path d="M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
+                                <path d="M12 10V3l7 4-7 3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">Stage en Nouvelle-Calédonie</h1>
+                                <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/15 text-pacifique rounded-full">Collège & Lycée</span>
+                            </div>
+                            <p class="text-xs text-sky-200 mt-0.5">Plateforme de mise en relation & Conventions Vice-rectorat NC</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation principale en 3 grands espaces -->
+                <nav class="flex items-center bg-lagonDark/60 p-1.5 rounded-2xl gap-1 overflow-x-auto">
+                    <button id="nav-jeunes" onclick="switchTab('jeunes')" class="nav-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-white text-lagon shadow-sm">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Espace Jeunes</span>
+                        <span id="badge-offers-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-pacifique/20 text-lagon font-bold">8</span>
+                    </button>
+                    <button id="nav-entreprises" onclick="switchTab('entreprises')" class="nav-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-sky-100 hover:bg-white/10">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                        <span>Espace Entreprises</span>
+                    </button>
+                    <button id="nav-convention" onclick="switchTab('convention')" class="nav-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-sky-100 hover:bg-white/10">
+                        <i data-lucide="file-signature" class="w-4 h-4"></i>
+                        <span>Convention Officielle NC</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 no-print">
+
+        <!-- ========================================================= -->
+        <!-- 1. ESPACE JEUNES (TROUVER UN STAGE)                        -->
+        <!-- ========================================================= -->
+        <section id="tab-jeunes" class="fade-in space-y-6">
+            <!-- Bannière d'accueil pédagogique -->
+            <div class="bg-gradient-to-r from-lagon via-[#0E6285] to-pacifique rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+                <div class="relative z-10 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Province Sud • Province Nord • Îles Loyauté</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Trouve ton stage en Nouvelle-Calédonie facilement</h2>
+                    <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
+                        Consulte les entreprises calédoniennes prêtes à accueillir des collégiens (4e, 3e, SEGPA) et des lycéens (2de GT, CAP, Bac Pro, BTS). Postule en un clic et génère automatiquement ta convention officielle prête à signer.
+                    </p>
+                </div>
+                <!-- Motif décoratif lagon -->
+                <div class="hidden lg:block absolute -right-10 -bottom-12 opacity-15 pointer-events-none">
+                    <svg class="w-72 h-72" viewBox="0 0 200 200" fill="white">
+                        <circle cx="100" cy="100" r="90"/>
+                        <circle cx="100" cy="100" r="60" fill="#0B4F6C"/>
+                        <circle cx="100" cy="100" r="30"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Accès direct à la convention -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <button onclick="switchTab('convention')" class="text-sm font-semibold text-lagon hover:text-pacifique flex items-center gap-1.5 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-sm transition">
+                    <i data-lucide="file-plus-2" class="w-4 h-4 text-corail"></i>
+                    <span>J'ai déjà mon entreprise : remplir ma convention</span>
+                </button>
+            </div>
+
+                        <!-- VUE A : CATALOGUE DES OFFRES -->
+            <div id="jeunes-offers-view" class="space-y-6">
+                <!-- Barre de filtres ergonomique -->
+                <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <!-- Mot-clé -->
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="filter-search" oninput="renderOffers()" placeholder="Métier, entreprise, mot-clé..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                        </div>
+
+                        <!-- Commune / Province -->
+                        <div class="relative">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <select id="filter-location" onchange="renderOffers()" class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm appearance-none cursor-pointer">
+                                <option value="">Toutes les communes (NC)</option>
+                                <optgroup label="Province Sud">
+                                    <option value="Nouméa">Nouméa</option>
+                                    <option value="Dumbéa">Dumbéa</option>
+                                    <option value="Mont-Dore">Mont-Dore</option>
+                                    <option value="Païta">Païta</option>
+                                    <option value="Bourail">Bourail</option>
+                                    <option value="La Foa">La Foa</option>
+                                </optgroup>
+                                <optgroup label="Province Nord">
+                                    <option value="Koné">Koné</option>
+                                    <option value="Poindimié">Poindimié</option>
+                                    <option value="Koumac">Koumac</option>
+                                </optgroup>
+                                <optgroup label="Îles Loyauté">
+                                    <option value="Lifou">Lifou</option>
+                                    <option value="Maré">Maré</option>
+                                    <option value="Ouvéa">Ouvéa</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Secteur d'activité -->
+                        <div class="relative">
+                            <i data-lucide="layers" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <select id="filter-sector" onchange="renderOffers()" class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm appearance-none cursor-pointer">
+                                <option value="">Tous les secteurs</option>
+                                <option value="Industrie & Maintenance">Industrie & Maintenance</option>
+                                <option value="Tourisme & Hôtellerie">Tourisme & Hôtellerie</option>
+                                <option value="Automobile & Mécanique">Automobile & Mécanique</option>
+                                <option value="Numérique & Informatique">Numérique & Informatique</option>
+                                <option value="Restauration & Métiers de bouche">Restauration & Métiers de bouche</option>
+                                <option value="BTP & Génie Civil">BTP & Génie Civil</option>
+                                <option value="Administration & Gestion">Administration & Gestion</option>
+                                <option value="Commerce & Vente">Commerce & Vente</option>
+                            </select>
+                        </div>
+
+                        <!-- Niveau / Type de convention -->
+                        <div class="relative">
+                            <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <select id="filter-level" onchange="renderOffers()" class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm appearance-none cursor-pointer">
+                                <option value="">Tous les niveaux scolaires</option>
+                                <option value="obs_college">Collège 4e / 3e (Observation)</option>
+                                <option value="init_segpa">Collège 4e SEGPA / 3e Prépa-Métiers</option>
+                                <option value="app_segpa">Collège 3e SEGPA (Application)</option>
+                                <option value="obs_2de">Lycée 2de GT (Observation 10j)</option>
+                                <option value="pfmp_pro">Lycée Pro (CAP / Bac Pro - PFMP)</option>
+                                <option value="bts">Lycée (Stage BTS)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <span id="offers-result-text" class="font-medium">Affichage de 8 offres en Nouvelle-Calédonie</span>
+                        <button onclick="resetFilters()" class="text-lagon hover:underline font-semibold flex items-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Réinitialiser les filtres</span>
+                        </button>
+                    </div>
+                </div>
+
+                                <!-- Bandeau : offres d'exemple + RGPD -->
+                <div id="example-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="info" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                        <p class="text-xs sm:text-sm text-amber-800">
+                            <strong>Les offres affichées sont des exemples</strong> de démonstration : effacez-les, puis publiez les offres réelles de votre établissement (les vraies offres déposées ne portent pas la mention « Exemple »).
+                        </p>
+                    </div>
+                    <button onclick="clearExampleOffers()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition flex items-center gap-2">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span id="example-clear-count">Effacer les offres d'exemple (8)</span>
+                    </button>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <p class="text-xs sm:text-sm text-emerald-800">
+                        <strong>Vos données sont protégées (RGPD) :</strong> les jeunes postulent en direct auprès des entreprises, par téléphone ou courriel. Cet outil ne collecte ni ne conserve aucune donnée personnelle des stagiaires.
+                    </p>
+                </div>
+
+                <!-- Grille des cartes d'offres -->
+                <div id="offers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. ESPACE ENTREPRISES (PROPOSER UN STAGE)                 -->
+        <!-- ========================================================= -->
+        <section id="tab-entreprises" class="hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Colonne gauche : Infos & Outils JSON -->
+                <div class="space-y-5">
+                    <div class="bg-lagon text-white rounded-3xl p-6 shadow-md">
+                        <div class="w-12 h-12 rounded-2xl bg-pacifique/20 text-pacifique flex items-center justify-center mb-4">
+                            <i data-lucide="handshake" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-xl font-bold mb-2">Accueillez un stagiaire calédonien</h2>
+                        <p class="text-sm text-sky-100 leading-relaxed mb-4">
+                            Publiez votre offre en 2 minutes. Les informations saisies serviront automatiquement à pré-remplir la convention officielle du Vice-rectorat de la Nouvelle-Calédonie.
+                        </p>
+                        <ul class="space-y-2.5 text-xs text-sky-100">
+                            <li class="flex items-start gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pacifique shrink-0 mt-0.5"></i>
+                                <span>Conforme à la délibération n° 406/CP du 29 août 2019</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pacifique shrink-0 mt-0.5"></i>
+                                <span>Gratification facultative en NC (avantages repas/transport possibles)</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pacifique shrink-0 mt-0.5"></i>
+                                <span>Couverture accident du travail CAFAT assurée sous statut scolaire</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Import / Export JSON -->
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="database" class="w-4 h-4 text-lagon"></i>
+                            <span>Gestion des données (Sauvegarde)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Exportez vos offres ou importez un fichier de stages d'un établissement ou réseau d'entreprises.</p>
+                        <div class="flex flex-col sm:flex-row lg:flex-col gap-2 pt-1">
+                            <button onclick="exportOffersJSON()" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Exporter les offres (.JSON)</span>
+                            </button>
+                            <label class="w-full px-4 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-pacifique hover:bg-sky-50/50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4 text-lagon"></i>
+                                <span>Importer des offres (.JSON)</span>
+                                <input type="file" accept=".json" onchange="importOffersJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne droite : Formulaire de dépôt d'offre -->
+                <div class="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">Publier une offre de stage</h3>
+                    <p class="text-sm text-slate-500 mb-6">L'offre sera immédiatement visible par les élèves et enseignants de Nouvelle-Calédonie.</p>
+
+                    <form id="company-offer-form" onsubmit="publishOffer(event)" class="space-y-6">
+                        <!-- Bloc 1 : Identification de l'entreprise -->
+                        <div class="space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-lagon border-b border-slate-100 pb-2">1. Identification de l'entreprise / organisme d'accueil</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom de l'entreprise *</label>
+                                    <input type="text" id="ent-name" required placeholder="Ex: Pacifique Énergie SARL" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">N° RIDET *</label>
+                                    <input type="text" id="ent-ridet" required placeholder="Ex: 1 234 567.001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Commune *</label>
+                                    <select id="ent-commune" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm bg-white">
+                                        <option value="Nouméa">Nouméa</option>
+                                        <option value="Dumbéa">Dumbéa</option>
+                                        <option value="Mont-Dore">Mont-Dore</option>
+                                        <option value="Païta">Païta</option>
+                                        <option value="Bourail">Bourail</option>
+                                        <option value="La Foa">La Foa</option>
+                                        <option value="Koné">Koné</option>
+                                        <option value="Poindimié">Poindimié</option>
+                                        <option value="Koumac">Koumac</option>
+                                        <option value="Lifou">Lifou</option>
+                                        <option value="Maré">Maré</option>
+                                        <option value="Ouvéa">Ouvéa</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Adresse physique du lieu de stage *</label>
+                                    <input type="text" id="ent-address" required placeholder="Ex: 14 rue Auer, Ducos, 98800 Nouméa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Secteur d'activité *</label>
+                                    <select id="ent-sector" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm bg-white">
+                                        <option value="Industrie & Maintenance">Industrie & Maintenance</option>
+                                        <option value="Tourisme & Hôtellerie">Tourisme & Hôtellerie</option>
+                                        <option value="Automobile & Mécanique">Automobile & Mécanique</option>
+                                        <option value="Numérique & Informatique">Numérique & Informatique</option>
+                                        <option value="Restauration & Métiers de bouche">Restauration & Métiers de bouche</option>
+                                        <option value="BTP & Génie Civil">BTP & Génie Civil</option>
+                                        <option value="Administration & Gestion">Administration & Gestion</option>
+                                        <option value="Commerce & Vente">Commerce & Vente</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Téléphone standard entreprise *</label>
+                                    <input type="tel" id="ent-phone" required placeholder="Ex: 27.45.89" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloc 2 : Représentant légal & Tuteur -->
+                        <div class="space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-lagon border-b border-slate-100 pb-2">2. Représentant légal & Tuteur de stage</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Représentant légal (Nom) *</label>
+                                    <input type="text" id="ent-rep-name" required placeholder="Ex: Jean-Marc Tein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fonction *</label>
+                                    <input type="text" id="ent-rep-role" required placeholder="Ex: Gérant / DRH" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Courriel représentant *</label>
+                                    <input type="email" id="ent-rep-email" required placeholder="direction@entreprise.nc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du tuteur *</label>
+                                    <input type="text" id="ent-tutor-name" required placeholder="Ex: Sophie Mercier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fonction tuteur *</label>
+                                    <input type="text" id="ent-tutor-role" required placeholder="Ex: Chef d'atelier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tél. tuteur *</label>
+                                    <input type="tel" id="ent-tutor-phone" required placeholder="Ex: 77.12.34" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Courriel tuteur *</label>
+                                    <input type="email" id="ent-tutor-email" required placeholder="tuteur@entreprise.nc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloc 3 : Détails de l'offre de stage -->
+                        <div class="space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-lagon border-b border-slate-100 pb-2">3. Détails du stage proposé</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Intitulé du poste / stage *</label>
+                                    <input type="text" id="ent-title" required placeholder="Ex: Stagiaire Maintenance Électrique" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Durée / Période souhaitée *</label>
+                                    <input type="text" id="ent-period" required placeholder="Ex: 1 à 4 semaines (Toute l'année)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Date du dépôt de l'offre</label>
+                                <input type="date" id="ent-datedepot" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm bg-white">
+                                <p class="text-[11px] text-slate-400 mt-1">Affichée aux jeunes sur la carte de l'offre. Si elle n'est pas renseignée, la date du jour est utilisée automatiquement.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-2">Niveaux scolaires acceptés (cochez un ou plusieurs) *</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                                        <input type="checkbox" name="ent-levels" value="obs_college" class="rounded text-lagon focus:ring-pacifique">
+                                        <span>Collège 4e / 3e (Observation)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                                        <input type="checkbox" name="ent-levels" value="init_segpa" class="rounded text-lagon focus:ring-pacifique">
+                                        <span>4e SEGPA / 3e Prépa-Métiers</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                                        <input type="checkbox" name="ent-levels" value="app_segpa" class="rounded text-lagon focus:ring-pacifique">
+                                        <span>3e SEGPA (Application)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                                        <input type="checkbox" name="ent-levels" value="obs_2de" class="rounded text-lagon focus:ring-pacifique">
+                                        <span>Lycée 2de GT (Observation 10j)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                                        <input type="checkbox" name="ent-levels" value="pfmp_pro" checked class="rounded text-lagon focus:ring-pacifique">
+                                        <span>Lycée Pro (CAP / Bac Pro)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                                        <input type="checkbox" name="ent-levels" value="bts" class="rounded text-lagon focus:ring-pacifique">
+                                        <span>Lycée (BTS)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Description des activités confiées au stagiaire *</label>
+                                <textarea id="ent-description" rows="3" required placeholder="Décrivez les missions d'observation ou activités pratiques encadrées par le tuteur..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Gratification / Avantages (facultatif en NC)</label>
+                                    <input type="text" id="ent-perks" placeholder="Ex: Tickets restaurant / Navette entreprise / Aucun" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Travaux réglementés mineurs (Code du travail NC)</label>
+                                    <select id="ent-derogation" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm bg-white">
+                                        <option value="non">Aucun travail soumis à dérogation</option>
+                                        <option value="oui">Oui (Déclaration / Dérogation DTE requise)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="px-6 py-3 rounded-2xl bg-corail hover:bg-corailHover text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                                <span>Publier l'offre de stage</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. GÉNÉRATEUR DE CONVENTION OFFICIELLE NC                 -->
+        <!-- ========================================================= -->
+        <section id="tab-convention" class="hidden fade-in space-y-6">
+            <!-- Barre supérieure du générateur -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-lagon text-white">Vice-rectorat de la Nouvelle-Calédonie</span>
+                        <span class="text-xs text-slate-500 font-medium">Délibération n° 406/CP du 29 août 2019</span>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Générateur de Convention Officielle</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="saveConventionDraft()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+                        <i data-lucide="save" class="w-4 h-4 text-lagon"></i>
+                        <span>Sauvegarder le brouillon</span>
+                    </button>
+                    <button onclick="printConvention()" class="px-5 py-2.5 rounded-xl bg-corail hover:bg-corailHover text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Imprimer / Enregistrer en PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sélecteur du modèle officiel de convention (6 modèles NC) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <label class="block text-xs font-bold uppercase tracking-wider text-lagon mb-3">Choisissez le modèle officiel adapté au diplôme / niveau de l'élève :</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="convention-type-selector">
+                    <button type="button" onclick="selectConvType('obs_college')" data-conv="obs_college" class="conv-type-card text-left p-3.5 rounded-2xl border-2 border-lagon bg-sky-50/60 transition">
+                        <div class="font-bold text-sm text-lagon">1. Observation — Collège (4e / 3e)</div>
+                        <div class="text-xs text-slate-600 mt-0.5">Séquence d'observation non-productive (Collège général)</div>
+                    </button>
+                    <button type="button" onclick="selectConvType('init_segpa')" data-conv="init_segpa" class="conv-type-card text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-pacifique transition">
+                        <div class="font-bold text-sm text-slate-800">2. Initiation — 4e SEGPA / 3e Prépa-Métiers</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Séquence d'initiation en milieu professionnel (Collège)</div>
+                    </button>
+                    <button type="button" onclick="selectConvType('app_segpa')" data-conv="app_segpa" class="conv-type-card text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-pacifique transition">
+                        <div class="font-bold text-sm text-slate-800">3. Application — 3e SEGPA</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Stage d'application préparatoire (Collège)</div>
+                    </button>
+                    <button type="button" onclick="selectConvType('obs_2de')" data-conv="obs_2de" class="conv-type-card text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-pacifique transition">
+                        <div class="font-bold text-sm text-slate-800">4. Observation — Lycée 2de GT</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Séquence d'observation Seconde Générale et Techno (10 jours)</div>
+                    </button>
+                    <button type="button" onclick="selectConvType('pfmp_pro')" data-conv="pfmp_pro" class="conv-type-card text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-pacifique transition">
+                        <div class="font-bold text-sm text-slate-800">5. PFMP — Lycée Pro (CAP / Bac Pro)</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Formation en Milieu Professionnel + Annexes 1 à 4</div>
+                    </button>
+                    <button type="button" onclick="selectConvType('bts')" data-conv="bts" class="conv-type-card text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-pacifique transition">
+                        <div class="font-bold text-sm text-slate-800">6. Stage de BTS — Lycée</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Convention de stage BTS + Annexes 1 à 4</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formulaire guidé en étapes + Aperçu en direct -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                <!-- Colonne Formulaire (5 cols sur grand écran) -->
+                <div class="xl:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+                    <!-- Onglets d'étapes -->
+                    <div class="flex gap-1.5 overflow-x-auto pb-2 border-b border-slate-100">
+                        <button type="button" onclick="setConvStep(1)" id="step-btn-1" class="conv-step-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lagon text-white whitespace-nowrap">1. Entreprise</button>
+                        <button type="button" onclick="setConvStep(2)" id="step-btn-2" class="conv-step-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">2. Établissement</button>
+                        <button type="button" onclick="setConvStep(3)" id="step-btn-3" class="conv-step-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">3. Élève</button>
+                        <button type="button" onclick="setConvStep(4)" id="step-btn-4" class="conv-step-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">4. Dates & Horaires</button>
+                        <button type="button" onclick="setConvStep(5)" id="step-btn-5" class="conv-step-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">5. Annexes</button>
+                    </div>
+
+                    <!-- ÉTAPE 1 : ENTREPRISE -->
+                    <div id="conv-step-1" class="conv-step-panel space-y-3.5">
+                        <h3 class="text-sm font-bold text-slate-900">Entreprise ou organisme d'accueil</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nom de l'entreprise</label>
+                            <input type="text" data-bind="companyName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">N° RIDET</label>
+                                <input type="text" data-bind="companyRidet" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Téléphone</label>
+                                <input type="text" data-bind="companyPhone" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse complète</label>
+                            <input type="text" data-bind="companyAddress" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Domaines d'activités</label>
+                            <input type="text" data-bind="companySector" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Représenté(e) par</label>
+                                <input type="text" data-bind="repName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Fonction</label>
+                                <input type="text" data-bind="repRole" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Courriel représentant</label>
+                            <input type="email" data-bind="repEmail" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nom du tuteur</label>
+                                <input type="text" data-bind="tutorName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Fonction tuteur</label>
+                                <input type="text" data-bind="tutorRole" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tél. tuteur</label>
+                                <input type="text" data-bind="tutorPhone" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Courriel tuteur</label>
+                                <input type="email" data-bind="tutorEmail" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="button" onclick="setConvStep(2)" class="px-4 py-2 rounded-xl bg-lagon text-white text-xs font-semibold">Étape suivante →</button>
+                        </div>
+                    </div>
+
+                    <!-- ÉTAPE 2 : ÉTABLISSEMENT -->
+                    <div id="conv-step-2" class="conv-step-panel hidden space-y-3.5">
+                        <h3 class="text-sm font-bold text-slate-900">Établissement d'enseignement (NC)</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nom de l'établissement</label>
+                            <input type="text" data-bind="schoolName" oninput="updateConventionPreview()" placeholder="Ex: Lycée Professionnel Commercial et Hôtelier Auguste Escoffier" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse de l'établissement</label>
+                            <input type="text" data-bind="schoolAddress" oninput="updateConventionPreview()" placeholder="Ex: 12 Avenue des Frères Carcopino, Nouméa" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Téléphone établissement</label>
+                                <input type="text" data-bind="schoolPhone" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Courriel établissement</label>
+                                <input type="email" data-bind="schoolEmail" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Représenté par (Chef d'établissement)</label>
+                            <input type="text" data-bind="principalName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="pt-1 border-t border-slate-100">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nom de l'enseignant-référent</label>
+                            <input type="text" data-bind="teacherName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tél. enseignant</label>
+                                <input type="text" data-bind="teacherPhone" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Courriel enseignant</label>
+                                <input type="email" data-bind="teacherEmail" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="flex justify-between pt-2">
+                            <button type="button" onclick="setConvStep(1)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">← Précédent</button>
+                            <button type="button" onclick="setConvStep(3)" class="px-4 py-2 rounded-xl bg-lagon text-white text-xs font-semibold">Étape suivante →</button>
+                        </div>
+                    </div>
+
+                    <!-- ÉTAPE 3 : ÉLÈVE & REPRÉSENTANT LÉGAL -->
+                    <div id="conv-step-3" class="conv-step-panel hidden space-y-3.5">
+                        <h3 class="text-sm font-bold text-slate-900">L'élève / étudiant & Représentant légal</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Prénom</label>
+                                <input type="text" data-bind="studentFirstName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nom</label>
+                                <input type="text" data-bind="studentLastName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Date de naissance</label>
+                                <input type="date" data-bind="studentDob" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Classe</label>
+                                <input type="text" data-bind="studentClass" oninput="updateConventionPreview()" placeholder="Ex: 3e B / Tle Bac Pro" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Intitulé du diplôme / spécialité (PFMP / BTS)</label>
+                            <input type="text" data-bind="diplomaTitle" oninput="updateConventionPreview()" placeholder="Ex: Baccalauréat Professionnel Métiers de l'Électricité" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse personnelle élève</label>
+                            <input type="text" data-bind="studentAddress" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tél. élève</label>
+                                <input type="text" data-bind="studentPhone" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Courriel élève</label>
+                                <input type="email" data-bind="studentEmail" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
+                            <h4 class="text-xs font-bold text-slate-700 mb-2">Représentant légal (obligatoire si mineur)</h4>
+                            <div class="grid grid-cols-2 gap-3 mb-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Prénom & Nom</label>
+                                    <input type="text" data-bind="guardianName" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Téléphone</label>
+                                    <input type="text" data-bind="guardianPhone" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse</label>
+                                    <input type="text" data-bind="guardianAddress" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Courriel</label>
+                                    <input type="email" data-bind="guardianEmail" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-2">
+                            <button type="button" onclick="setConvStep(2)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">← Précédent</button>
+                            <button type="button" onclick="setConvStep(4)" class="px-4 py-2 rounded-xl bg-lagon text-white text-xs font-semibold">Étape suivante →</button>
+                        </div>
+                    </div>
+
+                    <!-- ÉTAPE 4 : DATES & HORAIRES AVEC CONTRÔLE LÉGAL NC -->
+                    <div id="conv-step-4" class="conv-step-panel hidden space-y-3.5">
+                        <h3 class="text-sm font-bold text-slate-900">Période & Horaires hebdomadaires</h3>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Du</label>
+                                <input type="date" data-bind="dateStart" oninput="updateConventionPreview()" class="conv-input w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Au</label>
+                                <input type="date" data-bind="dateEnd" oninput="updateConventionPreview()" class="conv-input w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nb jours</label>
+                                <input type="number" data-bind="totalDays" oninput="updateConventionPreview()" placeholder="Ex: 5" class="conv-input w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Lieu précis du stage (si différent de l'adresse entreprise)</label>
+                            <input type="text" data-bind="stageLocation" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+
+                        <!-- Statut âge pour calcul automatique plafond NC -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tranche d'âge de l'élève (Contrôle Code du travail NC) :</label>
+                            <select id="student-age-category" onchange="updateConventionPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold">
+                                <option value="under15">Moins de 15 ans (Plafond légal : 30h / semaine, 7h / jour)</option>
+                                <option value="minor" selected>Mineur de 15 à 17 ans (Plafond légal : 35h / semaine, 7h / jour)</option>
+                                <option value="major">Majeur 18 ans et plus (Plafond légal : 39h / semaine, 10h / jour)</option>
+                            </select>
+                        </div>
+
+                        <!-- Tableau interactif des horaires -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700">Horaires journaliers (Amplitude 06h00 - 20h00)</span>
+                                <button type="button" onclick="fillStandardHours()" class="text-[11px] font-semibold text-lagon hover:underline">Remplir semaine type (35h)</button>
+                            </div>
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-2">Jour</th>
+                                            <th class="p-2">Matin (ex: 08:00-12:00)</th>
+                                            <th class="p-2">Après-midi (ex: 13:00-16:00)</th>
+                                            <th class="p-2 text-right">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hours-editor-body" class="divide-y divide-slate-100">
+                                        <!-- Généré par JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Alerte conformité horaire NC -->
+                        <div id="hours-compliance-box" class="p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between">
+                            <span>Total hebdomadaire calculé : <strong id="weekly-hours-display">0h00</strong></span>
+                            <span id="hours-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-200/70 font-bold">Conforme NC</span>
+                        </div>
+
+                        <div class="flex justify-between pt-2">
+                            <button type="button" onclick="setConvStep(3)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">← Précédent</button>
+                            <button type="button" onclick="setConvStep(5)" class="px-4 py-2 rounded-xl bg-lagon text-white text-xs font-semibold">Étape suivante →</button>
+                        </div>
+                    </div>
+
+                    <!-- ÉTAPE 5 : ANNEXES PÉDAGOGIQUES & FINANCIÈRES -->
+                    <div id="conv-step-5" class="conv-step-panel hidden space-y-3.5">
+                        <h3 class="text-sm font-bold text-slate-900">Annexes pédagogiques, financières & suivi</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Activités prévues au cours du stage / PFMP</label>
+                            <textarea data-bind="plannedActivities" oninput="updateConventionPreview()" rows="3" placeholder="Ex: Observation du poste de travail, découverte des outils, participation encadrée aux tâches de maintenance..." class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Compétences visées / Moyens mobilisés</label>
+                            <textarea data-bind="targetSkills" oninput="updateConventionPreview()" rows="2" placeholder="Ex: Respecter les règles de sécurité et EPI, communiquer en équipe..." class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Travaux dérogation mineurs</label>
+                                <select data-bind="derogationStatus" onchange="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                                    <option value="Aucun travail soumis à dérogation">Aucun travail soumis à dérogation</option>
+                                    <option value="Oui (Autorisation DTE / Inspection du travail)">Oui (Autorisation DTE requise)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Modalités de suivi</label>
+                                <select data-bind="followUpMode" onchange="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                                    <option value="Sur site (présentiel) et livret de stage">Sur site + Livret de stage</option>
+                                    <option value="Mixte (présentiel et à distance)">Mixte (présentiel & distance)</option>
+                                    <option value="Par téléphone et courriel">Par téléphone et courriel</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                            <h4 class="text-xs font-bold text-slate-700">Annexe financière & Assurances (Facultatif en NC)</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Frais repas / transport</label>
+                                    <input type="text" data-bind="expenseBenefits" oninput="updateConventionPreview()" placeholder="Ex: Repas pris en charge" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Gratification éventuelle</label>
+                                    <input type="text" data-bind="gratificationAmount" oninput="updateConventionPreview()" placeholder="Ex: Néant (facultatif NC)" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Assureur Entreprise + N°</label>
+                                    <input type="text" data-bind="companyInsurance" oninput="updateConventionPreview()" placeholder="Ex: QBE / AXA - Contrat n°..." class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Assureur Établissement + N°</label>
+                                    <input type="text" data-bind="schoolInsurance" oninput="updateConventionPreview()" placeholder="Ex: MAE / MAIF - Contrat n°..." class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-2">
+                            <button type="button" onclick="setConvStep(4)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">← Précédent</button>
+                            <button type="button" onclick="printConvention()" class="px-4 py-2 rounded-xl bg-corail text-white text-xs font-bold shadow-sm">Imprimer la convention</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne Aperçu Officiel Prêt à Imprimer (7 cols) -->
+                <div class="xl:col-span-7">
+                    <div class="bg-slate-200/70 p-3 sm:p-5 rounded-3xl border border-slate-300/80">
+                        <div class="flex items-center justify-between mb-3 px-1">
+                            <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+                                <i data-lucide="eye" class="w-4 h-4 text-lagon"></i>
+                                <span>Aperçu en direct du document officiel (Format A4)</span>
+                            </span>
+                            <span class="text-[11px] text-slate-500">Prêt pour signature des 5 parties</span>
+                        </div>
+
+                        <!-- FEUILLE A4 IMPRIMABLE -->
+                        <div id="print-area" class="bg-white shadow-xl rounded-xl p-6 sm:p-10 text-slate-900 text-[12px] leading-relaxed border border-slate-200">
+                            <!-- En-tête officiel Vice-rectorat de la Nouvelle-Calédonie -->
+                            <div class="flex items-start justify-between border-b-2 border-slate-800 pb-4 mb-5 gap-4">
+                                <div class="flex items-center gap-3">
+                                    <!-- Emblème institutionnel SVG stylisé -->
+                                    <div class="w-16 h-14 border border-slate-300 rounded flex flex-col items-center justify-center p-1 text-center shrink-0">
+                                        <div class="flex w-full h-2 mb-1">
+                                            <div class="w-1/3 bg-blue-800"></div>
+                                            <div class="w-1/3 bg-white"></div>
+                                            <div class="w-1/3 bg-red-600"></div>
+                                        </div>
+                                        <span class="text-[7px] font-bold uppercase leading-tight text-slate-800">Liberté • Égalité • Fraternité</span>
+                                        <span class="text-[6px] text-slate-500 mt-0.5">Nouvelle-Calédonie</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-extrabold text-sm tracking-tight uppercase text-slate-900">VICE-RECTORAT DE LA NOUVELLE-CALÉDONIE</div>
+                                        <div class="font-bold text-xs uppercase text-slate-600">DIRECTION GÉNÉRALE DES ENSEIGNEMENTS</div>
+                                        <div class="text-[10px] text-slate-500 mt-0.5">Adaptée à la réglementation en vigueur en Nouvelle-Calédonie</div>
+                                    </div>
+                                </div>
+                                <div class="border border-dashed border-slate-400 rounded px-3 py-2 text-[10px] text-slate-500 text-center shrink-0">
+                                    Cachet / Logo<br>Établissement
+                                </div>
+                            </div>
+
+                            <!-- Titre dynamique de la convention -->
+                            <div class="text-center bg-slate-100 border border-slate-300 rounded-lg py-3 px-4 mb-4">
+                                <h1 id="doc-main-title" class="font-extrabold text-base uppercase text-slate-900">CONVENTION DE STAGE D'OBSERVATION — ÉLÈVES DE 4e OU 3e DES COLLÈGES</h1>
+                                <p id="doc-sub-title" class="text-xs font-semibold text-slate-700 mt-0.5">(Collège – Nouvelle-Calédonie)</p>
+                                <p id="doc-diploma-line" class="text-xs font-bold text-lagon mt-1 hidden">Intitulé du diplôme préparé et spécialité : <span id="out-diplomaTitle" class="underline"></span></p>
+                            </div>
+
+                            <!-- Cadre juridique exact NC -->
+                            <div class="mb-4 text-[11px] bg-slate-50/80 p-3 rounded border border-slate-200">
+                                <div class="font-bold uppercase text-slate-800 mb-1">Cadre juridique et pédagogique en Nouvelle-Calédonie</div>
+                                <p class="text-justify">
+                                    La présente convention repose sur les dispositions du Code de l’éducation (articles L.313-1 et L.421-7) ainsi que du Code du travail de Nouvelle-Calédonie (Livre IV – Titre V relatif à la protection des mineurs en entreprise, et Livre V – Titre III articles Lp. 532-1 et suivants), ainsi que sur la <strong>délibération n° 406/CP du 29 août 2019</strong> relative aux stages en milieu professionnel.
+                                </p>
+                            </div>
+
+                            <!-- Parties contractantes (Grille structurée) -->
+                            <div class="space-y-3 mb-4">
+                                <!-- 1. Entreprise -->
+                                <div class="border border-slate-400 rounded p-2.5 avoid-break">
+                                    <div class="font-bold uppercase text-[11px] bg-slate-100 px-2 py-0.5 mb-2 border-b border-slate-300">1. Entre l’entreprise (ou l’organisme d’accueil) ci-dessous désigné(e)</div>
+                                    <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                                        <div><strong>Nom de l’entreprise :</strong> <span id="out-companyName">........................................</span></div>
+                                        <div><strong>N° RIDET :</strong> <span id="out-companyRidet">............................</span></div>
+                                        <div class="col-span-2"><strong>Adresse :</strong> <span id="out-companyAddress">................................................................................</span></div>
+                                        <div><strong>Domaines d’activités :</strong> <span id="out-companySector">............................</span></div>
+                                        <div><strong>N° de téléphone :</strong> <span id="out-companyPhone">........................</span></div>
+                                        <div><strong>Représenté(e) par :</strong> <span id="out-repName">............................</span></div>
+                                        <div><strong>Fonction :</strong> <span id="out-repRole">................................</span></div>
+                                        <div class="col-span-2"><strong>Courriel représentant :</strong> <span id="out-repEmail">....................................................</span></div>
+                                        <div><strong>Nom du tuteur :</strong> <span id="out-tutorName">................................</span></div>
+                                        <div><strong>Fonction tuteur :</strong> <span id="out-tutorRole">........................</span></div>
+                                        <div><strong>Tél. tuteur :</strong> <span id="out-tutorPhone">....................................</span></div>
+                                        <div><strong>Courriel tuteur :</strong> <span id="out-tutorEmail">........................</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Établissement -->
+                                <div class="border border-slate-400 rounded p-2.5 avoid-break">
+                                    <div class="font-bold uppercase text-[11px] bg-slate-100 px-2 py-0.5 mb-2 border-b border-slate-300">2. L’établissement d’enseignement</div>
+                                    <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                                        <div class="col-span-2"><strong>Nom de l’établissement :</strong> <span id="out-schoolName">........................................................................</span></div>
+                                        <div class="col-span-2"><strong>Adresse :</strong> <span id="out-schoolAddress">................................................................................</span></div>
+                                        <div><strong>N° de téléphone :</strong> <span id="out-schoolPhone">............................</span></div>
+                                        <div><strong>Courriel :</strong> <span id="out-schoolEmail">................................</span></div>
+                                        <div class="col-span-2"><strong>Représenté(e) par :</strong> <span id="out-principalName">................................</span> <em>(en qualité de chef d’établissement)</em></div>
+                                        <div><strong>Enseignant-référent :</strong> <span id="out-teacherName">............................</span></div>
+                                        <div><strong>Tél / Courriel :</strong> <span id="out-teacherPhone">..............</span> / <span id="out-teacherEmail">..............</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Élève et Représentant légal -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 avoid-break">
+                                    <div class="border border-slate-400 rounded p-2.5">
+                                        <div class="font-bold uppercase text-[11px] bg-slate-100 px-2 py-0.5 mb-2 border-b border-slate-300">3. L’élève / L’étudiant</div>
+                                        <div class="space-y-1 text-[11px]">
+                                            <div><strong>Nom & Prénom :</strong> <span id="out-studentLastName">........</span> <span id="out-studentFirstName">........</span></div>
+                                            <div><strong>Date de naissance :</strong> <span id="out-studentDob">................</span></div>
+                                            <div><strong>Classe :</strong> <span id="out-studentClass">........................</span></div>
+                                            <div><strong>Adresse :</strong> <span id="out-studentAddress">........................</span></div>
+                                            <div><strong>Tél :</strong> <span id="out-studentPhone">............</span> | <strong>Mail :</strong> <span id="out-studentEmail">............</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="border border-slate-400 rounded p-2.5">
+                                        <div class="font-bold uppercase text-[11px] bg-slate-100 px-2 py-0.5 mb-2 border-b border-slate-300">4. Le représentant légal (si mineur)</div>
+                                        <div class="space-y-1 text-[11px]">
+                                            <div><strong>Nom & Prénom :</strong> <span id="out-guardianName">........................</span></div>
+                                            <div><strong>Adresse :</strong> <span id="out-guardianAddress">........................</span></div>
+                                            <div><strong>Téléphone :</strong> <span id="out-guardianPhone">........................</span></div>
+                                            <div><strong>Courriel :</strong> <span id="out-guardianEmail">........................</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Durée et Horaires -->
+                            <div class="border border-slate-400 rounded p-2.5 mb-4 avoid-break">
+                                <div class="font-bold uppercase text-[11px] bg-slate-100 px-2 py-0.5 mb-2 border-b border-slate-300">5. Durée et Horaires journaliers (Réglementation Nouvelle-Calédonie)</div>
+                                <div class="flex flex-wrap justify-between gap-2 text-[11px] mb-2">
+                                    <div><strong>Période :</strong> Du <span id="out-dateStart" class="font-semibold">..../..../2026</span> au <span id="out-dateEnd" class="font-semibold">..../..../2026</span></div>
+                                    <div><strong>Durée effective :</strong> <span id="out-totalDays" class="font-semibold">....</span> jours</div>
+                                    <div><strong>Lieu du stage :</strong> <span id="out-stageLocation">........................</span></div>
+                                </div>
+
+                                <table class="w-full text-[10.5px] border-collapse border border-slate-400 mb-2">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-400 p-1 text-left">Jour</th>
+                                            <th class="border border-slate-400 p-1 text-center">Matin</th>
+                                            <th class="border border-slate-400 p-1 text-center">Après-midi</th>
+                                            <th class="border border-slate-400 p-1 text-center">Total / jour</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="doc-hours-table">
+                                        <!-- Généré par JS -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="bg-slate-50 font-bold">
+                                            <td colspan="3" class="border border-slate-400 p-1 text-right">Durée totale hebdomadaire :</td>
+                                            <td id="doc-total-weekly-hours" class="border border-slate-400 p-1 text-center">0h00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                                <p id="doc-legal-hours-note" class="text-[10px] text-slate-600 italic">
+                                    Cadre légal NC : 35h max/semaine pour les mineurs (30h pour les moins de 15 ans), 7h max/jour, amplitude horaire de 6h à 20h exclusivement, repos hebdomadaire de 2 jours consécutifs dont le dimanche. Majeurs (18 ans+) : 39h max/semaine, 10h max/jour.
+                                </p>
+                            </div>
+
+                            <!-- Dispositions / Articles dynamiques selon le modèle choisi -->
+                            <div id="doc-articles-content" class="space-y-2 text-[11px] mb-4 text-justify">
+                                <!-- Injecté dynamiquement par JS selon le type de convention -->
+                            </div>
+
+                            <!-- Blocs de signatures officiels (5 signataires) -->
+                            <div class="avoid-break mt-4">
+                                <div class="font-bold uppercase text-[11px] mb-2">Signatures et cachets des parties</div>
+                                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                                    <div class="border border-slate-400 p-2 h-24 flex flex-col justify-between">
+                                        <div class="font-bold">Le chef d’établissement</div>
+                                        <div>Nom / Prénom :<br>Le : ...../...../2026</div>
+                                    </div>
+                                    <div class="border border-slate-400 p-2 h-24 flex flex-col justify-between">
+                                        <div class="font-bold">Le représentant de l’entreprise</div>
+                                        <div>Nom / Prénom & Cachet :<br>Le : ...../...../2026</div>
+                                    </div>
+                                    <div class="border border-slate-400 p-2 h-24 flex flex-col justify-between">
+                                        <div class="font-bold">L’élève (majeur) ou représentant légal</div>
+                                        <div>Nom / Prénom :<br>Le : ...../...../2026</div>
+                                    </div>
+                                    <div class="border border-slate-400 p-2 h-24 flex flex-col justify-between">
+                                        <div class="font-bold">L’enseignant-référent</div>
+                                        <div>Nom / Prénom :<br>Le : ...../...../2026</div>
+                                    </div>
+                                    <div class="border border-slate-400 p-2 h-24 flex flex-col justify-between">
+                                        <div class="font-bold">Le tuteur en entreprise</div>
+                                        <div>Nom / Prénom :<br>Le : ...../...../2026</div>
+                                    </div>
+                                    <div class="border border-dashed border-slate-300 p-2 h-24 flex items-center justify-center text-center text-slate-400 italic">
+                                        Un exemplaire signé est conservé par chaque partie.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ANNEXES PÉDAGOGIQUES, FINANCIÈRES, ATTESTATION & ÉVALUATION (Spécifique PFMP & BTS) -->
+                            <div id="doc-annexes-section" class="hidden page-break pt-6 mt-6 border-t-2 border-slate-800 space-y-4">
+                                <div class="bg-slate-100 border border-slate-400 p-2.5 rounded text-center">
+                                    <h2 class="font-extrabold text-sm uppercase">ANNEXES À LA CONVENTION (PFMP / BTS — NOUVELLE-CALÉDONIE)</h2>
+                                    <p class="text-[10px] text-slate-600">Annexe 1 : Pédagogique • Annexe 2 : Financière • Annexe 3 : Attestation de stage • Annexe 4 : Évaluation qualité d'accueil</p>
+                                </div>
+
+                                <!-- Annexe 1 : Pédagogique -->
+                                <div class="border border-slate-400 rounded p-3 avoid-break">
+                                    <h3 class="font-bold uppercase text-xs bg-slate-100 px-2 py-1 mb-2 border-b border-slate-300">Annexe 1 : Annexe Pédagogique</h3>
+                                    <div class="space-y-1.5 text-[11px]">
+                                        <div><strong>Objectifs assignés :</strong> Découvrir et s'approprier les conditions réelles d'exercice du métier ; développer des compétences professionnelles en lien avec le référentiel ; renforcer l'autonomie et l'intégration en équipe.</div>
+                                        <div><strong>Activités prévues au cours de la période :</strong> <span id="out-plannedActivities">................................................................................</span></div>
+                                        <div><strong>Compétences visées / Moyens mobilisés :</strong> <span id="out-targetSkills">................................................................................</span></div>
+                                        <div><strong>Travaux soumis à dérogation mineurs (Code du travail NC / DTE) :</strong> <span id="out-derogationStatus" class="font-semibold">Aucun travail soumis à dérogation</span></div>
+                                        <div><strong>Modalités d'encadrement et de suivi :</strong> <span id="out-followUpMode">Sur site (présentiel) et livret de stage</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- Annexe 2 : Financière -->
+                                <div class="border border-slate-400 rounded p-3 avoid-break">
+                                    <h3 class="font-bold uppercase text-xs bg-slate-100 px-2 py-1 mb-2 border-b border-slate-300">Annexe 2 : Annexe Financière & Assurances</h3>
+                                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                        <div><strong>Avantages (restauration / transport) :</strong> <span id="out-expenseBenefits">Néant</span></div>
+                                        <div><strong>Gratification facultative :</strong> <span id="out-gratificationAmount">Néant</span></div>
+                                        <div><strong>Assureur Entreprise :</strong> <span id="out-companyInsurance">................................</span></div>
+                                        <div><strong>Assureur Établissement :</strong> <span id="out-schoolInsurance">................................</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- Annexe 3 : Attestation de fin de stage -->
+                                <div class="border border-slate-400 rounded p-3 avoid-break">
+                                    <h3 class="font-bold uppercase text-xs bg-slate-100 px-2 py-1 mb-2 border-b border-slate-300">Annexe 3 : Attestation de Stage / PFMP Type (Article D.124-9)</h3>
+                                    <p class="text-[11px] mb-2">
+                                        L'organisme d'accueil <strong id="att-companyName">....................</strong> (RIDET : <span id="att-companyRidet">............</span>) atteste que l'élève <strong id="att-studentName">....................</strong> (Classe : <span id="att-studentClass">........</span>) a effectué son stage du <strong id="att-dateStart">..../....</strong> au <strong id="att-dateEnd">..../....</strong>, soit une durée effective de <strong id="att-totalDays">....</strong> jours.
+                                    </p>
+                                    <div class="flex justify-between items-end pt-3 text-[10px]">
+                                        <span>Fait à ...................................., le ...../...../2026</span>
+                                        <span class="font-bold">Signature et cachet de l'entreprise :</span>
+                                    </div>
+                                </div>
+
+                                <!-- Annexe 4 : Fiche d'évaluation qualité d'accueil -->
+                                <div class="border border-slate-400 rounded p-3 avoid-break">
+                                    <h3 class="font-bold uppercase text-xs bg-slate-100 px-2 py-1 mb-2 border-b border-slate-300">Annexe 4 : Fiche d'évaluation de la qualité de l'accueil par le stagiaire (Art. L.124-4)</h3>
+                                    <table class="w-full text-[10px] border-collapse border border-slate-400">
+                                        <thead>
+                                            <tr class="bg-slate-50">
+                                                <th class="border border-slate-400 p-1 text-left">Critères d'évaluation (à remplir par l'élève en fin de stage)</th>
+                                                <th class="border border-slate-400 p-1 text-center w-16">Très insatisfait</th>
+                                                <th class="border border-slate-400 p-1 text-center w-16">Insatisfait</th>
+                                                <th class="border border-slate-400 p-1 text-center w-16">Satisfait</th>
+                                                <th class="border border-slate-400 p-1 text-center w-16">Très satisfait</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td class="border border-slate-400 p-1">Accueil à l'arrivée et présentation de l'équipe</td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td></tr>
+                                            <tr><td class="border border-slate-400 p-1">Consignes de santé, sécurité et fourniture des EPI</td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td></tr>
+                                            <tr><td class="border border-slate-400 p-1">Disponibilité, écoute et accompagnement du tuteur</td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td></tr>
+                                            <tr><td class="border border-slate-400 p-1">Intégration dans l'équipe et ambiance générale</td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE INSTITUTIONNEL -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-lagon">Stage en Nouvelle-Calédonie</span>
+                <span>•</span>
+                <span>Conforme aux modèles officiels du Vice-rectorat de la NC (Délibération n° 406/CP)</span>
+            </div>
+            <button onclick="confirmResetDemoData()" class="text-slate-400 hover:text-corail transition underline font-medium">
+                Réinitialiser les données de démonstration
+            </button>
+        </div>
+    </footer>
+
+    <!-- LOGIQUE JAVASCRIPT COMPLÈTE -->
+    <script>
+        // =========================================================================
+        // 1. DONNÉES DE DÉMONSTRATION RÉALISTES EN NOUVELLE-CALÉDONIE
+        // =========================================================================
+        const LEVEL_LABELS = {
+            'obs_college': 'Collège 4e / 3e',
+            'init_segpa': '4e SEGPA / 3e Prépa-Métiers',
+            'app_segpa': '3e SEGPA Application',
+            'obs_2de': 'Lycée 2de GT (10j)',
+            'pfmp_pro': 'Lycée Pro (CAP / Bac Pro)',
+            'bts': 'Lycée BTS'
+        };
+
+        const DEFAULT_OFFERS = [
+            {
+                id: 'nc-1',
+                example: true,
+                title: 'Stagiaire Maintenance Industrielle & Électrotechnique',
+                companyName: 'SLN — Site Métallurgique de Doniambo',
+                ridet: '0 102 345.001',
+                commune: 'Nouméa',
+                address: 'Pointe Chaleix / Doniambo, 98800 Nouméa',
+                sector: 'Industrie & Maintenance',
+                phone: '24.55.00',
+                repName: 'Laurent Mercier',
+                repRole: 'Responsable Relations Écoles',
+                repEmail: 'stages.doniambo@sln.nc',
+                tutorName: 'Patrick Poigoune',
+                tutorRole: 'Chef d’équipe Maintenance',
+                tutorPhone: '78.11.22',
+                tutorEmail: 'p.poigoune@sln.nc',
+                levels: ['pfmp_pro', 'bts'],
+                period: '2 à 6 semaines (Calendrier PFMP / BTS)',
+                perks: 'Restauration sur site offerte + Transport bus entreprise',
+                derogation: 'oui',
+                description: 'Immersion au sein des ateliers de maintenance industrielle : diagnostic préventif, lecture de schémas électriques, accompagnement des techniciens sur site (EPI fournis).'
+            },
+            {
+                id: 'nc-2',
+                example: true,
+                title: 'Découverte Accueil, Réception & Tourisme Lagonaire',
+                companyName: 'Hôtel Le Méridien Nouméa Resort & Spa',
+                ridet: '0 456 789.001',
+                commune: 'Nouméa',
+                address: 'Pointe Magnin, Anse Vata, 98800 Nouméa',
+                sector: 'Tourisme & Hôtellerie',
+                phone: '26.50.00',
+                repName: 'Claire Beaulieu',
+                repRole: 'Directrice des Ressources Humaines',
+                repEmail: 'rh.noumea@lemeridien.nc',
+                tutorName: 'Moana Tuihani',
+                tutorRole: 'Cheffe de Réception',
+                tutorPhone: '79.34.56',
+                tutorEmail: 'm.tuihani@lemeridien.nc',
+                levels: ['obs_college', 'obs_2de', 'pfmp_pro', 'bts'],
+                period: '1 à 4 semaines',
+                perks: 'Repas du midi au restaurant du personnel',
+                derogation: 'non',
+                description: 'Accueil des clients internationaux, découverte de la conciergerie, gestion des réservations et présentation des métiers de l’hôtellerie haut de gamme.'
+            },
+            {
+                id: 'nc-3',
+                example: true,
+                title: 'Stagiaire Mécanique Automobile & Véhicules Légers',
+                companyName: 'Atelier Méca-Sud Ducos',
+                ridet: '0 882 190.001',
+                commune: 'Nouméa',
+                address: '28 rue Jules Ferry, Zone Industrielle de Ducos, Nouméa',
+                sector: 'Automobile & Mécanique',
+                phone: '27.84.10',
+                repName: 'Thierry Vama',
+                repRole: 'Gérant',
+                repEmail: 'contact@mecasud.nc',
+                tutorName: 'Kévin Dubois',
+                tutorRole: 'Chef d’atelier mécanique',
+                tutorPhone: '75.66.88',
+                tutorEmail: 'atelier@mecasud.nc',
+                levels: ['init_segpa', 'app_segpa', 'pfmp_pro'],
+                period: '1 à 4 semaines',
+                perks: 'Chaussures de sécurité prêtées + Paniers repas',
+                derogation: 'non',
+                description: 'Observation et participation encadrée à l’entretien courant (vidange, freinage, pneumatiques, diagnostic électronique) dans un garage polyvalent.'
+            },
+            {
+                id: 'nc-4',
+                example: true,
+                title: 'Développement Web, Réseaux & Support Numérique',
+                companyName: 'Calédonie Digital Solutions (CDS)',
+                ridet: '1 129 404.001',
+                commune: 'Nouméa',
+                address: '15 rue de Sébastopol, Centre-Ville, 98800 Nouméa',
+                sector: 'Numérique & Informatique',
+                phone: '28.90.45',
+                repName: 'Sarah Nékiriai',
+                repRole: 'Directrice Générale',
+                repEmail: 'sarah@cds-nc.nc',
+                tutorName: 'Julien Rossi',
+                tutorRole: 'Lead Développeur Fullstack',
+                tutorPhone: '82.14.90',
+                tutorEmail: 'julien@cds-nc.nc',
+                levels: ['obs_college', 'obs_2de', 'pfmp_pro', 'bts'],
+                period: '1 à 6 semaines',
+                perks: 'Tickets restaurant 1 200 F CFP / jour',
+                derogation: 'non',
+                description: 'Découverte des métiers du numérique en Nouvelle-Calédonie : création de sites web, maintenance informatique, cybersécurité et gestion de projets agiles.'
+            },
+            {
+                id: 'nc-5',
+                example: true,
+                title: 'Initiation Cuisine & Pâtisserie Tropicale',
+                companyName: 'Boulangerie-Pâtisserie & Traiteur Le Mont-Dore',
+                ridet: '0 731 512.001',
+                commune: 'Mont-Dore',
+                address: 'Route Provinciale 1, Boulari, 98809 Le Mont-Dore',
+                sector: 'Restauration & Métiers de bouche',
+                phone: '43.21.80',
+                repName: 'Hélène Martin',
+                repRole: 'Co-gérante',
+                repEmail: 'contact@traiteur-montdore.nc',
+                tutorName: 'Cédric Kaouma',
+                tutorRole: 'Chef Pâtissier',
+                tutorPhone: '76.43.21',
+                tutorEmail: 'cedric@traiteur-montdore.nc',
+                levels: ['obs_college', 'init_segpa', 'app_segpa', 'pfmp_pro'],
+                period: '1 à 3 semaines (Horaires matinaux adaptés mineurs)',
+                perks: 'Petit-déjeuner et déjeuner offerts',
+                derogation: 'non',
+                description: 'Découverte de la fabrication artisanale de pains, viennoiseries et pâtisseries locales. Apprentissage des règles d’hygiène alimentaire.'
+            },
+            {
+                id: 'nc-6',
+                example: true,
+                title: 'Suivi de Chantier BTP, Topographie & Génie Civil',
+                companyName: 'Pacifique Travaux & Terrassement (PTT)',
+                ridet: '0 993 211.001',
+                commune: 'Païta',
+                address: 'Lotissement Les Cycas, Zone Artisanale de Païta',
+                sector: 'BTP & Génie Civil',
+                phone: '35.42.19',
+                repName: 'Marc Delacroix',
+                repRole: 'Directeur Technique',
+                repEmail: 'm.delacroix@ptt.nc',
+                tutorName: 'Stéphane Ouille',
+                tutorRole: 'Conducteur de travaux',
+                tutorPhone: '77.89.01',
+                tutorEmail: 's.ouille@ptt.nc',
+                levels: ['obs_2de', 'pfmp_pro', 'bts'],
+                period: '2 à 6 semaines',
+                perks: 'Transport depuis Nouméa/Dumbéa possible',
+                derogation: 'non',
+                description: 'Accompagnement du conducteur de travaux : lecture de plans, relevés topographiques, suivi qualité et sécurité sur chantiers VRD.'
+            },
+            {
+                id: 'nc-7',
+                example: true,
+                title: 'Assistant(e) Gestion Administrative, Comptabilité & Accueil',
+                companyName: 'Société de Gestion du Nord (SGN)',
+                ridet: '0 654 321.001',
+                commune: 'Koné',
+                address: 'Avenue de la Province Nord, 98860 Koné',
+                sector: 'Administration & Gestion',
+                phone: '47.30.15',
+                repName: 'Marie-Claire Gorohouna',
+                repRole: 'Responsable Administrative',
+                repEmail: 'accueil@sgn-kone.nc',
+                tutorName: 'Nadia Bolo',
+                tutorRole: 'Gestionnaire Comptable',
+                tutorPhone: '84.55.12',
+                tutorEmail: 'n.bolo@sgn-kone.nc',
+                levels: ['obs_college', 'obs_2de', 'pfmp_pro', 'bts'],
+                period: '1 à 5 semaines',
+                perks: 'Indemnité repas 1 000 F / jour',
+                derogation: 'non',
+                description: 'Accueil physique et téléphonique, classement numérique, saisie comptable de base et découverte de la gestion d’entreprise en Province Nord.'
+            },
+            {
+                id: 'nc-8',
+                example: true,
+                title: 'Découverte Commerce, Mise en Rayon & Relation Client',
+                companyName: 'Supermarché Lagon Frais Dumbéa',
+                ridet: '0 512 874.001',
+                commune: 'Dumbéa',
+                address: 'Koutio / Dumbéa-sur-Mer, 98835 Dumbéa',
+                sector: 'Commerce & Vente',
+                phone: '41.67.90',
+                repName: 'Olivier Garnier',
+                repRole: 'Directeur de magasin',
+                repEmail: 'direction@lagonfrais.nc',
+                tutorName: 'Lucie Wahnapo',
+                tutorRole: 'Responsable Secteur Frais',
+                tutorPhone: '74.12.98',
+                tutorEmail: 'l.wahnapo@lagonfrais.nc',
+                levels: ['obs_college', 'init_segpa', 'app_segpa', 'pfmp_pro'],
+                period: '1 à 3 semaines',
+                perks: 'Goûter / collation offerte',
+                derogation: 'non',
+                description: 'Réception des marchandises locales, balisage des prix, mise en valeur des produits calédoniens et conseil à la clientèle.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. TEXTES JURIDIQUES OFFICIELS PAR TYPE DE CONVENTION (VICE-RECTORAT NC)
+        // =========================================================================
+        const CONVENTION_TEMPLATES = {
+            'obs_college': {
+                title: "CONVENTION DE STAGE D'OBSERVATION — ÉLÈVES DE QUATRIÈME OU DE TROISIÈME DES COLLÈGES",
+                subtitle: "(Collège – Nouvelle-Calédonie)",
+                hasAnnexes: false,
+                showDiploma: false,
+                articlesHtml: `
+                    <div><strong>1. Objet du stage :</strong> La présente convention a pour objet la mise en œuvre d’une séquence d’observation en milieu professionnel, non-productive, au bénéfice de l’élève dans le cadre de son parcours d’orientation.</div>
+                    <div><strong>2. Objectifs pédagogiques :</strong> Découvrir la diversité des milieux professionnels, s'immerger dans un environnement différent du cadre scolaire, identifier les compétences clés (savoir-faire et savoir-être) et encourager l’autonomie.</div>
+                    <div><strong>3. Conditions de stage :</strong> L’élève observe, pose des questions, participe à des démonstrations, mais ne remplace aucun salarié. Conformément au Code du travail de Nouvelle-Calédonie, il est interdit de confier à l’élève des tâches productives ou dangereuses.</div>
+                    <div><strong>4. Cadre légal et assurances :</strong> Pendant la durée du stage, l’élève reste sous statut scolaire, placé sous la responsabilité du chef d’établissement. L’élève bénéficie de la couverture accident du travail (CAFAT) et de l’assurance responsabilité civile de l’établissement. L’organisme d’accueil avertit immédiatement l’établissement et la famille en cas d’accident.</div>
+                    <div><strong>5. Engagements des parties :</strong> L’élève respecte les horaires, le règlement intérieur et la stricte confidentialité. L’entreprise désigne un tuteur et veille à la sécurité de l’élève.</div>
+                `
+            },
+            'init_segpa': {
+                title: "CONVENTION DE STAGE D'INITIATION — ÉLÈVES DE QUATRIÈME DE SEGPA OU DE TROISIÈME PRÉPA-MÉTIERS",
+                subtitle: "(Collège – Nouvelle-Calédonie)",
+                hasAnnexes: false,
+                showDiploma: false,
+                articlesHtml: `
+                    <div><strong>1. Objet du stage :</strong> Mise en œuvre d’une séquence d’initiation en milieu professionnel, non-productive, au bénéfice de l’élève de 4e SEGPA ou 3e Prépa-Métiers afin de construire progressivement son projet d’orientation.</div>
+                    <div><strong>2. Objectifs pédagogiques :</strong> Découvrir les réalités des métiers, observer les gestes professionnels, s’initier aux règles d’hygiène et de sécurité et développer la confiance en soi.</div>
+                    <div><strong>3. Conditions de stage :</strong> L’élève observe et participe à des démonstrations sous le contrôle constant de son tuteur. Il est strictement interdit de lui confier des tâches productives ou l’utilisation de machines dangereuses interdites aux mineurs (Code du travail de NC).</div>
+                    <div><strong>4. Cadre légal et assurances :</strong> L’élève conserve son statut scolaire sous l’autorité du chef d’établissement. Couverture accident du travail via la CAFAT et responsabilité civile scolaire garanties.</div>
+                `
+            },
+            'app_segpa': {
+                title: "CONVENTION DE STAGE D'APPLICATION — ÉLÈVES DE TROISIÈME DE SEGPA",
+                subtitle: "(Collège – Nouvelle-Calédonie)",
+                hasAnnexes: false,
+                showDiploma: false,
+                articlesHtml: `
+                    <div><strong>1. Objet du stage :</strong> Mise en œuvre de stages d'application en milieu professionnel permettant aux élèves de 3e SEGPA d'articuler les savoirs et savoir-faire acquis au collège avec les pratiques professionnelles.</div>
+                    <div><strong>2. Conditions de stage :</strong> Au cours des stages d'application, les élèves peuvent procéder à des manœuvres ou manipulations simples nécessaires à leur formation, à l'exclusion absolue des machines, appareils ou produits dont l'usage est proscrit aux mineurs par le Code du travail de Nouvelle-Calédonie (sauf dérogation médicale et DTE).</div>
+                    <div><strong>3. Suivi et assurances :</strong> L’élève reste sous statut scolaire. Un enseignant réalise le suivi avec le tuteur désigné. En cas d’accident, l’organisme d’accueil prévient immédiatement le chef d’établissement et la famille.</div>
+                `
+            },
+            'obs_2de': {
+                title: "CONVENTION DE SÉQUENCE D’OBSERVATION EN MILIEU PROFESSIONNEL — CLASSE DE SECONDE DU LYCÉE GÉNÉRAL ET TECHNOLOGIQUE",
+                subtitle: "(Lycée – Nouvelle-Calédonie — Durée : 10 jours)",
+                hasAnnexes: false,
+                showDiploma: false,
+                articlesHtml: `
+                    <div><strong>1. Objet et finalité :</strong> Mise en œuvre d’une séquence d’observation en milieu professionnel, non-productive, destinée à sensibiliser les élèves de Seconde GT à leur environnement professionnel et à éclairer leurs choix d’orientation.</div>
+                    <div><strong>2. Statut et gratification :</strong> Les élèves demeurent sous statut scolaire et sous la responsabilité du chef d’établissement. Ils ne peuvent prétendre à aucune rémunération ou gratification de l’organisme d’accueil.</div>
+                    <div><strong>3. Conditions d'accueil et sécurité :</strong> Les élèves n’ont pas à concourir au travail dans l’entreprise. Ils peuvent effectuer des enquêtes ou participer à des démonstrations sous le contrôle de leur tuteur. L’accès aux machines ou produits proscrits aux mineurs par le Code du travail de Nouvelle-Calédonie est strictement interdit.</div>
+                    <div><strong>4. Responsabilité et accidents :</strong> L’entreprise garantit sa responsabilité civile. En cas d’accident survenant à l’élève (en entreprise ou sur le trajet), le responsable de l’entreprise adresse la déclaration au chef d’établissement dans la journée.</div>
+                `
+            },
+            'pfmp_pro': {
+                title: "CONVENTION DE PÉRIODE DE FORMATION EN MILIEU PROFESSIONNEL (PFMP)",
+                subtitle: "(Lycée Professionnel – Nouvelle-Calédonie — CAP / Bac Pro / FCIL)",
+                hasAnnexes: true,
+                showDiploma: true,
+                articlesHtml: `
+                    <div><strong>Article 1 & 2 – Objet et Finalité de la PFMP :</strong> Mise en œuvre au bénéfice de l’élève de périodes de formation en milieu professionnel permettant de mettre en œuvre les acquis de sa formation, d'acquérir de nouvelles compétences professionnelles et de préparer l'obtention de son diplôme.</div>
+                    <div><strong>Article 4 & 7 – Obligations, Santé et Sécurité :</strong> L’entreprise désigne un tuteur compétent, assure l’accueil sécurité et fournit les équipements de protection individuelle (EPI). Les élèves mineurs ne peuvent être affectés à des travaux interdits (Code du travail de NC, Livre 2 & Livre 4) sans dérogation délivrée auprès de l’Inspection du travail (DTE).</div>
+                    <div><strong>Article 6 – Gratification :</strong> En Nouvelle-Calédonie, aucune disposition légale n’impose à l’entreprise de verser une gratification en PFMP. L’entreprise peut toutefois accorder une participation financière ou des avantages en nature (repas, transport).</div>
+                    <div><strong>Article 8 – Assurance et accidents du travail :</strong> L’élève conserve son statut scolaire et bénéficie de la couverture accident du travail via la CAFAT (Code du travail de NC, Livre 5). L’entreprise déclare tout accident dans les 48 heures à la CAFAT et informe immédiatement le chef d’établissement.</div>
+                `
+            },
+            'bts': {
+                title: "CONVENTION DE STAGE DE BTS EN MILIEU PROFESSIONNEL",
+                subtitle: "(Lycée / Section de Technicien Supérieur – Nouvelle-Calédonie)",
+                hasAnnexes: true,
+                showDiploma: true,
+                articlesHtml: `
+                    <div><strong>Article 1 & 2 – Objet et Finalité :</strong> Mise en œuvre au bénéfice de l’étudiant d’un stage conforme au référentiel de compétences de la spécialité du BTS préparé, favorisant son insertion professionnelle sans porter préjudice à l’emploi dans l’entreprise.</div>
+                    <div><strong>Article 4 & 7 – Encadrement et Sécurité :</strong> L’organisme d’accueil désigne un tuteur disponible pour la totalité du stage, assure l’accueil sécurité et met à disposition les EPI nécessaires (Code du travail de NC, Livre 4).</div>
+                    <div><strong>Article 6 – Gratification :</strong> En Nouvelle-Calédonie, aucune disposition légale n’impose de gratification obligatoire. L’organisme d’accueil peut toutefois accorder une gratification ou des avantages en nature (précisés en Annexe 2).</div>
+                    <div><strong>Article 8 – Assurance et accidents du travail (CAFAT) :</strong> L’étudiant conserve son statut scolaire et bénéficie de la couverture accident du travail via la CAFAT. Tout accident doit être déclaré sous 48h à la CAFAT et signalé immédiatement au chef d’établissement.</div>
+                `
+            }
+        };
+
+        // =========================================================================
+        // 3. ÉTAT DE L'APPLICATION & PERSISTANCE LOCALSTORAGE
+        // =========================================================================
+        let offers = [];
+        let currentConvType = 'obs_college';
+
+        // Horaires par défaut (Lundi à Vendredi)
+        let weeklySchedule = [
+            { day: 'Lundi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+            { day: 'Mardi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+            { day: 'Mercredi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+            { day: 'Jeudi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+            { day: 'Vendredi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+            { day: 'Samedi', morning: '', afternoon: '' }
+        ];
+
+        function loadState() {
+            const savedOffers = localStorage.getItem('stage_nc_offers');
+            if (savedOffers) {
+                try {
+                    offers = JSON.parse(savedOffers);
+                } catch (e) {
+                    offers = [...DEFAULT_OFFERS];
+                }
+            } else {
+                offers = [...DEFAULT_OFFERS];
+                saveOffers();
+            }
+
+            offers.forEach(o => {
+                if (DEFAULT_OFFERS.some(d => d.id === o.id)) o.example = true;
+            });
+
+            try { localStorage.removeItem('stage_nc_applications'); } catch (e) {}
+
+            const savedDraft = localStorage.getItem('stage_nc_conv_draft');
+            if (savedDraft) {
+                try {
+                    const draft = JSON.parse(savedDraft);
+                    if (draft.type) currentConvType = draft.type;
+                    if (draft.schedule) weeklySchedule = draft.schedule;
+                    if (draft.fields) {
+                        Object.entries(draft.fields).forEach(([key, val]) => {
+                            const input = document.querySelector(`[data-bind="${key}"]`);
+                            if (input) input.value = val;
+                        });
+                    }
+                    if (draft.ageCat) {
+                        const ageSel = document.getElementById('student-age-category');
+                        if (ageSel) ageSel.value = draft.ageCat;
+                    }
+                } catch (e) {
+                    console.error('Erreur chargement brouillon', e);
+                }
+            }
+        }
+
+        function saveOffers() {
+            localStorage.setItem('stage_nc_offers', JSON.stringify(offers));
+            document.getElementById('badge-offers-count').textContent = offers.length;
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION & NOTIFICATIONS UI
+        // =========================================================================
+        function switchTab(tabName) {
+            ['jeunes', 'entreprises', 'convention'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.classList.remove('bg-white', 'text-lagon', 'shadow-sm');
+                btn.classList.add('text-sky-100', 'hover:bg-white/10');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-sky-100', 'hover:bg-white/10');
+            activeBtn.classList.add('bg-white', 'text-lagon', 'shadow-sm');
+
+            if (tabName === 'convention') {
+                updateConventionPreview();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-lagon text-white' : (type === 'warning' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-white');
+            toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 fade-in pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 shrink-0 text-pacifique"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // =========================================================================
+        // 5. ESPACE JEUNES : OFFRES D'EXEMPLE & CANDIDATURE EN DIRECT (RGPD)
+        // =========================================================================
+        function renderOffers() {
+            const search = document.getElementById('filter-search').value.toLowerCase().trim();
+            const location = document.getElementById('filter-location').value;
+            const sector = document.getElementById('filter-sector').value;
+            const level = document.getElementById('filter-level').value;
+
+            const filtered = offers.filter(offer => {
+                const matchSearch = !search ||
+                    offer.title.toLowerCase().includes(search) ||
+                    offer.companyName.toLowerCase().includes(search) ||
+                    offer.description.toLowerCase().includes(search) ||
+                    offer.commune.toLowerCase().includes(search);
+                const matchLoc = !location || offer.commune === location;
+                const matchSec = !sector || offer.sector === sector;
+                const matchLvl = !level || (offer.levels && offer.levels.includes(level));
+                return matchSearch && matchLoc && matchSec && matchLvl;
+            });
+
+            document.getElementById('offers-result-text').textContent =
+                `${filtered.length} offre${filtered.length > 1 ? 's' : ''} de stage disponible${filtered.length > 1 ? 's' : ''} en Nouvelle-Calédonie`;
+
+            const exampleBanner = document.getElementById('example-banner');
+            const examplesCount = offers.filter(o => o.example).length;
+            if (exampleBanner) {
+                exampleBanner.classList.toggle('hidden', examplesCount === 0);
+                const btnClear = document.getElementById('example-clear-count');
+                if (btnClear) btnClear.textContent = `Effacer les offres d'exemple (${examplesCount})`;
+            }
+
+            const grid = document.getElementById('offers-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200/80">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800 mb-1">Aucune offre ne correspond à ces critères</h3>
+                        <p class="text-xs text-slate-500 mb-4">Essayez d'élargir votre recherche à d'autres communes ou secteurs d'activité.</p>
+                        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-lagon text-white text-xs font-semibold">Voir toutes les offres</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(offer => {
+                const levelBadges = (offer.levels || []).map(lvl =>
+                    `<span class="px-2 py-0.5 rounded-md bg-sky-50 text-lagon border border-sky-200/80 text-[11px] font-semibold">${LEVEL_LABELS[lvl] || lvl}</span>`
+                ).join('');
+
+                return `
+                    <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition border border-slate-200/80 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-lagon/10 text-lagon">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-pacifique"></i>
+                                    ${escapeHtml(offer.commune)}
+                                </span>
+                                <span class="flex items-center gap-1.5">${offer.example ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200/90">Exemple</span>' : ''}<span class="text-[11px] font-semibold text-slate-400">${escapeHtml(offer.sector)}</span><button onclick="deleteOffer('${offer.id}')" title="Effacer cette offre" class="p-1.5 rounded-lg text-slate-300 hover:text-corail hover:bg-corail/10 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></span>
+                            </div>
+
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-1">${escapeHtml(offer.title)}</h3>
+                            <p class="text-xs font-bold text-lagon mb-3">${escapeHtml(offer.companyName)}</p>
+
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4 line-clamp-3">${escapeHtml(offer.description)}</p>
+
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                ${levelBadges}
+                            </div>
+
+                            <div class="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100 mb-4">
+                                ${offer.dateDepot ? `<div class="flex items-center gap-2">
+                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-corail shrink-0"></i>
+                                    <span><strong>Déposée le :</strong> ${fmtIsoDate(offer.dateDepot)}</span>
+                                </div>` : ''}
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-lagon shrink-0"></i>
+                                    <span><strong>Durée :</strong> ${escapeHtml(offer.period)}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="gift" class="w-3.5 h-3.5 text-corail shrink-0"></i>
+                                    <span><strong>Avantages :</strong> ${escapeHtml(offer.perks || 'Aucun (stage scolaire)')}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="openContactModal('${offer.id}')" class="w-full py-3 px-4 rounded-2xl bg-corail hover:bg-corailHover text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <span>Postuler en direct — Voir le contact</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-location').value = '';
+            document.getElementById('filter-sector').value = '';
+            document.getElementById('filter-level').value = '';
+            renderOffers();
+        }
+
+        function fmtIsoDate(iso) {
+            if (!iso) return '';
+            const parts = iso.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+        }
+
+        function localIsoToday() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function openContactModal(offerId) {
+            const offer = offers.find(o => o.id === offerId);
+            if (!offer) return;
+
+            document.getElementById('contact-offer-title').textContent = offer.title;
+            document.getElementById('contact-offer-company').textContent = `${offer.companyName} • ${offer.commune}`;
+
+            const tel = offer.phone ? `
+                <a href="tel:${escapeHtml(offer.phone)}" class="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-slate-200 transition group">
+                    <i data-lucide="phone" class="w-4 h-4 text-pacifique shrink-0"></i>
+                    <span class="text-sm font-semibold text-slate-700 group-hover:text-lagon">${escapeHtml(offer.phone)}</span>
+                </a>` : '';
+            const mail = offer.repEmail ? `
+                <a href="mailto:${escapeHtml(offer.repEmail)}?subject=${encodeURIComponent('Candidature stage : ' + offer.title)}" class="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-slate-200 transition group">
+                    <i data-lucide="mail" class="w-4 h-4 text-pacifique shrink-0"></i>
+                    <span class="text-sm font-semibold text-slate-700 group-hover:text-lagon break-all">${escapeHtml(offer.repEmail)}${offer.repName ? ` <span class="font-normal text-slate-500">(${escapeHtml(offer.repName)}${offer.repRole ? ' — ' + escapeHtml(offer.repRole) : ''})</span>` : ''}</span>
+                </a>` : '';
+            const addr = offer.address ? `
+                <div class="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-lagon shrink-0"></i>
+                    <span class="text-sm text-slate-700">${escapeHtml(offer.address)}</span>
+                </div>` : '';
+
+            document.getElementById('contact-offer-body').innerHTML = `
+                <div class="space-y-2.5">
+                    ${tel}
+                    ${mail}
+                    ${addr}
+                </div>
+                <div class="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-start gap-3">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <p class="text-xs text-slate-700">
+                        <strong>Postulez en direct :</strong> contactez vous-même l'entreprise par téléphone ou par courriel.
+                        Cet outil ne collecte et ne conserve <strong>aucune donnée personnelle des stagiaires</strong> (RGPD).
+                    </p>
+                </div>
+                <button onclick="prepareConventionFromContact('${offer.id}')" class="mt-4 w-full py-3 px-4 rounded-2xl bg-lagon hover:bg-lagonDark text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <span>Préparer ma convention avec cette offre</span>
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                </button>`;
+            lucide.createIcons();
+
+            const modal = document.getElementById('contact-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function prepareConventionFromContact(offerId) {
+            const offer = offers.find(o => o.id === offerId);
+            if (!offer) return;
+            closeContactModal();
+            prefillConventionFromOffer(offer);
+            switchTab('convention');
+        }
+
+        function deleteOffer(offerId) {
+            const offer = offers.find(o => o.id === offerId);
+            if (!offer) return;
+            if (!confirm(`Effacer cette offre ?\n\n« ${offer.title} » — ${offer.companyName}`)) return;
+            offers = offers.filter(o => o.id !== offerId);
+            saveOffers();
+            renderOffers();
+            showToast('Offre effacée.');
+        }
+
+        function clearExampleOffers() {
+            const n = offers.filter(o => o.example).length;
+            if (n === 0) return;
+            if (!confirm(`Effacer les ${n} offre(s) d'exemple ?\n\nLes vraies offres déposées par les entreprises seront conservées. Vous pourrez les récupérer via « Réinitialiser les données de démonstration ».`)) return;
+            offers = offers.filter(o => !o.example);
+            saveOffers();
+            renderOffers();
+            showToast(`${n} offre(s) d'exemple effacée(s).`);
+        }
+
+        function prefillConventionFromOffer(offer) {
+            const mapping = {
+                companyName: offer.companyName,
+                companyRidet: offer.ridet,
+                companyPhone: offer.phone,
+                companyAddress: offer.address,
+                companySector: offer.sector,
+                repName: offer.repName,
+                repRole: offer.repRole,
+                repEmail: offer.repEmail,
+                tutorName: offer.tutorName,
+                tutorRole: offer.tutorRole,
+                tutorPhone: offer.tutorPhone,
+                tutorEmail: offer.tutorEmail,
+                stageLocation: offer.address,
+                plannedActivities: offer.description,
+                expenseBenefits: offer.perks,
+                derogationStatus: offer.derogation === 'oui'
+                    ? 'Oui (Autorisation DTE / Inspection du travail)'
+                    : 'Aucun travail soumis à dérogation'
+            };
+
+            Object.entries(mapping).forEach(([key, val]) => {
+                const input = document.querySelector(`[data-bind="${key}"]`);
+                if (input && val) input.value = val;
+            });
+
+            if (offer.levels && offer.levels.length > 0) {
+                selectConvType(offer.levels[0]);
+            }
+
+            updateConventionPreview();
+        }
+
+        // =========================================================================
+        // 6. ESPACE ENTREPRISES : PUBLICATION & IMPORT/EXPORT JSON
+        // =========================================================================
+        function publishOffer(event) {
+            event.preventDefault();
+            const checkedLevels = Array.from(document.querySelectorAll('input[name="ent-levels"]:checked')).map(cb => cb.value);
+            if (checkedLevels.length === 0) {
+                showToast('Veuillez sélectionner au moins un niveau scolaire accepté.', 'warning');
+                return;
+            }
+
+            const newOffer = {
+                id: 'nc-' + Date.now(),
+                dateDepot: (document.getElementById('ent-datedepot') && document.getElementById('ent-datedepot').value) || localIsoToday(),
+                example: false,
+                title: document.getElementById('ent-title').value.trim(),
+                companyName: document.getElementById('ent-name').value.trim(),
+                ridet: document.getElementById('ent-ridet').value.trim(),
+                commune: document.getElementById('ent-commune').value,
+                address: document.getElementById('ent-address').value.trim(),
+                sector: document.getElementById('ent-sector').value,
+                phone: document.getElementById('ent-phone').value.trim(),
+                repName: document.getElementById('ent-rep-name').value.trim(),
+                repRole: document.getElementById('ent-rep-role').value.trim(),
+                repEmail: document.getElementById('ent-rep-email').value.trim(),
+                tutorName: document.getElementById('ent-tutor-name').value.trim(),
+                tutorRole: document.getElementById('ent-tutor-role').value.trim(),
+                tutorPhone: document.getElementById('ent-tutor-phone').value.trim(),
+                tutorEmail: document.getElementById('ent-tutor-email').value.trim(),
+                levels: checkedLevels,
+                period: document.getElementById('ent-period').value.trim(),
+                perks: document.getElementById('ent-perks').value.trim() || 'Aucun (stage scolaire)',
+                derogation: document.getElementById('ent-derogation').value,
+                description: document.getElementById('ent-description').value.trim()
+            };
+
+            offers.unshift(newOffer);
+            saveOffers();
+            renderOffers();
+            event.target.reset();
+            showToast('Votre offre de stage est en ligne dans l’Espace Jeunes !');
+            switchTab('jeunes');
+        }
+
+        function exportOffersJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(offers, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "offres_stages_nouvelle_caledonie.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Fichier JSON des offres téléchargé.');
+        }
+
+        function importOffersJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        offers = imported;
+                        saveOffers();
+                        renderOffers();
+                        showToast(`${imported.length} offres importées avec succès.`);
+                    } else {
+                        showToast('Format de fichier JSON invalide.', 'warning');
+                    }
+                } catch (err) {
+                    showToast('Impossible de lire ce fichier JSON.', 'warning');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================================
+        // 7. GÉNÉRATEUR DE CONVENTION OFFICIELLE NC & CONTRÔLE HORAIRES
+        // =========================================================================
+        function selectConvType(typeKey) {
+            currentConvType = typeKey;
+            document.querySelectorAll('.conv-type-card').forEach(card => {
+                if (card.dataset.conv === typeKey) {
+                    card.classList.remove('border-slate-200');
+                    card.classList.add('border-lagon', 'bg-sky-50/60');
+                } else {
+                    card.classList.add('border-slate-200');
+                    card.classList.remove('border-lagon', 'bg-sky-50/60');
+                }
+            });
+            updateConventionPreview();
+        }
+
+        function setConvStep(stepNumber) {
+            for (let i = 1; i <= 5; i++) {
+                const panel = document.getElementById(`conv-step-${i}`);
+                const btn = document.getElementById(`step-btn-${i}`);
+                if (i === stepNumber) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'conv-step-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lagon text-white whitespace-nowrap';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'conv-step-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap';
+                }
+            }
+        }
+
+        function renderHoursEditor() {
+            const tbody = document.getElementById('hours-editor-body');
+            tbody.innerHTML = weeklySchedule.map((row, idx) => `
+                <tr>
+                    <td class="p-2 font-semibold text-slate-700">${row.day}</td>
+                    <td class="p-1.5">
+                        <input type="text" value="${row.morning}" onchange="updateScheduleRow(${idx}, 'morning', this.value)" placeholder="08:00 - 12:00" class="w-full px-2 py-1 rounded border border-slate-200 text-xs">
+                    </td>
+                    <td class="p-1.5">
+                        <input type="text" value="${row.afternoon}" onchange="updateScheduleRow(${idx}, 'afternoon', this.value)" placeholder="13:00 - 16:00" class="w-full px-2 py-1 rounded border border-slate-200 text-xs">
+                    </td>
+                    <td class="p-2 text-right font-bold text-lagon" id="day-total-${idx}">0h00</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateScheduleRow(index, period, value) {
+            weeklySchedule[index][period] = value.trim();
+            updateConventionPreview();
+        }
+
+        function fillStandardHours() {
+            weeklySchedule = [
+                { day: 'Lundi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+                { day: 'Mardi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+                { day: 'Mercredi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+                { day: 'Jeudi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+                { day: 'Vendredi', morning: '08:00 - 12:00', afternoon: '13:00 - 16:00' },
+                { day: 'Samedi', morning: '', afternoon: '' }
+            ];
+            renderHoursEditor();
+            updateConventionPreview();
+            showToast('Semaine type de 35h appliquée.');
+        }
+
+        // Parse une plage horaire "08:00 - 12:00" ou "8h00-12h00" en minutes
+        function parseRangeToMinutes(rangeStr) {
+            if (!rangeStr) return 0;
+            const cleaned = rangeStr.replace(/h/gi, ':').replace(/\s+/g, '');
+            const parts = cleaned.split('-');
+            if (parts.length !== 2) return 0;
+
+            const toMins = (t) => {
+                const [h, m] = t.split(':').map(Number);
+                if (isNaN(h)) return null;
+                return h * 60 + (isNaN(m) ? 0 : m);
+            };
+
+            const start = toMins(parts[0]);
+            const end = toMins(parts[1]);
+            if (start === null || end === null || end <= start) return 0;
+            return end - start;
+        }
+
+        function formatMinutes(totalMins) {
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            return `${h}h${m < 10 ? '0' + m : m}`;
+        }
+
+        function updateConventionPreview() {
+            // 1. Mise à jour du modèle de convention choisi
+            const tpl = CONVENTION_TEMPLATES[currentConvType] || CONVENTION_TEMPLATES['obs_college'];
+            document.getElementById('doc-main-title').textContent = tpl.title;
+            document.getElementById('doc-sub-title').textContent = tpl.subtitle;
+            document.getElementById('doc-articles-content').innerHTML = tpl.articlesHtml;
+
+            const diplomaLine = document.getElementById('doc-diploma-line');
+            if (tpl.showDiploma) {
+                diplomaLine.classList.remove('hidden');
+            } else {
+                diplomaLine.classList.add('hidden');
+            }
+
+            const annexesSection = document.getElementById('doc-annexes-section');
+            if (tpl.hasAnnexes) {
+                annexesSection.classList.remove('hidden');
+            } else {
+                annexesSection.classList.add('hidden');
+            }
+
+            // 2. Synchronisation de tous les champs [data-bind] vers [id="out-..."]
+            document.querySelectorAll('[data-bind]').forEach(input => {
+                const key = input.dataset.bind;
+                const target = document.getElementById(`out-${key}`);
+                if (target) {
+                    let val = input.value.trim();
+                    if (input.type === 'date' && val) {
+                        const [y, m, d] = val.split('-');
+                        val = `${d}/${m}/${y}`;
+                    }
+                    target.textContent = val || '................................';
+                }
+            });
+
+            // 3. Synchronisation vers l'attestation Annexe 3
+            const getVal = (k) => {
+                const el = document.querySelector(`[data-bind="${k}"]`);
+                return el && el.value.trim() ? el.value.trim() : '....................';
+            };
+            document.getElementById('att-companyName').textContent = getVal('companyName');
+            document.getElementById('att-companyRidet').textContent = getVal('companyRidet');
+            document.getElementById('att-studentName').textContent = `${getVal('studentFirstName')} ${getVal('studentLastName')}`;
+            document.getElementById('att-studentClass').textContent = getVal('studentClass');
+            document.getElementById('att-dateStart').textContent = document.getElementById('out-dateStart').textContent;
+            document.getElementById('att-dateEnd').textContent = document.getElementById('out-dateEnd').textContent;
+            document.getElementById('att-totalDays').textContent = getVal('totalDays');
+
+            // 4. Calcul des horaires journaliers & hebdomadaires + vérification légale NC
+            let totalWeekMins = 0;
+            let maxDayMins = 0;
+            const docHoursTable = document.getElementById('doc-hours-table');
+
+            docHoursTable.innerHTML = weeklySchedule.map((row, idx) => {
+                const mMins = parseRangeToMinutes(row.morning);
+                const aMins = parseRangeToMinutes(row.afternoon);
+                const dayMins = mMins + aMins;
+                totalWeekMins += dayMins;
+                if (dayMins > maxDayMins) maxDayMins = dayMins;
+
+                const editorTotal = document.getElementById(`day-total-${idx}`);
+                if (editorTotal) editorTotal.textContent = formatMinutes(dayMins);
+
+                return `
+                    <tr>
+                        <td class="border border-slate-400 p-1 font-semibold">${row.day}</td>
+                        <td class="border border-slate-400 p-1 text-center">${row.morning || '-'}</td>
+                        <td class="border border-slate-400 p-1 text-center">${row.afternoon || '-'}</td>
+                        <td class="border border-slate-400 p-1 text-center font-semibold">${dayMins > 0 ? formatMinutes(dayMins) : '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const formattedWeek = formatMinutes(totalWeekMins);
+            document.getElementById('weekly-hours-display').textContent = formattedWeek;
+            document.getElementById('doc-total-weekly-hours').textContent = formattedWeek;
+
+            // Vérification plafond légal NC
+            const ageCat = document.getElementById('student-age-category').value;
+            const maxWeekAllowed = ageCat === 'under15' ? 30 * 60 : (ageCat === 'minor' ? 35 * 60 : 39 * 60);
+            const maxDayAllowed = ageCat === 'major' ? 10 * 60 : 7 * 60;
+
+            const box = document.getElementById('hours-compliance-box');
+            const badge = document.getElementById('hours-status-badge');
+
+            if (totalWeekMins > maxWeekAllowed || maxDayMins > maxDayAllowed) {
+                box.className = 'p-3 rounded-xl text-xs font-medium bg-red-50 text-red-800 border border-red-200 flex items-center justify-between';
+                badge.className = 'px-2 py-0.5 rounded-full bg-red-200 font-bold text-red-900';
+                badge.textContent = `Dépassement plafond NC (${maxWeekAllowed / 60}h/sem, ${maxDayAllowed / 60}h/j)`;
+            } else {
+                box.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between';
+                badge.className = 'px-2 py-0.5 rounded-full bg-emerald-200/70 font-bold text-emerald-900';
+                badge.textContent = 'Conforme Code du travail NC';
+            }
+        }
+
+        function saveConventionDraft() {
+            const fields = {};
+            const studentFields = ['studentFirstName', 'studentLastName', 'schoolName', 'studentClass', 'studentPhone', 'studentEmail'];
+            document.querySelectorAll('[data-bind]').forEach(input => {
+                if (studentFields.includes(input.dataset.bind)) return;
+                fields[input.dataset.bind] = input.value;
+            });
+            const draft = {
+                type: currentConvType,
+                schedule: weeklySchedule,
+                ageCat: document.getElementById('student-age-category').value,
+                fields
+            };
+            localStorage.setItem('stage_nc_conv_draft', JSON.stringify(draft));
+            showToast('Brouillon de la convention sauvegardé dans votre navigateur.');
+        }
+
+        function printConvention() {
+            saveConventionDraft();
+            updateConventionPreview();
+            window.print();
+        }
+
+        // =========================================================================
+        // 8. UTILITAIRES & RÉINITIALISATION DÉMO
+        // =========================================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function confirmResetDemoData() {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = 'Réinitialiser les données de démonstration';
+            document.getElementById('confirm-message').textContent = 'Toutes les offres actuelles (exemples et dépôts réels) seront remplacées par les 8 offres d’exemple d’origine, et les brouillons de convention effacés. Continuer ?';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-cancel').onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+            document.getElementById('confirm-ok').onclick = () => {
+                localStorage.removeItem('stage_nc_offers');
+                localStorage.removeItem('stage_nc_applications');
+                localStorage.removeItem('stage_nc_conv_draft');
+                offers = [...DEFAULT_OFFERS];
+                saveOffers();
+                renderOffers();
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                showToast('Données de démonstration réinitialisées.');
+            };
+        }
+
+        // Initialisation au chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            saveOffers();
+            renderOffers();
+            renderHoursEditor();
+            selectConvType(currentConvType);
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

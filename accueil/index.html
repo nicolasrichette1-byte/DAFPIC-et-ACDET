@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logiciels de la DAFPIC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#ECEFF1; --surface:#FFFFFF; --surface-2:#F5F7F8; --ink:#12202B; --muted:#55656F; --line:#D2D9DE;
+  --green:#0B7A4B; --green-soft:#DDF1E7; --blue:#1B5FA8; --blue-soft:#E1EEF8;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:0 16px 56px}
+.wrap{max-width:880px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
+.brand small{font-family:var(--text);font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);font-size:14px;display:block}
+.eyebrow{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:14px;color:var(--muted)}
+h1{font-family:var(--display);line-height:1.08;margin:0;font-size:clamp(32px,6vw,46px);font-weight:700;text-transform:uppercase}
+.lead{color:var(--muted);font-size:18px;max-width:65ch;margin:10px 0 8px}
+h2{font-family:var(--display);font-size:24px;font-weight:600;margin:30px 0 4px;display:flex;align-items:center;gap:10px}
+h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dot.green{background:var(--green)} .dot.blue{background:var(--blue)}
+.section-note{color:var(--muted);font-size:15px;margin:0 0 12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;text-decoration:none;transition:border-color .15s}
+.card:hover{border-color:var(--ink)}
+.card .ico{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center}
+.card .body{display:grid;gap:2px;min-width:0}
+.card .body b{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.15}
+.card .body small{color:var(--muted);font-size:14px}
+.card .arrow{margin-left:auto;flex:none;color:var(--muted);font-family:var(--display);font-size:22px}
+.ico.i-green{background:var(--green-soft);color:var(--green)}
+.ico.i-blue{background:var(--blue-soft);color:var(--blue)}
+.footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
+@media (max-width:520px){.card .arrow{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Logiciels de la DAFPIC<small>Vice-rectorat de la Nouvelle-Calédonie · avec l'A.C.D.E.T., association de soutien</small></span>
+  </header>
+
+  <main id="app">
+    <p class="eyebrow">Espace numérique</p>
+    <h1>Logiciels de la DAFPIC</h1>
+    <p class="lead">Tous les outils numériques du DAFPIC (santé et sécurité au travail, PFMP, orientation) et de son association de soutien, l'A.C.D.E.T., réunis sur une seule page. Chaque outil s'ouvre dans un nouvel onglet et fonctionne sur ordinateur, tablette et téléphone.</p>
+    <div id="sections"></div>
+  </main>
+
+  <footer class="footer">
+    Page des logiciels — hébergée sur GitHub Pages (gratuit). Pour proposer un nouvel outil ou signaler un problème : contactez le DAFPIC.
+    <br>Espace réservé : <a href="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/pilotage/" title="Espace de pilotage DAFPIC × ACDET" style="color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)">Pilotage DAFPIC × ACDET</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var SITES=[
+    {group:"dafpic",title:"Gestes qui sauvent 2027",desc:"Organiser et suivre les sessions de formation de 2 h « Gestes qui sauvent » pour les collégiens, tout au long du calendrier scolaire 2027.",icon:"heart"},
+    {group:"dafpic",title:"Stage en Nouvelle-Calédonie",desc:"Mise en relation entre élèves et entreprises pour les PFMP et stages : offres, candidatures et conventions, avec un espace entreprises.",icon:"pin"},
+    {group:"dafpic",title:"Code Prévention",desc:"Avant le stage : modules de santé et sécurité par secteur, entraînement, examen final puis badge à télécharger.",icon:"shield"},
+    {group:"dafpic",title:"Suivi QHSE & SST — Plateaux techniques",desc:"Suivi multi-établissements du matériel et de la sécurité des plateaux techniques : état, pannes, signalements au DDFPT, grilles de contrôle et synthèse. Accès par code d'établissement.",icon:"check"},
+    {group:"dafpic",title:"Portail des Événements (collèges & lycées)",desc:"Salons, forums, portes ouvertes, immersions et projets pédagogiques : agenda commun (chacun publie ses événements, tout le monde les voit), inscription des exposants et espace organisateur.",icon:"cal"},
+    {group:"dafpic",title:"Remontée formations – DAFPIC",desc:"Mise à jour annuelle de l'offre de formation du portail Formanoo Nouvelle-Calédonie : les établissements préparent leurs demandes (confirmer, modifier, créer, retirer) et la DAFPIC les traite.",icon:"up"},
+    {group:"dafpic",title:"OGELI (INRS) — Gestion des formations SST",desc:"Site officiel de l'INRS (partenariat INRS / Éducation nationale) : gestion en ligne des formations Santé et Sécurité au Travail (SST, PRAP, PRE, travail en hauteur, CACES…), suivi des validations des acquis et édition des attestations. Site externe, accès avec vos identifiants.",icon:"check"},
+    {group:"dafpic",title:"Alternance en Public Mixé — DAFPIC & GRETA-CFA",desc:"Recueil et instruction des propositions d'intégration d'alternants dans les classes de formation initiale : formulaire d'établissement, suivi des dossiers, fiche d'instruction imprimable, exports CSV/JSON.",icon:"hands"},
+    {group:"acdet",title:"Portail A.C.D.E.T. × MDF",desc:"Appel à projets « Santé, Prévention & Sécurité » : le portail du partenariat pour déposer et suivre les dossiers.",icon:"hands"},
+    {group:"acdet",title:"Salon ACDET 2027",desc:"Découverte des métiers et des formations — samedi 28 août 2027, salle d'honneur de la mairie de Nouméa : recensement des exposants sans engagement et espace administrateur.",icon:"cal"},
+    {group:"acdet",title:"ACDET – Adhésions",desc:"Registre des adhérents et des cotisations de l'ACDET : factures, attestations d'adhésion et reçus fiscaux au format officiel, numérotation automatique, exports CSV/JSON. Enregistré sur l'appareil et synchronisé automatiquement sur internet.",icon:"hands"}
+  ];
+  var ICONS={
+    heart:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-8.5C.6 9.5 2 5.5 5.5 4.5 8 3.8 10.5 5 12 7c1.5-2 4-3.2 6.5-2.5 3.5 1 4.9 5 3 8.5C19 16.4 12 21 12 21z"/></svg>',
+    pin:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    shield:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+    check:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>',
+    cal:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+    hands:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.5-6-2.5-7.5 0S5 17 8 17c2 0 3-1 4-2.5C13 16 14 17 16 17c3 0 5-2.7 3.5-5S14 9.5 12 12z"/><path d="M12 12V4"/></svg>',
+    up:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+  };
+  var GROUPS=[
+    {id:"dafpic",label:"Outils du DAFPIC",note:"Santé et sécurité au travail, PFMP et orientation — vice-rectorat de la Nouvelle-Calédonie.",color:"i-green",dot:"green"},
+    {id:"acdet",label:"A.C.D.E.T. (association de soutien)",note:"Projets portés avec l'association de soutien aux actions éducatives du DAFPIC.",color:"i-blue",dot:"blue"}
+  ];
+  var BASE="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/";
+  var PATHS={ "Gestes qui sauvent 2027":"", "Stage en Nouvelle-Calédonie":"stagenc/", "Code Prévention":"codeprvention/", "Suivi QHSE & SST — Plateaux techniques":"suivi-qhse/", "Portail des Événements (collèges & lycées)":"forums-salons/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
+  var root=document.getElementById("sections");
+  GROUPS.forEach(function(g){
+    var sec=document.createElement("section");
+    sec.innerHTML='<h2><span class="dot '+g.dot+'"></span>'+g.label+'</h2><p class="section-note">'+g.note+'</p>';
+    var grid=document.createElement("div");
+    grid.className="grid";
+    SITES.filter(function(s){return s.group===g.id;}).forEach(function(s){
+      var a=document.createElement("a");
+      a.className="card";
+      var p=PATHS[s.title]||"";a.href=p.indexOf("http")===0?p:BASE+p;
+      a.target="_blank";
+      a.rel="noopener";
+      a.innerHTML='<span class="ico '+g.color+'">'+(ICONS[s.icon]||"")+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span><span class="arrow">→</span>';
+      grid.appendChild(a);
+    });
+    sec.appendChild(grid);
+    root.appendChild(sec);
+  });
+})();
+</script>
+</body>
+</html>

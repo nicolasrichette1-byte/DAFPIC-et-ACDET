@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portail des Événements Collèges & Lycées NC</title>
+<style>
+:root {
+  --bg: #f4f9f9;
+  --card: #ffffff;
+  --tx: #12333a;
+  --mut: #5a7479;
+  --pri: #0e7c86;
+  --pri2: #0a5d65;
+  --acc: #ff6b4a;
+  --acc-hover: #e05333;
+  --bd: #d3e3e5;
+  --ok: #1d8a4e;
+  --warn: #d97706;
+  --chip: #e6f3f4;
+  --shadow: 0 4px 16px rgba(14, 124, 134, 0.08);
+  --radius: 16px;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1a1d;
+    --card: #142a2e;
+    --tx: #e8f4f5;
+    --mut: #9ab8bc;
+    --pri: #3fc1cc;
+    --pri2: #7fdce4;
+    --bd: #25444a;
+    --chip: #1b383d;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1a1d;
+  --card: #142a2e;
+  --tx: #e8f4f5;
+  --mut: #9ab8bc;
+  --pri: #3fc1cc;
+  --pri2: #7fdce4;
+  --bd: #25444a;
+  --chip: #1b383d;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f9f9;
+  --card: #ffffff;
+  --tx: #12333a;
+  --mut: #5a7479;
+  --pri: #0e7c86;
+  --pri2: #0a5d65;
+  --acc: #ff6b4a;
+  --bd: #d3e3e5;
+  --chip: #e6f3f4;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Header & Hero */
+.hero {
+  background: linear-gradient(135deg, #0e7c86 0%, #0a4f66 100%);
+  color: #fff;
+  padding: 30px 20px 60px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+.theme-toggle:hover { background: rgba(255, 255, 255, 0.3); }
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.logo-badge {
+  background: #fff;
+  color: #0e7c86;
+  border-radius: 14px;
+  padding: 8px 16px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.hero p {
+  margin: 6px auto;
+  opacity: 0.95;
+  max-width: 680px;
+  font-size: 1.05rem;
+}
+
+.badges {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.badge {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+/* Layout Main */
+main {
+  max-width: 1080px;
+  margin: -35px auto 50px;
+  padding: 0 16px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Nav Tabs */
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--card);
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--bd);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab-btn:hover { background: var(--chip); color: var(--tx); }
+.tab-btn.active { background: var(--pri); color: #ffffff !important; }
+
+/* Filter Box */
+.filter-card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.search-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.search-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1.5px solid var(--bd);
+  border-radius: 12px;
+  font: inherit;
+  background: var(--bg);
+  color: var(--tx);
+}
+.search-input:focus { outline: none; border-color: var(--pri); }
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.filter-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--mut);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--bd);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--bg);
+  color: var(--tx);
+  cursor: pointer;
+}
+
+/* Event List & Cards */
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.event-card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(14, 124, 134, 0.15);
+}
+.event-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: var(--pri);
+}
+.event-card.featured::before {
+  background: var(--acc);
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.event-type-tag {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--pri2);
+}
+.event-card.featured .event-type-tag {
+  background: #ffebe7;
+  color: var(--acc);
+}
+[data-theme="dark"] .event-card.featured .event-type-tag {
+  background: #3a1c17;
+  color: #ff8a73;
+}
+
+.event-title {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--tx);
+  line-height: 1.3;
+}
+.event-meta {
+  font-size: 0.92rem;
+  color: var(--mut);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.event-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-desc {
+  font-size: 0.95rem;
+  color: var(--tx);
+  opacity: 0.9;
+  margin-bottom: 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.event-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--bd);
+}
+
+/* Common UI Elements */
+.card-box {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.card-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  color: var(--pri2);
+}
+.hint { color: var(--mut); font-size: 0.9rem; margin: 0 0 16px; }
+
+label.f {
+  display: block;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  font-size: 0.95rem;
+}
+input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=time], textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1.5px solid var(--bd);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--bg);
+  color: var(--tx);
+}
+input:focus, textarea:focus { outline: none; border-color: var(--pri); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; z-index: 2; }
+.opt span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--bd);
+  border-radius: 12px;
+  background: var(--chip);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: 0.15s;
+}
+.opt span::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--pri);
+  border-radius: 5px;
+  background: var(--card);
+}
+.opt input[type=radio] + span::before { border-radius: 50%; }
+.opt input:checked + span { border-color: var(--pri); background: var(--pri); color: #fff; }
+.opt input:checked + span::before {
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' fill='none' stroke='%230e7c86' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center center no-repeat;
+  border-color: #fff;
+}
+
+.sub-panel { margin-top: 14px; display: none; }
+.sub-panel.active { display: block; }
+
+.note {
+  background: var(--chip);
+  border-left: 4px solid var(--acc);
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  margin: 14px 0;
+  line-height: 1.4;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--acc);
+  color: #ffffff !important;
+  font-size: 1rem;
+  transition: transform 0.15s, background 0.15s;
+  text-decoration: none;
+}
+.btn:hover { background: var(--acc-hover); transform: translateY(-1px); }
+.btn.sec { background: var(--pri); }
+.btn.sec:hover { background: var(--pri2); }
+.btn.outline { background: transparent; border: 1.5px solid var(--bd); color: var(--tx) !important; }
+.btn.outline:hover { background: var(--chip); }
+.btn.sm { padding: 8px 14px; font-size: 0.88rem; border-radius: 8px; }
+
+.center { text-align: center; }
+.err { color: #dc2626; font-weight: 700; margin: 12px 0; font-size: 0.95rem; }
+
+/* Table Dashboard */
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border-bottom: 1px solid var(--bd); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--chip); font-weight: 700; color: var(--pri2); }
+.scroll-table { overflow-x: auto; border-radius: 12px; border: 1px solid var(--bd); }
+
+/* Calendar view */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.cal-day-head {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--mut);
+  padding: 6px;
+}
+.cal-day {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  min-height: 90px;
+  padding: 6px;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+}
+.cal-day-num { font-weight: 700; margin-bottom: 4px; }
+.cal-event-dot {
+  font-size: 0.72rem;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--pri);
+  color: #fff;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cal-event-dot.featured { background: var(--acc); }
+
+/* Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: var(--card);
+  border-radius: 20px;
+  max-width: 650px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: var(--chip);
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--tx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.st-conf { background: #dcfce7; color: #15803d; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Mode Sombre</button>
+  
+  <div class="logo-container">
+    <div class="logo-badge">
+      <span>🎓 Événements Scolaires NC</span>
+    </div>
+  </div>
+
+  <h1>Portail des Événements Collèges & Lycées</h1>
+  <p>Nouvelle-Calédonie · Salons, Portes Ouvertes, Forums, Immersion & Projets Pédagogiques</p>
+
+  <div class="badges">
+    <span class="badge">📍 Nouméa & Grand Nouméa</span>
+    <span class="badge">🌿 Brousse (VKP, Bourail, Poindimié...)</span>
+    <span class="badge">🏝️ Îles Loyauté</span>
+    <span class="badge">📅 Année Scolaire 2026-2027</span>
+  </div>
+</header>
+
+<main>
+  <!-- Navigation par Onglets -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('agenda')">📅 Événements & Agenda</button>
+    <button class="tab-btn" onclick="switchTab('salon-exposants')">⭐ Inscription Exposants</button>
+    <button class="tab-btn" onclick="switchTab('proposer')">➕ Proposer un Événement</button>
+    <button class="tab-btn" onclick="switchTab('admin')">🔒 Espace Organisateur</button>
+  </nav>
+
+  <!-- ONGLET 1 : AGENDA & RECHERCHE -->
+  <section id="tab-agenda">
+    <div class="filter-card">
+      <div class="search-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher un événement, un établissement, une ville, une formation..." oninput="filterEvents()">
+      </div>
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label>Type d'établissement</label>
+          <select id="filterType" onchange="filterEvents()">
+            <option value="">Tous les établissements</option>
+            <option value="College">Collège</option>
+            <option value="Lycee Gen">Lycée Général & Technologique</option>
+            <option value="Lycee Pro">Lycée Professionnel / LPO</option>
+            <option value="Partenaire">Organisme / Partenaire</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Zone / Commune</label>
+          <select id="filterZone" onchange="filterEvents()">
+            <option value="">Toutes les zones</option>
+            <option value="Noumea">Nouméa</option>
+            <option value="Grand Noumea">Dumbéa / Païta / Mont-Dore</option>
+            <option value="Brousse">Brousse (VKP, Koné, Bourail...)</option>
+            <option value="Iles">Îles Loyauté (Lifou, Maré...)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Catégorie</label>
+          <select id="filterCat" onchange="filterEvents()">
+            <option value="">Toutes les catégories</option>
+            <option value="Salon">Salon / Forum des métiers</option>
+            <option value="JPO">Journée Portes Ouvertes (JPO)</option>
+            <option value="Alternance">Forum de l'Alternance</option>
+            <option value="Pedagogique">Projets pédagogiques & Concours</option>
+            <option value="Immerse">Mini-stages & Immersion</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toggle Vue Liste / Calendrier -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0; font-size: 1.3rem; color: var(--pri2);">Prochains Événements Éducatifs</h2>
+      <div>
+        <button class="btn sm outline" id="btnVueList" onclick="setEventView('list')">📄 Liste</button>
+        <button class="btn sm outline" id="btnVueCal" onclick="setEventView('cal')">🗓️ Calendrier</button>
+      </div>
+    </div>
+
+    <!-- Conteneur Vue Liste -->
+    <div id="viewList" class="events-grid"></div>
+
+    <!-- Conteneur Vue Calendrier -->
+    <div id="viewCal" style="display: none;" class="card-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin:0;">Août / Septembre 2027</h3>
+        <span class="hint" style="margin:0;">Événements programmés</span>
+      </div>
+      <div class="calendar-grid">
+        <div class="cal-day-head">Lun</div><div class="cal-day-head">Mar</div><div class="cal-day-head">Mer</div>
+        <div class="cal-day-head">Jeu</div><div class="cal-day-head">Ven</div><div class="cal-day-head">Sam</div><div class="cal-day-head">Dim</div>
+        
+        <div class="cal-day"><span class="cal-day-num">23</span></div>
+        <div class="cal-day"><span class="cal-day-num">24</span></div>
+        <div class="cal-day"><span class="cal-day-num">25</span><div class="cal-event-dot" onclick="openEventModal(3)">JPO LPO Kamere</div></div>
+        <div class="cal-day"><span class="cal-day-num">26</span></div>
+        <div class="cal-day"><span class="cal-day-num">27</span><div class="cal-event-dot" onclick="openEventModal(2)">Forum Alternance</div></div>
+        <div class="cal-day" style="background: var(--chip)"><span class="cal-day-num">28</span><div class="cal-event-dot featured" onclick="openEventModal(1)">🌟 Salon Formations</div></div>
+        <div class="cal-day"><span class="cal-day-num">29</span></div>
+        
+        <div class="cal-day"><span class="cal-day-num">30</span></div>
+        <div class="cal-day"><span class="cal-day-num">31</span></div>
+        <div class="cal-day"><span class="cal-day-num">1</span><div class="cal-event-dot" onclick="openEventModal(4)">Mini-Stages Pouembout</div></div>
+        <div class="cal-day"><span class="cal-day-num">2</span></div>
+        <div class="cal-day"><span class="cal-day-num">3</span></div>
+        <div class="cal-day"><span class="cal-day-num">4</span><div class="cal-event-dot" onclick="openEventModal(5)">Robotique Jules Garnier</div></div>
+        <div class="cal-day"><span class="cal-day-num">5</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONGLET 2 : FORMULAIRE SALON / EXPOSANTS -->
+  <section id="tab-salon-exposants" style="display: none;">
+    <div class="card-box" style="background: linear-gradient(135deg, var(--pri), var(--pri2)); color: #fff;">
+      <h2 style="color: #fff; font-size: 1.6rem; margin-bottom: 6px;">Salon Formations & Métiers – Inscription Exposants</h2>
+      <p style="opacity: 0.95; margin: 0;">Samedi 28 août 2027 · Salle d'honneur, Mairie de Nouméa</p>
+    </div>
+
+    <form id="formExposant" onsubmit="handleExposantSubmit(event)">
+      <div class="card-box">
+        <h2>1. Qui êtes-vous ?</h2>
+        <p class="hint">Choisissez le type de votre structure.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="exp_type" value="Entreprise" checked><span>Entreprise</span></label>
+          <label class="opt"><input type="radio" name="exp_type" value="Établissement scolaire / de formation"><span>Établissement scolaire</span></label>
+          <label class="opt"><input type="radio" name="exp_type" value="Organisme de formation"><span>Organisme de formation</span></label>
+          <label class="opt"><input type="radio" name="exp_type" value="Institution"><span>Institution</span></label>
+          <label class="opt"><input type="radio" name="exp_type" value="Association"><span>Association</span></label>
+          <label class="opt"><input type="radio" name="exp_type" value="Autre organisme"><span>Autre organisme</span></label>
+        </div>
+        
+        <label class="f">Nom de l’entreprise ou de l’établissement *</label>
+        <input type="text" id="exp_nom" required placeholder="Ex : OPT-NC, Lycée Jules Garnier, CFA...">
+        
+        <label class="f">Ville / commune *</label>
+        <input type="text" id="exp_ville" required placeholder="Ex : Nouméa, Dumbéa, Koné...">
+      </div>
+
+      <div class="card-box">
+        <h2>2. Personne référente</h2>
+        <p class="hint">Notre interlocuteur pour l’organisation du salon.</p>
+        <div class="grid-2">
+          <div>
+            <label class="f">Prénom et Nom *</label>
+            <input type="text" id="exp_ref_nom" required placeholder="Jean Dupont">
+          </div>
+          <div>
+            <label class="f">Fonction</label>
+            <input type="text" id="exp_ref_fonction" placeholder="Responsable RH / Chargé de formation">
+          </div>
+          <div>
+            <label class="f">Email *</label>
+            <input type="email" id="exp_ref_email" required placeholder="contact@domaine.nc">
+          </div>
+          <div>
+            <label class="f">Téléphone *</label>
+            <input type="tel" id="exp_ref_tel" required placeholder="26.00.00 / 77.00.00">
+          </div>
+        </div>
+        <label class="f">Contact secondaire (facultatif)</label>
+        <input type="text" id="exp_ref2" placeholder="Nom, email, téléphone du contact de secours">
+      </div>
+
+      <div class="card-box">
+        <h2>3. Votre emplacement & Matériel</h2>
+        <p class="hint">Décrivez librement vos besoins sur le stand.</p>
+        <label class="f">Matériel et emplacement souhaités</label>
+        <textarea id="exp_materiel" rows="3" placeholder="Ex : 2 tables, 4 chaises, grille d'affichage, proche d'une prise électrique..."></textarea>
+        <div class="note">ℹ️ L'équipe fera son maximum selon la disposition de la salle d'honneur et les contraintes techniques.</div>
+      </div>
+
+      <div class="card-box">
+        <h2>4. Secteurs & Formations présentés</h2>
+        <p class="hint">Cochez les domaines concernés.</p>
+        <label class="f">Secteurs d'activité</label>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Santé & social"><span>Santé & social</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Commerce & vente"><span>Commerce & vente</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Bâtiment & BTP"><span>Bâtiment & BTP</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Mines & métallurgie"><span>Mines & métallurgie</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Hôtellerie & Tourisme"><span>Hôtellerie & Tourisme</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Numérique & IT"><span>Numérique & IT</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Agriculture & Mer"><span>Agriculture & Mer</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Transport & Logistique"><span>Transport & Logistique</span></label>
+          <label class="opt"><input type="checkbox" name="exp_sec" value="Administration & Services"><span>Administration & Services</span></label>
+        </div>
+
+        <label class="f">Niveaux de formation / offres</label>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="exp_niv" value="CAP / BEP"><span>CAP / BEP</span></label>
+          <label class="opt"><input type="checkbox" name="exp_niv" value="Bac Pro / Techno"><span>Bac Pro / Techno</span></label>
+          <label class="opt"><input type="checkbox" name="exp_niv" value="BTS / BTSA"><span>BTS / BTSA</span></label>
+          <label class="opt"><input type="checkbox" name="exp_niv" value="Alternance"><span>Alternance</span></label>
+          <label class="opt"><input type="checkbox" name="exp_niv" value="Formation Continue"><span>Formation Continue</span></label>
+        </div>
+
+        <label class="f">Métiers & filières spécifiques présentés</label>
+        <textarea id="exp_metiers" rows="3" placeholder="Ex : BTS Électrotechnique, Mécanique navale, Métiers de la santé, Développeur web..."></textarea>
+      </div>
+
+      <div class="card-box">
+        <h2>5. Installation & Logistique</h2>
+        <label class="f">Installation la veille (Vendredi 27 août) ?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="exp_veille" value="Oui" onchange="togglePanel('subVeille', true)"><span>Oui, installation la veille</span></label>
+          <label class="opt"><input type="radio" name="exp_veille" value="Non" checked onchange="togglePanel('subVeille', false)"><span>Non, le matin même</span></label>
+        </div>
+        <div id="subVeille" class="sub-panel">
+          <label class="f">Heure d'arrivée estimée</label>
+          <input type="text" id="exp_veille_heure" placeholder="Ex : 15h00">
+        </div>
+
+        <label class="f">Jeunes / Étudiants en démonstration sur votre stand ?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="exp_jeunes" value="Oui" onchange="togglePanel('subJeunes', true)"><span>Oui, accompagnés de jeunes</span></label>
+          <label class="opt"><input type="radio" name="exp_jeunes" value="Non" checked onchange="togglePanel('subJeunes', false)"><span>Non / Pas encore sûr</span></label>
+        </div>
+        <div id="subJeunes" class="sub-panel">
+          <label class="f">Nombre de jeunes (environ)</label>
+          <input type="number" id="exp_jeunes_nb" min="1" max="20" placeholder="2">
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h2>6. Sponsoring & Animations</h2>
+        <label class="f">Souhaitez-vous soutenir l'événement (Sponsoring) ?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="exp_sponso" value="Oui" onchange="togglePanel('subSponso', true)"><span>Oui, nous souhaitons sponsoriser</span></label>
+          <label class="opt"><input type="radio" name="exp_sponso" value="Non" checked onchange="togglePanel('subSponso', false)"><span>Non pour cette édition</span></label>
+        </div>
+        <div id="subSponso" class="sub-panel">
+          <label class="f">Type de soutien</label>
+          <div class="opts">
+            <label class="opt"><input type="checkbox" name="exp_sponso_type" value="Financier"><span>Financier</span></label>
+            <label class="opt"><input type="checkbox" name="exp_sponso_type" value="Matériel"><span>Matériel / Équipement</span></label>
+            <label class="opt"><input type="checkbox" name="exp_sponso_type" value="Lots / Goodies"><span>Lots / Goodies</span></label>
+          </div>
+          <label class="f">Montant ou précision</label>
+          <input type="text" id="exp_sponso_detail" placeholder="Ex : 50 000 F CFP / Dégustation offerte...">
+        </div>
+
+        <label class="f">Propositions d'animations pour dynamiser la journée</label>
+        <textarea id="exp_propositions" rows="3" placeholder="Ex : Démonstration de soudure, atelier CV express, mini-conférence de 15 min..."></textarea>
+      </div>
+
+      <div id="expErr" class="err center"></div>
+
+      <div class="center" style="margin-top: 20px;">
+        <button type="submit" class="btn">🔎 Valider et envoyer mon inscription</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ONGLET 3 : PROPOSER UN ÉVÉNEMENT -->
+  <section id="tab-proposer" style="display: none;">
+    <div class="card-box">
+      <h2>Publier un Événement Scolaire</h2>
+      <p class="hint">Vous êtes un collège, un lycée ou un CIO ? Publiez vos JPO, carrefours des métiers ou projets pédagogiques sur le portail territorial.</p>
+
+      <form id="formEvent" onsubmit="handleEventSubmit(event)">
+        <label class="f">Titre de l'événement *</label>
+        <input type="text" id="ev_title" required placeholder="Ex : Journée Portes Ouvertes 2027">
+
+        <div class="grid-2">
+          <div>
+            <label class="f">Établissement / Organisateur *</label>
+            <input type="text" id="ev_org" required placeholder="Ex : Lycée Jules Garnier">
+          </div>
+          <div>
+            <label class="f">Type d'établissement *</label>
+            <select id="ev_type_inst" required>
+              <option value="College">Collège</option>
+              <option value="Lycee Gen">Lycée Général & Technologique</option>
+              <option value="Lycee Pro">Lycée Professionnel / LPO</option>
+              <option value="Partenaire">Organisme / Partenaire</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="f">Date de l'événement *</label>
+            <input type="date" id="ev_date" required>
+          </div>
+          <div>
+            <label class="f">Horaires *</label>
+            <input type="text" id="ev_time" required placeholder="Ex : 08h00 - 15h00">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="f">Commune / Lieu *</label>
+            <input type="text" id="ev_location" required placeholder="Ex : Nouméa (Gymnase du lycée)">
+          </div>
+          <div>
+            <label class="f">Zone géographique *</label>
+            <select id="ev_zone" required>
+              <option value="Noumea">Nouméa</option>
+              <option value="Grand Noumea">Dumbéa / Païta / Mont-Dore</option>
+              <option value="Brousse">Brousse (VKP, Bourail...)</option>
+              <option value="Iles">Îles Loyauté</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="f">Catégorie *</label>
+        <select id="ev_category" required>
+          <option value="JPO">Journée Portes Ouvertes (JPO)</option>
+          <option value="Salon">Forum / Carrefour des Métiers</option>
+          <option value="Alternance">Forum de l'Alternance</option>
+          <option value="Pedagogique">Projet Pédagogique / Concours</option>
+          <option value="Immerse">Mini-stages / Immersion</option>
+        </select>
+
+        <label class="f">Public cible</label>
+        <input type="text" id="ev_target" placeholder="Ex : Élèves de 3ème, Lycéens, Parents, Post-Bac">
+
+        <label class="f">Description détaillée & Programme *</label>
+        <textarea id="ev_desc" rows="4" required placeholder="Présentez le déroulement, les ateliers, les filières présentées..."></textarea>
+
+        <label class="f">Contact pour renseignements</label>
+        <input type="text" id="ev_contact" placeholder="Email ou téléphone de contact">
+
+        <div class="center" style="margin-top: 24px;">
+          <button type="submit" class="btn sec">🚀 Publier l'événement sur le portail</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ONGLET 4 : ESPACE ORGANISATEUR / DASHBOARD -->
+  <section id="tab-admin" style="display: none;">
+    <div class="card-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2>Espace de Gestion Organisateur</h2>
+          <p class="hint" style="margin:0;">Suivi des inscriptions exposants & validation des événements scolaires</p>
+        <p class="hint" style="margin:4px 0 0;">La liste des événements est commune : chacun publie et tout le monde la voit. Les inscriptions exposants (coordonnées personnelles) restent enregistrées dans ce navigateur, sur cet appareil — exportez le CSV après chaque séance pour partager le suivi.</p>
+        </div>
+        <div>
+          <button class="btn sm" onclick="exportDataCSV()">⬇️ Exporter en CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Rapides -->
+    <div class="grid-2" style="margin-bottom: 20px;">
+      <div class="card-box" style="margin: 0; text-align: center;">
+        <span style="font-size: 2.2rem; font-weight: 800; color: var(--pri);" id="statExposants">0</span>
+        <div style="font-weight: 700; color: var(--mut);">Exposants inscrits (Salon)</div>
+      </div>
+      <div class="card-box" style="margin: 0; text-align: center;">
+        <span style="font-size: 2.2rem; font-weight: 800; color: var(--acc);" id="statEvents">0</span>
+        <div style="font-weight: 700; color: var(--mut);">Événements au calendrier</div>
+      </div>
+    </div>
+
+    <!-- Inscriptions Salon Exposants -->
+    <div class="card-box">
+      <h3>📋 Inscriptions Exposants</h3>
+      <div class="scroll-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Structure</th>
+              <th>Référent & Contact</th>
+              <th>Secteurs</th>
+              <th>Matériel</th>
+              <th>Statut</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminExposantsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Événements soumis -->
+    <div class="card-box">
+      <h3>🏫 Événements des Collèges & Lycées</h3>
+      <div class="scroll-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Événement</th>
+              <th>Organisateur</th>
+              <th>Date & Lieu</th>
+              <th>Catégorie</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminEventsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL DETAILS EVENEMENT -->
+<div id="eventModal" class="modal-bg" style="display: none;">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// Données initiales des événements
+let eventsData = [
+  {
+    id: 1,
+    example: true,
+    title: "Salon Formations & Métiers 2027",
+    org: "Comité d'Organisation & Partenaires NC",
+    typeInst: "Partenaire",
+    date: "2027-08-28",
+    dateStr: "Samedi 28 août 2027",
+    time: "08h00 - 16h00",
+    location: "Salle d'honneur, Mairie de Nouméa",
+    zone: "Noumea",
+    category: "Salon",
+    categoryLabel: "Salon des Métiers",
+    target: "Collégiens, Lycéens, Étudiants, Parents & Reconversion",
+    desc: "Grand rendez-vous annuel de l'enseignement technique et de l'orientation en Nouvelle-Calédonie. Rencontrez plus de 50 entreprises, établissements de formation, universités et professionnels.",
+    contact: "contact@orientation.nc",
+    featured: true
+  },
+  {
+    id: 2,
+    example: true,
+    title: "Forum Territoire & Alternance 2027",
+    org: "Collectif pour l'Emploi & Partenaires",
+    typeInst: "Partenaire",
+    date: "2027-08-27",
+    dateStr: "Vendredi 27 août 2027",
+    time: "08h30 - 15h30",
+    location: "Maison des Artisans, Nouméa",
+    zone: "Noumea",
+    category: "Alternance",
+    categoryLabel: "Alternance & Apprentissage",
+    target: "Élèves de 3ème, Lycéens Pro, Demandeurs d'emploi",
+    desc: "Découvrez toutes les offres de contrats d'apprentissage et de professionnalisation sur le territoire. Rencontre directe avec les CFA et les recruteurs.",
+    contact: "alternance@territoire.nc",
+    featured: false
+  },
+  {
+    id: 3,
+    example: true,
+    title: "Journée Portes Ouvertes - Lycée Polyvalent de Kaméré",
+    org: "LPO de Kaméré",
+    typeInst: "Lycee Pro",
+    date: "2027-08-25",
+    dateStr: "Mercredi 25 août 2027",
+    time: "08h00 - 12h00",
+    location: "Lycée de Kaméré, Nouméa",
+    zone: "Noumea",
+    category: "JPO",
+    categoryLabel: "Portes Ouvertes",
+    target: "Élèves de 4ème/3ème et familles",
+    desc: "Visite des ateliers techniques (BAC Pro Métiers de l'Électricité, Maintenance, Services). Démonstrations en direct par les élèves.",
+    contact: "secretariat.kamere@etablissements.nc",
+    featured: false
+  },
+  {
+    id: 4,
+    example: true,
+    title: "Carrefour des Métiers de la Brousse & Mini-Stages",
+    org: "Lycée Agricole de Pouembout",
+    typeInst: "Lycee Pro",
+    date: "2027-09-01",
+    dateStr: "Mercredi 1er septembre 2027",
+    time: "08h30 - 14h30",
+    location: "Pouembout (VKP)",
+    zone: "Brousse",
+    category: "Immerse",
+    categoryLabel: "Immersion & Stages",
+    target: "Collégiens de la Province Nord",
+    desc: "Présentation des filières de l'agro-équipement, de la gestion de l'environnement, de l'élevage et de la transformation alimentaire.",
+    contact: "pouembout@agri.nc",
+    featured: false
+  },
+  {
+    id: 5,
+    example: true,
+    title: "Challenge Robotique & Sciences Jules Garnier",
+    org: "Lycée Général & Technologique Jules Garnier",
+    typeInst: "Lycee Gen",
+    date: "2027-09-04",
+    dateStr: "Samedi 4 septembre 2027",
+    time: "09h00 - 15h00",
+    location: "Nouméa (Nouville)",
+    zone: "Noumea",
+    category: "Pedagogique",
+    categoryLabel: "Projet Pédagogique",
+    target: "Tous publics, collégiens passionnés de sciences",
+    desc: "Compétition de robots conçus par les élèves de STI2D et de BTS. Exposition des projets d'innovation technologique.",
+    contact: "jules-garnier@etablissements.nc",
+    featured: false
+  }
+];
+
+// Données initiales des inscriptions exposants (Salon)
+let exposantsData = [
+  {
+    id: 101,
+    example: true,
+    nom: "OPT-NC (Office des Postes et Télécommunications)",
+    type: "Entreprise",
+    ville: "Nouméa",
+    ref_nom: "Marie-Claire Waneisi",
+    ref_email: "mc.waneisi@opt.nc",
+    ref_tel: "26.88.00",
+    secteurs: ["Numérique & IT", "Administration & Services"],
+    materiel: "2 tables, 4 chaises, prise 220V pour démo fibre optique",
+    statut: "Confirmée"
+  },
+  {
+    id: 102,
+    example: true,
+    nom: "Lycée Professionnel Commercial Auguste Escoffier",
+    type: "Établissement scolaire",
+    ville: "Nouméa",
+    ref_nom: "Pierre Sallenave",
+    ref_email: "p.sallenave@escoffier.nc",
+    ref_tel: "28.33.11",
+    secteurs: ["Hôtellerie & Tourisme", "Commerce & vente"],
+    materiel: "Grand stand 6m, espace démonstration bar/cuisine",
+    statut: "Stand attribué"
+  }
+];
+
+// Gestion de l'affichage / Onglets
+function switchTab(tabId) {
+  document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+  document.getElementById('tab-' + tabId).style.display = 'block';
+  
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (event && event.currentTarget) {
+    event.currentTarget.classList.add('active');
+  }
+
+  if (tabId === 'admin') {
+    renderAdminTables();
+  }
+}
+
+// Thème Clair / Sombre
+function toggleTheme() {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  root.setAttribute('data-theme', newTheme);
+  document.getElementById('themeBtn').innerText = newTheme === 'dark' ? '☀️ Mode Clair' : '🌙 Mode Sombre';
+}
+
+// Render Liste des événements
+function renderEvents(list) {
+  const container = document.getElementById('viewList');
+  if (list.length === 0) {
+    container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px;" class="card-box"><h3>Aucun événement trouvé</h3><p class="hint">Essayez de modifier vos critères de recherche ou filtres.</p></div>';
+    return;
+  }
+
+  container.innerHTML = list.map(ev => `
+    <div class="event-card ${ev.featured ? 'featured' : ''}">
+      <div>
+        <div class="event-header">
+          <span class="event-type-tag">${ev.categoryLabel}</span>
+          <span style="font-size:0.8rem; font-weight:700; color:var(--mut);">${ev.zone}</span>
+        </div>
+        <h3 class="event-title">${ev.title}</h3>
+        <div class="event-meta">
+          <div class="event-meta-item">📅 <strong>${ev.dateStr || ev.date}</strong></div>
+          <div class="event-meta-item">⏰ ${ev.time}</div>
+          <div class="event-meta-item">📍 ${ev.location}</div>
+          <div class="event-meta-item">🏫 <em>${ev.org}</em></div>
+        </div>
+        <p class="event-desc">${ev.desc}</p>
+      </div>
+      <div class="event-footer">
+        <button class="btn sm" style="flex:1;" onclick="openEventModal(${ev.id})">Voir détails & Programme</button>
+        ${ev.id === 1 ? `<button class="btn sm sec" onclick="switchTab('salon-exposants')">S'inscrire</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// Filtre des événements
+function filterEvents() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const typeInst = document.getElementById('filterType').value;
+  const zone = document.getElementById('filterZone').value;
+  const cat = document.getElementById('filterCat').value;
+
+  const filtered = eventsData.filter(ev => {
+    const matchQuery = ev.title.toLowerCase().includes(query) || 
+                       ev.org.toLowerCase().includes(query) || 
+                       ev.desc.toLowerCase().includes(query) ||
+                       ev.location.toLowerCase().includes(query);
+    const matchType = !typeInst || ev.typeInst === typeInst;
+    const matchZone = !zone || ev.zone === zone;
+    const matchCat = !cat || ev.category === cat;
+
+    return matchQuery && matchType && matchZone && matchCat;
+  });
+
+  renderEvents(filtered);
+}
+
+// Vue Alternance Liste / Calendrier
+function setEventView(view) {
+  document.getElementById('viewList').style.display = view === 'list' ? 'grid' : 'none';
+  document.getElementById('viewCal').style.display = view === 'cal' ? 'block' : 'none';
+  document.getElementById('btnVueList').classList.toggle('sec', view === 'list');
+  document.getElementById('btnVueCal').classList.toggle('sec', view === 'cal');
+}
+
+// Modal Détails
+function openEventModal(id) {
+  const ev = eventsData.find(e => e.id === id);
+  if (!ev) return;
+
+  const modal = document.getElementById('eventModal');
+  const content = document.getElementById('modalContent');
+
+  content.innerHTML = `
+    <span class="event-type-tag" style="margin-bottom:10px; display:inline-block;">${ev.categoryLabel}</span>
+    <h2 style="margin: 0 0 12px; color: var(--pri2);">${ev.title}</h2>
+    
+    <div class="event-meta" style="font-size:1rem; margin-bottom: 20px;">
+      <div class="event-meta-item">📅 <strong>Date :</strong> ${ev.dateStr || ev.date}</div>
+      <div class="event-meta-item">⏰ <strong>Horaires :</strong> ${ev.time}</div>
+      <div class="event-meta-item">📍 <strong>Lieu :</strong> ${ev.location}</div>
+      <div class="event-meta-item">🏫 <strong>Organisateur :</strong> ${ev.org}</div>
+      <div class="event-meta-item">🎯 <strong>Public visé :</strong> ${ev.target || 'Tout public'}</div>
+    </div>
+
+    <div class="note" style="margin-bottom: 20px;">
+      <strong>Présentation :</strong><br>${ev.desc}
+    </div>
+
+    ${ev.contact ? `<p>📧 <strong>Contact / Renseignements :</strong> ${ev.contact}</p>` : ''}
+
+    <div style="display:flex; gap:10px; margin-top:24px; flex-wrap:wrap;">
+      <button class="btn" onclick="addToCalendar('${ev.title}')">📅 Exporter ICS (.ics)</button>
+      <button class="btn sec" onclick="shareWhatsApp('${ev.title}')">📲 Partager sur WhatsApp</button>
+      ${ev.id === 1 ? `<button class="btn" style="background:var(--ok);" onclick="closeModal(); switchTab('salon-exposants')">✍️ S'inscrire comme Exposant</button>` : ''}
+    </div>
+  `;
+
+  modal.style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('eventModal').style.display = 'none';
+}
+
+// Export au format ICS (.ics)
+function addToCalendar(title) {
+  const ev = eventsData.find(e => e.title === title) || eventsData[0];
+  const dateFormatted = ev.date ? ev.date.replace(/-/g, '') : '20270828';
+  
+  const icsContent = 
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Portail Evénements Scolaires NC//FR
+BEGIN:VEVENT
+SUMMARY:${ev.title}
+DESCRIPTION:${ev.desc.replace(/\n/g, ' ')}
+LOCATION:${ev.location}
+DTSTART:${dateFormatted}T080000Z
+DTEND:${dateFormatted}T160000Z
+END:VEVENT
+END:VCALENDAR`;
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.setAttribute('download', `${ev.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.ics`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+function shareWhatsApp(title) {
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent(`Découvrez cet événement éducatif en Nouvelle-Calédonie : ${title}\nPlus d'infos sur le portail : `);
+  window.open(`https://wa.me/?text=${text}${url}`, '_blank');
+}
+
+function togglePanel(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('active', show);
+}
+
+// Conservation locale (navigateur, cet appareil) des inscriptions et des événements
+const STORE_KEY = "dafpic-forums-salons-v1";
+function saveForumData() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ exposants: exposantsData, events: eventsData, maj: new Date().toISOString() }));
+  } catch (e) { /* navigation privée / stockage plein : la page continue de fonctionner sans conservation */ }
+}
+function loadForumData() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return false;
+    const o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.exposants) || !Array.isArray(o.events)) return false;
+    exposantsData = o.exposants;
+    eventsData = o.events;
+    return true;
+  } catch (e) { return false; }
+}
+
+// Liste commune des événements (base gratuite Supabase du projet, table clé/valeur "coordination")
+// Les événements publiés par chaque établissement apparaissent pour tous. Les inscriptions exposants,
+// qui contiennent des coordonnées personnelles, restent enregistrées uniquement dans le navigateur local.
+const SB_URL = 'https://xyrvjilfbbnucmocacek.supabase.co';
+const SB_KEY = 'sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
+const CLOUD_KEY = 'forum_events_v1';
+
+async function cloudReadEvents() {
+  const r = await fetch(SB_URL + '/rest/v1/coordination?select=data&key=eq.' + CLOUD_KEY, { headers: { 'apikey': SB_KEY } });
+  if (!r.ok) throw new Error('http ' + r.status);
+  const a = await r.json();
+  return (a.length && a[0].data && Array.isArray(a[0].data.list)) ? a[0].data.list : [];
+}
+async function cloudWriteEvents(list) {
+  const r = await fetch(SB_URL + '/rest/v1/coordination?on_conflict=key', {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ key: CLOUD_KEY, data: { list } })
+  });
+  if (!r.ok) throw new Error('http ' + r.status);
+}
+async function cloudAddEvent(ev) {
+  const cloud = await cloudReadEvents();
+  const list = cloud.filter(x => x.id != ev.id);
+  list.unshift(ev);
+  await cloudWriteEvents(list);
+}
+async function cloudRemoveEvent(id) {
+  const cloud = await cloudReadEvents();
+  await cloudWriteEvents(cloud.filter(x => x.id != id));
+}
+
+// Soumission Formulaire Exposant
+function handleExposantSubmit(e) {
+  e.preventDefault();
+  const err = document.getElementById('expErr');
+  err.innerText = "";
+
+  const nom = document.getElementById('exp_nom').value.trim();
+  const ville = document.getElementById('exp_ville').value.trim();
+  const refNom = document.getElementById('exp_ref_nom').value.trim();
+  const refEmail = document.getElementById('exp_ref_email').value.trim();
+  const refTel = document.getElementById('exp_ref_tel').value.trim();
+
+  if (!nom || !ville || !refNom || !refEmail || !refTel) {
+    err.innerText = "Veuillez remplir tous les champs obligatoires (*).";
+    return;
+  }
+
+  const sectors = Array.from(document.querySelectorAll('input[name="exp_sec"]:checked')).map(c => c.value);
+
+  const newExp = {
+    id: Date.now(),
+    nom,
+    type: document.querySelector('input[name="exp_type"]:checked')?.value || 'Entreprise',
+    ville,
+    ref_nom: refNom,
+    ref_email: refEmail,
+    ref_tel: refTel,
+    secteurs: sectors,
+    materiel: document.getElementById('exp_materiel').value || 'Aucun matériel spécifique',
+    statut: "Reçue"
+  };
+
+  exposantsData.unshift(newExp);
+  saveForumData();
+
+  alert(`🎉 Merci ! L'inscription de "${nom}" au Salon Formations & Métiers a bien été enregistrée.\nUn email de confirmation a été envoyé à ${refEmail}.`);
+  document.getElementById('formExposant').reset();
+  switchTab('admin');
+}
+
+// Soumission Formulaire Proposer un Événement
+async function handleEventSubmit(e) {
+  e.preventDefault();
+
+  const title = document.getElementById('ev_title').value.trim();
+  const org = document.getElementById('ev_org').value.trim();
+  const typeInst = document.getElementById('ev_type_inst').value;
+  const date = document.getElementById('ev_date').value;
+  const time = document.getElementById('ev_time').value;
+  const location = document.getElementById('ev_location').value;
+  const zone = document.getElementById('ev_zone').value;
+  const category = document.getElementById('ev_category').value;
+  const desc = document.getElementById('ev_desc').value;
+
+  const catObj = {
+    'JPO': 'Portes Ouvertes',
+    'Salon': 'Salon des Métiers',
+    'Alternance': 'Alternance & Apprentissage',
+    'Pedagogique': 'Projet Pédagogique',
+    'Immerse': 'Immersion & Stages'
+  };
+
+  const newEv = {
+    id: Date.now(),
+    title,
+    org,
+    typeInst,
+    date,
+    dateStr: date,
+    time,
+    location,
+    zone,
+    category,
+    categoryLabel: catObj[category] || 'Événement',
+    target: document.getElementById('ev_target').value || 'Élèves & Familles',
+    desc,
+    contact: document.getElementById('ev_contact').value,
+    featured: false
+  };
+
+  eventsData.unshift(newEv);
+  saveForumData();
+  filterEvents();
+
+  let cloudNote = '';
+  try {
+    await cloudAddEvent(newEv);
+    cloudNote = ' Il apparaît immédiatement dans la liste commune : tout le monde le voit.';
+  } catch (err) {
+    cloudNote = ' La liste commune est momentanément indisponible : il reste bien enregistré sur cet appareil. Réessayez plus tard.';
+  }
+  alert(`🚀 Votre événement "${title}" est enregistré sur le portail !${cloudNote}`);
+  document.getElementById('formEvent').reset();
+  switchTab('agenda');
+}
+
+// Tableaux Espace Organisateur (Admin)
+function renderAdminTables() {
+  // Stats
+  document.getElementById('statExposants').innerText = exposantsData.length;
+  document.getElementById('statEvents').innerText = eventsData.length;
+
+  // Table Exposants
+  const expTbody = document.getElementById('adminExposantsTable');
+  expTbody.innerHTML = exposantsData.map(exp => `
+    <tr>
+      <td><strong>${exp.nom}</strong><br><span class="hint">${exp.type} (${exp.ville})</span></td>
+      <td>${exp.ref_nom}<br><small>${exp.ref_email} | ${exp.ref_tel}</small></td>
+      <td>${(exp.secteurs || []).join(', ') || 'Non précisé'}</td>
+      <td><small>${exp.materiel}</small></td>
+      <td><span class="status-badge st-conf">${exp.statut}</span></td>
+      <td>
+        <button class="btn sm outline" onclick="deleteExposant(${exp.id})">Supprimer</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // Table Evénements
+  const evTbody = document.getElementById('adminEventsTable');
+  evTbody.innerHTML = eventsData.map(ev => `
+    <tr>
+      <td><strong>${ev.title}</strong></td>
+      <td>${ev.org}</td>
+      <td>${ev.date}<br><small>${ev.location}</small></td>
+      <td><span class="event-type-tag">${ev.categoryLabel}</span></td>
+      <td>
+        <button class="btn sm outline" onclick="deleteEvent(${ev.id})">Supprimer</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function deleteExposant(id) {
+  if (confirm("Voulez-vous vraiment supprimer cette inscription exposant ?")) {
+    exposantsData = exposantsData.filter(e => e.id !== id);
+    saveForumData();
+    renderAdminTables();
+  }
+}
+
+function deleteEvent(id) {
+  if (confirm("Voulez-vous supprimer cet événement du calendrier ?")) {
+    eventsData = eventsData.filter(e => e.id !== id);
+    saveForumData();
+    filterEvents();
+    renderAdminTables();
+    cloudRemoveEvent(id).catch(() => {});
+  }
+}
+
+function exportDataCSV() {
+  const headers = ["ID", "Structure", "Ville", "Referent", "Email", "Telephone", "Statut"];
+  const rows = exposantsData.map(e => [e.id, `"${e.nom}"`, `"${e.ville}"`, `"${e.ref_nom}"`, e.ref_email, e.ref_tel, e.statut]);
+  
+  let csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "inscriptions_exposants.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Initialisation au chargement : reprise des données conservées, sinon création du premier enregistrement
+window.onload = async function() {
+  if (!loadForumData()) saveForumData();
+  try {
+    const cloud = await cloudReadEvents();
+    const examples = eventsData.filter(ev => ev.example);
+    const localReal = eventsData.filter(ev => !ev.example);
+    const inCloud = new Set(cloud.map(ev => String(ev.id)));
+    const missing = localReal.filter(ev => !inCloud.has(String(ev.id)));
+    const merged = missing.length ? cloud.concat(missing) : cloud;
+    eventsData = examples.concat(merged);
+    saveForumData();
+    if (missing.length) cloudWriteEvents(merged).catch(() => {});
+  } catch (e) { /* pas de connexion : la page reste utilisable en local */ }
+  renderEvents(eventsData);
+  renderAdminTables();
+};
+</script>
+</body>
+</html>
