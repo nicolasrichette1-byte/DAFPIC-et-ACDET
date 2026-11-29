@@ -38,6 +38,26 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600;font-size:
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:10px;width:max-content;max-width:90%}
 footer{margin-top:28px}
+/* calendrier de l'année */
+.calcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead b{font-size:1.1rem;text-transform:capitalize}
+.calhead .nav{display:flex;gap:6px}
+.calhead .nav button{min-height:38px;padding:4px 12px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .wd{font-size:.72rem;font-weight:700;color:var(--muted);text-align:center;padding:3px 0;text-transform:uppercase}
+.cday{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px 4px;font-size:.82rem;cursor:pointer;text-align:left;color:var(--fg);display:flex;flex-direction:column}
+.cday:hover{border-color:var(--c,var(--accent))}
+.cday.empty{background:transparent;border-color:transparent;cursor:default}
+.cday.today{box-shadow:inset 0 0 0 2px var(--visites);background:#EDFBF3}
+.cday.has{background:var(--card);border-color:var(--line)}
+.cday.sel{background:var(--accent);color:var(--on)}
+.cday .dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
+.cday .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.legend{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.legend .sw{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+.calcard p{margin:4px 0;font-size:.95rem}
+.calcard .yearhead{margin-bottom:2px;color:var(--accent)}
 </style>
 
 <div class="wrap">
@@ -83,6 +103,62 @@ let st={items:[],hidden:[]},saved=true;
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items)&&Array.isArray(v.hidden))st=v}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){saved=false}};
 let view="accueil";
+/* --- calendrier visuel de l'année --- */
+let calY=null,calM=null,selKey=null;
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function parseWhen(w){
+ if(!w)return null;
+ const s=String(w).toLowerCase();
+ let m=s.match(/(\d{4})-(\d{2})-(\d{2})/);
+ if(m)return {y:+m[1],mo:+m[2]-1,d:+m[3],label:String(w)};
+ m=s.match(/(\d{1,2})(?:er|e)?\s+([a-zéèêûôà]+)\s+(\d{4})/);
+ if(m){const i=MOIS.findIndex(x=>x===m[2]||x.startsWith(m[2].slice(0,4)));if(i>=0)return {y:+m[3],mo:i,d:+m[1],label:String(w)}}
+ m=s.match(/([a-zéèêûôà]+)\s+(\d{4})/);
+ if(m){const i=MOIS.findIndex(x=>x===m[1]||x.startsWith(m[1].slice(0,4)));if(i>=0)return {y:+m[2],mo:i,d:1,moisEntier:true,label:String(w)}}
+ m=s.match(/\b(20\d{2})\b/);
+ if(m)return {y:+m[1],annee:true,label:String(w)};
+ return null;
+}
+function calBlock(){
+ const now=new Date();
+ if(calY==null){calY=now.getFullYear();calM=now.getMonth()}
+ const dated=all().map(i=>({it:i,when:parseWhen(i.when)})).filter(x=>x.when&&!x.when.annee);
+ const annee=all().filter(i=>{const p=parseWhen(i.when);return p&&p.annee});
+ const first=new Date(calY,calM,1),start=(first.getDay()+6)%7,nb=new Date(calY,calM+1,0).getDate();
+ const grid=h("div",{class:"calgrid"});
+ ["L","M","M","J","V","S","D"].forEach(w=>grid.appendChild(h("span",{class:"wd"},w)));
+ for(let i=0;i<start;i++)grid.appendChild(h("span",{class:"cday empty"}));
+ for(let d=1;d<=nb;d++){
+  const key=calY+"-"+calM+"-"+d;
+  const isEv=dated.filter(x=>x.when.y===calY&&x.when.mo===calM&&(x.when.d===d||(x.when.moisEntier&&d===1)));
+  const today=(now.getFullYear()===calY&&now.getMonth()===calM&&now.getDate()===d);
+  const btn=h("button",{class:"cday"+(isEv.length?" has":"")+(today?" today":"")+(selKey===key?" sel":""),onclick:()=>{selKey=(selKey===key?null:key);render()}},h("b",null,String(d)));
+  if(isEv.length)btn.appendChild(h("span",{class:"dots"},...isEv.slice(0,3).map(x=>h("i",{style:"background:var(--"+x.it.s+")"}))));
+  grid.appendChild(btn);
+ }
+ const parts=[h("div",{class:"calcard"},
+  h("div",{class:"calhead"},
+   h("b",null,cap(MOIS[calM])+" "+calY),
+   h("span",{class:"nav"},
+    h("button",{class:"ghost",onclick:()=>{calM--;if(calM<0){calM=11;calY--}render()}},"◀"),
+    h("button",{class:"ghost",onclick:()=>{calY=now.getFullYear();calM=now.getMonth();selKey=null;render()}},"Aujourd'hui"),
+    h("button",{class:"ghost",onclick:()=>{calM++;if(calM>11){calM=0;calY++}render()}},"▶"))),
+  grid,
+  h("div",{class:"legend"},
+   h("span",null,h("i",{class:"sw",style:"background:var(--visites)"}),"Visites"),
+   h("span",null,h("i",{class:"sw",style:"background:var(--classe)"}),"En classe"),
+   h("span",null,h("i",{class:"sw",style:"background:var(--aide)"}),"Aide")))];
+ if(selKey){
+  const p=selKey.split("-"),y=+p[0],mo=+p[1],d=+p[2];
+  const lst=dated.filter(x=>x.when.y===y&&x.when.mo===mo&&(x.when.d===d||x.when.moisEntier));
+  parts.push(h("div",{class:"calcard"},h("b",{class:"yearhead"},cap(MOIS[mo])+" "+y+(d>1?" — le "+d+" "+MOIS[mo]:"")),
+   ...lst.map(x=>h("p",null,"• "+x.it.title+" — "+x.it.kind+(x.when.moisEntier?" (dans le mois)":""))),
+   lst.length?null:h("p",null,"Aucune fiche ce jour-là.")));
+ }
+ if(annee.length)parts.push(h("div",{class:"calcard"},h("b",{class:"yearhead"},"Sur toute l'année"),...annee.map(x=>h("p",null,"• "+x.title))));
+ return h("div",null,...parts);
+}
 const $=s=>document.querySelector(s);
 function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k.startsWith("on"))e[k]=v;else if(k==="style")e.style.cssText=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null&&k!==false));return e}
 const all=()=>[...st.items,...REAL.filter(b=>!st.hidden.includes(b.id)&&!st.items.some(i=>i.id===b.id))];
@@ -115,7 +191,10 @@ function render(){
  if(view==="accueil"){
   m.replaceChildren(h("h2",null,"Que voulez-vous faire ?"),h("div",{class:"grid"},...Object.entries(S).map(([k,v])=>{
    const n=all().filter(i=>i.s===k).length;
-   return h("button",{class:"tile",style:color(k),onclick:()=>go(k)},h("b",null,v.t),h("span",null,v.d),h("em",null,n+(n>1?" fiches":" fiche")))})));
+   return h("button",{class:"tile",style:color(k),onclick:()=>go(k)},h("b",null,v.t),h("span",null,v.d),h("em",null,n+(n>1?" fiches":" fiche")))})),
+   h("h2",null,"🗓️ L'année en un coup d'œil"),
+   h("p",{class:"muted"},"Les visites et interventions placées par date : cliquez sur un jour pour voir le détail."),
+   calBlock());
   return
  }
  const v=S[view],items=all().filter(i=>i.s===view);
