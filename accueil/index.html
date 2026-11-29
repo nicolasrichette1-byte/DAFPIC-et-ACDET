@@ -38,7 +38,33 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .ico.i-green{background:var(--green-soft);color:var(--green)}
 .ico.i-blue{background:var(--blue-soft);color:var(--blue)}
 .footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
-@media (max-width:520px){.card .arrow{display:none}}
+.share{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:30px}
+.share h2{margin-top:0}
+.pick{display:grid;gap:6px;margin:10px 0}
+.pick label{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:16px;min-width:0}
+.pick label:hover{border-color:var(--ink)}
+.pick input{width:18px;height:18px;flex:none;accent-color:var(--green)}
+.pick .b{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.2;min-width:0}
+.pick .tag{margin-left:auto;flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap;padding-left:8px}
+.tag.cloud{color:var(--green);font-weight:600}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn,.share button{font:inherit;font-size:15.5px;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover,.share button:hover{border-color:var(--ink)}
+.share button.pri,.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.share button.pri:hover,.btn.pri:hover{background:#096440}
+.share textarea{width:100%;font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface-2)}
+.lbl{display:block;font-weight:600;font-size:15px;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:14.5px;margin:6px 0}
+.dataNote{color:var(--muted);font-size:14px;margin-top:6px}
+.inlineChk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:15.5px}
+.inlineChk input{width:18px;height:18px;accent-color:var(--green);flex:none}
+#receive{border-top:1px dashed var(--line);margin-top:16px;padding-top:12px}
+#fileIn{font:inherit;font-size:14.5px;margin:8px 0;max-width:100%}
+#importOut{font-size:14.5px;margin-top:8px}
+#importOut a{color:var(--blue)}
+#importOut ul{margin:6px 0;padding-left:20px}
+.ok{color:var(--green);font-weight:600} .ko{color:#B3261E;font-weight:600}
+@media (max-width:520px){.card .arrow{display:none}.pick .tag{display:none}}
 </style>
 </head>
 <body>
@@ -52,6 +78,38 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     <h1>Logiciels de la DAFPIC</h1>
     <p class="lead">Tous les outils numériques du DAFPIC (santé et sécurité au travail, PFMP, orientation) et de son association de soutien, l'A.C.D.E.T., réunis sur une seule page. Chaque outil s'ouvre dans un nouvel onglet et fonctionne sur ordinateur, tablette et téléphone.</p>
     <div id="sections"></div>
+
+    <section class="share" id="sharePanel">
+      <h2><span class="dot green"></span>Partager des outils avec des collègues</h2>
+      <p class="sub">Cochez les outils à partager : un message prêt à envoyer est généré avec les liens (à coller dans un e-mail ou une discussion). Vous pouvez aussi joindre les données enregistrées sur cet appareil pour que votre collègue démarre avec les mêmes informations. De son côté, il ouvrira cette même page et utilisera « Recevoir un partage » tout en bas.</p>
+      <div class="pick" id="pick"></div>
+      <div class="share-actions">
+        <button type="button" id="btnAll">Tout cocher</button>
+        <button type="button" id="btnNone">Tout décocher</button>
+      </div>
+      <label class="lbl" for="msg">Message à envoyer</label>
+      <textarea id="msg" rows="8" readonly></textarea>
+      <div class="share-actions">
+        <button type="button" id="btnCopyMsg" class="pri">Copier le message</button>
+        <a class="btn" id="lnkMail" href="#">Envoyer par e-mail</a>
+        <a class="btn" id="lnkWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <p class="sub" style="margin-top:14px"><b>Joindre les données de cet appareil</b> — utile pour les outils non partagés automatiquement sur internet. Les outils marqués « Partagé sur internet » n'en ont pas besoin : tout le monde y voit les mêmes données dès l'ouverture.</p>
+      <label class="inlineChk"><input type="checkbox" id="withData"> Inclure les données enregistrées sur cet appareil</label>
+      <div class="share-actions">
+        <button type="button" id="btnDl">Télécharger le fichier de partage</button>
+        <button type="button" id="btnCopyCode">Copier le code de partage</button>
+      </div>
+      <div class="dataNote" id="dataNote"></div>
+      <div id="receive">
+        <b>Recevoir un partage</b>
+        <p class="sub">Si un collègue vous a envoyé un fichier ou un code de partage : ouvrez cette page sur <b>votre</b> appareil, puis importez-le ici. Les données seront ajoutées dans vos outils — rien n'est écrasé si vous avez déjà des données.</p>
+        <input type="file" id="fileIn" accept=".json,application/json">
+        <textarea id="paste" rows="3" placeholder="…ou collez ici le code de partage reçu, puis cliquez sur Importer"></textarea>
+        <div class="share-actions"><button type="button" id="btnImport" class="pri">Importer sur cet appareil</button></div>
+        <div id="importOut"></div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -108,6 +166,115 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     sec.appendChild(grid);
     root.appendChild(sec);
   });
+})();
+</script>
+<script>
+(function(){
+  var BASE="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/";
+  var DK={
+    "":{exact:["gestes_2027_sessions_v1","gestes_2027_closures_v1"]},
+    "stagenc/":{exact:["stage_nc_offers","stage_nc_applications"]},
+    "codeprvention/":{exact:["code-prevention-v1","cp-recap-v1"]},
+    "suivi-qhse/":{prefix:["suivi_qhse"]},
+    "forums-salons/":{exact:["dafpic-forums-salons-v1"],cloud:1},
+    "alternance-mixte/":{exact:["dafpic-alternance-publicmixe-v1"]},
+    "portail-acdet-mdf/":{exact:["acdet_mdf_dossiers_2027_v3","acdet_mdf_dossiers_2027_v3_pending"],cloud:1},
+    "adhesions/":{exact:["acdet_adhesions_v1"],cloud:1}
+  };
+  function $(id){return document.getElementById(id)}
+  var pick=$("pick"),msg=$("msg"),dataNote=$("dataNote"),importOut=$("importOut");
+  var items=[];
+  document.querySelectorAll("#sections .card").forEach(function(a){
+    var b=a.querySelector("b");if(!b)return;
+    var url=a.href,title=b.textContent,path=url.indexOf(BASE)===0?url.slice(BASE.length):null;
+    items.push({title:title,url:url,path:path,spec:path?(DK[path]||null):null});
+  });
+  items.forEach(function(it,i){
+    var lab=document.createElement("label");
+    var tag=it.spec?(it.spec.cloud?'<span class="tag cloud">Partag\u00e9 sur internet \u2713</span>':'<span class="tag">Donn\u00e9es locales</span>'):'<span class="tag">Lien seulement</span>';
+    lab.innerHTML='<input type="checkbox" data-i="'+i+'"><span class="b">'+it.title+'</span>'+tag;
+    lab.querySelector("input").addEventListener("change",update);
+    pick.appendChild(lab);
+  });
+  function checked(){
+    var out=[];pick.querySelectorAll("input:checked").forEach(function(c){out.push(items[+c.getAttribute("data-i")])});return out;
+  }
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function buildMsg(sel){
+    var L=["Bonjour,","","Voici les outils du site DAFPIC / ACDET :",""];
+    sel.forEach(function(s){L.push("\u2022 "+s.title+" : "+s.url)});
+    L.push("","Ouvrez simplement ces liens dans un navigateur (ordinateur, tablette ou t\u00e9l\u00e9phone).","","Page d'accueil : "+BASE+"accueil/");
+    return L.join("\n");
+  }
+  function collectData(storage,path){
+    var spec=DK[path];if(!spec)return null;
+    var keys={};
+    (spec.exact||[]).forEach(function(k){var v=storage.getItem(k);if(v!=null&&v!=="")keys[k]=v});
+    (spec.prefix||[]).forEach(function(p){for(var i=0;i<storage.length;i++){var k=storage.key(i);if(k&&k.indexOf(p)===0){var v=storage.getItem(k);if(v!=null&&v!=="")keys[k]=v}}});
+    return Object.keys(keys).length?{path:path,keys:keys}:null;
+  }
+  function applyImport(storage,bundle){
+    var res={written:[],skipped:[]};
+    (bundle.data||[]).forEach(function(d){Object.keys(d.keys||{}).forEach(function(k){
+      var cur=null;try{cur=storage.getItem(k)}catch(e){}
+      if(cur==null||cur===""){try{storage.setItem(k,d.keys[k]);res.written.push(k)}catch(e){res.skipped.push(k)}}
+      else res.skipped.push(k);
+    })});
+    return res;
+  }
+  function update(){
+    var sel=checked();
+    msg.value=sel.length?buildMsg(sel):"Cochez au moins un outil ci-dessus pour g\u00e9n\u00e9rer le message \u00e0 envoyer.";
+    var body=encodeURIComponent(msg.value);
+    $("lnkMail").href="mailto:?subject="+encodeURIComponent("Outils DAFPIC / ACDET")+"&body="+body;
+    $("lnkWa").href="https://wa.me/?text="+body;
+    if(!sel.length){dataNote.textContent="";return}
+    var withData=$("withData").checked;var names=[];
+    sel.forEach(function(s){
+      if(!s.spec)return;
+      if(s.spec.cloud){if(withData)names.push(s.title+" (inutile : d\u00e9j\u00e0 partag\u00e9 sur internet)");}
+      else{var d=collectData(localStorage,s.path);if(d)names.push(s.title);else if(withData)names.push(s.title+" (aucune donn\u00e9e sur cet appareil)");}
+    });
+    dataNote.textContent=withData?(names.length?"Le partage inclura les donn\u00e9es de : "+names.join(" ; ")+".":"Aucune donn\u00e9e locale \u00e0 joindre pour les outils coch\u00e9s."):"Donn\u00e9es locales non incluses : le partage contiendra uniquement les liens.";
+  }
+  function copyText(t,btn){
+    function done(){var o=btn.textContent;btn.textContent="\u2713 Copi\u00e9";setTimeout(function(){btn.textContent=o},1500)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback()})}else fallback();
+    function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()}
+  }
+  function currentBundle(){
+    var sel=checked();
+    var b={app:"DAFPIC-et-ACDET",kind:"partage-outils",v:1,date:new Date().toISOString(),links:[],data:[]};
+    sel.forEach(function(s){b.links.push({t:s.title,u:s.url});
+      if($("withData").checked&&s.spec&&!s.spec.cloud){var d=collectData(localStorage,s.path);if(d)b.data.push(d)}
+    });
+    return b;
+  }
+  $("btnAll").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=true});update()});
+  $("btnNone").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=false});update()});
+  $("withData").addEventListener("change",update);
+  $("btnCopyMsg").addEventListener("click",function(){copyText(msg.value,this)});
+  $("btnDl").addEventListener("click",function(){
+    var b=currentBundle();if(!b.links.length){alert("Cochez d'abord au moins un outil.");return}
+    var blob=new Blob([JSON.stringify(b,null,1)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="partage-outils-dafpic.json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  });
+  $("btnCopyCode").addEventListener("click",function(){var b=currentBundle();if(!b.links.length){alert("Cochez d'abord au moins un outil.");return}copyText(JSON.stringify(b),this)});
+  function doImport(text){
+    var b=null;try{b=JSON.parse(text)}catch(e){}
+    if(!b||b.kind!=="partage-outils"){importOut.innerHTML='<span class="ko">\u26a0 Code ou fichier non reconnu. Demandez \u00e0 votre coll\u00e8gue un \u00ab fichier de partage \u00bb ou un \u00ab code de partage \u00ab g\u00e9n\u00e9r\u00e9 depuis cette m\u00eame page.</span>';return}
+    var r=applyImport(localStorage,b);
+    var H=[];
+    H.push('<span class="ok">\u2713 Partage import\u00e9.</span> ');
+    H.push(r.written.length?r.written.length+" \u00e9l\u00e9ment(s) de donn\u00e9es enregistr\u00e9(s) sur cet appareil.":"Aucune nouvelle donn\u00e9e (vous aviez d\u00e9j\u00e0 des donn\u00e9es \u2014 rien n'a \u00e9t\u00e9 \u00e9cras\u00e9).");
+    if(r.skipped.length)H.push('<br><span class="ko">Non import\u00e9 (donn\u00e9es d\u00e9j\u00e0 pr\u00e9sentes) : '+r.skipped.length+' \u00e9l\u00e9ment(s).</span>');
+    if(b.links&&b.links.length){H.push('<br><b>Outils partag\u00e9s :</b><ul>');b.links.forEach(function(l){H.push('<li><a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t)+'</a></li>')});H.push('</ul>')}
+    importOut.innerHTML=H.join("");
+    update();
+  }
+  $("fileIn").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){doImport(String(rd.result))};rd.readAsText(f)});
+  $("btnImport").addEventListener("click",function(){var t=$("paste").value.trim();if(t)doImport(t);else if(!$("fileIn").files.length)alert("Choisissez d'abord le fichier re\u00e7u ou collez le code de partage.")});
+  update();
 })();
 </script>
 </body>
