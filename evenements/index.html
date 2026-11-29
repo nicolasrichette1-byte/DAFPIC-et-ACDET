@@ -165,16 +165,69 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
 <div id="syncbar">Synchronisation internet…</div>
 
 <script src="../cloud.js"></script>
-<script>try{window.__evCloud=DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1"]})}catch(e){}</script>
+<script>try{window.__evCloud=DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1","dafpic_evenements_seed_deleted"]})}catch(e){}</script>
 <script>
 var KEY="dafpic_evenements_v1";
 var INVITES=["Vice-recteur","Cabinet du vice-rectorat","Inspecteurs (IA-IPR / IEN)","DAFPIC","Élus","Province Sud","Province Nord","Îles Loyauté","Commune / Mairie","Entreprises partenaires","Parents d'élèves","Presse"];
 var evs=[], selDay=null, calY=0, calM=0, editId=null;
 
+/* ---------- 41 événements officiels 2026 (référence partagée pour planifier 2027 sans doublon) ---------- */
+var SEEDDEL="dafpic_evenements_seed_deleted";
+var DEFAULT_EVENTS=[
+{id:"ev-r1",nom:"Journées d'accueil et de cohésion de rentrée",etab:"Collèges et lycées du territoire (ex. : La Colline à Thio, Jean Fayard à Katiramona)",date:"2026-02-16",horaires:"Du 16 au 19 février 2026",public:"Vie scolaire"},
+{id:"ev-r2",nom:"Concours StoryMap 2026",etab:"Collèges et lycées de NC (Géorep / Vice-rectorat)",date:"2026-03-02",horaires:"De début mars à novembre 2026",public:"Concours",desc:"Remise des prix mi-novembre à Nouméa."},
+{id:"ev-r3",nom:"Olympiades de Mathématiques",etab:"Lycées de l'académie (dont lycée Blaise Pascal)",date:"2026-03-18",public:"Olympiades"},
+{id:"ev-r4",nom:"Semaine de la presse et des médias dans l'école",etab:"Collèges et lycées de NC (ex. : collège de Dumbéa-sur-Mer)",date:"2026-03-30",horaires:"Fin mars – début avril 2026",public:"Culture / Médias"},
+{id:"ev-r5",nom:"Olympiades de la Chimie NC 2026",etab:"Classes de Terminale (générale et STL) des lycées de NC",date:"2026-04-01",horaires:"Avril 2026",public:"Olympiades"},
+{id:"ev-r6",nom:"Mundialito (olympiades sportives internes)",etab:"Lycée Blaise Pascal (Nouméa)",date:"2026-05-06",public:"Olympiades"},
+{id:"ev-r7",nom:"Semaine académique de l'orientation",etab:"Collèges et lycées du second degré",date:"2026-05-18",horaires:"Du 18 au 22 mai 2026",public:"Orientation"},
+{id:"ev-r8",nom:"Les Coulisses du BTP (2e édition)",etab:"Collèges de NC (avec le MEDEF-NC)",date:"2026-06-01",horaires:"Juin 2026",public:"Découverte métiers",desc:"70 collégiens mobilisés."},
+{id:"ev-r9",nom:"Visioconférence d'orientation Lifou / La Roche",etab:"Lycée Williama Haudra (Lifou)",date:"2026-06-04",public:"Orientation"},
+{id:"ev-r10",nom:"Forum des métiers et de la défense",etab:"Collège de Dumbéa-sur-Mer",date:"2026-06-24",public:"Forum / Orientation"},
+{id:"ev-r11",nom:"Forum emploi-formation",etab:"Lycée Michel Rocard (Pouembout)",date:"2026-06-26",public:"Forum / Orientation"},
+{id:"ev-r12",nom:"Semaine de l'orientation",etab:"Lycée du Mont-Dore",date:"2026-06-29",horaires:"Du 29 juin au 10 juillet 2026",public:"Orientation"},
+{id:"ev-r13",nom:"Journées des formations et des métiers",etab:"Lycée Blaise Pascal (Nouméa)",date:"2026-07-06",horaires:"Du 6 au 8 juillet 2026",public:"Forum / Orientation",desc:"Plus de 90 intervenants."},
+{id:"ev-r14",nom:"Concours culinaire Eco Chef (zéro gaspillage)",etab:"Lycée professionnel Saint-Jean XXIII (Païta)",date:"2026-07-15",horaires:"15 et 16 juillet 2026",public:"Concours"},
+{id:"ev-r15",nom:"Journée Portes Ouvertes (JPO)",etab:"Lycée Dick Ukeiwë (Dumbéa)",date:"2026-07-18",public:"Portes ouvertes"},
+{id:"ev-r16",nom:"Arena Challenge EGC (défi inter-lycées)",etab:"Lycéens de l'agglomération (organisé avec l'EGC)",date:"2026-07-23",public:"Olympiades / Défi"},
+{id:"ev-r17",nom:"Finale du concours Reporter Manager 2026 (STMG)",etab:"Lycée Blaise Pascal (Nouméa)",date:"2026-07-27",public:"Concours"},
+{id:"ev-r18",nom:"Forum « Mon avenir et moi »",etab:"Lycée Do Kamo (Nouméa)",date:"2026-07-29",public:"Forum / Orientation"},
+{id:"ev-r19",nom:"Salon Cap Horizons 2026",etab:"UNC Nouville, Bourail, Koné, Poindimié et Lifou",date:"2026-08-01",public:"Salon / Orientation",desc:"63 formations de lycées présentées."},
+{id:"ev-r20",nom:"Semaine de l'orientation",etab:"Lycée Jules Garnier (Nouméa)",date:"2026-08-04",horaires:"Du 4 au 8 août 2026",public:"Orientation"},
+{id:"ev-r21",nom:"Journée Portes Ouvertes « Destination 2030 »",etab:"Lycée Auguste Escoffier (Nouméa)",date:"2026-08-07",public:"Portes ouvertes"},
+{id:"ev-r22",nom:"Forum des métiers (niveaux 6e à 3e)",etab:"Collège de Hienghène",date:"2026-08-27",public:"Forum / Orientation"},
+{id:"ev-r23",nom:"Olympiades du collège Jean Lèques (1re édition)",etab:"Collège Jean Lèques (Magenta, Nouméa)",date:"2026-09-01",horaires:"Septembre 2026",public:"Olympiades"},
+{id:"ev-r24",nom:"Semaine de l'orientation et forum des métiers",etab:"Lycée Lapérouse (Nouméa)",date:"2026-09-07",horaires:"Du 7 au 11 septembre 2026",public:"Forum / Orientation"},
+{id:"ev-r25",nom:"Matinée Portes Ouvertes",etab:"Lycée Jules Garnier (Nouméa)",date:"2026-09-13",public:"Portes ouvertes"},
+{id:"ev-r26",nom:"Journée Portes Ouvertes Bac Pro AMA",etab:"Lycée Saint-Joseph de Cluny (Nouméa)",date:"2026-09-16",public:"Portes ouvertes"},
+{id:"ev-r27",nom:"Journée Portes Ouvertes et forum",etab:"Lycée du Mont-Dore",date:"2026-09-19",public:"Portes ouvertes"},
+{id:"ev-r28",nom:"Journée Portes Ouvertes",etab:"Lycée Michel Rocard (Pouembout)",date:"2026-09-19",public:"Portes ouvertes"},
+{id:"ev-r29",nom:"Journée Portes Ouvertes",etab:"Lycée Professionnel François d'Assise (Bourail)",date:"2026-09-19",public:"Portes ouvertes"},
+{id:"ev-r30",nom:"Créathlon 2026 (4e édition)",etab:"Lycées de l'enseignement catholique (DDEC / LPFA)",date:"2026-09-21",public:"Concours"},
+{id:"ev-r31",nom:"Olympiades Nationales de Géosciences (OAG)",etab:"Lycées de NC",date:"2026-09-25",horaires:"Du 25 septembre à novembre 2026",public:"Olympiades",desc:"Finale académique en novembre."},
+{id:"ev-r32",nom:"Remise des prix du Concours du COMSUP 2026",etab:"Classes de Défense (notamment lycée Jules Garnier)",date:"2026-09-30",public:"Concours"},
+{id:"ev-r33",nom:"Finale du concours « Le Compte est bon »",etab:"Collège de Dumbéa-sur-Mer",date:"2026-10-01",public:"Concours"},
+{id:"ev-r34",nom:"Concours des Jeunes Scientifiques et du Développement Durable (Symbiose)",etab:"Collèges F. Ollivaud (Nouméa), E. Voudjo (Poya) et L. Boula (Lifou)",date:"2026-10-03",horaires:"3, 6 et 9 octobre 2026",public:"Concours"},
+{id:"ev-r35",nom:"Mobilisation et blocus lycéen (rythmes et orientation)",etab:"Lycées du Grand Nouméa",date:"2026-10-07",public:"Vie lycéenne"},
+{id:"ev-r36",nom:"Résultats des Olympiades de la Chimie NC 2026",etab:"Lycées de Nouvelle-Calédonie",date:"2026-10-30",public:"Olympiades"},
+{id:"ev-r37",nom:"Résultats du concours de prévention ACROVIE 2026",etab:"Collèges et lycées de NC",date:"2026-11-12",public:"Concours",desc:"570 élèves, 30 projets."},
+{id:"ev-r38",nom:"Résultats du concours de géométrie (3e trimestre)",etab:"Collège de Dumbéa-sur-Mer",date:"2026-11-20",public:"Concours"},
+{id:"ev-r39",nom:"Concours d'éloquence « Écoute-nous, ça parle de toi »",etab:"Lycées de NC",date:"2026-11-01",horaires:"Novembre 2026",public:"Concours",desc:"Restitution StoryMap au lycée Jules Garnier."},
+{id:"ev-r40",nom:"Caravane de l'entrepreneuriat (avec MEDEF-NC)",etab:"Lycées de NC (expérimentée au lycée Jules Garnier)",date:"2026-06-30",horaires:"Tout au long de l'année 2026",public:"Concours"},
+{id:"ev-r41",nom:"Tournoi d'échecs inter-lycées",etab:"Lycées de l'agglomération de Nouméa",date:"2026-06-30",horaires:"Tout au long de l'année 2026",public:"Concours / Tournoi"}
+];
+function getDelSeeds(){try{var v=JSON.parse(localStorage.getItem(SEEDDEL));return Array.isArray(v)?v:[]}catch(e){return[]}}
+
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function $(id){return document.getElementById(id)}
 function todayIso(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))evs=v}catch(e){}}
+function load(){
+  try{var v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))evs=v}catch(e){}
+  var del=getDelSeeds(),have={};
+  evs.forEach(function(e){have[e.id]=1});
+  DEFAULT_EVENTS.forEach(function(d){if(!have[d.id]&&del.indexOf(d.id)<0)evs.push(d)});
+  save();
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(evs))}catch(e){}}
 function fmtDay(iso){var d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 
@@ -287,6 +340,7 @@ function delEv(id){
   var e=evs.find(function(x){return x.id===id});if(!e)return;
   if(!confirm("Effacer cet événement ?\n\n« "+e.nom+" » — "+e.etab+"\n\nL'effacement est définitif et se propage à tous les appareils."))return;
   evs=evs.filter(function(x){return x.id!==id});
+  if(DEFAULT_EVENTS.some(function(d){return d.id===id})){var dl=getDelSeeds();if(dl.indexOf(id)<0){dl.push(id);try{localStorage.setItem(SEEDDEL,JSON.stringify(dl))}catch(err){}}}
   save();render();toast("Événement effacé — partout");
 }
 var tt=null;
