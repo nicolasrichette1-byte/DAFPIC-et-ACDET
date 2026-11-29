@@ -45,6 +45,10 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .ico.i-red{background:var(--red-soft);color:var(--red)}
 .card.folder{grid-column:1/-1;background:var(--red-soft);border-color:var(--red)}
 .card.folder:hover{border-color:var(--red)}
+.card.report{grid-column:1/-1;background:#FDF1E3;border-color:#C77800}
+.card.report:hover{border-color:#9A5B00}
+.card.report .ico{background:#FBE3C4;color:#9A5B00}
+.card.report .body b{color:#9A5B00}
 .card.folder .body b{font-size:24px}
 .footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
 .share{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:30px}
@@ -156,8 +160,8 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     foldproj:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10.5v4.5M9.75 12.75h4.5"/></svg>',
     booth:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l1.5 5h-19L4 4z"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg>',
     badge:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="12" cy="10.5" r="2"/><path d="M8.5 16c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5"/></svg>',
-    bell:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6c1.5-1.6 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.5 4.4 2 6z"/><path d="M10.5 19a1.5 1.5 0 0 0 3 0"/></svg>',
-    shield:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>'
+    shield:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+    bell:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16H6c1.5-1.6 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.5 4.4 2 6z"/><path d="M10.5 19a1.5 1.5 0 0 0 3 0"/></svg>'
   };
   var GROUPS=[
     {id:"dafpic",label:"Outils du DAFPIC",note:"PFMP, orientation et outils internes — vice-rectorat de la Nouvelle-Calédonie.",color:"i-green",dot:"green"},
@@ -166,7 +170,6 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   ];
   var BASE="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/";
   var PATHS={ "Gestes qui sauvent 2027":"gestes/", "Stage en Nouvelle-Calédonie":"stagenc/", "Code Prévention":"codeprvention/", "Suivi SST — Conformité des plateaux techniques":"suivi-qhse/", "Portail des Événements (collèges & lycées)":"forums-salons/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "Passerelle École Entreprise":"passerelle/", "Préinscription VAE — Service DAVA":"https://vae.education.gouv.fr/academie/36", "Signaler à la DAFPIC":"signalement/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Passeport Sécurité NC":"https://www.passeportsecurite.nc/", "Aide CAFAT — Sécurité au travail":"https://www.cafat.nc/les-aides-financieres/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
-  SITES.push({group:"dafpic",title:"Signaler à la DAFPIC",desc:"Un outil en panne, une erreur, une suggestion ou une question ? Envoyez un signalement directement à la DAFPIC (ce.dafpic@ac-noumea.nc) en quelques clics, avec suivi des demandes.",icon:"bell"});
 
   var MY="dafpic_my_tools_v1";
   var SSTKEY="dafpic_sst_open_v1";
@@ -253,6 +256,9 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
       }
       root.appendChild(sec);
     });
+    var sn=document.createElement("a"); sn.className="card report"; sn.href="signalement/";
+    sn.innerHTML='<span class="ico">'+(ICONS.bell||"")+'</span><span class="body"><b>Signaler à la DAFPIC</b><small>Un dysfonctionnement, une suggestion, une question ? Envoyez un signalement directement à ce.dafpic@ac-noumea.nc, avec suivi des demandes. Ce n\'est pas un outil de travail : c\'est la boîte à remontées d\'information.</small></span><span class="arrow">→</span>';
+    root.appendChild(sn);
     if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils partagés par votre collègue. Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
   }
 
