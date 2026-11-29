@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passerelle École Entreprise</title>
+<style>
+:root{--bg:#f3f8fb;--card:#fff;--fg:#12263a;--muted:#52667a;--line:#d5e1ea;--accent:#0b6e8f;--on:#fff;
+--visites:#0b7a75;--classe:#b4501b;--aide:#7647c2}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1822;--card:#162533;--fg:#e8f1f7;--muted:#9fb3c4;--line:#2a3d4f;--accent:#5cc4e0;--on:#08131c;
+--visites:#4fd0c6;--classe:#ffa06b;--aide:#bd9bff}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:16px 16px 40px}
+h1{font-size:1.5rem;margin:0;line-height:1.2}h2{margin:0;font-size:1.35rem}h3{margin:0;font-size:1.05rem}p{margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--c,var(--accent));background:var(--c,var(--accent));color:var(--on);border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}
+button.ghost{background:transparent;color:var(--c,var(--accent))}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:14px 2px}
+nav button{white-space:nowrap;background:var(--card);color:var(--c,var(--accent));border-color:var(--line);border-radius:99px}
+nav button[aria-current]{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border-radius:18px;padding:18px;min-height:130px}
+.tile b{font-size:1.15rem}.tile span{font-weight:400;font-size:.92rem}.tile em{margin-top:auto;font-style:normal;font-size:.82rem}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-bottom:4px solid var(--c);padding-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:1px solid var(--c);color:var(--c);border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:600}
+.actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.info{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:grid;gap:8px}
+.empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;width:min(520px,calc(100% - 32px));padding:20px;max-height:90%}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:10px;width:max-content;max-width:90%}
+footer{margin-top:28px}
+</style>
+
+<div class="wrap">
+<header><h1>Passerelle École Entreprise</h1><p class="muted">Nouvelle-Calédonie · mise en relation écoles et entreprises</p></header>
+<nav id="nav" aria-label="Rubriques"></nav>
+<div id="info"></div>
+<main id="main"></main>
+<footer class="muted">Vos saisies sont enregistrées dans ce navigateur <b>et partagées automatiquement sur internet</b> (base commune du projet) : elles apparaissent sur tous les appareils. N'indiquez aucun nom d'élève.</footer>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const S={
+ visites:{n:"Visites",t:"Visites en entreprise",d:"Découvrir un lieu de travail et ses métiers",kinds:["Visite proposée","Visite recherchée"]},
+ classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée"]},
+ aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets et autres demandes",kinds:["Je propose","Je recherche"]}
+};
+const PROV=["Province Sud","Province Nord","Îles Loyauté","À distance"];
+const ex=(id,s,k,title,prov,when,text)=>({id,s,kind:S[s].kinds[k],title,prov,when,text,contact:"exemple : aucun contact réel",ex:true});
+const BASE=[
+ ex("v1","visites",0,"Les métiers d'un atelier de transformation","Province Sud","Mercredi matin","Entreprise exemple. Groupe de 15 élèves, 2 heures."),
+ ex("v2","visites",1,"Une classe de 3e cherche un chantier à découvrir","Province Nord","2e trimestre","Collège exemple. 24 élèves."),
+ ex("c1","classe",0,"Travailler dans les métiers du soin","À distance","Jeudi après-midi","Professionnel exemple. 1 heure en visio avec questions."),
+ ex("c2","classe",1,"Un témoignage sur la création d'entreprise","Îles Loyauté","Mars","Lycée exemple. Une classe de terminale."),
+ ex("a1","aide",1,"Jury pour des oraux blancs","Province Sud","Septembre","Lycée exemple. Une demi-journée."),
+ ex("a2","aide",0,"Conseils pour un projet sur les déchets","Province Sud","6 semaines","Entreprise exemple. Deux rencontres avec la classe.")
+];
+const KEY="passerelle-v2";
+let st={items:[],hidden:[]},saved=true;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items)&&Array.isArray(v.hidden))st=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){saved=false}};
+let view="accueil";
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k.startsWith("on"))e[k]=v;else if(k==="style")e.style.cssText=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null&&k!==false));return e}
+const all=()=>[...st.items,...BASE.filter(b=>!st.hidden.includes(b.id)&&!st.items.some(i=>i.id===b.id))];
+function remove(it){st.items=st.items.filter(x=>x.id!==it.id);if(BASE.some(b=>b.id===it.id)&&!st.hidden.includes(it.id))st.hidden.push(it.id)}
+function sure(label,fn){let ok=false;return h("button",{class:"ghost",onclick:e=>{if(!ok){ok=true;e.target.textContent="Confirmer";return}fn()}},label)}
+const color=s=>`--c:var(--${s})`;
+let tt;
+function toast(m){const t=$("#toast");t.textContent=saved?m:m+" (non conservé après fermeture)";t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function go(v){view=v;render();scrollTo(0,0)}
+function info(){
+ const n=all().filter(i=>i.ex).length,gone=st.hidden.length;
+ $("#info").replaceChildren(h("div",{class:"info"},
+  h("p",null,n?"Les fiches « Exemple » sont fictives. Modifiez-les, effacez-les ou ajoutez les vôtres.":"Ajoutez vos fiches. Chacune peut être modifiée ou effacée."),
+  n||gone?h("div",{class:"tags"},
+   n?sure("Effacer les exemples",()=>{all().filter(i=>i.ex).forEach(remove);save();render()}):null,
+   gone?h("button",{class:"ghost",onclick:()=>{st.hidden=[];save();render()}},"Rétablir les exemples effacés"):null):""))
+}
+function card(it){
+ return h("article",{class:"card",style:color(it.s)},
+  h("div",{class:"tags"},...[it.kind,it.prov,it.ex?"Exemple":null].filter(Boolean).map(x=>h("span",{class:"tag"},x))),
+  h("h3",null,it.title),h("p",{class:"muted"},it.when),h("p",null,it.text),
+  h("div",{class:"actions"},
+   h("button",{onclick:()=>interest(it)},"Je suis intéressé"),
+   h("button",{class:"ghost",onclick:()=>edit(it.s,it)},"Modifier"),
+   sure("Effacer",()=>{remove(it);save();render();toast("Fiche effacée")})))
+}
+function render(){
+ $("#nav").replaceChildren(...[["accueil","Accueil"],...Object.entries(S).map(([k,v])=>[k,v.n])].map(([k,n])=>h("button",{style:S[k]?color(k):"","aria-current":view===k?"page":false,onclick:()=>go(k)},n)));
+ info();
+ const m=$("#main");
+ if(view==="accueil"){
+  m.replaceChildren(h("h2",null,"Que voulez-vous faire ?"),h("div",{class:"grid"},...Object.entries(S).map(([k,v])=>{
+   const n=all().filter(i=>i.s===k).length;
+   return h("button",{class:"tile",style:color(k),onclick:()=>go(k)},h("b",null,v.t),h("span",null,v.d),h("em",null,n+(n>1?" fiches":" fiche")))})));
+  return
+ }
+ const v=S[view],items=all().filter(i=>i.s===view);
+ m.replaceChildren(h("section",{style:color(view)},
+  h("div",{class:"head"},h("div",null,h("h2",null,v.t),h("p",{class:"muted"},v.d)),h("button",{onclick:()=>edit(view)},"Ajouter une fiche")),
+  h("div",{class:"grid"},...items.length?items.map(card):[h("p",{class:"empty"},"Aucune fiche pour l'instant. Ajoutez la première.")])))
+}
+const field=(label,el)=>h("label",null,label,el);
+const inp=(name,ph)=>h("input",{name,required:"",maxlength:"120",placeholder:ph});
+const opt=(name,opts)=>h("select",{name},...opts.map(o=>h("option",{value:o},o)));
+function open_(s,...kids){const d=$("#dlg");d.replaceChildren(h("div",{style:color(s)+";display:grid;gap:12px"},...kids));d.showModal()}
+function edit(s,old){
+ const form=h("form",{onsubmit:e=>{
+   e.preventDefault();
+   const data=Object.fromEntries(new FormData(form));
+   if(Object.values(data).some(x=>!x.trim())){toast("Remplissez tous les champs.");return}
+   const it={...data,s,id:old?old.id:"u"+Date.now()},i=st.items.findIndex(x=>x.id===it.id);
+   if(i<0)st.items.unshift(it);else st.items[i]=it;
+   $("#dlg").close();save();render();toast(old?"Fiche modifiée":"Fiche ajoutée")}},
+  field("Type",opt("kind",S[s].kinds)),field("Titre",inp("title")),field("Lieu",opt("prov",PROV)),field("Quand ?",inp("when","Ex. : mardi matin")),
+  field("Description",h("textarea",{name:"text",rows:"3",required:"",maxlength:"600"})),field("Contact professionnel",inp("contact","E-mail ou téléphone")),
+  h("div",{class:"row"},h("button",{type:"button",class:"ghost",onclick:()=>$("#dlg").close()},"Annuler"),h("button",{type:"submit"},"Enregistrer")));
+ open_(s,h("h2",null,old?"Modifier la fiche":"Ajouter une fiche"),form);
+ if(old)for(const el of form.elements)if(el.name&&old[el.name]!=null)el.value=old[el.name]
+}
+function interest(it){
+ const area=h("textarea",{rows:"6","aria-label":"Message à envoyer"});
+ area.value=`Bonjour,\nJe suis intéressé par votre fiche « ${it.title} » (${it.when}).\nPouvez-vous me recontacter ?\nMerci.`;
+ const fallback=()=>{area.select();toast("Copiez le texte sélectionné")};
+ open_(it.s,h("h2",null,"Je suis intéressé"),h("p",null,"Contact : "+it.contact),h("p",{class:"muted"},"Complétez ce message avec votre nom, copiez-le et envoyez-le vous-même."),area,
+  h("div",{class:"row"},h("button",{class:"ghost",onclick:()=>$("#dlg").close()},"Fermer"),
+   h("button",{onclick:()=>{try{navigator.clipboard.writeText(area.value).then(()=>{$("#dlg").close();toast("Message copié")},fallback)}catch(e){fallback()}}},"Copier le message")))
+}
+render();
+</script>
+<script src="../cloud.js"></script>
+<script>try{DCLOUD.sync({doc:"passerelle_cloud_v1",keys:["passerelle-v2"]})}catch(e){}</script>
+</html>

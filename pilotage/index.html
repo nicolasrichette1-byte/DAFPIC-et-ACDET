@@ -130,6 +130,9 @@ const TOOLS=[
    const mem=(d.members||[]),y=new Date().getFullYear(),cur=mem.filter(m=>+m.annee===y);
    return {st:"Données présentes · synchronisées sur internet",counts:[["Adhérents (tous exercices)",mem.length],["Exercice "+y,cur.length],["Paiements enregistrés (ex. "+y+")",cur.filter(m=>m.pay==="paye").length]]}}},
  {title:"Portail A.C.D.E.T. × MDF",path:"portail-acdet-mdf/",read:()=>({st:"Voir le portail dédié"})},
+ {title:"Passerelle École Entreprise",path:"passerelle/",read:()=>{const d=ls("passerelle-v2",null);if(!d)return {st:"Aucune fiche ajoutée"};
+   const it=(d.items||[]),hid=(d.hidden||[]);
+   return {st:"Fiches · partagées sur internet",counts:[["Fiches ajoutées",it.length],["Fiches d'exemple visibles",6-hid.length],["Total affiché",it.length+6-hid.length]]}}},
  {title:"Signaler à la DAFPIC",path:"signalement/",read:()=>{const d=ls("dafpic_signalements_v1",null);if(!d)return {st:"Aucun signalement enregistré"};
    const list=Array.isArray(d)?d:(d.list||[]);
    const open=list.filter(x=>!x.traite);
@@ -252,6 +255,7 @@ DCLOUD.sync({doc:"forum_events_v1",keys:["dafpic-forums-salons-v1"],readonly:1})
 DCLOUD.sync({doc:"portail_acdet_dossiers_v1",keys:["acdet_mdf_dossiers_2027_v3","acdet_mdf_dossiers_2027_v3_pending"],readonly:1});
 DCLOUD.sync({doc:"acdet_adhesions_cloud_v1",keys:["acdet_adhesions_v1"],readonly:1});
 DCLOUD.sync({doc:"dafpic_signalements_cloud_v1",keys:["dafpic_signalements_v1"],readonly:1});
+DCLOUD.sync({doc:"passerelle_cloud_v1",keys:["passerelle-v2"],readonly:1});
 }catch(e){}
 </script>
 </body>
