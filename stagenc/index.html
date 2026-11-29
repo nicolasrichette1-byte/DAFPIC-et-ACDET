@@ -280,6 +280,10 @@
                                 <option value="BTP & Génie Civil">BTP & Génie Civil</option>
                                 <option value="Administration & Gestion">Administration & Gestion</option>
                                 <option value="Commerce & Vente">Commerce & Vente</option>
+                                <option value="Santé & Social">Santé & Social</option>
+                                <option value="Éducation & Formation">Éducation & Formation</option>
+                                <option value="Sécurité & Défense">Sécurité & Défense</option>
+                                <option value="Autre">Autre</option>
                             </select>
                         </div>
 
@@ -402,8 +406,8 @@
                                     <input type="text" id="ent-name" required placeholder="Ex: Pacifique Énergie SARL" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">N° RIDET *</label>
-                                    <input type="text" id="ent-ridet" required placeholder="Ex: 1 234 567.001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">N° RIDET (facultatif)</label>
+                                    <input type="text" id="ent-ridet" placeholder="Ex: 1 234 567.001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
                                 </div>
                             </div>
 
@@ -426,8 +430,8 @@
                                     </select>
                                 </div>
                                 <div class="sm:col-span-2">
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Adresse physique du lieu de stage *</label>
-                                    <input type="text" id="ent-address" required placeholder="Ex: 14 rue Auer, Ducos, 98800 Nouméa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Adresse du lieu de stage (facultatif)</label>
+                                    <input type="text" id="ent-address" placeholder="Ex: 14 rue Auer, Ducos, 98800 Nouméa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
                                 </div>
                             </div>
 
@@ -443,49 +447,54 @@
                                         <option value="BTP & Génie Civil">BTP & Génie Civil</option>
                                         <option value="Administration & Gestion">Administration & Gestion</option>
                                         <option value="Commerce & Vente">Commerce & Vente</option>
+                                        <option value="Santé & Social">Santé & Social</option>
+                                        <option value="Éducation & Formation">Éducation & Formation</option>
+                                        <option value="Sécurité & Défense">Sécurité & Défense</option>
+                                        <option value="Autre">Autre</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Téléphone standard entreprise *</label>
-                                    <input type="tel" id="ent-phone" required placeholder="Ex: 27.45.89" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Téléphone (ou courriel ci-dessous)</label>
+                                    <input type="tel" id="ent-phone" placeholder="Ex: 27.45.89" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique focus:ring-2 focus:ring-pacifique/20 outline-none text-sm">
                                 </div>
                             </div>
                         </div>
 
                         <!-- Bloc 2 : Représentant légal & Tuteur -->
                         <div class="space-y-4">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-lagon border-b border-slate-100 pb-2">2. Représentant légal & Tuteur de stage</h4>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-lagon border-b border-slate-100 pb-2">2. Personne à contacter & tuteur (tuteur facultatif)</h4>
+                            <p class="text-[11px] text-slate-400 -mt-2">Seuls le nom de l'organisme, la commune, la personne à contacter et un moyen de contact (téléphone ou courriel) sont obligatoires.</p>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Représentant légal (Nom) *</label>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Personne à contacter *</label>
                                     <input type="text" id="ent-rep-name" required placeholder="Ex: Jean-Marc Tein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fonction *</label>
-                                    <input type="text" id="ent-rep-role" required placeholder="Ex: Gérant / DRH" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fonction (facultatif)</label>
+                                    <input type="text" id="ent-rep-role" placeholder="Ex: Gérant / DRH" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Courriel représentant *</label>
-                                    <input type="email" id="ent-rep-email" required placeholder="direction@entreprise.nc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Courriel (ou téléphone ci-dessus)</label>
+                                    <input type="email" id="ent-rep-email" placeholder="direction@entreprise.nc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du tuteur *</label>
-                                    <input type="text" id="ent-tutor-name" required placeholder="Ex: Sophie Mercier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du tuteur (facultatif)</label>
+                                    <input type="text" id="ent-tutor-name" placeholder="Ex: Sophie Mercier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fonction tuteur *</label>
-                                    <input type="text" id="ent-tutor-role" required placeholder="Ex: Chef d'atelier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fonction tuteur</label>
+                                    <input type="text" id="ent-tutor-role" placeholder="Ex: Chef d'atelier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tél. tuteur *</label>
-                                    <input type="tel" id="ent-tutor-phone" required placeholder="Ex: 77.12.34" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tél. tuteur</label>
+                                    <input type="tel" id="ent-tutor-phone" placeholder="Ex: 77.12.34" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Courriel tuteur *</label>
-                                    <input type="email" id="ent-tutor-email" required placeholder="tuteur@entreprise.nc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Courriel tuteur</label>
+                                    <input type="email" id="ent-tutor-email" placeholder="tuteur@entreprise.nc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                             </div>
                         </div>
@@ -499,8 +508,8 @@
                                     <input type="text" id="ent-title" required placeholder="Ex: Stagiaire Maintenance Électrique" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Durée / Période souhaitée *</label>
-                                    <input type="text" id="ent-period" required placeholder="Ex: 1 à 4 semaines (Toute l'année)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Durée / Période souhaitée (facultatif)</label>
+                                    <input type="text" id="ent-period" placeholder="Ex: 1 à 4 semaines (Toute l'année)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm">
                                 </div>
                             </div>
 
@@ -541,8 +550,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Description des activités confiées au stagiaire *</label>
-                                <textarea id="ent-description" rows="3" required placeholder="Décrivez les missions d'observation ou activités pratiques encadrées par le tuteur..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm"></textarea>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Description des activités confiées au stagiaire (facultatif)</label>
+                                <textarea id="ent-description" rows="3" placeholder="Décrivez les missions d'observation ou activités pratiques encadrées par le tuteur..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pacifique outline-none text-sm"></textarea>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1233,6 +1242,167 @@
 
         const DEFAULT_OFFERS = [
             {
+                id: 'nc-r1',
+                example: false,
+                title: 'Stage d\u2019accompagnement en EHPAD (santé & social)',
+                companyName: 'EHPAD Les Pavillons d\u2019Eugénie',
+                ridet: '',
+                commune: 'Païta',
+                address: 'Païta',
+                sector: 'Santé & Social',
+                phone: '28.02.80',
+                repName: 'Lindsay Falelavaki',
+                repRole: '',
+                repEmail: 'animation@rpe.nc',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['obs_college', 'obs_2de', 'pfmp_pro'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Accompagnement des résidents et découverte des métiers du soin et de l\u2019animation en EHPAD. Capacité d\u2019accueil : 1 à 2 places.'
+            },
+            {
+                id: 'nc-r2',
+                example: false,
+                title: 'Stage découverte en banque (siège BCI)',
+                companyName: 'BCI — Banque Calédonienne d\u2019Investissement',
+                ridet: '',
+                commune: 'Nouméa',
+                address: 'Siège BCI, Nouméa',
+                sector: 'Autre',
+                phone: '25.65.34',
+                repName: 'Françoise Lai Van',
+                repRole: '',
+                repEmail: 'f.laivan@bci.nc',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['obs_2de', 'pfmp_pro', 'bts'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Découverte des métiers bancaires au siège de Nouméa. Capacité d\u2019accueil : 2 à 3 places.'
+            },
+            {
+                id: 'nc-r3',
+                example: false,
+                title: 'Stage en établissement social et médico-social (RPAA Croix-Rouge)',
+                companyName: 'RPAA Les Cerisiers bleus et les Orchidées',
+                ridet: '',
+                commune: 'Nouméa',
+                address: 'Quartier Magenta / Tuband, Nouméa',
+                sector: 'Santé & Social',
+                phone: '28.65.73 / 28.38.09',
+                repName: 'Anne Benard',
+                repRole: '',
+                repEmail: 'anne.benard1@croix-rouge.fr',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['obs_college', 'obs_2de', 'pfmp_pro'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Découverte des métiers du social et du médico-social auprès des résidents. Capacité d\u2019accueil : 1 à 2 places.'
+            },
+            {
+                id: 'nc-r4',
+                example: false,
+                title: 'Stage en milieu scolaire — Collège de la Roche',
+                companyName: 'Collège de la Roche',
+                ridet: '',
+                commune: 'Maré',
+                address: 'Maré (Îles Loyauté)',
+                sector: 'Éducation & Formation',
+                phone: '45.40.49',
+                repName: 'Jon Olivier-Forsman',
+                repRole: 'Principal',
+                repEmail: 'principal.9830482g@ac-noumea.nc',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['obs_college', 'obs_2de', 'pfmp_pro'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Découverte des métiers de l\u2019éducation et de la vie scolaire. Capacité d\u2019accueil : 1 à 2 places.'
+            },
+            {
+                id: 'nc-r5',
+                example: false,
+                title: 'Stage en laboratoire de recherche — Institut Pasteur',
+                companyName: 'Institut Pasteur de Nouvelle-Calédonie',
+                ridet: '',
+                commune: 'Dumbéa',
+                address: 'Médipôle de Koutio, Dumbéa',
+                sector: 'Santé & Social',
+                phone: '27.26.66',
+                repName: 'Dr Marc Jouan',
+                repRole: 'Directeur',
+                repEmail: 'mjouan@pasteur.nc',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['obs_2de', 'pfmp_pro', 'bts'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Découverte des métiers de la recherche et du laboratoire (biologie, santé publique). Capacité d\u2019accueil : 2 à 3 places.'
+            },
+            {
+                id: 'nc-r6',
+                example: false,
+                title: 'Stage chantiers & dock — ARBE',
+                companyName: 'ARBE',
+                ridet: '',
+                commune: 'Dumbéa',
+                address: 'Koutio (chantiers / dock)',
+                sector: 'BTP & Génie Civil',
+                phone: '46.03.00',
+                repName: 'Eric Lafitte',
+                repRole: '',
+                repEmail: 'eric.lafitte@arbe.nc',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['init_segpa', 'app_segpa', 'pfmp_pro'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Découverte des métiers des chantiers et du dock. Capacité d\u2019accueil : 1 à 2 places.'
+            },
+            {
+                id: 'nc-r7',
+                example: false,
+                title: 'Stage découverte métiers — Gendarmerie Nationale',
+                companyName: 'Gendarmerie Nationale',
+                ridet: '',
+                commune: 'Nouméa',
+                address: 'Caserne Meunier, Nouméa',
+                sector: 'Sécurité & Défense',
+                phone: '29.51.10',
+                repName: 'M. Delage',
+                repRole: '',
+                repEmail: 'bp.comgendnc@gendarmerie.interieur.gouv.fr',
+                tutorName: '',
+                tutorRole: '',
+                tutorPhone: '',
+                tutorEmail: '',
+                levels: ['obs_2de', 'pfmp_pro', 'bts'],
+                period: '',
+                perks: 'Aucun (stage scolaire)',
+                derogation: 'non',
+                description: 'Découverte des métiers de la gendarmerie. Capacité d\u2019accueil : 4 à 10 places.'
+            },
+            {
                 id: 'nc-1',
                 example: true,
                 title: 'Stagiaire Maintenance Industrielle & Électrotechnique',
@@ -1512,6 +1682,10 @@
             { day: 'Samedi', morning: '', afternoon: '' }
         ];
 
+        function getDeletedSeeds() {
+            try { return JSON.parse(localStorage.getItem('stage_nc_seed_deleted')) || []; } catch (e) { return []; }
+        }
+
         function loadState() {
             const savedOffers = localStorage.getItem('stage_nc_offers');
             if (savedOffers) {
@@ -1525,8 +1699,18 @@
                 saveOffers();
             }
 
+            // Ajoute les offres officielles du catalogue (celles qui manquent localement),
+            // sauf celles que l'utilisateur a volontairement effacées.
+            const deletedSeeds = getDeletedSeeds();
+            const missing = DEFAULT_OFFERS.filter(d => !offers.some(o => o.id === d.id) && !deletedSeeds.includes(d.id));
+            if (missing.length) {
+                offers = [...missing, ...offers];
+                saveOffers();
+            }
+
             offers.forEach(o => {
-                if (DEFAULT_OFFERS.some(d => d.id === o.id)) o.example = true;
+                const d = DEFAULT_OFFERS.find(x => x.id === o.id);
+                if (d && d.example) o.example = true;
             });
 
             try { localStorage.removeItem('stage_nc_applications'); } catch (e) {}
@@ -1662,7 +1846,7 @@
                             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-1">${escapeHtml(offer.title)}</h3>
                             <p class="text-xs font-bold text-lagon mb-3">${escapeHtml(offer.companyName)}</p>
 
-                            <p class="text-xs text-slate-600 leading-relaxed mb-4 line-clamp-3">${escapeHtml(offer.description)}</p>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4 line-clamp-3">${escapeHtml(offer.description || 'Contactez l\u2019organisme pour plus de détails.')}</p>
 
                             <div class="flex flex-wrap gap-1.5 mb-4">
                                 ${levelBadges}
@@ -1675,7 +1859,7 @@
                                 </div>` : ''}
                                 <div class="flex items-center gap-2">
                                     <i data-lucide="calendar" class="w-3.5 h-3.5 text-lagon shrink-0"></i>
-                                    <span><strong>Durée :</strong> ${escapeHtml(offer.period)}</span>
+                                    <span><strong>Durée :</strong> ${escapeHtml(offer.period || 'À définir avec l\u2019organisme')}</span>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <i data-lucide="gift" class="w-3.5 h-3.5 text-corail shrink-0"></i>
@@ -1779,6 +1963,13 @@
             const offer = offers.find(o => o.id === offerId);
             if (!offer) return;
             if (!confirm(`Effacer cette offre ?\n\n« ${offer.title} » — ${offer.companyName}`)) return;
+            if (DEFAULT_OFFERS.some(d => d.id === offerId)) {
+                const del = getDeletedSeeds();
+                if (!del.includes(offerId)) {
+                    del.push(offerId);
+                    try { localStorage.setItem('stage_nc_seed_deleted', JSON.stringify(del)); } catch (e) {}
+                }
+            }
             offers = offers.filter(o => o.id !== offerId);
             saveOffers();
             renderOffers();
@@ -1837,6 +2028,12 @@
             const checkedLevels = Array.from(document.querySelectorAll('input[name="ent-levels"]:checked')).map(cb => cb.value);
             if (checkedLevels.length === 0) {
                 showToast('Veuillez sélectionner au moins un niveau scolaire accepté.', 'warning');
+                return;
+            }
+            const phoneVal = document.getElementById('ent-phone').value.trim();
+            const emailVal = document.getElementById('ent-rep-email').value.trim();
+            if (!phoneVal && !emailVal) {
+                showToast('Indiquez au moins un moyen de contact : téléphone ou courriel.', 'warning');
                 return;
             }
 
