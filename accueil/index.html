@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#ECEFF1; --surface:#FFFFFF; --surface-2:#F5F7F8; --ink:#12202B; --muted:#55656F; --line:#D2D9DE;
-  --green:#0B7A4B; --green-soft:#DDF1E7; --blue:#1B5FA8; --blue-soft:#E1EEF8;
+  --green:#0B7A4B; --green-soft:#DDF1E7; --blue:#1B5FA8; --blue-soft:#E1EEF8; --red:#A83232; --red-soft:#F7E3E3;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --text:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -25,7 +25,7 @@ h1{font-family:var(--display);line-height:1.08;margin:0;font-size:clamp(32px,6vw
 .lead{color:var(--muted);font-size:18px;max-width:65ch;margin:10px 0 8px}
 h2{font-family:var(--display);font-size:24px;font-weight:600;margin:30px 0 4px;display:flex;align-items:center;gap:10px}
 h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
-.dot.green{background:var(--green)} .dot.blue{background:var(--blue)}
+.dot.green{background:var(--green)} .dot.blue{background:var(--blue)} .dot.red{background:var(--red)}
 .section-note{color:var(--muted);font-size:15px;margin:0 0 12px}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .card{display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;text-decoration:none;transition:border-color .15s}
@@ -37,6 +37,10 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .card .arrow{margin-left:auto;flex:none;color:var(--muted);font-family:var(--display);font-size:22px}
 .ico.i-green{background:var(--green-soft);color:var(--green)}
 .ico.i-blue{background:var(--blue-soft);color:var(--blue)}
+.ico.i-red{background:var(--red-soft);color:var(--red)}
+.card.folder{grid-column:1/-1;background:var(--red-soft);border-color:var(--red)}
+.card.folder:hover{border-color:var(--red)}
+.card.folder .body b{font-size:24px}
 .footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
 .share{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:30px}
 .share h2{margin-top:0}
@@ -115,16 +119,16 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 <script>
 (function(){
   var SITES=[
-    {group:"dafpic",title:"Gestes qui sauvent 2027",desc:"Organiser et suivre les sessions de formation de 2 h « Gestes qui sauvent » pour les collégiens, tout au long du calendrier scolaire 2027.",icon:"heart"},
+    {group:"sst",title:"Gestes qui sauvent 2027",desc:"Projet pour 2027 : organiser et suivre les sessions de formation de 2 h « Gestes qui sauvent » pour les collégiens, tout au long du calendrier scolaire 2027.",icon:"heart"},
     {group:"dafpic",title:"Stage en Nouvelle-Calédonie",desc:"Mise en relation entre élèves et entreprises pour les PFMP et stages : offres, candidatures et conventions, avec un espace entreprises.",icon:"pin"},
-    {group:"dafpic",title:"Code Prévention",desc:"Avant le stage : modules de santé et sécurité par secteur, entraînement, examen final puis badge à télécharger.",icon:"shield"},
-    {group:"dafpic",title:"Suivi QHSE & SST — Plateaux techniques",desc:"Suivi multi-établissements du matériel et de la sécurité des plateaux techniques : état, pannes, signalements au DDFPT, grilles de contrôle et synthèse. Accès par code d'établissement.",icon:"check"},
+    {group:"sst",title:"Code Prévention",desc:"Outil pour faire connaître les rudiments de la santé et sécurité au travail et pour évaluer les élèves avant leur départ en stage : modules par secteur, entraînement, examen final puis badge à télécharger.",icon:"shield"},
+    {group:"sst",title:"Suivi SST — Conformité des plateaux techniques",desc:"Outil de suivi de la conformité santé et sécurité, adapté aux plateaux techniques : état du matériel, pannes, signalements au DDFPT, grilles de contrôle et synthèse. Accès par code d'établissement.",icon:"check"},
     {group:"dafpic",title:"Portail des Événements (collèges & lycées)",desc:"Salons, forums, portes ouvertes, immersions et projets pédagogiques : agenda commun (chacun publie ses événements, tout le monde les voit), inscription des exposants et espace organisateur.",icon:"cal"},
     {group:"dafpic",title:"Remontée formations – DAFPIC",desc:"Mise à jour annuelle de l'offre de formation du portail Formanoo Nouvelle-Calédonie : les établissements préparent leurs demandes (confirmer, modifier, créer, retirer) et la DAFPIC les traite.",icon:"up"},
     {group:"dafpic",title:"Passerelle École Entreprise",desc:"Mise en relation directe entre écoles et entreprises : visites en entreprise, interventions de professionnels en classe ou en visio, jurys et projets (provinces et à distance). Fiches partagées automatiquement sur internet.",icon:"hands"},
-    {group:"dafpic",title:"OGELI (INRS) — Gestion des formations SST",desc:"Site officiel de l'INRS (partenariat INRS / Éducation nationale) : gestion en ligne des formations Santé et Sécurité au Travail (SST, PRAP, PRE, travail en hauteur, CACES…), suivi des validations des acquis et édition des attestations. Site externe, accès avec vos identifiants.",icon:"check"},
-    {group:"dafpic",title:"Passeport Sécurité NC",desc:"Site officiel du Passeport Sécurité NC : le certificat de sécurité requis pour travailler sur les sites industriels, miniers et les chantiers de Nouvelle-Calédonie. Espace formation, espace employeur et suivi des certificats — utile pour préparer l'entrée en stage ou en entreprise. Site externe, accès avec vos identifiants.",icon:"shield"},
-    {group:"dafpic",title:"Aide CAFAT — Sécurité au travail",desc:"Aide financière de la CAFAT pour les employeurs qui veulent améliorer la sécurité au travail au-delà des obligations légales (formation à la sécurité, réduction des risques, adaptation des postes) : la subvention couvre de 15 % à 50 % du coût, l'employeur doit notamment être à jour de ses cotisations, les demandes sont examinées chaque trimestre. Site externe.",icon:"shield"},
+    {group:"sst",title:"OGELI (INRS) — Gestion des formations SST",desc:"Suivi, par les enseignants, des formations santé et sécurité des élèves, ainsi que des agréments et habilitations de nos enseignants : validations des acquis et édition des attestations. Site officiel de l'INRS (partenariat INRS / Éducation nationale). Site externe, accès avec vos identifiants.",icon:"check"},
+    {group:"sst",title:"Passeport Sécurité NC",desc:"Réalisé par un partenaire du vice-rectorat : le certificat de sécurité requis pour travailler sur les sites industriels, miniers et les chantiers de Nouvelle-Calédonie. Espace formation, espace employeur et suivi des certificats — utile pour préparer l'entrée en stage ou en entreprise. Site externe, accès avec vos identifiants.",icon:"shield"},
+    {group:"sst",title:"Aide CAFAT — Sécurité au travail",desc:"Aide financière de la CAFAT pour les employeurs qui veulent améliorer la sécurité au travail au-delà des obligations légales (formation à la sécurité, réduction des risques, adaptation des postes) : la subvention couvre de 15 % à 50 % du coût, l'employeur doit notamment être à jour de ses cotisations, les demandes sont examinées chaque trimestre. Site externe.",icon:"shield"},
     {group:"dafpic",title:"Alternance en Public Mixé — DAFPIC & GRETA-CFA",desc:"Recueil et instruction des propositions d'intégration d'alternants dans les classes de formation initiale : formulaire d'établissement, suivi des dossiers, fiche d'instruction imprimable, exports CSV/JSON.",icon:"hands"},
     {group:"acdet",title:"Portail A.C.D.E.T. × MDF",desc:"Appel à projets « Santé, Prévention & Sécurité » : le portail du partenariat pour déposer et suivre les dossiers.",icon:"hands"},
     {group:"acdet",title:"Salon ACDET 2027",desc:"Découverte des métiers et des formations — samedi 28 août 2027, salle d'honneur de la mairie de Nouméa : recensement des exposants sans engagement et espace administrateur.",icon:"cal"},
@@ -140,19 +144,23 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     up:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
   };
   var GROUPS=[
-    {id:"dafpic",label:"Outils du DAFPIC",note:"Santé et sécurité au travail, PFMP et orientation — vice-rectorat de la Nouvelle-Calédonie.",color:"i-green",dot:"green"},
+    {id:"dafpic",label:"Outils du DAFPIC",note:"PFMP, orientation et outils internes — vice-rectorat de la Nouvelle-Calédonie.",color:"i-green",dot:"green"},
+    {id:"sst",label:"Santé et Sécurité au Travail",note:"Prévention, formation, conformité et aides : le dossier qui réunit tout ce qui touche à la santé et sécurité au travail.",color:"i-red",dot:"red"},
     {id:"acdet",label:"A.C.D.E.T. (association de soutien)",note:"Projets portés avec l'association de soutien aux actions éducatives du DAFPIC.",color:"i-blue",dot:"blue"}
   ];
   var BASE="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/";
-  var PATHS={ "Gestes qui sauvent 2027":"", "Stage en Nouvelle-Calédonie":"stagenc/", "Code Prévention":"codeprvention/", "Suivi QHSE & SST — Plateaux techniques":"suivi-qhse/", "Portail des Événements (collèges & lycées)":"forums-salons/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "Passerelle École Entreprise":"passerelle/", "Signaler à la DAFPIC":"signalement/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Passeport Sécurité NC":"https://www.passeportsecurite.nc/", "Aide CAFAT — Sécurité au travail":"https://www.cafat.nc/les-aides-financieres/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
+  var PATHS={ "Gestes qui sauvent 2027":"", "Stage en Nouvelle-Calédonie":"stagenc/", "Code Prévention":"codeprvention/", "Suivi SST — Conformité des plateaux techniques":"suivi-qhse/", "Portail des Événements (collèges & lycées)":"forums-salons/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "Passerelle École Entreprise":"passerelle/", "Signaler à la DAFPIC":"signalement/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Passeport Sécurité NC":"https://www.passeportsecurite.nc/", "Aide CAFAT — Sécurité au travail":"https://www.cafat.nc/les-aides-financieres/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
   SITES.push({group:"dafpic",title:"Signaler à la DAFPIC",desc:"Un outil en panne, une erreur, une suggestion ou une question ? Envoyez un signalement directement à la DAFPIC (ce.dafpic@ac-noumea.nc) en quelques clics, avec suivi des demandes.",icon:"shield"});
 
   var MY="dafpic_my_tools_v1";
+  var SSTKEY="dafpic_sst_open_v1";
   function $(id){return document.getElementById(id)}
   function urlOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:BASE+p}
   function slugOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:p}
   function myPaths(){try{return JSON.parse(localStorage.getItem(MY))||[]}catch(e){return[]}}
   var showAll=false;
+  var sstOpen=false;
+  try{sstOpen=localStorage.getItem(SSTKEY)==="1"}catch(e){}
 
   /* ---------- rendu ---------- */
   function render(){
@@ -191,19 +199,34 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     }
 
     var root=$("sections"); root.innerHTML="";
+    if(useMine && mine.some(function(x){return SITES.some(function(s){return s.group==="sst"&&slugOf(s)===x})})) sstOpen=true;
     GROUPS.forEach(function(g){
       var list=SITES.filter(function(s){return s.group===g.id && (!useMine || mine.indexOf(slugOf(s))>=0)});
       if(!list.length)return;
       var sec=document.createElement("section");
       sec.innerHTML='<h2><span class="dot '+g.dot+'"></span>'+g.label+'</h2><p class="section-note">'+g.note+'</p>';
       var grid=document.createElement("div"); grid.className="grid";
+      if(g.id==="sst"&&!sstOpen){
+        var f=document.createElement("a"); f.className="card folder"; f.href="#sst";
+        var names=list.map(function(s){return s.title}).join(" · ");
+        f.innerHTML='<span class="ico '+g.color+'">'+(ICONS.shield||"")+'</span><span class="body"><b>Santé et Sécurité au Travail — '+list.length+' outil(s)</b><small>'+names+'. Cliquez pour ouvrir le dossier.</small></span><span class="arrow">⌄</span>';
+        f.addEventListener("click",function(e){if(e&&e.preventDefault)e.preventDefault();try{localStorage.setItem(SSTKEY,"1")}catch(err){}sstOpen=true;render()});
+        grid.appendChild(f); sec.appendChild(grid); root.appendChild(sec); return;
+      }
       list.forEach(function(s){
         var a=document.createElement("a"); a.className="card";
         var u=urlOf(s); a.href=u; a.target=u.indexOf("http")===0?"_blank":"_self"; a.rel="noopener";
         a.innerHTML='<span class="ico '+g.color+'">'+(ICONS[s.icon]||"")+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span><span class="arrow">→</span>';
         grid.appendChild(a);
       });
-      sec.appendChild(grid); root.appendChild(sec);
+      sec.appendChild(grid);
+      if(g.id==="sst"){
+        var rp=document.createElement("p"); rp.style.margin="8px 0 0";
+        var ra=document.createElement("a"); ra.href="#"; ra.style.color="var(--muted)"; ra.style.fontSize="14px"; ra.textContent="⌃ Réduire le dossier Santé et Sécurité au Travail";
+        ra.addEventListener("click",function(e){if(e&&e.preventDefault)e.preventDefault();try{localStorage.setItem(SSTKEY,"0")}catch(err){}sstOpen=false;render()});
+        rp.appendChild(ra); sec.appendChild(rp);
+      }
+      root.appendChild(sec);
     });
     if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils partagés par votre collègue. Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
   }
