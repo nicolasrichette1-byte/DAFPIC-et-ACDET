@@ -94,6 +94,8 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         <a class="btn" id="lnkMail" href="#">Envoyer par e-mail</a>
         <a class="btn" id="lnkWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
       </div>
+      <label class="lbl" for="mailTo">Destinataire(s) du e-mail — enregistré sur cet appareil (plusieurs adresses : séparez par une virgule)</label>
+      <input type="text" id="mailTo" placeholder="prenom.nom@ac-nouvelle-caledonie.fr, collegue2@…" style="width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface-2)">
       <p class="sub" style="margin-top:14px"><b>Joindre les données de cet appareil</b> — utile pour les outils non partagés automatiquement sur internet. Les outils marqués « Partagé sur internet » n'en ont pas besoin : tout le monde y voit les mêmes données dès l'ouverture.</p>
       <label class="inlineChk"><input type="checkbox" id="withData"> Inclure les données enregistrées sur cet appareil</label>
       <div class="share-actions">
@@ -226,7 +228,8 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     var sel=checked();
     msg.value=sel.length?buildMsg(sel):"Cochez au moins un outil ci-dessus pour g\u00e9n\u00e9rer le message \u00e0 envoyer.";
     var body=encodeURIComponent(msg.value);
-    $("lnkMail").href="mailto:?subject="+encodeURIComponent("Outils DAFPIC / ACDET")+"&body="+body;
+    var to=$("mailTo").value.split(",").map(function(s){return encodeURIComponent(s.trim())}).filter(Boolean).join(",");
+    $("lnkMail").href="mailto:"+to+"?subject="+encodeURIComponent("Outils DAFPIC / ACDET")+"&body="+body;
     $("lnkWa").href="https://wa.me/?text="+body;
     if(!sel.length){dataNote.textContent="";return}
     var withData=$("withData").checked;var names=[];
@@ -253,6 +256,9 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   $("btnAll").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=true});update()});
   $("btnNone").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=false});update()});
   $("withData").addEventListener("change",update);
+  var EMAILS_KEY="dafpic_share_emails_v1";
+  try{$("mailTo").value=localStorage.getItem(EMAILS_KEY)||""}catch(e){}
+  $("mailTo").addEventListener("input",function(){try{localStorage.setItem(EMAILS_KEY,this.value.trim())}catch(e){}update()});
   $("btnCopyMsg").addEventListener("click",function(){copyText(msg.value,this)});
   $("btnDl").addEventListener("click",function(){
     var b=currentBundle();if(!b.links.length){alert("Cochez d'abord au moins un outil.");return}
