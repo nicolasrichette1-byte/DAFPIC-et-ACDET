@@ -61,7 +61,7 @@ window.DCLOUD = (function () {
       write(cfg.doc, d).then(function () { setMarker({ maj: maj, vals: s }); }).catch(function () {});
     }
     function adopt() {
-      read(cfg.doc).then(function (d) {
+      return read(cfg.doc).then(function (d) {
         if (!d || !d.maj) { if (!cfg.readonly && Object.keys(snapshot()).length) push(); return; }
         var m = marker() || { maj: "", vals: {} };
         var changed = false, localNew = false;
@@ -85,9 +85,26 @@ window.DCLOUD = (function () {
     if (!cfg.readonly) try {
       localStorage.setItem = function (k, v) { orig(k, v); if (tracked(k)) schedule(); };
     } catch (e) {}
-    adopt();
-    return { push: push };
+
+    /* Compteur d'utilisation : chaque ouverture du logiciel (par n'importe qui)
+       incrémente un compteur sur internet (doc <doc>_usage). Silencieux en cas d'échec. */
+    function trackUse() {
+      if (cfg.readonly) return;
+      var LK = 'dcloud_opens_' + cfg.doc, n = 0;
+      try { n = parseInt(localStorage.getItem(LK), 10) || 0; } catch (e) {}
+      n++;
+      try { orig(LK, String(n)); } catch (e) {}
+      var now = new Date().toISOString();
+      read(cfg.doc + '_usage').then(function (u) {
+        u = (u && typeof u === 'object') ? u : {};
+        return write(cfg.doc + '_usage', { opens: (u.opens || 0) + 1, last: now, maj: now });
+      }).catch(function () {});
+    }
+
+    var ready = adopt();
+    trackUse();
+    return { push: push, ready: ready };
   }
 
-  return { sync: sync };
+  return { sync: sync, read: read, write: write };
 })();

@@ -38,6 +38,13 @@ a.btnlink{display:inline-block;font:inherit;font-weight:600;font-size:.8rem;padd
 <form id="gate" class="card"><h2 id="gt">Accès DAFPIC × ACDET</h2><p id="gh"></p><label class="f">Mot de passe<input type="password" id="pw" required></label><label class="f" id="pw2l">Confirmer le mot de passe<input type="password" id="pw2"></label><p><button>Ouvrir</button></p><p id="gmsg" role="alert"></p></form>
 <div id="app" hidden>
 <div class="row noprint" style="justify-content:flex-end"><button type="button" class="s" id="print">Imprimer cette vue</button><button type="button" class="s" id="lock">Verrouiller</button></div>
+<div class="card noprint"><h2>Coup d'œil — quoi de neuf ?</h2>
+<p id="glanceCount"></p>
+<div id="glance"></div>
+<div class="row noprint"><button type="button" class="s" id="refresh">Actualiser</button><button type="button" class="s" id="seen">Tout marquer comme vu</button></div></div>
+<div class="card"><h2>Statistiques d'utilisation</h2>
+<p style="font-size:.9rem;color:#5d6b82">Nombre d'ouvertures de chaque logiciel, tous appareils confondus (compté automatiquement depuis la mise en place du suivi), et dernière activité enregistrée sur internet.</p>
+<div id="stats"></div></div>
 <div class="card noprint"><h2>Aperçu général</h2><div class="chips" id="chips"></div></div>
 <div class="card"><h2>Outils et données présentes sur cet appareil</h2>
 <div class="grid" id="tools"></div>
@@ -85,7 +92,7 @@ $("#gate").onsubmit=async e=>{e.preventDefault();const pw=$("#pw").value,s=gStor
   if(s)await unseal(s,gkey);else{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},gkey,new TextEncoder().encode(JSON.stringify({ok:1})));
    localStorage.setItem(GKEY,JSON.stringify({p:1,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}))}}
  catch(x){return m.textContent="Mot de passe incorrect ou données illisibles."}
- m.textContent="";$("#pw").value=$("#pw2").value="";$("#gate").hidden=true;$("#app").hidden=false;render()};
+ m.textContent="";$("#pw").value=$("#pw2").value="";$("#gate").hidden=true;$("#app").hidden=false;render();loadActivity()};
 $("#lock").onclick=()=>location.reload();
 $("#print").onclick=()=>window.print();
 
@@ -168,6 +175,58 @@ function renderRetours(){
  $("#retours").innerHTML=out.length?out.join(""):"<p>Aucune donnée d'outil dans ce navigateur pour l'instant. Les données saisies sur d'autres appareils ne sont pas visibles ici : utilisez les sauvegardes de chaque logiciel.</p>";
  $("#chips").innerHTML=["Les données restent dans chaque navigateur/appareil","Aucune transmission automatique","Fichiers reçus analysés en lecture seule"].map((t,i)=>`<span class="${i===0?"chip dark":"chip"}">${t}</span>`).join("")}
 function render(){renderTools();renderRetours()}
+
+/* ---------- Coup d'œil + statistiques (internet, lecture seule) ---------- */
+const CDOCS=[
+ ["Gestes qui sauvent 2027","gestes2027_cloud_v1"],
+ ["Stage en Nouvelle-Calédonie","stagenc_cloud_v1"],
+ ["Code Prévention","codeprvention_cloud_v1"],
+ ["Suivi SST — Conformité des plateaux techniques","suiviqhse_cloud_v1"],
+ ["Alternance en Public Mixé","alternance_cloud_v1"],
+ ["Salon ACDET 2027","acdet_salon_cloud_v1"],
+ ["Remontée formations – DAFPIC","remontee_cloud_v1"],
+ ["Portail des Événements","forum_events_v1"],
+ ["Portail A.C.D.E.T. × MDF","portail_acdet_dossiers_v1"],
+ ["ACDET – Adhésions","acdet_adhesions_cloud_v1"],
+ ["Signaler à la DAFPIC","dafpic_signalements_cloud_v1"],
+ ["Passerelle École Entreprise","passerelle_cloud_v1"]];
+const SEEN="dafpic_pilotage_seen_v1";
+const ACT={}; /* doc -> {maj, opens, last} */
+function fmtWhen(iso){if(!iso)return "—";const d=new Date(iso);if(isNaN(d))return "—";
+ const diff=Date.now()-d.getTime();
+ const dt=d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ if(diff<60000)return "à l'instant";if(diff<3600000)return "il y a "+Math.floor(diff/60000)+" min";
+ if(diff<86400000)return "il y a "+Math.floor(diff/3600000)+" h";
+ if(diff<172800000)return "hier";
+ return "il y a "+Math.floor(diff/86400000)+" jours — "+dt}
+function renderGlance(){
+ const rows=CDOCS.map(c=>({name:c[0],doc:c[1],a:ACT[c[1]]||{}}));
+ const act=rows.filter(r=>r.a.maj).sort((a,b)=>String(b.a.maj).localeCompare(String(a.a.maj)));
+ const seen=ls(SEEN,"");
+ const fresh=act.filter(r=>String(r.a.maj)>String(seen)).length;
+ const gc=$("#glanceCount");
+ gc.innerHTML=fresh?`<span class="chip warn">${fresh} logiciel(s) avec des données plus récentes que votre dernière consultation</span>`:`<span class="chip ok">Rien de nouveau depuis votre dernière consultation</span>`;
+ $("#glance").innerHTML=act.length?
+  `<div class="scroll"><table><tr><th>Logiciel</th><th>Dernière activité (données)</th><th>Ouvertures</th><th>Dernière ouverture</th></tr>`+
+  act.map(r=>{const isNew=String(r.a.maj)>String(seen);
+   return `<tr><td>${isNew?'<span class="chip warn">nouveau</span> ':''}<strong>${esc(r.name)}</strong></td><td>${esc(fmtWhen(r.a.maj))}</td><td class="num">${r.a.opens||"—"}</td><td>${r.a.last?esc(fmtWhen(r.a.last)):"—"}</td></tr>`}).join("")+`</table></div>`
+  :`<p>Aucune activité enregistrée sur internet pour l'instant.</p>`;
+ const used=rows.filter(r=>r.a.opens>0).sort((a,b)=>b.a.opens-a.a.opens);
+ const max=Math.max.apply(null,[1].concat(used.map(r=>r.a.opens)));
+ $("#stats").innerHTML=used.length?
+  used.map(r=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><div style="flex:0 0 200px;min-width:130px;font-size:.9rem">${esc(r.name)}</div><div style="flex:1;background:#e4eaf2;border-radius:999px;overflow:hidden;min-width:60px"><div style="width:${Math.round(r.a.opens/max*100)}%;background:var(--b);height:14px"></div></div><div style="flex:0 0 90px;text-align:right;font-size:.9rem"><strong>${r.a.opens}</strong> ouv.</div></div>`).join("")
+  :`<p>Aucune ouverture comptabilisée pour l'instant — les compteurs démarrent aujourd'hui : chaque ouverture d'un logiciel (par vous, un collègue ou un établissement) s'y ajoute automatiquement.</p>`;
+}
+async function loadActivity(){
+ await Promise.all(CDOCS.map(async c=>{
+  const doc=c[1];
+  try{const d=await DCLOUD.read(doc);if(d&&d.maj){ACT[doc]=ACT[doc]||{};ACT[doc].maj=d.maj}}catch(e){}
+  try{const u=await DCLOUD.read(doc+"_usage");if(u){ACT[doc]=ACT[doc]||{};ACT[doc].opens=u.opens||0;ACT[doc].last=u.last||""}}catch(e){}
+ }));
+ renderGlance();
+}
+$("#refresh").onclick=()=>loadActivity();
+$("#seen").onclick=()=>{try{localStorage.setItem(SEEN,JSON.stringify(new Date().toISOString()))}catch(e){}renderGlance()};
 /* Résumés déverrouillés */
 let remKey=null,salonKey=null;
 const SALT_SALON=te.encode("acdet-salon-2027");
