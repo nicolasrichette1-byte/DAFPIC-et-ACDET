@@ -186,6 +186,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
           +'<div class="share-actions"><button type="button" id="instOk" class="pri">'+(isAdd?'Ajouter à ma page d\'accueil':'Créer ma page d\'accueil avec ces outils')+'</button>'
           +'<button type="button" id="instNo">Non merci</button></div>';
         banner.appendChild(box);
+        full.hidden=true; $("sections").hidden=true; $("sharePanel").hidden=true;
         box.querySelector("#instOk").addEventListener("click",function(){
           var merged=prev.slice();
           slugs.forEach(function(s){if(merged.indexOf(s)<0)merged.push(s)});
