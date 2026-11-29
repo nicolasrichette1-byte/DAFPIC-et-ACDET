@@ -233,5 +233,21 @@ $("#files").onchange=async e=>{const out=[];for(const f of e.target.files)out.pu
 $("#imp").onclick=async()=>{$("#msg").textContent=await handle($("#paste").value);$("#paste").value=""};
 gate();
 </script>
+<script src="../cloud.js"></script>
+<script>
+/* Lecture seule : récupère les données partagées sur internet pour les afficher (ne publie rien) */
+try{
+DCLOUD.sync({doc:"gestes2027_cloud_v1",keys:["gestes_2027_sessions_v1","gestes_2027_closures_v1"],readonly:1});
+DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications"],readonly:1});
+DCLOUD.sync({doc:"codeprvention_cloud_v1",keys:["code-prevention-v1","cp-recap-v1"],readonly:1});
+DCLOUD.sync({doc:"suiviqhse_cloud_v1",prefix:["suivi_qhse"],readonly:1});
+DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1"],readonly:1});
+DCLOUD.sync({doc:"acdet_salon_cloud_v1",keys:["acdet-salon-2027"],readonly:1});
+DCLOUD.sync({doc:"remontee_cloud_v1",keys:["dafpic-suivi"],readonly:1});
+DCLOUD.sync({doc:"forum_events_v1",keys:["dafpic-forums-salons-v1"],readonly:1});
+DCLOUD.sync({doc:"portail_acdet_dossiers_v1",keys:["acdet_mdf_dossiers_2027_v3","acdet_mdf_dossiers_2027_v3_pending"],readonly:1});
+DCLOUD.sync({doc:"acdet_adhesions_cloud_v1",keys:["acdet_adhesions_v1"],readonly:1});
+}catch(e){}
+</script>
 </body>
 </html>

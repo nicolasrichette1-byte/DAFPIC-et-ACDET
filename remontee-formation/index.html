@@ -181,5 +181,7 @@ $("#csv").onclick=()=>{
 $("#save").onclick=async()=>{await queue;download("sauvegarde-remontees-dafpic.json",await seal(JSON.parse(JSON.stringify(db))),"application/json")};
 $("#print").onclick=()=>window.print();
 </script>
+<script src="../cloud.js"></script>
+<script>try{DCLOUD.sync({doc:"remontee_cloud_v1",keys:["dafpic-suivi"]})}catch(e){}</script>
 </body>
 </html>
