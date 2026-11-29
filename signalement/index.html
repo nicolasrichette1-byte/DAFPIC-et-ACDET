@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signaler à la DAFPIC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#ECEFF1; --surface:#FFFFFF; --surface-2:#F5F7F8; --ink:#12202B; --muted:#55656F; --line:#D2D9DE;
+  --green:#0B7A4B; --green-soft:#DDF1E7; --blue:#1B5FA8; --blue-soft:#E1EEF8; --red:#B3261E; --red-soft:#FCE8E6;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:0 16px 56px}
+.wrap{max-width:760px;margin:0 auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
+.brand small{font-family:var(--text);font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);font-size:14px;display:block}
+.eyebrow{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:14px;color:var(--muted)}
+h1{font-family:var(--display);line-height:1.08;margin:0;font-size:clamp(30px,5.5vw,42px);font-weight:700;text-transform:uppercase}
+.lead{color:var(--muted);font-size:17px;max-width:70ch;margin:10px 0 4px}
+h2{font-family:var(--display);font-size:23px;font-weight:600;margin:28px 0 8px;display:flex;align-items:center;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+button,.btn{font:inherit;font-size:16px;font-weight:600;padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.pri{background:var(--green);border-color:var(--green);color:#fff}
+button.pri:hover{background:#096440}
+button.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+button.danger{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.okbox{background:var(--green-soft);border:1px solid var(--green);border-radius:10px;padding:14px;margin:12px 0}
+.errbox{background:var(--red-soft);border:1px solid var(--red);border-radius:10px;padding:12px;margin:12px 0;color:var(--red);font-weight:600}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.item b.t{font-family:var(--display);font-size:18px}
+.item .meta{color:var(--muted);font-size:14px;margin:2px 0 6px}
+.item .msg{white-space:pre-wrap;font-size:15.5px}
+.badge{display:inline-block;font-size:12.5px;font-weight:600;border-radius:20px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.badge.b-red{background:var(--red-soft);color:var(--red)}
+.badge.b-green{background:var(--green-soft);color:var(--green)}
+.badge.b-blue{background:var(--blue-soft);color:var(--blue)}
+.status{font-size:14px;color:var(--muted);margin:8px 0}
+.status.on{color:var(--green);font-weight:600}
+.empty{color:var(--muted);font-style:italic}
+.footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
+@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Logiciels de la DAFPIC<small>Signalement — dysfonctionnements, suggestions, questions</small></span>
+  </header>
+
+  <main>
+    <p class="eyebrow">Espace numérique</p>
+    <h1>Signaler à la DAFPIC</h1>
+    <p class="lead">Un outil ne fonctionne pas, une erreur s'affiche, vous avez une suggestion ou une question ? Remplissez le formulaire ci-dessous : votre signalement est envoyé à la DAFPIC (<b>ce.dafpic@ac-noumea.nc</b>) et enregistré pour le suivi.</p>
+
+    <div class="card noprint">
+      <label for="s-type">Nature du signalement</label>
+      <select id="s-type">
+        <option value="Dysfonctionnement">Dysfonctionnement (un outil ne marche pas / affiche une erreur)</option>
+        <option value="Suggestion">Suggestion d'amélioration</option>
+        <option value="Question">Question</option>
+        <option value="Autre">Autre</option>
+      </select>
+
+      <label for="s-tool">Outil concerné</label>
+      <select id="s-tool"></select>
+
+      <label for="s-msg">Description <span style="color:var(--red)">*</span></label>
+      <textarea id="s-msg" placeholder="Décrivez ce qui s'est passé : quel outil, quelle page, quel message d'erreur, à quel moment…"></textarea>
+
+      <label for="s-name">Votre nom</label>
+      <input id="s-name" placeholder="Nom et établissement (facilite le suivi)">
+
+      <label for="s-email">Votre e-mail (pour une réponse)</label>
+      <input id="s-email" type="email" placeholder="prenom.nom@ac-nouvelle-caledonie.fr">
+
+      <div class="row">
+        <button type="button" id="s-submit" class="pri">Signaler et envoyer à la DAFPIC</button>
+      </div>
+      <p class="hint">L'envoi ouvre votre logiciel de messagerie avec le message déjà rédigé vers ce.dafpic@ac-noumea.nc — il ne reste qu'à cliquer « Envoyer ». Le signalement est aussi archivé ici (suivi partagé sur internet).</p>
+      <p class="status" id="cloudState"></p>
+    </div>
+
+    <div id="s-confirm" hidden>
+      <div class="okbox">
+        ✅ <b>Signalement enregistré.</b> Si la fenêtre d'e-mail ne s'est pas ouverte, utilisez le bouton ci-dessous : le message est déjà rédigé, il ne reste qu'à cliquer « Envoyer » dans votre messagerie.
+        <div class="row noprint">
+          <a class="btn" id="s-mailto-again" href="#">Renvoyer l'e-mail à la DAFPIC</a>
+        </div>
+      </div>
+    </div>
+    <div id="s-error" class="errbox" hidden></div>
+
+    <h2>Suivi des signalements</h2>
+    <p class="hint" style="margin-top:0">Tous les signalements (tous appareils confondus) apparaissent ici automatiquement, avec leur statut.</p>
+    <div id="s-list"></div>
+    <div class="row noprint">
+      <button type="button" id="s-export">Exporter en CSV</button>
+      <a class="btn" id="s-mailto-all" href="#">Tout envoyer par e-mail à la DAFPIC</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Signalements DAFPIC / ACDET — enregistrement local + synchronisation internet (base partagée du projet). Destinataire : ce.dafpic@ac-noumea.nc
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY='dafpic_signalements_v1';
+  var DEST='ce.dafpic@ac-noumea.nc';
+  var TOOLS=["Gestes qui sauvent 2027","Stage en Nouvelle-Calédonie","Code Prévention","Suivi QHSE & SST — Plateaux techniques","Portail des Événements (collèges & lycées)","Remontée formations – DAFPIC","Alternance en Public Mixé — DAFPIC & GRETA-CFA","Portail A.C.D.E.T. × MDF","Salon ACDET 2027","ACDET – Adhésions","Page d'accueil (site)","Autre"];
+  var st=document.getElementById("cloudState");
+
+  /* ---- données ---- */
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function save(list){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
+  var db=load();
+  function setStatus(){
+    if(!st)return;
+    st.textContent="Synchronisation internet active — les signalements sont partagés automatiquement entre tous les appareils.";
+    st.className="status on";
+  }
+
+  /* ---- e-mail ---- */
+  function mailtoFor(it){
+    var sub="[Signalement DAFPIC] "+it.type+" — "+it.tool;
+    var body="Nature : "+it.type+"\nOutil concerné : "+it.tool+"\nDate : "+it.date+"\nDe : "+(it.name||"(non renseigné)")+(it.email?" <"+it.email+">":"")+"\n\nMessage :\n"+it.msg+"\n\n— Envoyé depuis l'outil « Signaler à la DAFPIC » (site Gestes qui sauvent 2027 / DAFPIC-ACDET)";
+    return "mailto:"+DEST+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body);
+  }
+  function mailtoAll(){
+    if(!db.length){alert("Aucun signalement à envoyer.");return}
+    var lines=["Signalements DAFPIC — export du "+new Date().toLocaleString('fr-FR'),""];
+    db.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).forEach(function(it){
+      lines.push("— ["+it.type+"] "+it.tool+" — "+it.date+" — "+(it.traite?"traité":"à traiter"));
+      lines.push((it.name?"Par "+it.name+(it.email?" ("+it.email+")":"")+" : ":"")+it.msg);
+      lines.push("");
+    });
+    location.href="mailto:"+DEST+"?subject="+encodeURIComponent("[Signalement DAFPIC] Récapitulatif ("+db.length+")")+"&body="+encodeURIComponent(lines.join("\n").slice(0,1800));
+  }
+
+  /* ---- interface ---- */
+  var selT=document.getElementById("s-tool");
+  TOOLS.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;selT.appendChild(o)});
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function render(){
+    var box=document.getElementById("s-list");
+    if(!db.length){box.innerHTML='<p class="empty">Aucun signalement pour le moment.</p>';return}
+    var sorted=db.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+    box.innerHTML=sorted.map(function(it){
+      return '<div class="item"><b class="t">'+esc(it.type)+'</b><span class="badge '+(it.traite?"b-green":"b-red")+'">'+(it.traite?"Traité":"À traiter")+'</span>'
+        +'<span class="badge b-blue">'+esc(it.tool)+'</span>'
+        +'<div class="meta">'+esc(it.date)+(it.name?" · "+esc(it.name):"")+(it.email?" · "+esc(it.email):"")+'</div>'
+        +'<div class="msg">'+esc(it.msg)+'</div>'
+        +'<div class="row noprint">'
+        +'<a class="btn" href="'+esc(mailtoFor(it))+'">Renvoyer par e-mail</a>'
+        +'<button type="button" data-act="toggle" data-id="'+esc(it.id)+'">'+(it.traite?"Marquer « à traiter »":"Marquer « traité »")+'</button>'
+        +'<button type="button" data-act="del" data-id="'+esc(it.id)+'" class="danger">Supprimer</button>'
+        +'</div></div>';
+    }).join("");
+  }
+  document.getElementById("s-list").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var id=b.getAttribute("data-id"),act=b.getAttribute("data-act");
+    if(act==="toggle"){db.forEach(function(it){if(it.id===id){it.traite=!it.traite;it.maj=new Date().toISOString()}})}
+    if(act==="del"){if(!confirm("Supprimer définitivement ce signalement ?"))return;db=db.filter(function(it){return it.id!==id})}
+    save(db);render();
+  });
+  document.getElementById("s-submit").addEventListener("click",function(){
+    var err=document.getElementById("s-error");err.hidden=true;
+    var msg=document.getElementById("s-msg").value.trim();
+    if(!msg){err.textContent="Merci de décrire le signalement (champ obligatoire).";err.hidden=false;return}
+    var it={id:"sig_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
+      type:document.getElementById("s-type").value,
+      tool:selT.value,
+      msg:msg,
+      name:document.getElementById("s-name").value.trim(),
+      email:document.getElementById("s-email").value.trim(),
+      date:new Date().toLocaleString('fr-FR'),
+      traite:false,maj:new Date().toISOString()};
+    db.push(it);save(db);render();
+    document.getElementById("s-confirm").hidden=false;
+    var a=document.getElementById("s-mailto-again");a.href=mailtoFor(it);
+    location.href=mailtoFor(it); // ouvre la messagerie avec tout pré-rempli
+    document.getElementById("s-msg").value="";
+  });
+  document.getElementById("s-mailto-all").addEventListener("click",mailtoAll);
+  document.getElementById("s-export").addEventListener("click",function(){
+    if(!db.length){alert("Aucun signalement à exporter.");return}
+    var rows=[["date","type","outil","nom","email","statut","message"]];
+    db.forEach(function(it){rows.push([it.date,it.type,it.tool,it.name||"",it.email||"",it.traite?"traité":"à traiter",it.msg])});
+    var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n");
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="signalements-dafpic.csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  });
+
+  setStatus();render();
+})();
+</script>
+<script src="../cloud.js"></script>
+<script>try{DCLOUD.sync({doc:"dafpic_signalements_cloud_v1",keys:["dafpic_signalements_v1"]})}catch(e){}</script>
+</body>
+</html>

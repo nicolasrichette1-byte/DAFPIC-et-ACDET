@@ -129,7 +129,11 @@ const TOOLS=[
  {title:"ACDET – Adhésions",path:"adhesions/",read:()=>{const d=ls("acdet_adhesions_v1",null);if(!d)return {st:"Vide sur cet appareil"};
    const mem=(d.members||[]),y=new Date().getFullYear(),cur=mem.filter(m=>+m.annee===y);
    return {st:"Données présentes · synchronisées sur internet",counts:[["Adhérents (tous exercices)",mem.length],["Exercice "+y,cur.length],["Paiements enregistrés (ex. "+y+")",cur.filter(m=>m.pay==="paye").length]]}}},
- {title:"Portail A.C.D.E.T. × MDF",path:"portail-acdet-mdf/",read:()=>({st:"Voir le portail dédié"})}];
+ {title:"Portail A.C.D.E.T. × MDF",path:"portail-acdet-mdf/",read:()=>({st:"Voir le portail dédié"})},
+ {title:"Signaler à la DAFPIC",path:"signalement/",read:()=>{const d=ls("dafpic_signalements_v1",null);if(!d)return {st:"Aucun signalement enregistré"};
+   const list=Array.isArray(d)?d:(d.list||[]);
+   const open=list.filter(x=>!x.traite);
+   return {st:"Signalements · partagés sur internet",counts:[["Total",list.length],["À traiter",open.length],["Traités",list.length-open.length]]}}}];
 const chipClass=t=>t.indexOf("présen")>=0?(t.indexOf("chiffr")>=0?"chip dark":"chip ok"):t.indexOf("Vide")>=0?"chip warn":"chip";
 function renderTools(){
  $("#tools").innerHTML=TOOLS.map(t=>{let r;
@@ -247,6 +251,7 @@ DCLOUD.sync({doc:"remontee_cloud_v1",keys:["dafpic-suivi"],readonly:1});
 DCLOUD.sync({doc:"forum_events_v1",keys:["dafpic-forums-salons-v1"],readonly:1});
 DCLOUD.sync({doc:"portail_acdet_dossiers_v1",keys:["acdet_mdf_dossiers_2027_v3","acdet_mdf_dossiers_2027_v3_pending"],readonly:1});
 DCLOUD.sync({doc:"acdet_adhesions_cloud_v1",keys:["acdet_adhesions_v1"],readonly:1});
+DCLOUD.sync({doc:"dafpic_signalements_cloud_v1",keys:["dafpic_signalements_v1"],readonly:1});
 }catch(e){}
 </script>
 </body>
