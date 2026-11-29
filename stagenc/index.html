@@ -1979,7 +1979,13 @@
         function clearExampleOffers() {
             const n = offers.filter(o => o.example).length;
             if (n === 0) return;
-            if (!confirm(`Effacer les ${n} offre(s) d'exemple ?\n\nLes vraies offres déposées par les entreprises seront conservées. Vous pourrez les récupérer via « Réinitialiser les données de démonstration ».`)) return;
+            if (!confirm(`Effacer les ${n} offre(s) d'exemple ?\n\nLes vraies offres déposées par les entreprises seront conservées. L'effacement est définitif et partagé avec tous les appareils. Pour tout récupérer : « Réinitialiser les données de démonstration ».`)) return;
+            // Effacement définitif et partagé : mémorise les offres d'exemple effacées
+            const del = getDeletedSeeds();
+            offers.filter(o => o.example && DEFAULT_OFFERS.some(d => d.id === o.id)).forEach(o => {
+                if (!del.includes(o.id)) del.push(o.id);
+            });
+            try { localStorage.setItem('stage_nc_seed_deleted', JSON.stringify(del)); } catch (e) {}
             offers = offers.filter(o => !o.example);
             saveOffers();
             renderOffers();
@@ -2340,6 +2346,7 @@
                 localStorage.removeItem('stage_nc_offers');
                 localStorage.removeItem('stage_nc_applications');
                 localStorage.removeItem('stage_nc_conv_draft');
+                localStorage.removeItem('stage_nc_seed_deleted');
                 offers = [...DEFAULT_OFFERS];
                 saveOffers();
                 renderOffers();
@@ -2349,18 +2356,27 @@
             };
         }
 
-        // Initialisation au chargement
+        // Initialisation au chargement — on attend la récupération internet
+        // (sinon les offres effacées par un autre appareil pourraient revenir)
         window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            saveOffers();
-            renderOffers();
-            renderHoursEditor();
-            selectConvType(currentConvType);
-            lucide.createIcons();
+            const start = () => {
+                loadState();
+                saveOffers();
+                renderOffers();
+                renderHoursEditor();
+                selectConvType(currentConvType);
+                lucide.createIcons();
+            };
+            const c = window.__stagencCloud;
+            if (c && c.ready && typeof c.ready.then === 'function') {
+                c.ready.then(start).catch(start);
+            } else {
+                start();
+            }
         });
     </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_conv_draft"]})}catch(e){}</script>
+<script>try{window.__stagencCloud=DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_conv_draft","stage_nc_seed_deleted"]})}catch(e){}</script>
 <script>
 (function(){
   try{
