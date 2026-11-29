@@ -49,35 +49,14 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .card.report:hover{border-color:#9A5B00}
 .card.report .ico{background:#FBE3C4;color:#9A5B00}
 .card.report .body b{color:#9A5B00}
+.card.sharelink{grid-column:1/-1;background:var(--blue-soft);border-color:var(--blue)}
+.card.sharelink:hover{border-color:var(--blue)}
+.card.sharelink .ico{background:#CBE0F4;color:var(--blue)}
+.card.sharelink .body b{color:var(--blue)}
 .card.folder .body b{font-size:24px}
 .footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
-.share{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:30px}
-.share h2{margin-top:0}
-.pick{display:grid;gap:6px;margin:10px 0}
-.pick label{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:16px;min-width:0}
-.pick label:hover{border-color:var(--ink)}
-.pick input{width:18px;height:18px;flex:none;accent-color:var(--green)}
-.pick .b{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.2;min-width:0}
-.pick .tag{margin-left:auto;flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap;padding-left:8px}
 .tag.cloud{color:var(--green);font-weight:600}
-.share-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.btn,.share button{font:inherit;font-size:15.5px;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
-.btn:hover,.share button:hover{border-color:var(--ink)}
-.share button.pri,.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
-.share button.pri:hover,.btn.pri:hover{background:#096440}
-.share textarea{width:100%;font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface-2)}
-.lbl{display:block;font-weight:600;font-size:15px;margin:8px 0 4px}
-.sub{color:var(--muted);font-size:14.5px;margin:6px 0}
-.dataNote{color:var(--muted);font-size:14px;margin-top:6px}
-.inlineChk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:15.5px}
-.inlineChk input{width:18px;height:18px;accent-color:var(--green);flex:none}
-#receive{border-top:1px dashed var(--line);margin-top:16px;padding-top:12px}
-#fileIn{font:inherit;font-size:14.5px;margin:8px 0;max-width:100%}
-#importOut{font-size:14.5px;margin-top:8px}
-#importOut a{color:var(--blue)}
-#importOut ul{margin:6px 0;padding-left:20px}
-.ok{color:var(--green);font-weight:600} .ko{color:#B3261E;font-weight:600}
-@media (max-width:520px){.card .arrow{display:none}.pick .tag{display:none}}
+@media (max-width:520px){.card .arrow{display:none}}
 #banner .install{background:var(--blue-soft);border:1px solid var(--blue);border-radius:10px;padding:14px;margin:14px 0}
 #banner .mine{background:var(--green-soft);border:1px solid var(--green);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #banner b{font-family:var(--display);font-size:18px}
@@ -99,24 +78,6 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     </div>
     <div id="sections"></div>
 
-    <section class="share" id="sharePanel">
-      <h2><span class="dot green"></span>Partager des outils avec des collègues</h2>
-      <p class="sub">Cochez les outils à partager, puis envoyez le message : votre collègue recevra un lien qui crée <b>sa propre page d'accueil personnalisée</b> avec uniquement ces outils (même présentation que celle-ci). Les données saisies dans les outils sont enregistrées et partagées automatiquement entre tous (synchronisation internet).</p>
-      <div class="pick" id="pick"></div>
-      <div class="share-actions">
-        <button type="button" id="btnAll">Tout cocher</button>
-        <button type="button" id="btnNone">Tout décocher</button>
-      </div>
-      <label class="lbl" for="msg">Message à envoyer</label>
-      <textarea id="msg" rows="9" readonly></textarea>
-      <div class="share-actions">
-        <button type="button" id="btnCopyMsg" class="pri">Copier le message</button>
-        <a class="btn" id="lnkMail" href="#">Envoyer par e-mail</a>
-        <a class="btn" id="lnkWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-      <label class="lbl" for="mailTo">Destinataire(s) du e-mail — enregistré sur cet appareil (plusieurs adresses : séparez par une virgule)</label>
-      <input type="text" id="mailTo" placeholder="prenom.nom@ac-nouvelle-caledonie.fr, collegue2@…">
-    </section>
   </main>
 
   <footer class="footer">
@@ -205,7 +166,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
           +'<div class="share-actions"><button type="button" id="instOk" class="pri">'+(isAdd?'Ajouter à ma page d\'accueil':'Créer ma page d\'accueil avec ces outils')+'</button>'
           +'<button type="button" id="instNo">Non merci</button></div>';
         banner.appendChild(box);
-        full.hidden=true; $("sections").hidden=true; $("sharePanel").hidden=true;
+        full.hidden=true; $("sections").hidden=true;
         box.querySelector("#instOk").addEventListener("click",function(){
           var merged=prev.slice();
           slugs.forEach(function(s){if(merged.indexOf(s)<0)merged.push(s)});
@@ -256,53 +217,16 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
       }
       root.appendChild(sec);
     });
+    var sh=document.createElement("a"); sh.className="card sharelink"; sh.href="partager/";
+    sh.innerHTML='<span class="ico">'+(ICONS.hands||"")+'</span><span class="body"><b>Partager des outils avec des coll\u00e8gues</b><small>Cochez les outils, g\u00e9n\u00e9rez le message et envoyez-le : votre coll\u00e8gue re\u00e7oit sa propre page d\'accueil avec ces outils (page d\u00e9di\u00e9e).</small></span><span class="arrow">\u2192</span>';
+    root.appendChild(sh);
     var sn=document.createElement("a"); sn.className="card report"; sn.href="signalement/";
     sn.innerHTML='<span class="ico">'+(ICONS.bell||"")+'</span><span class="body"><b>Signaler à la DAFPIC</b><small>Un dysfonctionnement, une suggestion, une question ? Envoyez un signalement directement à ce.dafpic@ac-noumea.nc, avec suivi des demandes. Ce n\'est pas un outil de travail : c\'est la boîte à remontées d\'information.</small></span><span class="arrow">→</span>';
     root.appendChild(sn);
     if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils partagés par votre collègue. Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
   }
 
-  /* ---------- partage ---------- */
-  var pick=$("pick"),msg=$("msg");
-  var items=SITES.slice();
-  items.forEach(function(it,i){
-    var lab=document.createElement("label");
-    var cb=document.createElement("input"); cb.type="checkbox"; cb.setAttribute("data-i",String(i));
-    var sp=document.createElement("span"); sp.className="b"; sp.textContent=it.title;
-    lab.appendChild(cb); lab.appendChild(sp);
-    cb.addEventListener("change",update);
-    pick.appendChild(lab);
-  });
-  function checked(){var out=[];pick.querySelectorAll("input:checked").forEach(function(c){out.push(items[+c.getAttribute("data-i")])});return out}
-  function buildMsg(sel){
-    var slugs=sel.map(slugOf).join(",");
-    var L=["Bonjour,","","Je vous ai préparé un espace avec les outils suivants :",""];
-    sel.forEach(function(s){L.push("• "+s.title)});
-    L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur le bouton bleu : ",BASE+"?installer="+encodeURIComponent(slugs),"","Si vous avez déjà une page d'accueil, ces outils s'ajoutent à celle que vous avez (rien n'est effacé). Sinon, une page vous est créée avec ces outils. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
-    sel.forEach(function(s){L.push("• "+s.title+" : "+urlOf(s))});
-    return L.join("\n");
-  }
-  function update(){
-    var sel=checked();
-    msg.value=sel.length?buildMsg(sel):"Cochez au moins un outil ci-dessus pour générer le message à envoyer.";
-    var body=encodeURIComponent(msg.value);
-    var to=$("mailTo").value.split(",").map(function(s){return encodeURIComponent(s.trim())}).filter(Boolean).join(",");
-    $("lnkMail").href="mailto:"+to+"?subject="+encodeURIComponent("Outils DAFPIC / ACDET")+"&body="+body;
-    $("lnkWa").href="https://wa.me/?text="+body;
-  }
-  function copyText(t,btn){
-    function done(){var o=btn.textContent;btn.textContent="✓ Copié";setTimeout(function(){btn.textContent=o},1500)}
-    function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
-  }
-  $("btnAll").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=true});update()});
-  $("btnNone").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=false});update()});
-  var EMAILS_KEY="dafpic_share_emails_v1";
-  try{$("mailTo").value=localStorage.getItem(EMAILS_KEY)||""}catch(e){}
-  $("mailTo").addEventListener("input",function(){try{localStorage.setItem(EMAILS_KEY,this.value.trim())}catch(e){}update()});
-  $("btnCopyMsg").addEventListener("click",function(){copyText(msg.value,this)});
-
-  render();update();
+  render();
 })();
 </script>
 </body>

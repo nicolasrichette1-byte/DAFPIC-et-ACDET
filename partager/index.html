@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partager des outils avec des collègues — Logiciels de la DAFPIC</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b4f6c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#ECEFF1; --surface:#FFFFFF; --surface-2:#F5F7F8; --ink:#12202B; --muted:#55656F; --line:#D2D9DE;
+  --green:#0B7A4B; --green-soft:#DDF1E7; --blue:#1B5FA8; --blue-soft:#E1EEF8; --red:#A83232; --red-soft:#F7E3E3; --orange:#9A5B00; --orange-soft:#FDF1E3;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:0 16px 56px}
+.wrap{max-width:880px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
+.brand small{font-family:var(--text);font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);font-size:14px;display:block}
+.back{font-size:15px;color:var(--blue);text-decoration:none;font-weight:600;display:inline-block;margin-bottom:6px}
+.back:hover{text-decoration:underline}
+h1{font-family:var(--display);line-height:1.08;margin:0;font-size:clamp(28px,5vw,40px);font-weight:700;text-transform:uppercase}
+.lead{color:var(--muted);font-size:18px;max-width:65ch;margin:10px 0 8px}
+.share{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:24px;border-top:4px solid var(--green)}
+.pick{display:grid;gap:6px;margin:10px 0}
+.pick h3{font-family:var(--display);font-size:17px;margin:12px 0 2px;display:flex;align-items:center;gap:8px}
+.pick h3 .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.green{background:var(--green)} .dot.blue{background:var(--blue)} .dot.red{background:var(--red)}
+.pick label{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:16px;min-width:0}
+.pick label:hover{border-color:var(--ink)}
+.pick input{width:18px;height:18px;flex:none;accent-color:var(--green)}
+.pick .b{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.2;min-width:0}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn,.share button{font:inherit;font-size:15.5px;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover,.share button:hover{border-color:var(--ink)}
+.share button.pri,.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.share button.pri:hover,.btn.pri:hover{background:#096440}
+.share textarea{width:100%;font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface-2)}
+.lbl{display:block;font-weight:600;font-size:15px;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:14.5px;margin:6px 0}
+input[type=text]{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface-2)}
+.footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Logiciels de la DAFPIC<small>Vice-rectorat de la Nouvelle-Calédonie · avec l'A.C.D.E.T., association de soutien</small></span>
+  </header>
+
+  <main>
+    <a class="back" href="../">← Revenir à la page d'accueil</a>
+    <h1>Partager des outils avec des collègues</h1>
+    <p class="lead">Cochez les outils à partager, puis envoyez le message : votre collègue recevra un lien qui crée <b>sa propre page d'accueil personnalisée</b> avec uniquement ces outils (même présentation que la page d'accueil). Les données saisies dans les outils sont enregistrées et partagées automatiquement entre tous (synchronisation internet).</p>
+
+    <section class="share">
+      <div class="pick" id="pick"></div>
+      <div class="share-actions">
+        <button type="button" id="btnAll">Tout cocher</button>
+        <button type="button" id="btnNone">Tout décocher</button>
+      </div>
+      <label class="lbl" for="msg">Message à envoyer</label>
+      <textarea id="msg" rows="10" readonly></textarea>
+      <div class="share-actions">
+        <button type="button" id="btnCopyMsg" class="pri">Copier le message</button>
+        <a class="btn" id="lnkMail" href="#">Envoyer par e-mail</a>
+        <a class="btn" id="lnkWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <label class="lbl" for="mailTo">Destinataire(s) du e-mail — enregistré sur cet appareil (plusieurs adresses : séparez par une virgule)</label>
+      <input type="text" id="mailTo" placeholder="prenom.nom@ac-nouvelle-caledonie.fr, collegue2@…">
+    </section>
+  </main>
+
+  <footer class="footer">
+    Page des logiciels de la DAFPIC — la sélection de partage est aussi disponible depuis la <a href="../">page d'accueil</a>.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var SITES=[
+    {group:"sst",title:"Gestes qui sauvent 2027"},
+    {group:"dafpic",title:"Stage en Nouvelle-Calédonie"},
+    {group:"sst",title:"Code Prévention"},
+    {group:"sst",title:"Suivi SST — Conformité des plateaux techniques"},
+    {group:"dafpic",title:"Portail des Événements (collèges & lycées)"},
+    {group:"dafpic",title:"Remontée formations – DAFPIC"},
+    {group:"dafpic",title:"Passerelle École Entreprise"},
+    {group:"sst",title:"OGELI (INRS) — Gestion des formations SST"},
+    {group:"sst",title:"Passeport Sécurité NC"},
+    {group:"sst",title:"Aide CAFAT — Sécurité au travail"},
+    {group:"dafpic",title:"Préinscription VAE — Service DAVA"},
+    {group:"dafpic",title:"Alternance en Public Mixé — DAFPIC & GRETA-CFA"},
+    {group:"acdet",title:"Portail A.C.D.E.T. × MDF"},
+    {group:"acdet",title:"Salon ACDET 2027"},
+    {group:"acdet",title:"ACDET – Adhésions"}
+  ];
+  var GROUPS=[
+    {id:"dafpic",label:"Outils du DAFPIC"},
+    {id:"sst",label:"Santé et Sécurité au Travail"},
+    {id:"acdet",label:"A.C.D.E.T. (association de soutien)"}
+  ];
+  var BASE="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/";
+  var PATHS={ "Gestes qui sauvent 2027":"gestes/", "Stage en Nouvelle-Calédonie":"stagenc/", "Code Prévention":"codeprvention/", "Suivi SST — Conformité des plateaux techniques":"suivi-qhse/", "Portail des Événements (collèges & lycées)":"forums-salons/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "Passerelle École Entreprise":"passerelle/", "Préinscription VAE — Service DAVA":"https://vae.education.gouv.fr/academie/36", "Signaler à la DAFPIC":"signalement/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Passeport Sécurité NC":"https://www.passeportsecurite.nc/", "Aide CAFAT — Sécurité au travail":"https://www.cafat.nc/les-aides-financieres/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
+  function slugOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:p}
+  function urlOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:BASE+p}
+  function $(id){return document.getElementById(id)}
+
+  /* ---------- cases à cocher, par groupe ---------- */
+  var pick=$("pick"),msg=$("msg");
+  var items=SITES.slice();
+  var dots={dafpic:"green",sst:"red",acdet:"blue"};
+  GROUPS.forEach(function(g){
+    var h=document.createElement("h3");
+    h.innerHTML='<span class="dot '+dots[g.id]+'"></span>'+g.label;
+    pick.appendChild(h);
+    items.forEach(function(it){
+      if(it.group!==g.id)return;
+      var lab=document.createElement("label");
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.setAttribute("data-i",String(items.indexOf(it)));
+      var sp=document.createElement("span"); sp.className="b"; sp.textContent=it.title;
+      lab.appendChild(cb); lab.appendChild(sp);
+      cb.addEventListener("change",update);
+      pick.appendChild(lab);
+    });
+  });
+  function checked(){var out=[];pick.querySelectorAll("input:checked").forEach(function(c){out.push(items[+c.getAttribute("data-i")])});return out}
+  function buildMsg(sel){
+    var slugs=sel.map(slugOf).join(",");
+    var L=["Bonjour,","","Je vous ai préparé un espace avec les outils suivants :",""];
+    sel.forEach(function(s){L.push("• "+s.title)});
+    L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur le bouton bleu : ",BASE+"?installer="+encodeURIComponent(slugs),"","Si vous avez déjà une page d'accueil, ces outils s'ajoutent à celle que vous avez (rien n'est effacé). Sinon, une page vous est créée avec ces outils. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
+    sel.forEach(function(s){L.push("• "+s.title+" : "+urlOf(s))});
+    return L.join("\n");
+  }
+  function update(){
+    var sel=checked();
+    msg.value=sel.length?buildMsg(sel):"Cochez au moins un outil ci-dessus pour générer le message à envoyer.";
+    var body=encodeURIComponent(msg.value);
+    var to=$("mailTo").value.split(",").map(function(s){return encodeURIComponent(s.trim())}).filter(Boolean).join(",");
+    $("lnkMail").href="mailto:"+to+"?subject="+encodeURIComponent("Outils DAFPIC / ACDET")+"&body="+body;
+    $("lnkWa").href="https://wa.me/?text="+body;
+  }
+  function copyText(t,btn){
+    function done(){var o=btn.textContent;btn.textContent="✓ Copié";setTimeout(function(){btn.textContent=o},1500)}
+    function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
+  }
+  $("btnAll").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=true});update()});
+  $("btnNone").addEventListener("click",function(){pick.querySelectorAll("input").forEach(function(c){c.checked=false});update()});
+  var EMAILS_KEY="dafpic_share_emails_v1";
+  try{$("mailTo").value=localStorage.getItem(EMAILS_KEY)||""}catch(e){}
+  $("mailTo").addEventListener("input",function(){try{localStorage.setItem(EMAILS_KEY,this.value.trim())}catch(e){}update()});
+  $("btnCopyMsg").addEventListener("click",function(){copyText(msg.value,this)});
+
+  update();
+})();
+</script>
+</body>
+</html>
