@@ -53,10 +53,10 @@ footer{margin-top:28px}
 <script>
 const S={
  visites:{n:"Visites",t:"Visites en entreprise",d:"Découvrir un lieu de travail et ses métiers",kinds:["Visite proposée","Visite recherchée","Visite réalisée"]},
- classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée"]},
+ classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée","Intervention réalisée"]},
  aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets et autres demandes",kinds:["Je propose","Je recherche"]}
 };
-const PROV=["Province Sud","Province Nord","Îles Loyauté","À distance"];
+const PROV=["Province Sud","Province Nord","Îles Loyauté","À distance","Toute la Nouvelle-Calédonie"];
 const ex=(id,s,k,title,prov,when,text)=>({id,s,kind:S[s].kinds[k],title,prov,when,text,contact:"exemple : aucun contact réel",ex:true});
 const BASE=[
  ex("v1","visites",0,"Les métiers d'un atelier de transformation","Province Sud","Mercredi matin","Entreprise exemple. Groupe de 15 élèves, 2 heures."),
@@ -80,7 +80,12 @@ const REAL=[
  {id:"pw-r10",s:"visites",kind:"Visite réalisée",title:"Cegelec — BTS SAM 1re année (Lapérouse)",prov:"Province Sud",when:"Année 2026",text:"Visite des étudiants de 1re année BTS SAM du lycée Lapérouse chez Cegelec : gestion, ingénierie, services techniques.",contact:"Site de l'établissement (weblaperouse.ac-noumea.nc)"},
  {id:"pw-r11",s:"visites",kind:"Visite réalisée",title:"Parcours Entrepreneurs — lycée Jules-Garnier",prov:"Province Sud",when:"Octobre 2025",text:"Parcours Entrepreneurs des lycéens de Jules-Garnier, avec le MEDEF-NC : création d'entreprise.",contact:"La Dépêche de Nouméa / MEDEF-NC"},
  {id:"pw-r12",s:"visites",kind:"Visite réalisée",title:"Visites entreprises transport-logistique — BTS GTLA (Escoffier)",prov:"Province Sud",when:"Année 2026",text:"Parcours et visites d'entreprises des étudiants BTS GTLA du lycée Auguste Escoffier : transport et logistique.",contact:"Formations post-bac / professionnelles"},
- {id:"pw-r13",s:"visites",kind:"Visite réalisée",title:"Immersions en entreprise — 1res STMG",prov:"Province Sud",when:"Année 2026",text:"Immersions en entreprises locales des 1res STMG des lycées technologiques : management, gestion, économie.",contact:"Portail Économie & Gestion du vice-rectorat"}
+ {id:"pw-r13",s:"visites",kind:"Visite réalisée",title:"Immersions en entreprise — 1res STMG",prov:"Province Sud",when:"Année 2026",text:"Immersions en entreprises locales des 1res STMG des lycées technologiques : management, gestion, économie.",contact:"Portail Économie & Gestion du vice-rectorat"},
+ {id:"pw-c1",s:"classe",kind:"Intervention réalisée",title:"Caravane de l'entrepreneuriat — collège de Koumac",prov:"Province Nord",when:"Année 2026",text:"Intervention de la Caravane de l'entrepreneuriat (Caledonia / partenaires) auprès des collégiens : découverte de l'entrepreneuriat et des parcours professionnels.",contact:"Médias (Caledonia) / partenaires"},
+ {id:"pw-c2",s:"classe",kind:"Intervention réalisée",title:"Parcours Entrepreneurs — lycée Jules-Garnier",prov:"Province Sud",when:"Année 2026",text:"Sensibilisation à l'entrepreneuriat et à la création d'entreprise pour les lycéens, avec le MEDEF-NC et ses partenaires.",contact:"MEDEF-NC / La Dépêche de Nouméa"},
+ {id:"pw-c3",s:"classe",kind:"Intervention réalisée",title:"Découverte des métiers du territoire — collège Shea Tiaou (Ouvéa)",prov:"Îles Loyauté",when:"Année 2026",text:"Professionnels et acteurs locaux (agriculture, hôtellerie, artisanat, sécurité) venus à la rencontre des collégiens et des 3e alternance : découverte des métiers du territoire et de l'alternance.",contact:"Activités d'établissement / orientation"},
+ {id:"pw-c4",s:"classe",kind:"Intervention réalisée",title:"Rapprochement école–entreprise — filières pro & techno",prov:"Toute la Nouvelle-Calédonie",when:"Année 2026",text:"Interventions d'acteurs économiques, institutionnels et partenaires (MEDEF-NC, ACDET, entreprises) auprès des lycéens et étudiants : rapprochement école-entreprise, orientation et projets professionnels.",contact:"MEDEF-NC / ACDET / entreprises partenaires"},
+ {id:"pw-c5",s:"classe",kind:"Intervention réalisée",title:"Actions de prévention et sécurité — collèges et lycées",prov:"Toute la Nouvelle-Calédonie",when:"Année 2026",text:"Interventions des partenaires de prévention, sécurité et santé (ex. : Croix-Rouge, forces de sécurité) auprès des élèves (ex. : classes de 4e) : prévention, sécurité et gestes utiles.",contact:"Partenaires prévention / sécurité / santé"}
 ];
 const KEY="passerelle-v2";
 let st={items:[],hidden:[]},saved=true;
@@ -109,7 +114,7 @@ function card(it){
   h("div",{class:"tags"},...[it.kind,it.prov,it.ex?"Exemple":null].filter(Boolean).map(x=>h("span",{class:"tag"},x))),
   h("h3",null,it.title),h("p",{class:"muted"},it.when),h("p",null,it.text),
   h("div",{class:"actions"},
-   ...(it.kind==="Visite réalisée"?[]:[h("button",{onclick:()=>interest(it)},"Je suis intéressé")]),
+   ...((it.kind==="Visite réalisée"||it.kind==="Intervention réalisée")?[]:[h("button",{onclick:()=>interest(it)},"Je suis intéressé")]),
    h("button",{class:"ghost",onclick:()=>edit(it.s,it)},"Modifier"),
    sure("Effacer",()=>{remove(it);save();render();toast("Fiche effacée")})))
 }
