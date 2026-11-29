@@ -135,9 +135,6 @@ const TOOLS=[
  {title:"Événements des Établissements",path:"evenements/",read:()=>{const d=ls("dafpic_evenements_v1",null);if(!d||!Array.isArray(d))return {st:"Vide sur cet appareil"};
    const t=new Date().toISOString().slice(0,10),up=d.filter(e=>e.date>=t);
    return {st:"Données présentes · synchronisées sur internet",counts:[["Événements enregistrés",d.length],["À venir",up.length]]}}},
- {title:"Portail des Événements (collèges & lycées)",path:"forums-salons/",read:()=>{const d=forumsData();
-   if(!d)return {st:"Vide sur cet appareil"};
-   return {st:"Données présentes",counts:[["Inscriptions exposant",d.ex.length],["Événements publiés",d.ev.length],["Exemples intégrés",(d.exAll-d.ex.length)+(d.evAll-d.ev.length)]]}}},
  {title:"Remontée formations – DAFPIC",path:"remontee-formation/",read:()=>ls("dafpic-suivi",null)?{st:"Données chiffrées présentes"}:{st:"Vide sur cet appareil"}},
  {title:"Salon ACDET 2027",path:"salon-acdet/",read:()=>ls("acdet-salon-2027",null)?{st:"Données chiffrées présentes"}:{st:"Vide sur cet appareil"}},
  {title:"ACDET – Adhésions",path:"adhesions/",read:()=>{const d=ls("acdet_adhesions_v1",null);if(!d)return {st:"Vide sur cet appareil"};
@@ -192,7 +189,6 @@ const CDOCS=[
  ["Alternance en Public Mixé","alternance_cloud_v1"],
  ["Salon ACDET 2027","acdet_salon_cloud_v1"],
  ["Remontée formations – DAFPIC","remontee_cloud_v1"],
- ["Portail des Événements","forum_events_v1"],
  ["Portail A.C.D.E.T. × MDF","portail_acdet_dossiers_v1"],
  ["ACDET – Adhésions","acdet_adhesions_cloud_v1"],
  ["Signaler à la DAFPIC","dafpic_signalements_cloud_v1"],
