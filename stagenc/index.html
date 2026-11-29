@@ -2163,6 +2163,21 @@
         });
     </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications"]})}catch(e){}</script>
+<script>try{DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_conv_draft"]})}catch(e){}</script>
+<script>
+(function(){
+  try{
+    var b=document.createElement("div");
+    b.style.cssText="position:fixed;bottom:10px;left:10px;z-index:9999;font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none";
+    b.textContent="Synchronisation internet\u2026";
+    document.body.appendChild(b);
+    window.addEventListener("dcloud",function(e){
+      if(!e.detail||e.detail.doc!=="stagenc_cloud_v1")return;
+      if(e.detail.ok){b.textContent="Synchronisation internet active";b.style.background="#ecfdf5";b.style.color="#047857";b.style.borderColor="#a7f3d0";}
+      else{b.textContent="Synchronisation internet indisponible (hors ligne ?)";b.style.background="#fef3c7";b.style.color="#92400e";b.style.borderColor="#fcd34d";}
+    });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

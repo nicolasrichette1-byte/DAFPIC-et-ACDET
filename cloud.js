@@ -15,6 +15,10 @@ window.DCLOUD = (function () {
   var SB_URL = 'https://xyrvjilfbbnucmocacek.supabase.co';
   var SB_KEY = 'sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
 
+  function emit(doc, ok) {
+    try { window.dispatchEvent(new CustomEvent("dcloud", { detail: { doc: doc, ok: !!ok } })); } catch (e) {}
+  }
+
   function read(doc) {
     return fetch(SB_URL + '/rest/v1/coordination?select=data&key=eq.' + doc, { headers: { 'apikey': SB_KEY } })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
@@ -52,16 +56,19 @@ window.DCLOUD = (function () {
     function setMarker(o) { try { orig(MARK, JSON.stringify(o)); } catch (e) {} }
 
     var timer = null;
+    var tries = 0;
     function schedule() { clearTimeout(timer); timer = setTimeout(push, 800); }
     function push() {
       if (cfg.readonly) return;
       var s = snapshot(); if (!Object.keys(s).length) return;
       var maj = new Date().toISOString();
       var d = {}; Object.keys(s).forEach(function (k) { d[k] = s[k]; }); d.maj = maj;
-      write(cfg.doc, d).then(function () { setMarker({ maj: maj, vals: s }); }).catch(function () {});
+      write(cfg.doc, d).then(function () { tries = 0; setMarker({ maj: maj, vals: s }); emit(cfg.doc, true); })
+        .catch(function () { emit(cfg.doc, false); if (tries < 3) { tries++; setTimeout(push, 20000); } });
     }
     function adopt() {
       return read(cfg.doc).then(function (d) {
+        emit(cfg.doc, true);
         if (!d || !d.maj) { if (!cfg.readonly && Object.keys(snapshot()).length) push(); return; }
         var m = marker() || { maj: "", vals: {} };
         var changed = false, localNew = false;
@@ -79,7 +86,7 @@ window.DCLOUD = (function () {
         setMarker({ maj: d.maj, vals: snapshot() });
         if (localNew && !cfg.readonly) push();
         if (changed && !__reloading) { __reloading = true; setTimeout(function () { location.reload(); }, 300); }
-      }).catch(function () {});
+      }).catch(function () { emit(cfg.doc, false); });
     }
 
     if (!cfg.readonly) try {
