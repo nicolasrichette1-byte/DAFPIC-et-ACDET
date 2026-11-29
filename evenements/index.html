@@ -18,19 +18,22 @@
   --text:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:0 16px 90px}
+body{margin:0;background:linear-gradient(180deg,#E3F0FA 0%,#F2F7FA 340px,#ECEFF1 100%);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:0 16px 90px}
 .wrap{max-width:1100px;margin:0 auto}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.back{font-size:15px;color:var(--blue);text-decoration:none;font-weight:600;display:inline-block;margin:16px 0 10px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 14px}
+.back:hover{text-decoration:none;border-color:var(--blue);box-shadow:0 2px 8px rgba(27,95,168,.15)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:26px 28px;border-radius:18px;background:linear-gradient(130deg,#1B5FA8 0%,#1565A0 45%,#0E7490 100%);color:#fff;box-shadow:0 10px 26px rgba(21,101,160,.28);margin-bottom:20px}
 .brand{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
-.back{font-size:15px;color:var(--blue);text-decoration:none;font-weight:600;display:inline-block;margin-bottom:6px}
-.back:hover{text-decoration:underline}
-h1{font-family:var(--display);line-height:1.08;margin:0;font-size:clamp(28px,5vw,40px);font-weight:700;text-transform:uppercase}
-.lead{color:var(--muted);font-size:17px;max-width:70ch;margin:8px 0 0}
+.brand small{display:block;font-family:var(--text);font-weight:500;text-transform:none;letter-spacing:0;font-size:13px;color:rgba(255,255,255,.8)}
+h1{font-family:var(--display);line-height:1.08;margin:6px 0 0;font-size:clamp(28px,5vw,40px);font-weight:700;text-transform:uppercase;color:#fff}
+.lead{color:rgba(255,255,255,.92);font-size:16.5px;max-width:66ch;margin:8px 0 0}
+.top .add{align-self:center}
 button{font:inherit;cursor:pointer;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
 button.ghost{background:var(--surface);color:var(--blue)}
 button.danger{background:transparent;border-color:var(--red);color:var(--red)}
-button.add{background:var(--green);border-color:var(--green);font-family:var(--display);font-size:19px;letter-spacing:.02em;padding:12px 22px}
+button.add{background:linear-gradient(135deg,#0E9F6E,#0B7A4B);border:none;font-family:var(--display);font-size:20px;letter-spacing:.02em;padding:14px 26px;border-radius:13px;box-shadow:0 6px 16px rgba(11,122,75,.35)}
+button.add:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(11,122,75,.42)}
 .layout{display:grid;gap:20px;margin-top:20px}
 @media(min-width:960px){.layout{grid-template-columns:380px 1fr;align-items:start}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -44,18 +47,20 @@ button.add{background:var(--green);border-color:var(--green);font-family:var(--d
 .day{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:3px 4px;font-size:13px;position:relative;cursor:pointer;text-align:left;color:var(--ink)}
 .day:hover{border-color:var(--blue)}
 .day.empty{background:transparent;border-color:transparent;cursor:default}
-.day.today{box-shadow:inset 0 0 0 2px var(--blue)}
-.day.sel{background:var(--blue-soft);border-color:var(--blue)}
+.day.today{box-shadow:inset 0 0 0 2px var(--green);background:#EDFBF3}
+.day.sel{background:var(--blue-soft);border-color:var(--blue);box-shadow:0 2px 8px rgba(27,95,168,.18)}
+.day.hasev{background:#fff;border-color:#B7CCE0}
 .day .num{font-weight:600}
 .day .dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
-.day .dots i{width:7px;height:7px;border-radius:50%;background:var(--blue);display:block}
-.day .more{font-size:10px;color:var(--muted)}
+.day .dots i{width:8px;height:8px;border-radius:50%;background:var(--blue);display:block;box-shadow:0 0 0 1.5px rgba(255,255,255,.85) inset}
+.day .more{font-size:10px;color:var(--muted);font-weight:600}
 .legend{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .legend .sw{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
 /* liste */
 .listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 .listhead h2{font-family:var(--display);font-size:24px;margin:0;text-transform:uppercase}
-.ev{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;gap:14px}
+.ev{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;gap:14px;transition:box-shadow .15s,transform .15s}
+.ev:hover{box-shadow:0 6px 18px rgba(18,32,43,.10);transform:translateY(-1px)}
 .ev.past{opacity:.65;border-left-color:var(--line)}
 .ev .datebox{flex:none;width:64px;text-align:center;background:var(--blue-soft);border-radius:10px;padding:6px 2px;height:fit-content}
 .ev .datebox .d{font-family:var(--display);font-size:26px;font-weight:700;line-height:1}
@@ -65,15 +70,16 @@ button.add{background:var(--green);border-color:var(--green);font-family:var(--d
 .ev .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin-bottom:6px}
 .ev .meta b{color:var(--ink);font-weight:600}
 .ev .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
-.ev .chip{border:1px solid var(--blue);color:var(--blue);border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600}
+.ev .chip{border:1px solid var(--blue);color:var(--blue);border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700;background:rgba(27,95,168,.08)}
 .ev .desc{font-size:15px;white-space:pre-wrap;margin:6px 0}
 .ev .who{font-size:14px;color:var(--muted);margin-top:4px}
 .ev .who a{color:var(--blue);font-weight:600;text-decoration:none}
 .ev .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .ev .acts button{min-height:34px;padding:4px 12px;font-size:14px}
-.empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
+.empty{padding:30px 20px;text-align:center;border:2px dashed #B9CDDD;border-radius:14px;color:var(--muted);background:rgba(255,255,255,.6)}
+.empty .big{font-size:34px;display:block;margin-bottom:6px}
 details.past{margin-top:16px}
-details.past summary{cursor:pointer;font-family:var(--display);font-size:18px;text-transform:uppercase;color:var(--muted)}
+details.past summary{cursor:pointer;font-family:var(--display);font-size:18px;text-transform:uppercase;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
 /* formulaire */
 dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(640px,calc(100% - 24px));padding:20px;max-height:92%}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -102,7 +108,7 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
   <div class="top">
     <div>
       <div class="brand">Logiciels de la DAFPIC <small>Vice-Rectorat · Nouvelle-Calédonie</small></div>
-      <h1>Événements des Établissements</h1>
+      <h1>📅 Événements des Établissements</h1>
       <p class="lead">Un agenda simple et partagé : publiez les événements de votre établissement (portes ouvertes, forums, immersions, remises de prix…) pour que les autres collèges et lycées — et le vice-rectorat — les connaissent et évitent deux événements le même jour. Tout est enregistré et synchronisé sur internet : chacun publie, tout le monde voit.</p>
     </div>
     <button class="add" onclick="openForm()">＋ Ajouter un événement</button>
@@ -119,7 +125,14 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
         </span>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="legend"><span><span class="sw" style="background:var(--blue)"></span>événement prévu</span><span><span class="sw" style="background:transparent;box-shadow:inset 0 0 0 2px var(--blue)"></span>aujourd'hui</span></div>
+      <div class="legend">
+        <span><span class="sw" style="background:#1B5FA8"></span>Forums</span>
+        <span><span class="sw" style="background:#0E7490"></span>Orientation</span>
+        <span><span class="sw" style="background:#0B7A4B"></span>Portes ouvertes</span>
+        <span><span class="sw" style="background:#EA580C"></span>Olympiades</span>
+        <span><span class="sw" style="background:#7C3AED"></span>Concours</span>
+        <span><span class="sw" style="background:#DB2777"></span>Vie scolaire</span>
+      </div>
     </div>
     <div>
       <div class="listhead">
@@ -231,6 +244,22 @@ function load(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(evs))}catch(e){}}
 function fmtDay(iso){var d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 
+/* ---------- couleur par catégorie ---------- */
+function evColor(e){
+  var s=((e.public||"")+" "+(e.nom||"")).toLowerCase();
+  if(s.indexOf("concours")>=0||s.indexOf("créathlon")>=0||s.indexOf("échecs")>=0)return "#7C3AED";
+  if(s.indexOf("olympiade")>=0||s.indexOf("mundialito")>=0||s.indexOf("arena")>=0)return "#EA580C";
+  if(s.indexOf("portes ouvertes")>=0||s.indexOf("jpo")>=0)return "#0B7A4B";
+  if(s.indexOf("forum")>=0)return "#1B5FA8";
+  if(s.indexOf("orientation")>=0)return "#0E7490";
+  if(s.indexOf("blocus")>=0||s.indexOf("lycéen")>=0)return "#DC2626";
+  if(s.indexOf("vie scolaire")>=0||s.indexOf("rentrée")>=0||s.indexOf("cohésion")>=0)return "#DB2777";
+  if(s.indexOf("presse")>=0||s.indexOf("médias")>=0)return "#B45309";
+  if(s.indexOf("btp")>=0)return "#0F766E";
+  if(s.indexOf("salon")>=0)return "#4F46E5";
+  return "#1B5FA8";
+}
+
 /* ---------- calendrier ---------- */
 function calToday(){var d=new Date();calY=d.getFullYear();calM=d.getMonth();selDay=null;render()}
 function calMove(n){calM+=n;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}render()}
@@ -248,8 +277,9 @@ function renderCal(){
     var list=evsOn(iso);
     if(iso===tIso)c.classList.add("today");
     if(selDay===iso)c.classList.add("sel");
+    if(list.length)c.classList.add("hasev");
     var h='<span class="num">'+d+'</span><span class="dots">';
-    list.slice(0,3).forEach(function(){h+='<i></i>'});
+    list.slice(0,3).forEach(function(ev){h+='<i style="background:'+evColor(ev)+'"></i>'});
     h+='</span>';
     if(list.length>3)h+='<span class="more">+'+(list.length-3)+'</span>';
     c.innerHTML=h;
@@ -264,17 +294,18 @@ function sorted(){return evs.slice().sort(function(a,b){return (a.date+String(a.
 function clearDayFilter(){selDay=null;render()}
 function evCard(e,past){
   var d=new Date(e.date+"T00:00:00"), dm=isNaN(d)?{getDate:function(){return ""},toLocaleDateString:function(){return ""}}:d;
+  var col=evColor(e);
   var meta="";
   if(e.horaires)meta+="<span>🕘 <b>"+esc(e.horaires)+"</b></span>";
   if(e.lieu)meta+="<span>📍 "+esc(e.lieu)+"</span>";
-  if(e.public)meta+="<span>👥 Public : <b>"+esc(e.public)+"</b></span>";
-  var chips=(e.invites||[]).map(function(i){return '<span class="chip">'+esc(i)+'</span>'}).join("");
+  var chips=e.public?'<span class="chip" style="border-color:'+col+';color:'+col+';background:'+col+'14">'+esc(e.public)+'</span>':"";
+  chips+=(e.invites||[]).map(function(i){return '<span class="chip">'+esc(i)+'</span>'}).join("");
   if(e.invitesAutres)chips+='<span class="chip">'+esc(e.invitesAutres)+'</span>';
   var who="";
   if(e.referent)who+="<div class='who'>Référent : <b>"+esc(e.referent)+"</b>"+(e.organisateur!==e.etab?" — "+esc(e.etab):"")+"</div>";
   if(e.contact){var c=esc(e.contact);who+="<div class='who'>Contact : "+(/^[\w.\-]+@[\w.\-]+\.\w+$/.test(e.contact)?"<a href='mailto:"+c+"'>"+c+"</a>":"<b>"+c+"</b>")+"</div>"}
-  return '<article class="ev'+(past?" past":"")+'">'+
-    '<div class="datebox"><div class="d">'+(isNaN(d)?"—":d.getDate())+'</div><div class="m">'+(isNaN(d)?"":d.toLocaleDateString("fr-FR",{month:"short"}))+'</div></div>'+
+  return '<article class="ev'+(past?" past":"")+'" style="border-left-color:'+col+'">'+
+    '<div class="datebox" style="background:'+col+'22"><div class="d">'+(isNaN(d)?"—":d.getDate())+'</div><div class="m" style="color:'+col+'">'+(isNaN(d)?"":d.toLocaleDateString("fr-FR",{month:"short"}))+'</div></div>'+
     '<div style="min-width:0;flex:1">'+
       '<h3>'+esc(e.nom)+'</h3>'+
       '<div class="etab">'+esc(e.etab)+'</div>'+
@@ -299,7 +330,7 @@ function render(){
   $("listTitle").textContent=title;
   $("btnAll").hidden=!selDay;
   $("list").innerHTML=up.length?up.map(function(e){return evCard(e,false)}).join(""):
-    '<div class="empty">'+(selDay?"Aucun événement ce jour-là.":"Aucun événement à venir pour l'instant — ajoutez le premier avec le bouton vert.")+'</div>';
+    '<div class="empty">'+(selDay?"<span class='big'>🗓️</span>Aucun événement ce jour-là.":"<span class='big'>📅</span>Aucun événement à venir pour l'instant.<br>Cliquez sur le bouton vert <b>« Ajouter un événement »</b> : il sera partagé avec tous les établissements.")+'</div>';
   $("pastList").innerHTML=past.length?past.map(function(e){return evCard(e,true)}).join(""):'<div class="empty">Aucun événement passé.</div>';
 }
 function addDaysIso(iso,n){var d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
