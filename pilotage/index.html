@@ -119,6 +119,10 @@ const TOOLS=[
  {title:"Gestes qui sauvent 2027",path:"index.html",read:()=>{const d=gestesData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Sessions",d.total],["Établissements",d.etabs],["DAFPIC à valider",d.dafpicPend],["Croix-Rouge à valider",gestesCr()],["GRETA à valider",gestesGp()],["Sessions à venir",d.fut?d.fut:"aucune".replace("aucune","—")]]}}},
+ {title:"Répertoire du Personnel — Vice-Rectorat",path:"repertoire/",read:()=>{let found=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("repVR:20")===0){found=ls(k,null);break}}}catch(e){}
+   if(!found||!found.data)return {st:"Vide sur cet appareil"};
+   let n=0;Object.keys(found.data).forEach(k=>{n+=((found.data[k]||[]).length)});
+   return {st:"Données présentes · synchronisées sur internet",counts:[["Contacts dans le répertoire",n],["Dernière mise à jour",found.updated||"—"]]}}},
  {title:"Stage en Nouvelle-Calédonie",path:"stagenc/",read:()=>{const d=stagencData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Offres affichées",d.total],["Offres réelles",d.real],["Offres d'exemple",d.ex]]}}},
@@ -189,7 +193,8 @@ const CDOCS=[
  ["Portail A.C.D.E.T. × MDF","portail_acdet_dossiers_v1"],
  ["ACDET – Adhésions","acdet_adhesions_cloud_v1"],
  ["Signaler à la DAFPIC","dafpic_signalements_cloud_v1"],
- ["Passerelle École Entreprise","passerelle_cloud_v1"]];
+ ["Passerelle École Entreprise","passerelle_cloud_v1"],
+ ["Répertoire du Personnel","repertoire_cloud_v1"]];
 const SEEN="dafpic_pilotage_seen_v1";
 const ACT={}; /* doc -> {maj, opens, last} */
 function fmtWhen(iso){if(!iso)return "—";const d=new Date(iso);if(isNaN(d))return "—";
