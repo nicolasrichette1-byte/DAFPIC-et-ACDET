@@ -132,6 +132,9 @@ const TOOLS=[
  {title:"Suivi SST — Conformité des plateaux techniques",path:"suivi-qhse/",read:()=>{const d=qhseData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Établissements suivis",d.rows.length],["Équipements décrits",d.eq],["Signalements",d.sig+" dont "+d.sigOpen+" en cours"],["Plan d'actions",d.rows.reduce((a,r)=>a+r.act,0)]]}}},
+ {title:"Événements des Établissements",path:"evenements/",read:()=>{const d=ls("dafpic_evenements_v1",null);if(!d||!Array.isArray(d))return {st:"Vide sur cet appareil"};
+   const t=new Date().toISOString().slice(0,10),up=d.filter(e=>e.date>=t);
+   return {st:"Données présentes · synchronisées sur internet",counts:[["Événements enregistrés",d.length],["À venir",up.length]]}}},
  {title:"Portail des Événements (collèges & lycées)",path:"forums-salons/",read:()=>{const d=forumsData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Inscriptions exposant",d.ex.length],["Événements publiés",d.ev.length],["Exemples intégrés",(d.exAll-d.ex.length)+(d.evAll-d.ev.length)]]}}},
@@ -194,7 +197,8 @@ const CDOCS=[
  ["ACDET – Adhésions","acdet_adhesions_cloud_v1"],
  ["Signaler à la DAFPIC","dafpic_signalements_cloud_v1"],
  ["Passerelle École Entreprise","passerelle_cloud_v1"],
- ["Répertoire du Personnel","repertoire_cloud_v1"]];
+ ["Répertoire du Personnel","repertoire_cloud_v1"],
+ ["Événements des Établissements","evenements_cloud_v1"]];
 const SEEN="dafpic_pilotage_seen_v1";
 const ACT={}; /* doc -> {maj, opens, last} */
 function fmtWhen(iso){if(!iso)return "—";const d=new Date(iso);if(isNaN(d))return "—";

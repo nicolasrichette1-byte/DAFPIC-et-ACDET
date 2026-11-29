@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Événements des Établissements — DAFPIC / Vice-Rectorat NC</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b4f6c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#ECEFF1; --surface:#FFFFFF; --surface-2:#F5F7F8; --ink:#12202B; --muted:#55656F; --line:#D2D9DE;
+  --green:#0B7A4B; --green-soft:#DDF1E7; --blue:#1B5FA8; --blue-soft:#E1EEF8; --red:#A83232; --red-soft:#F7E3E3;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:0 16px 90px}
+.wrap{max-width:1100px;margin:0 auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
+.back{font-size:15px;color:var(--blue);text-decoration:none;font-weight:600;display:inline-block;margin-bottom:6px}
+.back:hover{text-decoration:underline}
+h1{font-family:var(--display);line-height:1.08;margin:0;font-size:clamp(28px,5vw,40px);font-weight:700;text-transform:uppercase}
+.lead{color:var(--muted);font-size:17px;max-width:70ch;margin:8px 0 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+button.ghost{background:var(--surface);color:var(--blue)}
+button.danger{background:transparent;border-color:var(--red);color:var(--red)}
+button.add{background:var(--green);border-color:var(--green);font-family:var(--display);font-size:19px;letter-spacing:.02em;padding:12px 22px}
+.layout{display:grid;gap:20px;margin-top:20px}
+@media(min-width:960px){.layout{grid-template-columns:380px 1fr;align-items:start}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+/* calendrier */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-head b{font-family:var(--display);font-size:22px;text-transform:capitalize}
+.cal-head .nav{display:flex;gap:6px}
+.cal-head button{min-height:38px;padding:6px 12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid .wd{font-size:12px;font-weight:700;color:var(--muted);text-align:center;text-transform:uppercase;padding:4px 0}
+.day{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:3px 4px;font-size:13px;position:relative;cursor:pointer;text-align:left;color:var(--ink)}
+.day:hover{border-color:var(--blue)}
+.day.empty{background:transparent;border-color:transparent;cursor:default}
+.day.today{box-shadow:inset 0 0 0 2px var(--blue)}
+.day.sel{background:var(--blue-soft);border-color:var(--blue)}
+.day .num{font-weight:600}
+.day .dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
+.day .dots i{width:7px;height:7px;border-radius:50%;background:var(--blue);display:block}
+.day .more{font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend .sw{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
+/* liste */
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.listhead h2{font-family:var(--display);font-size:24px;margin:0;text-transform:uppercase}
+.ev{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;gap:14px}
+.ev.past{opacity:.65;border-left-color:var(--line)}
+.ev .datebox{flex:none;width:64px;text-align:center;background:var(--blue-soft);border-radius:10px;padding:6px 2px;height:fit-content}
+.ev .datebox .d{font-family:var(--display);font-size:26px;font-weight:700;line-height:1}
+.ev .datebox .m{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--blue)}
+.ev h3{margin:0 0 2px;font-size:19px;line-height:1.25}
+.ev .etab{color:var(--blue);font-weight:600;font-size:14px;margin-bottom:6px}
+.ev .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin-bottom:6px}
+.ev .meta b{color:var(--ink);font-weight:600}
+.ev .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.ev .chip{border:1px solid var(--blue);color:var(--blue);border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600}
+.ev .desc{font-size:15px;white-space:pre-wrap;margin:6px 0}
+.ev .who{font-size:14px;color:var(--muted);margin-top:4px}
+.ev .who a{color:var(--blue);font-weight:600;text-decoration:none}
+.ev .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ev .acts button{min-height:34px;padding:4px 12px;font-size:14px}
+.empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
+details.past{margin-top:16px}
+details.past summary{cursor:pointer;font-family:var(--display);font-size:18px;text-transform:uppercase;color:var(--muted)}
+/* formulaire */
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(640px,calc(100% - 24px));padding:20px;max-height:92%}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font-family:var(--display);margin:0 0 12px;font-size:24px;text-transform:uppercase}
+form{display:grid;gap:11px}
+label{display:grid;gap:3px;font-weight:600;font-size:14px}
+input,textarea{font:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+details.inv{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:8px 12px}
+details.inv summary{cursor:pointer;font-weight:600;font-size:14px}
+details.inv .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px;margin-top:8px}
+details.inv .opts label{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;font-size:14px}
+details.inv input{width:17px;height:17px;accent-color:var(--blue)}
+.formacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.hint{font-size:12px;color:var(--muted);font-weight:500}
+#syncbar{position:fixed;bottom:10px;left:10px;z-index:60;font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;background:#ECFDF3;color:#0B7A4B;border:1px solid #ABEFC6;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none}
+#syncbar.off{background:#FDF1E3;color:#9A5B00;border-color:#F5D8A8}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:70;max-width:90%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Retour à la page d'accueil</a>
+  <div class="top">
+    <div>
+      <div class="brand">Logiciels de la DAFPIC <small>Vice-Rectorat · Nouvelle-Calédonie</small></div>
+      <h1>Événements des Établissements</h1>
+      <p class="lead">Un agenda simple et partagé : publiez les événements de votre établissement (portes ouvertes, forums, immersions, remises de prix…) pour que les autres collèges et lycées — et le vice-rectorat — les connaissent et évitent deux événements le même jour. Tout est enregistré et synchronisé sur internet : chacun publie, tout le monde voit.</p>
+    </div>
+    <button class="add" onclick="openForm()">＋ Ajouter un événement</button>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="cal-head">
+        <b id="calTitle">—</b>
+        <span class="nav">
+          <button class="ghost" onclick="calMove(-1)" aria-label="Mois précédent">◀</button>
+          <button class="ghost" onclick="calToday()">Aujourd'hui</button>
+          <button class="ghost" onclick="calMove(1)" aria-label="Mois suivant">▶</button>
+        </span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend"><span><span class="sw" style="background:var(--blue)"></span>événement prévu</span><span><span class="sw" style="background:transparent;box-shadow:inset 0 0 0 2px var(--blue)"></span>aujourd'hui</span></div>
+    </div>
+    <div>
+      <div class="listhead">
+        <h2 id="listTitle">À venir</h2>
+        <button class="ghost" onclick="clearDayFilter()" id="btnAll" hidden>Voir tout l'agenda</button>
+      </div>
+      <div id="list"></div>
+      <details class="past"><summary>Événements passés</summary><div id="pastList" style="margin-top:10px"></div></details>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle">Ajouter un événement</h2>
+  <form id="frm" onsubmit="saveForm(event)">
+    <label>Nom de l'événement *<input id="f-name" required placeholder="Ex. : Portes ouvertes — lycée de Koutio"></label>
+    <div class="row2">
+      <label>Établissement organisateur *<input id="f-etab" required placeholder="Ex. : Lycée de Koutio"></label>
+      <label>Date *<input id="f-date" type="date" required></label>
+    </div>
+    <div class="row2">
+      <label>Horaires <span class="hint">(facultatif)</span><input id="f-horaires" placeholder="Ex. : 8h30 – 16h30"></label>
+      <label>Lieu <span class="hint">(facultatif)</span><input id="f-lieu" placeholder="Ex. : Hall principal, rue de l' yawe"></label>
+    </div>
+    <div class="row2">
+      <label>Public cible <span class="hint">(facultatif)</span><input id="f-public" placeholder="Ex. : élèves de 3e et familles"></label>
+      <label>Personne référente <span class="hint">(facultatif)</span><input id="f-referent" placeholder="Ex. : Mme Martin, DDFPT"></label>
+    </div>
+    <label>Contact <span class="hint">(facultatif — courriel ou téléphone)</span><input id="f-contact" placeholder="Ex. : ddfpt@lycee.nc · 43.12.34"></label>
+    <details class="inv">
+      <summary>Invités — liste rapide (cliquez pour cocher)</summary>
+      <div class="opts" id="invOpts"></div>
+      <label style="margin-top:8px">Autres invités <span class="hint">(facultatif)</span><input id="f-invitesAutres" placeholder="Ex. : proviseurs du secteur, entreprises partenaires…"></label>
+    </details>
+    <label>Descriptif et programme <span class="hint">(facultatif)</span><textarea id="f-desc" rows="4" placeholder="Ex. :&#10;9h — accueil des familles&#10;10h — présentation des filières&#10;11h — visite des ateliers"></textarea></label>
+    <div class="formacts">
+      <button type="button" class="ghost" onclick="closeForm()">Annuler</button>
+      <button type="submit">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="syncbar">Synchronisation internet…</div>
+
+<script src="../cloud.js"></script>
+<script>try{window.__evCloud=DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1"]})}catch(e){}</script>
+<script>
+var KEY="dafpic_evenements_v1";
+var INVITES=["Vice-recteur","Cabinet du vice-rectorat","Inspecteurs (IA-IPR / IEN)","DAFPIC","Élus","Province Sud","Province Nord","Îles Loyauté","Commune / Mairie","Entreprises partenaires","Parents d'élèves","Presse"];
+var evs=[], selDay=null, calY=0, calM=0, editId=null;
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function $(id){return document.getElementById(id)}
+function todayIso(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))evs=v}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(evs))}catch(e){}}
+function fmtDay(iso){var d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+
+/* ---------- calendrier ---------- */
+function calToday(){var d=new Date();calY=d.getFullYear();calM=d.getMonth();selDay=null;render()}
+function calMove(n){calM+=n;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}render()}
+function evsOn(iso){return evs.filter(function(e){return e.date===iso})}
+function renderCal(){
+  var first=new Date(calY,calM,1);
+  $("calTitle").textContent=first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  var g=$("calGrid");g.innerHTML="";
+  ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(function(w){var c=document.createElement("div");c.className="wd";c.textContent=w;g.appendChild(c)});
+  var start=(first.getDay()+6)%7, nb=new Date(calY,calM+1,0).getDate(), tIso=todayIso();
+  for(var i=0;i<start;i++){var e=document.createElement("div");e.className="day empty";g.appendChild(e)}
+  for(var d=1;d<=nb;d++){
+    var iso=calY+"-"+String(calM+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var c=document.createElement("button");c.type="button";c.className="day";
+    var list=evsOn(iso);
+    if(iso===tIso)c.classList.add("today");
+    if(selDay===iso)c.classList.add("sel");
+    var h='<span class="num">'+d+'</span><span class="dots">';
+    list.slice(0,3).forEach(function(){h+='<i></i>'});
+    h+='</span>';
+    if(list.length>3)h+='<span class="more">+'+(list.length-3)+'</span>';
+    c.innerHTML=h;
+    c.setAttribute("aria-label",fmtDay(iso)+" — "+list.length+" événement(s)");
+    (function(iso){c.onclick=function(){selDay=(selDay===iso?null:iso);render()}})(iso);
+    g.appendChild(c);
+  }
+}
+
+/* ---------- liste ---------- */
+function sorted(){return evs.slice().sort(function(a,b){return (a.date+String(a.horaires||"")).localeCompare(b.date+String(b.horaires||""))})}
+function clearDayFilter(){selDay=null;render()}
+function evCard(e,past){
+  var d=new Date(e.date+"T00:00:00"), dm=isNaN(d)?{getDate:function(){return ""},toLocaleDateString:function(){return ""}}:d;
+  var meta="";
+  if(e.horaires)meta+="<span>🕘 <b>"+esc(e.horaires)+"</b></span>";
+  if(e.lieu)meta+="<span>📍 "+esc(e.lieu)+"</span>";
+  if(e.public)meta+="<span>👥 Public : <b>"+esc(e.public)+"</b></span>";
+  var chips=(e.invites||[]).map(function(i){return '<span class="chip">'+esc(i)+'</span>'}).join("");
+  if(e.invitesAutres)chips+='<span class="chip">'+esc(e.invitesAutres)+'</span>';
+  var who="";
+  if(e.referent)who+="<div class='who'>Référent : <b>"+esc(e.referent)+"</b>"+(e.organisateur!==e.etab?" — "+esc(e.etab):"")+"</div>";
+  if(e.contact){var c=esc(e.contact);who+="<div class='who'>Contact : "+(/^[\w.\-]+@[\w.\-]+\.\w+$/.test(e.contact)?"<a href='mailto:"+c+"'>"+c+"</a>":"<b>"+c+"</b>")+"</div>"}
+  return '<article class="ev'+(past?" past":"")+'">'+
+    '<div class="datebox"><div class="d">'+(isNaN(d)?"—":d.getDate())+'</div><div class="m">'+(isNaN(d)?"":d.toLocaleDateString("fr-FR",{month:"short"}))+'</div></div>'+
+    '<div style="min-width:0;flex:1">'+
+      '<h3>'+esc(e.nom)+'</h3>'+
+      '<div class="etab">'+esc(e.etab)+'</div>'+
+      (meta?'<div class="meta">'+meta+'</div>':"")+
+      (chips?'<div class="chips">'+chips+'</div>':"")+
+      (e.desc?'<div class="desc">'+esc(e.desc)+'</div>':"")+
+      who+
+      '<div class="acts">'+
+        '<button class="ghost" onclick="openForm(\''+e.id+'\')">Modifier</button>'+
+        '<button class="danger" onclick="delEv(\''+e.id+'\')">Effacer</button>'+
+      '</div>'+
+    '</div>'+
+  '</article>';
+}
+function render(){
+  renderCal();
+  var t=todayIso();
+  var up=sorted().filter(function(e){return e.date>=t}), past=sorted().filter(function(e){return e.date<t});
+  if(selDay){up=up.filter(function(e){return e.date===selDay});past=past.filter(function(e){return e.date===selDay})}
+  var days=up.filter(function(e){return e.date<=addDaysIso(t,45)});
+  var title=selDay?fmtDay(selDay):(days.length<=up.length&&days.length?"À venir":"À venir");
+  $("listTitle").textContent=title;
+  $("btnAll").hidden=!selDay;
+  $("list").innerHTML=up.length?up.map(function(e){return evCard(e,false)}).join(""):
+    '<div class="empty">'+(selDay?"Aucun événement ce jour-là.":"Aucun événement à venir pour l'instant — ajoutez le premier avec le bouton vert.")+'</div>';
+  $("pastList").innerHTML=past.length?past.map(function(e){return evCard(e,true)}).join(""):'<div class="empty">Aucun événement passé.</div>';
+}
+function addDaysIso(iso,n){var d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+/* ---------- formulaire ---------- */
+function openForm(id){
+  editId=id||null;
+  $("dlgTitle").textContent=id?"Modifier l'événement":"Ajouter un événement";
+  var e=id?evs.find(function(x){return x.id===id}):null;
+  ["name","etab","date","horaires","lieu","public","referent","contact","invitesAutres","desc"].forEach(function(k){
+    var v=e?(e[{name:"nom",etab:"etab",date:"date",horaires:"horaires",lieu:"lieu",public:"public",referent:"referent",contact:"contact",invitesAutres:"invitesAutres",desc:"desc"}[k]]||""):"";
+    $("f-"+k).value=v;
+  });
+  var sel=e?(e.invites||[]):["DAFPIC"];
+  document.querySelectorAll("#invOpts input").forEach(function(c){c.checked=sel.indexOf(c.value)>=0});
+  $("dlg").showModal();
+}
+function closeForm(){$("dlg").close()}
+function saveForm(ev){
+  ev.preventDefault();
+  var invites=[];document.querySelectorAll("#invOpts input:checked").forEach(function(c){invites.push(c.value)});
+  var o={
+    id:editId||"ev"+Date.now(),
+    nom:$("f-name").value.trim(), etab:$("f-etab").value.trim(), date:$("f-date").value,
+    horaires:$("f-horaires").value.trim(), lieu:$("f-lieu").value.trim(),
+    public:$("f-public").value.trim(), referent:$("f-referent").value.trim(),
+    contact:$("f-contact").value.trim(), invites:invites,
+    invitesAutres:$("f-invitesAutres").value.trim(), desc:$("f-desc").value.trim()
+  };
+  if(!o.nom||!o.etab||!o.date){return}
+  var i=evs.findIndex(function(x){return x.id===o.id});
+  if(i<0)evs.unshift(o);else evs[i]=o;
+  save();closeForm();render();
+  toast(editId?"Événement modifié — enregistré et partagé":"Événement publié — enregistré et partagé avec tous");
+  editId=null;
+}
+function delEv(id){
+  var e=evs.find(function(x){return x.id===id});if(!e)return;
+  if(!confirm("Effacer cet événement ?\n\n« "+e.nom+" » — "+e.etab+"\n\nL'effacement est définitif et se propage à tous les appareils."))return;
+  evs=evs.filter(function(x){return x.id!==id});
+  save();render();toast("Événement effacé — partout");
+}
+var tt=null;
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);clearTimeout(tt);tt=setTimeout(function(){t.remove()},3200)}
+
+/* ---------- voyant de synchronisation ---------- */
+(function(){
+  var b=$("syncbar");
+  window.addEventListener("dcloud",function(e){
+    if(!e.detail||e.detail.doc!=="evenements_cloud_v1")return;
+    if(e.detail.ok){b.textContent="Synchronisation internet active";b.classList.remove("off")}
+    else{b.textContent="Synchronisation internet indisponible (hors ligne ?)";b.classList.add("off")}
+  });
+})();
+
+/* ---------- démarrage : on attend la récupération internet ---------- */
+(function(){
+  INVITES.forEach(function(name){
+    var l=document.createElement("label");
+    var c=document.createElement("input");c.type="checkbox";c.value=name;
+    l.appendChild(c);l.appendChild(document.createTextNode(name));
+    $("invOpts").appendChild(l);
+  });
+  var d=new Date();calY=d.getFullYear();calM=d.getMonth();
+  var start=function(){load();render()};
+  var c=window.__evCloud;
+  if(c&&c.ready&&typeof c.ready.then==="function")c.ready.then(start).catch(start);
+  else start();
+})();
+</script>
+</body>
+</html>
