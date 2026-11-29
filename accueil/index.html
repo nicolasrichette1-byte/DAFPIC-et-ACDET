@@ -174,14 +174,22 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     if(installer!=null&&installer!==""){
       var slugs=installer.split(","), sel=SITES.filter(function(s){return slugs.indexOf(slugOf(s))>=0});
       if(sel.length){
+        var prev=[];
+        try{prev=JSON.parse(localStorage.getItem(MY))||[]}catch(e){}
+        if(!Array.isArray(prev))prev=[];
+        var isAdd=prev.length>0;
         var box=document.createElement("div"); box.className="install";
         var names=sel.map(function(s){return "« "+s.title+" »"}).join(", ");
-        box.innerHTML='<b>Espace partagé par un collègue</b><br>Cette sélection contient '+sel.length+' outil(s) : '+names+'.'
-          +'<div class="share-actions"><button type="button" id="instOk" class="pri">Créer ma page d\'accueil avec ces outils</button>'
+        box.innerHTML='<b>Espace partagé par un collègue</b><br>'+(isAdd
+          ?'Nouveau(x) outil(s) proposé(s) ('+sel.length+') : '+names+'. Ils seront <b>ajoutés</b> à votre page d\'accueil actuelle (vos outils existants sont conservés).'
+          :'Cette sélection contient '+sel.length+' outil(s) : '+names+'.')
+          +'<div class="share-actions"><button type="button" id="instOk" class="pri">'+(isAdd?'Ajouter à ma page d\'accueil':'Créer ma page d\'accueil avec ces outils')+'</button>'
           +'<button type="button" id="instNo">Non merci</button></div>';
         banner.appendChild(box);
         box.querySelector("#instOk").addEventListener("click",function(){
-          try{localStorage.setItem(MY,JSON.stringify(slugs))}catch(e){}
+          var merged=prev.slice();
+          slugs.forEach(function(s){if(merged.indexOf(s)<0)merged.push(s)});
+          try{localStorage.setItem(MY,JSON.stringify(merged))}catch(e){}
           location.replace(location.pathname);
         });
         box.querySelector("#instNo").addEventListener("click",function(){location.replace(location.pathname)});
@@ -247,7 +255,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     var slugs=sel.map(slugOf).join(",");
     var L=["Bonjour,","","Je vous ai préparé un espace avec les outils suivants :",""];
     sel.forEach(function(s){L.push("• "+s.title)});
-    L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur « Créer mon accueil » : ",BASE+"accueil/?installer="+encodeURIComponent(slugs),"","La page créée ressemble à la nôtre mais ne montre que ces outils. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
+    L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur le bouton bleu : ",BASE+"accueil/?installer="+encodeURIComponent(slugs),"","Si vous avez déjà une page d'accueil, ces outils s'ajoutent à celle que vous avez (rien n'est effacé). Sinon, une page vous est créée avec ces outils. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
     sel.forEach(function(s){L.push("• "+s.title+" : "+urlOf(s))});
     return L.join("\n");
   }
