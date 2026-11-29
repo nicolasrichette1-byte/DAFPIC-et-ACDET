@@ -52,7 +52,7 @@ footer{margin-top:28px}
 
 <script>
 const S={
- visites:{n:"Visites",t:"Visites en entreprise",d:"Découvrir un lieu de travail et ses métiers",kinds:["Visite proposée","Visite recherchée"]},
+ visites:{n:"Visites",t:"Visites en entreprise",d:"Découvrir un lieu de travail et ses métiers",kinds:["Visite proposée","Visite recherchée","Visite réalisée"]},
  classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée"]},
  aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets et autres demandes",kinds:["Je propose","Je recherche"]}
 };
@@ -66,6 +66,22 @@ const BASE=[
  ex("a1","aide",1,"Jury pour des oraux blancs","Province Sud","Septembre","Lycée exemple. Une demi-journée."),
  ex("a2","aide",0,"Conseils pour un projet sur les déchets","Province Sud","6 semaines","Entreprise exemple. Deux rencontres avec la classe.")
 ];
+/* Visites et découvertes réellement réalisées (année 2026) — fonds commun, partagé sur internet */
+const REAL=[
+ {id:"pw-r1",s:"visites",kind:"Visite réalisée",title:"La Maison Nourry — 3e Prépa-Métiers",prov:"Province Sud",when:"Novembre 2026",text:"Visite réalisée par les 3e Prépa-Métiers du collège de Dumbéa-sur-Mer : découverte d'une entreprise locale et de ses métiers.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r2",s:"visites",kind:"Visite réalisée",title:"Centre de Traitement Postal (CTP) — 4e",prov:"Province Sud",when:"Année 2026",text:"Visite de la 4e du collège de Dumbéa-sur-Mer : logistique du courrier et des colis, douane.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r3",s:"visites",kind:"Visite réalisée",title:"Usine Biscochoc (Ducos) — classe 406",prov:"Province Sud",when:"Année 2026",text:"Visite agroalimentaire (biscuiterie) par la classe 406 du collège de Dumbéa-sur-Mer.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r4",s:"visites",kind:"Visite réalisée",title:"Port autonome — 4e4",prov:"Province Sud",when:"Année 2026",text:"Visite du port autonome par la classe 4e4 du collège de Dumbéa-sur-Mer : univers portuaire et logistique.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r5",s:"visites",kind:"Visite réalisée",title:"Gendarmerie d'Auteuil — classe 402",prov:"Province Sud",when:"Année 2026",text:"Visite de la gendarmerie d'Auteuil par la classe 402 du collège de Dumbéa-sur-Mer : sécurité et service public.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r6",s:"visites",kind:"Visite réalisée",title:"Site minier (« à la mine ») — classe 403",prov:"Province Sud",when:"Année 2026",text:"Visite d'un site minier par la classe 403 du collège de Dumbéa-sur-Mer : mine et industrie.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r7",s:"visites",kind:"Visite réalisée",title:"Pat pressing — échange scolaire Dumbéa-sur-Mer / La Roche",prov:"Province Sud",when:"Année 2026",text:"Visite dans le cadre d'un échange scolaire entre le collège de Dumbéa-sur-Mer et le collège de La Roche : découverte d'un service de pressing.",contact:"Site de l'établissement (webdsm.ac-noumea.nc)"},
+ {id:"pw-r8",s:"visites",kind:"Visite réalisée",title:"Journée découverte des métiers — collège Shea Tiaou (Ouvéa)",prov:"Îles Loyauté",when:"Année 2026",text:"Découverte des métiers et 3e alternance : élevage, agriculture, Hôtel Paradis d'Ouvéa, marine marchande, savonnerie, sculpture sur bois, gendarmerie et pompiers.",contact:"Activités d'établissement / orientation"},
+ {id:"pw-r9",s:"visites",kind:"Visite réalisée",title:"Caravane de l'entrepreneuriat — collège de Koumac",prov:"Province Nord",when:"Année 2026",text:"Les collégiens de Koumac ont accueilli la Caravane de l'entrepreneuriat (avec le MEDEF-NC) : découverte de l'entrepreneuriat et de l'économie.",contact:"Médias (Caledonia)"},
+ {id:"pw-r10",s:"visites",kind:"Visite réalisée",title:"Cegelec — BTS SAM 1re année (Lapérouse)",prov:"Province Sud",when:"Année 2026",text:"Visite des étudiants de 1re année BTS SAM du lycée Lapérouse chez Cegelec : gestion, ingénierie, services techniques.",contact:"Site de l'établissement (weblaperouse.ac-noumea.nc)"},
+ {id:"pw-r11",s:"visites",kind:"Visite réalisée",title:"Parcours Entrepreneurs — lycée Jules-Garnier",prov:"Province Sud",when:"Octobre 2025",text:"Parcours Entrepreneurs des lycéens de Jules-Garnier, avec le MEDEF-NC : création d'entreprise.",contact:"La Dépêche de Nouméa / MEDEF-NC"},
+ {id:"pw-r12",s:"visites",kind:"Visite réalisée",title:"Visites entreprises transport-logistique — BTS GTLA (Escoffier)",prov:"Province Sud",when:"Année 2026",text:"Parcours et visites d'entreprises des étudiants BTS GTLA du lycée Auguste Escoffier : transport et logistique.",contact:"Formations post-bac / professionnelles"},
+ {id:"pw-r13",s:"visites",kind:"Visite réalisée",title:"Immersions en entreprise — 1res STMG",prov:"Province Sud",when:"Année 2026",text:"Immersions en entreprises locales des 1res STMG des lycées technologiques : management, gestion, économie.",contact:"Portail Économie & Gestion du vice-rectorat"}
+];
 const KEY="passerelle-v2";
 let st={items:[],hidden:[]},saved=true;
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items)&&Array.isArray(v.hidden))st=v}catch(e){}
@@ -73,8 +89,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){saved=
 let view="accueil";
 const $=s=>document.querySelector(s);
 function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k.startsWith("on"))e[k]=v;else if(k==="style")e.style.cssText=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null&&k!==false));return e}
-const all=()=>[...st.items,...BASE.filter(b=>!st.hidden.includes(b.id)&&!st.items.some(i=>i.id===b.id))];
-function remove(it){st.items=st.items.filter(x=>x.id!==it.id);if(BASE.some(b=>b.id===it.id)&&!st.hidden.includes(it.id))st.hidden.push(it.id)}
+const all=()=>[...st.items,...BASE.filter(b=>!st.hidden.includes(b.id)&&!st.items.some(i=>i.id===b.id)),...REAL.filter(b=>!st.hidden.includes(b.id)&&!st.items.some(i=>i.id===b.id))];
+function remove(it){st.items=st.items.filter(x=>x.id!==it.id);if((BASE.some(b=>b.id===it.id)||REAL.some(b=>b.id===it.id))&&!st.hidden.includes(it.id))st.hidden.push(it.id)}
 function sure(label,fn){let ok=false;return h("button",{class:"ghost",onclick:e=>{if(!ok){ok=true;e.target.textContent="Confirmer";return}fn()}},label)}
 const color=s=>`--c:var(--${s})`;
 let tt;
@@ -93,7 +109,7 @@ function card(it){
   h("div",{class:"tags"},...[it.kind,it.prov,it.ex?"Exemple":null].filter(Boolean).map(x=>h("span",{class:"tag"},x))),
   h("h3",null,it.title),h("p",{class:"muted"},it.when),h("p",null,it.text),
   h("div",{class:"actions"},
-   h("button",{onclick:()=>interest(it)},"Je suis intéressé"),
+   ...(it.kind==="Visite réalisée"?[]:[h("button",{onclick:()=>interest(it)},"Je suis intéressé")]),
    h("button",{class:"ghost",onclick:()=>edit(it.s,it)},"Modifier"),
    sure("Effacer",()=>{remove(it);save();render();toast("Fiche effacée")})))
 }
