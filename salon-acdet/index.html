@@ -69,7 +69,7 @@ nav{margin-bottom:14px;gap:6px}nav button{background:#fff;color:var(--b);border:
 <div id="adm" hidden><p class="noprint"><button type="button" class="s" id="back-adm">← Accueil</button></p><form id="gate" class="card"><h2>Accès réservé aux administrateurs</h2><label class="f">Code d'accès<input type="password" id="pw" autocomplete="off" required></label><p><button>Ouvrir</button></p><p id="gmsg" role="alert"></p></form>
 <div id="app" hidden>
 <div id="alert" class="card warn" hidden></div>
-<nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="sp">Fiche sponsoring</button><button data-v="list">Structures</button><button data-v="edit">Nouvelle fiche</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
+<nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="sp">Fiche sponsoring</button><button data-v="logos">Logos</button><button data-v="list">Structures</button><button data-v="edit">Nouvelle fiche</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
 <section id="dash"></section>
 <section id="todo" hidden>
 <div class="card"><h2>PDF de synthèse</h2><p class="muted">Une page imprimable et claire : chiffres clés, partenaires déjà en contact, tâches à faire (avec cases à cocher et dates prévues) et tâches terminées.</p><button id="pdfsyn">Générer le PDF de synthèse</button></div>
@@ -79,6 +79,10 @@ nav{margin-bottom:14px;gap:6px}nav button{background:#fff;color:var(--b);border:
 <section id="sp" hidden>
 <div class="card noprint"><h2>Fiche sponsoring</h2><p class="muted">La fiche officielle pour rechercher des sponsors : à télécharger en PDF, en Word (modifiable) ou à envoyer par courriel en un clic.</p><div class="grid"><label class="f">Destinataire du courriel (laisser vide pour l'adresse de l'ACDET)<input id="sp-dest" type="email" placeholder="ex. : contact@entreprise.nc"></label></div><div class="row"><button type="button" id="sp-pdf">📄 Télécharger en PDF</button><button type="button" class="s" id="sp-word">📝 Télécharger en Word</button><button type="button" class="s" id="sp-mail">✉️ Envoyer par courriel</button></div></div>
 <div id="sp-preview"></div>
+</section>
+<section id="logos" hidden>
+<div class="card"><h2>Logos des sponsors et partenaires</h2><p class="muted">Ajoutez ici les logos reçus (PNG, JPG…, 2 Mo maximum par fichier) : ils sont enregistrés dans ce navigateur et synchronisés sur internet, comme les tâches. Vous pourrez les revoir, les télécharger ou les supprimer à tout moment.</p><label class="f">Ajouter des logos<input type="file" id="lg-file" accept="image/*" multiple></label><p id="lg-msg" role="status"></p></div>
+<div class="card"><h2 id="lg-count"></h2><div class="grid" id="lg-grid"></div></div>
 </section>
 <section id="list"><div class="card"><div class="grid noprint"><label class="f">Recherche<input id="q" type="search" placeholder="nom, métier, formation…"></label><label class="f">Type<select id="ft"></select></label><label class="f">Suivi<select id="fs"></select></label></div><div class="scroll" id="table"></div></div></section>
 <section id="edit"><form id="form"><div id="fields"></div><div class="card"><div class="grid"><label class="f">Suivi<select name="suivi" id="suivi"></select></label></div><label class="f">Notes internes<textarea name="notes"></textarea></label><div class="row"><button>Enregistrer</button><button type="button" class="s" id="cancel">Annuler</button></div></div></form></section>
@@ -179,7 +183,7 @@ function persist(){const snap=JSON.parse(JSON.stringify(data));queue=queue.then(
 const form=$("#form");buildForm($("#fields"));
 const opts=(a,all)=>(all?`<option value="">${all}</option>`:"")+a.map(x=>`<option>${esc(x)}</option>`).join("");
 $("#ft").innerHTML=opts(TYPES,"Tous");$("#fs").innerHTML=opts(SUIVI,"Tous");$("#suivi").innerHTML=opts(SUIVI);
-function show(v){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="dash")dash();if(v=="list")list();if(v=="todo")todoRender()}
+function show(v){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="dash")dash();if(v=="list")list();if(v=="todo")todoRender();if(v=="logos")logosRender()}
 function blank(){current=null;form.reset();form.elements.suivi.value="À contacter"}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v=="edit")blank();show(b.dataset.v)});
 // Seul le nom est obligatoire côté organisateur (prospects à contacter)
@@ -315,6 +319,21 @@ $("#sp-pdf").onclick=()=>{const w=window.open("","_blank");if(!w){alert("Autoris
 $("#sp-word").onclick=()=>{try{const b=new Blob(["\ufeff"+spDoc()],{type:"application/msword"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Fiche-Sponsoring-Salon-2027.doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){alert("Téléchargement impossible dans ce navigateur.")}};
 $("#sp-mail").onclick=()=>{const d=$("#sp-dest").value.trim();const to=d||"acdetnc@gmail.com"; /* adresse de réception de l'ACDET */
  location.href="mailto:"+to+"?subject="+encodeURIComponent("Fiche sponsoring - Salon Découverte des Métiers et Formations 2027")+"&body="+encodeURIComponent("Bonjour,\n\nVous trouverez ci-joint notre fiche sponsoring (PDF ou Word) pour le Salon Découverte des Métiers et des Formations, samedi 28 août 2027, salle d'honneur de la mairie de Nouméa.\n\nElle présente les formules de soutien (Partenaire 30 000 F, Argent 60 000 F, Or 100 000 F) et les coordonnées bancaires. Elle est sans engagement.\n\nBien cordialement,\nACDET — acdetnc@gmail.com")};
+// ---- Logos des sponsors ----
+const LKEY="acdet-salon-logos-2027";let logos=null;
+function loadLogos(){try{const s=localStorage.getItem(LKEY);if(s){const v=JSON.parse(s);if(Array.isArray(v)){logos=v;return}}}catch(e){}logos=[]}
+function persistLogos(){try{localStorage.setItem(LKEY,JSON.stringify(logos))}catch(e){warn("Enregistrement impossible dans ce navigateur (espace plein ?). Les logos très grands doivent être réduits avant l'ajout.")}}
+const lgRow=l=>`<div class="card" style="text-align:center"><img src="${esc(l.src)}" alt="Logo ${esc(l.n)}" style="max-width:100%;max-height:110px;object-fit:contain"><strong>${esc(l.n)}</strong><span class="muted">${esc(l.date||"")}</span><div class="row"><button class="s" data-lgd="${esc(l.id)}">Télécharger</button><button class="d" data-lgx="${esc(l.id)}">Supprimer</button></div></div>`;
+function logosRender(){if(!logos)loadLogos();
+ $("#lg-count").textContent=logos.length?logos.length+" logo"+(logos.length>1?"s":"")+" archivé"+(logos.length>1?"s":""):"Aucun logo pour l'instant";
+ $("#lg-grid").innerHTML=logos.map(lgRow).join("")||'<p class="muted">Ajoutez les logos reçus des sponsors (fichiers PNG ou JPG) : ils resteront enregistrés et synchronisés sur internet.</p>'}
+$("#lg-file").onchange=e=>{if(!logos)loadLogos();const fs=[...(e.target.files||[])];if(!fs.length)return;let n=0,skip=0,left=fs.length;
+ const done=()=>{persistLogos();logosRender();$("#lg-file").value="";let m="";if(n)m=n+" logo"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" et enregistré"+(n>1?"s":"");if(skip)m+=(m?" · ":"")+skip+" fichier"+(skip>1?"s":"")+" trop volumineux (maximum 2 Mo)";$("#lg-msg").textContent=m};
+ fs.forEach(f=>{if(f.size>2*1024*1024){skip++;left--;if(!left)done();return}
+  const r=new FileReader();r.onload=()=>{logos.unshift({id:uid(),n:f.name,src:String(r.result),date:new Date().toLocaleDateString("fr"),maj:new Date().toISOString()});n++;left--;if(!left)done()};r.readAsDataURL(f)})};
+$("#lg-grid").onclick=e=>{const t=e.target;if(!t||!t.getAttribute)return;const dl=t.getAttribute("data-lgd"),del=t.getAttribute("data-lgx");if(!dl&&!del)return;
+ if(dl){const l=logos.find(x=>x.id==dl);if(!l)return;try{const a=document.createElement("a");a.href=l.src;a.download=l.n;document.body.appendChild(a);a.click();a.remove()}catch(err){alert("Téléchargement impossible dans ce navigateur.")}return}
+ const l2=logos.find(x=>x.id==del);if(l2&&confirm("Supprimer le logo « "+l2.n+" » ? Cette action est définitive (gardez le fichier d'origine).")){logos=logos.filter(x=>x.id!=del);persistLogos();logosRender()}};
 $("#lock").onclick=()=>{key=null;$("#app").hidden=true;$("#gate").hidden=false;$("#pw").value="";$("#gmsg").textContent="Espace verrouillé."};
 $("#gate").onsubmit=async e=>{e.preventDefault();
  try{
@@ -328,6 +347,6 @@ $("#back-adm").onclick=()=>{$("#adm").hidden=true;$("#home").hidden=false;$("#ga
 })();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"acdet_salon_cloud_v1",keys:["acdet-salon-2027","acdet-salon-taches-2027"]})}catch(e){}</script>
+<script>try{DCLOUD.sync({doc:"acdet_salon_cloud_v1",keys:["acdet-salon-2027","acdet-salon-taches-2027","acdet-salon-logos-2027"]})}catch(e){}</script>
 </body>
 </html>
