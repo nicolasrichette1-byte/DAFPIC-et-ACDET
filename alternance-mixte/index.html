@@ -53,6 +53,21 @@
       background-color: #cbd5e1;
       border-radius: 9999px;
     }
+
+    /* Frise chronologique des dossiers */
+    .frise { border-left: 3px solid #e2e8f0; margin-left: 8px; }
+    .frit { position: relative; padding: 0 0 16px 18px; }
+    .frit:last-child { padding-bottom: 4px; }
+    .frit .dot {
+      position: absolute; left: -10.5px; top: 3px;
+      width: 15px; height: 15px; border-radius: 9999px;
+      border: 3px solid #fff; box-shadow: 0 0 0 2px currentColor; background: currentColor;
+    }
+    /* Pastilles du sondage besoins */
+    .chip {
+      display: inline-block; border-radius: 9999px; padding: 1px 10px;
+      font-size: 11px; font-weight: 600; border: 1px solid currentColor;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -117,13 +132,16 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1 py-1.5">
           <button type="button" data-tab="saisie" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer bg-white text-[#0f294a] shadow-sm">
-            1. Formulaire de Proposition
+            1. Proposition d'alternance
           </button>
           <button type="button" data-tab="dashboard" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-slate-200 hover:bg-white/10">
-            2. Suivi des Dossiers (<span id="badgeProposalCount">0</span>)
+            2. Suivi &amp; frise (<span id="badgeProposalCount">0</span>)
           </button>
           <button type="button" data-tab="synthese" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-slate-200 hover:bg-white/10">
-            3. Fiche d'Instruction &amp; Impression
+            3. Fiche d'instruction
+          </button>
+          <button type="button" data-tab="besoins" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-slate-200 hover:bg-white/10">
+            4. Sondage besoins (<span id="badgeBesoinCount">0</span>)
           </button>
         </div>
 
@@ -191,7 +209,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-[#0f294a]">Section 1</span>
               <h2 class="text-base font-bold text-slate-900">Identification de l'établissement &amp; projet en public mixé</h2>
             </div>
-            <span class="text-xs text-slate-500">* Champs clés d'identification</span>
+            <span class="text-xs text-slate-500">Seuls 2 champs sont indispensables — le reste peut être complété plus tard.</span>
           </div>
 
           <div class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -222,7 +240,7 @@
             <!-- Période / Rentrée visée -->
             <div>
               <label for="rentreeVisee" class="block text-xs font-semibold text-slate-700 mb-1">
-                Période / Rentrée visée *
+                Période / Rentrée visée
               </label>
               <select id="rentreeVisee" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none">
                 <option value="Rentrée 2027">Rentrée 2027</option>
@@ -235,7 +253,7 @@
             <!-- Commune -->
             <div>
               <label for="commune" class="block text-xs font-semibold text-slate-700 mb-1">
-                Commune *
+                Commune
               </label>
               <input type="text" id="commune" placeholder="Ex. Le Mont-Dore, Nouméa, Pouembout, Wé..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
             </div>
@@ -243,7 +261,7 @@
             <!-- Province -->
             <div>
               <label for="province" class="block text-xs font-semibold text-slate-700 mb-1">
-                Province *
+                Province
               </label>
               <select id="province" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none">
                 <option value="">— Choisir la province —</option>
@@ -256,7 +274,7 @@
             <!-- Niveau -->
             <div>
               <label for="niveauFormation" class="block text-xs font-semibold text-slate-700 mb-1">
-                Niveau *
+                Niveau
               </label>
               <select id="niveauFormation" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none">
                 <option value="">— Choisir le niveau —</option>
@@ -270,7 +288,7 @@
             <!-- Diplôme / Titre / Formation visée -->
             <div class="lg:col-span-3">
               <label for="intituleDiplome" class="block text-xs font-semibold text-slate-700 mb-1">
-                Diplôme / Titre / Formation visée *
+                Diplôme / Titre / Formation visée * (seul champ de texte obligatoire)
               </label>
               <input type="text" id="intituleDiplome" placeholder="Ex. Bac Pro Maintenance des Véhicules, CAP Électricien, BTS NDRC..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
             </div>
@@ -278,7 +296,7 @@
             <!-- Effectif total de la classe initiale prévue -->
             <div>
               <label for="effectifInitial" class="block text-xs font-semibold text-slate-700 mb-1">
-                Effectif total de la classe initiale prévue *
+                Effectif total de la classe initiale prévue
               </label>
               <input type="number" id="effectifInitial" min="0" max="60" step="1" value="20" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
             </div>
@@ -286,7 +304,7 @@
             <!-- Nombre d'alternants envisagés -->
             <div>
               <label for="nbAlternants" class="block text-xs font-semibold text-slate-700 mb-1">
-                Nombre d'alternants envisagés *
+                Nombre d'alternants envisagés
               </label>
               <input type="number" id="nbAlternants" min="1" max="30" step="1" value="6" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
             </div>
@@ -300,7 +318,7 @@
             <!-- Référent / DDFPT / Chef d'établissement -->
             <div>
               <label for="referentNom" class="block text-xs font-semibold text-slate-700 mb-1">
-                Référent / DDFPT / Chef d'établissement *
+                Référent / DDFPT / Chef d'établissement
               </label>
               <input type="text" id="referentNom" placeholder="Ex. Mme Hélène Païta — DDFPT" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
             </div>
@@ -308,7 +326,7 @@
             <!-- Contact email / téléphone -->
             <div class="lg:col-span-2">
               <label for="referentContact" class="block text-xs font-semibold text-slate-700 mb-1">
-                Contact email / téléphone *
+                Contact email / téléphone
               </label>
               <input type="text" id="referentContact" placeholder="Ex. ddfpt.etablissement@ac-noumea.nc / +687 43.xx.xx" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
             </div>
@@ -333,7 +351,7 @@
 
               <div>
                 <label for="entreprisePresentie" class="block text-xs font-semibold text-slate-700 mb-1">
-                  Entreprise(s) ou organisme d'accueil pressenti(e)(s) *
+                  Entreprise(s) ou organisme d'accueil pressenti(e)(s)
                 </label>
                 <input type="text" id="entreprisePresentie" placeholder="Ex. Garage Sud Autos, OPT-NC, entreprise d'accueil identifiée..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
               </div>
@@ -382,24 +400,24 @@
         <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
             <span class="text-xs font-bold uppercase tracking-wider text-[#0f294a]">Section 3</span>
-            <h2 class="text-base font-bold text-slate-900">Engagements &amp; conditions de mise en œuvre</h2>
+            <h2 class="text-base font-bold text-slate-900">Engagements &amp; conditions de mise en œuvre <span class="text-xs font-medium text-slate-500">— cochez ce qui est déjà acquis (non bloquant)</span></h2>
           </div>
 
           <div class="p-5 space-y-3">
             <label class="flex items-start gap-2 text-sm text-slate-700">
-              <input type="checkbox" id="engDirection" class="mt-0.5 w-4 h-4 accent-[#0f294a]" required />
+              <input type="checkbox" id="engDirection" class="mt-0.5 w-4 h-4 accent-[#0f294a]" />
               L'établissement s'engage à accueillir les alternants en section de formation initiale et à désigner un référent pédagogique.
             </label>
             <label class="flex items-start gap-2 text-sm text-slate-700">
-              <input type="checkbox" id="engEntreprise" class="mt-0.5 w-4 h-4 accent-[#0f294a]" required />
+              <input type="checkbox" id="engEntreprise" class="mt-0.5 w-4 h-4 accent-[#0f294a]" />
               L'entreprise / l'organisme pressenti confirme son accord de principe pour accueillir le ou les alternants.
             </label>
             <label class="flex items-start gap-2 text-sm text-slate-700">
-              <input type="checkbox" id="engTuteur" class="mt-0.5 w-4 h-4 accent-[#0f294a]" required />
+              <input type="checkbox" id="engTuteur" class="mt-0.5 w-4 h-4 accent-[#0f294a]" />
               Un tuteur est identifié, informé et disponible pour le suivi des alternants.
             </label>
             <label class="flex items-start gap-2 text-sm text-slate-700">
-              <input type="checkbox" id="engCalendrier" class="mt-0.5 w-4 h-4 accent-[#0f294a]" required />
+              <input type="checkbox" id="engCalendrier" class="mt-0.5 w-4 h-4 accent-[#0f294a]" />
               Le rythme d'alternance envisagé est compatible avec le calendrier de la formation initiale.
             </label>
           </div>
@@ -463,6 +481,18 @@
         </div>
       </div>
 
+      <!-- Frise chronologique des dossiers -->
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">🗓️ Frise des dossiers</h2>
+          <span class="text-xs text-slate-500">du plus récent au plus ancien</span>
+        </div>
+        <div class="px-5 py-4">
+          <div id="friseBody" class="frise"></div>
+          <p id="friseEmpty" class="text-sm text-slate-500 py-4 text-center hidden">Aucune proposition pour l'instant — la frise apparaîtra dès le premier enregistrement.</p>
+        </div>
+      </div>
+
       <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
           <h2 class="text-base font-bold text-slate-900">Suivi des dossiers</h2>
@@ -522,6 +552,69 @@
       </div>
       <div id="syntheseContent" class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 print-shadow-none max-w-4xl mx-auto w-full"></div>
     </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 4 : SONDAGE DES BESOINS DES ÉTABLISSEMENTS                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-besoins" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm no-print">
+        <p class="text-sm font-semibold text-slate-900">🗳️ Sondage — les besoins des établissements sur l'alternance</p>
+        <p class="text-xs text-slate-600 leading-relaxed mt-1">
+          Envies, besoins, ressources : chaque établissement peut répondre en 2 minutes. Les réponses sont enregistrées dans ce navigateur et synchronisées sur internet, comme les propositions — tout le monde voit la même liste.
+        </p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Réponse</span>
+          <h2 class="text-base font-bold text-slate-900">Exprimer l'envie / le besoin de mon établissement</h2>
+        </div>
+        <form id="besoinForm" class="p-5 space-y-5" novalidate>
+          <input type="hidden" id="besoinId" value="" />
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label for="besoinEtab" class="block text-xs font-semibold text-slate-700 mb-1">Établissement *</label>
+              <select id="besoinEtab" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none"></select>
+            </div>
+            <div>
+              <label for="besoinNom" class="block text-xs font-semibold text-slate-700 mb-1">Votre nom / fonction (facultatif)</label>
+              <input type="text" id="besoinNom" placeholder="Ex. Mme Trolue, proviseure adjointe" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
+            </div>
+            <div>
+              <label for="besoinEcheance" class="block text-xs font-semibold text-slate-700 mb-1">Pour quand ?</label>
+              <select id="besoinEcheance" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none"></select>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-700 mb-2">Ce qui ferait avancer l'alternance chez vous (plusieurs choix possibles)</p>
+            <div id="besoinEnvies" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+          </div>
+          <div>
+            <label for="besoinText" class="block text-xs font-semibold text-slate-700 mb-1">Votre besoin / votre envie, en quelques mots</label>
+            <textarea id="besoinText" rows="3" placeholder="Ex. : nous pensons à un CAP Maintenance en 2e année mixé, il nous faudrait 3-4 entreprises prêtes à prendre des alternants..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none"></textarea>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-700 mb-2">Ressources déjà disponibles dans l'établissement</p>
+            <div id="besoinRess" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer">Enregistrer la réponse</button>
+            <button type="button" id="btnBesoinReset" class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-medium transition cursor-pointer">Effacer la saisie</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
+          <div class="flex items-center gap-3">
+            <h2 class="text-base font-bold text-slate-900">Réponses reçues</h2>
+            <span id="besoinCount" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+          <button type="button" id="btnExportBesoins" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer">Exporter en CSV</button>
+        </div>
+        <div id="besoinsList" class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Fenêtre de confirmation non bloquante -->
@@ -561,9 +654,7 @@
     ["observations", "Observations complémentaires"]
   ];
 
-  var REQUIRED = ["etablissement", "rentreeVisee", "commune", "province", "niveauFormation",
-    "intituleDiplome", "effectifInitial", "nbAlternants", "referentNom", "referentContact",
-    "entreprisePresentie"];
+  var REQUIRED = ["etablissement", "intituleDiplome"];
 
   var CRITERES = [
     ["critEnt", "Accueil possible dans l'entreprise / l'organisme pressenti"],
@@ -623,6 +714,29 @@
 
   var proposals = [];
   var editingId = null;
+
+  /* --- Sondage des besoins des établissements --- */
+  var LS_B = "dafpic-alternance-besoins-v1";
+  var BENVIES = [
+    "Lancer une formation en alternance (public mixé)",
+    "Adapter une formation existante à l'alternance",
+    "Trouver des entreprises / organismes d'accueil",
+    "Former des tuteurs d'alternance",
+    "Échanger avec des établissements qui ont déjà testé",
+    "Être accompagné pour monter le dossier"
+  ];
+  var BRESS = [
+    "Un référent volontaire dans l'établissement",
+    "Un plateau technique adapté",
+    "Des entreprises partenaires déjà identifiées",
+    "Un emploi du temps aménageable",
+    "Un petit budget de démarrage",
+    "Aucune ressource pour l'instant"
+  ];
+  var besoins = [];
+  function loadBesoins() { try { var s = localStorage.getItem(LS_B); if (s) besoins = JSON.parse(s) || []; } catch (e) { besoins = []; } }
+  function persistBesoins() { try { localStorage.setItem(LS_B, JSON.stringify(besoins)); } catch (e) { toast("Enregistrement impossible dans ce navigateur.", "error"); } }
+  function statutColor(s) { return s === "Validée" ? "#059669" : s === "Refusée" ? "#dc2626" : s === "En instruction" ? "#d97706" : s === "Complément demandé" ? "#ea580c" : "#2563eb"; }
 
   function load() {
     try { var s = localStorage.getItem(LS); if (s) proposals = JSON.parse(s) || []; } catch (e) { proposals = []; }
@@ -703,7 +817,7 @@
   }
 
   function showTab(name) {
-    ["saisie", "dashboard", "synthese"].forEach(function (t) {
+    ["saisie", "dashboard", "synthese", "besoins"].forEach(function (t) {
       var panel = $("tab-" + t); if (panel) panel.classList.toggle("hidden", t !== name);
     });
     document.querySelectorAll(".tab-btn").forEach(function (b) {
@@ -714,9 +828,71 @@
     window.scrollTo(0, 0);
     if (name === "dashboard") renderDashboard();
     if (name === "synthese") renderSynthese();
+    if (name === "besoins") renderBesoins();
   }
 
   function updateBadge() { $("badgeProposalCount").textContent = proposals.length; }
+
+  function renderFrise() {
+    var list = proposals.slice().sort(function (a, b) { return (b.maj || "").localeCompare(a.maj || ""); });
+    var max = list.slice(0, 14), rest = list.length - max.length;
+    $("friseBody").innerHTML = max.map(function (p) {
+      var c = statutColor(p.statut);
+      return '<div class="frit" style="color:' + c + '">' +
+        '<span class="dot"></span>' +
+        '<p class="text-xs font-semibold">' + esc(p.statut || "Reçue") + ' <span class="text-slate-400 font-medium">· ' + esc((p.maj || "").slice(0, 10)) + '</span></p>' +
+        '<p class="text-sm font-bold text-slate-900">' + esc(p.etablissement) + (p.exemple ? ' <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 align-middle">Exemple</span>' : '') + '</p>' +
+        '<p class="text-xs text-slate-600">' + esc(p.intituleDiplome) + (p.niveauFormation ? ' · ' + esc(p.niveauFormation) : '') + (p.rentreeVisee ? ' · ' + esc(p.rentreeVisee) : '') + ' · <span class="font-semibold text-[#0f294a]">' + esc(p.nbAlternants || "0") + ' alternant(s)</span></p>' +
+        '</div>';
+    }).join("") + (rest > 0 ? '<p class="text-xs text-slate-500 pt-1">+ ' + rest + ' autre(s) dossier(s) dans le tableau ci-dessous.</p>' : "");
+    $("friseEmpty").classList.toggle("hidden", list.length > 0);
+  }
+
+  function renderBesoins() {
+    $("badgeBesoinCount").textContent = besoins.length;
+    $("besoinCount").textContent = besoins.length + " réponse(s)";
+    var chips = function (arr, color) { return (arr || []).map(function (v) { return '<span class="chip" style="color:' + color + '">' + esc(v) + '</span>'; }).join(" "); };
+    var list = besoins.slice().sort(function (a, b) { return (b.maj || "").localeCompare(a.maj || ""); });
+    $("besoinsList").innerHTML = list.map(function (b) {
+      return '<div class="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50/50">' +
+        '<div class="flex items-start justify-between gap-2"><div>' +
+        '<p class="text-sm font-bold text-slate-900">' + esc(b.etablissement || "—") + '</p>' +
+        '<p class="text-xs text-slate-500">' + esc((b.maj || "").slice(0, 10)) + (b.nom ? ' · ' + esc(b.nom) : '') + ' · pour : ' + esc(b.echeance || "à étudier") + '</p></div>' +
+        '<div class="flex gap-1 no-print shrink-0">' +
+        '<button type="button" data-bedit="' + esc(b.id) + '" class="px-2 py-1 rounded border border-slate-300 text-slate-700 text-xs cursor-pointer">Modifier</button>' +
+        '<button type="button" data-bdel="' + esc(b.id) + '" class="px-2 py-1 rounded border border-red-300 text-red-600 text-xs cursor-pointer">Effacer</button>' +
+        '</div></div>' +
+        (b.text ? '<p class="text-sm text-slate-700">' + esc(b.text) + '</p>' : '') +
+        (b.envies && b.envies.length ? '<div class="flex flex-wrap gap-1">' + chips(b.envies, "#0f766e") + '</div>' : '') +
+        (b.ress && b.ress.length ? '<div class="flex flex-wrap gap-1">' + chips(b.ress, "#b45309") + '</div>' : '') +
+        '</div>';
+    }).join("") || '<p class="text-sm text-slate-500 md:col-span-2">Aucune réponse pour l\'instant — le formulaire ci-dessus est fait pour ça.</p>';
+  }
+
+  function readBesoin() {
+    return { id: $("besoinId").value || "", maj: nowISO(), etablissement: $("besoinEtab").value,
+      nom: $("besoinNom").value.trim(), echeance: $("besoinEcheance").value, text: $("besoinText").value.trim(),
+      envies: BENVIES.filter(function (v, i) { return $("benv" + i).checked; }),
+      ress: BRESS.filter(function (v, i) { return $("bress" + i).checked; }) };
+  }
+  function fillBesoin(b) {
+    $("besoinId").value = b.id || ""; $("besoinEtab").value = b.etablissement || "";
+    $("besoinNom").value = b.nom || ""; $("besoinEcheance").value = b.echeance || "À étudier";
+    $("besoinText").value = b.text || "";
+    BENVIES.forEach(function (v, i) { $("benv" + i).checked = (b.envies || []).indexOf(v) >= 0; });
+    BRESS.forEach(function (v, i) { $("bress" + i).checked = (b.ress || []).indexOf(v) >= 0; });
+  }
+
+  function exportBesoinsCsv() {
+    if (!besoins.length) { toast("Aucune réponse à exporter.", "warn"); return; }
+    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var head = ["Date", "Établissement", "Nom / fonction", "Pour quand", "Envies / besoins ciblés", "Détail", "Ressources disponibles"];
+    var lines = besoins.map(function (b) {
+      return [(b.maj || "").slice(0, 10), b.etablissement, b.nom, b.echeance, (b.envies || []).join(" | "), b.text, (b.ress || []).join(" | ")].map(q).join(";");
+    });
+    download("sondage-besoins-alternance.csv", "\uFEFF" + head.map(q).join(";") + "\r\n" + lines.join("\r\n"), "text/csv;charset=utf-8");
+    toast("Export CSV téléchargé.");
+  }
 
   function renderDashboard() {
     updateBadge();
@@ -734,6 +910,7 @@
     $("kpiValidees").textContent = counts["Validée"] || 0;
     var alts = proposals.reduce(function (a, p) { return a + (parseInt(p.nbAlternants, 10) || 0); }, 0);
     $("kpiAlternants").textContent = alts;
+    renderFrise();
 
     $("dashboardBody").innerHTML = rows.slice().sort(function (a, b) { return (b.maj || "").localeCompare(a.maj || ""); }).map(function (p) {
       return '<tr class="border-b border-slate-100 hover:bg-slate-50">' +
@@ -855,6 +1032,38 @@
 
   function setup() {
     load();
+    loadBesoins();
+
+    /* --- construction du sondage besoins --- */
+    $("besoinEtab").innerHTML = $("etablissement").innerHTML;
+    $("besoinEcheance").innerHTML = ["À étudier", "Rentrée 2026", "Rentrée 2027", "Rentrée 2028"]
+      .map(function (v) { return '<option>' + v + '</option>'; }).join("");
+    $("besoinEnvies").innerHTML = BENVIES.map(function (v, i) {
+      return '<label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" id="benv' + i + '" class="mt-0.5 w-4 h-4 accent-[#0f766e]" /> ' + esc(v) + '</label>';
+    }).join("");
+    $("besoinRess").innerHTML = BRESS.map(function (v, i) {
+      return '<label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" id="bress' + i + '" class="mt-0.5 w-4 h-4 accent-[#b45309]" /> ' + esc(v) + '</label>';
+    }).join("");
+    $("besoinForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var o = readBesoin();
+      if (!o.etablissement) { toast("Choisissez l'établissement.", "error"); return; }
+      if (!o.id) o.id = "b_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      var i = besoins.findIndex(function (x) { return x.id === o.id; });
+      if (i >= 0) { besoins[i] = o; toast("Réponse mise à jour."); } else { besoins.push(o); toast("Réponse enregistrée — merci !"); }
+      persistBesoins(); renderBesoins();
+      $("besoinForm").reset(); $("besoinId").value = "";
+    });
+    $("btnBesoinReset").addEventListener("click", function () { $("besoinForm").reset(); $("besoinId").value = ""; toast("Saisie effacée."); });
+    $("besoinsList").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      var id = b.dataset.bedit || b.dataset.bdel;
+      var i = besoins.findIndex(function (x) { return x.id === id; }); if (i < 0) return;
+      if (b.dataset.bedit) { fillBesoin(besoins[i]); window.scrollTo(0, 0); }
+      else confirmBox("Effacer cette réponse du sondage ?", function () { besoins.splice(i, 1); persistBesoins(); renderBesoins(); toast("Réponse effacée."); });
+    });
+    $("btnExportBesoins").addEventListener("click", exportBesoinsCsv);
+
     var fs = $("filterStatut");
     fs.innerHTML = '<option value="">Tous les statuts</option>' + STATUTS.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join("");
     $("dateProposition").value = todayISO();
@@ -873,7 +1082,6 @@
       e.preventDefault();
       var miss = missingRequired();
       if (miss.length) { toast("Champs obligatoires à compléter : " + miss.slice(0, 3).join(", "), "error"); return; }
-      if (!ENGAGEMENTS.every(function (c) { return $(c[0]).checked; })) { toast("Cochez les quatre engagements avant d'enregistrer.", "error"); return; }
       var o = readForm();
       if (!o.id) o.id = "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       var idx = providersIndex(o.id);
@@ -950,6 +1158,7 @@
     updateBadge();
     updateComplete();
     updateTotalDisplay();
+    renderBesoins();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup);
@@ -957,6 +1166,6 @@
 })();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1"]})}catch(e){}</script>
+<script>try{DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1","dafpic-alternance-besoins-v1"]})}catch(e){}</script>
 </body>
 </html>
