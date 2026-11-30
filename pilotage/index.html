@@ -129,7 +129,7 @@ const TOOLS=[
  {title:"Code prévention — Valider ses connaissances avant le stage",path:"codeprvention/",read:()=>{const d=cpData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Résultats conservés",d.total]]}}},
- {title:"Suivi SST — Conformité des plateaux techniques",path:"suivi-qhse/",read:()=>{const d=qhseData();
+ {title:"Conformité des ateliers — Santé & sécurité des établissements",path:"suivi-qhse/",read:()=>{const d=qhseData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Établissements suivis",d.rows.length],["Équipements décrits",d.eq],["Signalements",d.sig+" dont "+d.sigOpen+" en cours"],["Plan d'actions",d.rows.reduce((a,r)=>a+r.act,0)]]}}},
  {title:"Événements des Établissements",path:"evenements/",read:()=>{const d=ls("dafpic_evenements_v1",null);if(!d||!Array.isArray(d))return {st:"Vide sur cet appareil"};
@@ -170,7 +170,7 @@ function renderRetours(){
  const cp=cpData();
  if(cp){out.push(`<h3>Code prévention (avant stage) — résultats</h3><p style="font-size:.9rem"><strong>${cp.total}</strong> résultat(s) conservé(s) dans ce navigateur (détail dans l'outil).</p>`)}
  const q=qhseData();
- if(q){out.push(`<h3>Suivi SST — Conformité des plateaux techniques</h3><div class="scroll"><table><tr><th>Établissement</th><th>Équipements</th><th>Signalements en cours</th><th>Actions ouvertes</th><th>Alertes matériel</th></tr>
+ if(q){out.push(`<h3>Conformité des ateliers — Santé & sécurité des établissements</h3><div class="scroll"><table><tr><th>Établissement</th><th>Équipements</th><th>Signalements en cours</th><th>Actions ouvertes</th><th>Alertes matériel</th></tr>
   ${q.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${r.eq}</td><td class="num">${r.sigOpen} / ${r.sig}</td><td class="num">${r.actOpen} / ${r.act}</td><td class="num">${r.alertes||"0"}</td></tr>`).join("")}</table></div>`)}
  const fo=forumsData();
  if(fo){out.push(`<h3>Portail des Événements — inscriptions & événements publiés</h3><p style="font-size:.9rem"><strong>${fo.ex.length}</strong> inscription(s) exposant(s) au Salon, <strong>${fo.ev.length}</strong> événement(s) scolaire(s) sur cet appareil <em>(exemples intégrés exclus)</em>.</p>
@@ -185,7 +185,7 @@ const CDOCS=[
  ["Gestes qui sauvent 2027","gestes2027_cloud_v1"],
  ["Stage en Nouvelle-Calédonie","stagenc_cloud_v1"],
  ["Code prévention — Valider ses connaissances avant le stage","codeprvention_cloud_v1"],
- ["Suivi SST — Conformité des plateaux techniques","suiviqhse_cloud_v1"],
+ ["Conformité des ateliers — Santé & sécurité des établissements","suiviqhse_cloud_v1"],
  ["Alternance en Public Mixé","alternance_cloud_v1"],
  ["Salon ACDET 2027","acdet_salon_cloud_v1"],
  ["Remontée formations – DAFPIC","remontee_cloud_v1"],

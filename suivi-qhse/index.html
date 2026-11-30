@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suivi QHSE & SST — Plateaux techniques</title>
+<title>Conformité des ateliers — Santé & sécurité des établissements</title>
 <style>
 :root{
   --bg:#f4f7fa; --surface:#ffffff; --surface2:#eef2f7; --border:#d6dde8;
@@ -145,6 +145,14 @@ dialog::backdrop{background:rgba(15,22,35,.55)}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem;text-align:center}
 footer a{color:inherit}
 
+/* Curseur pédagogique de conformité */
+.gauge-wrap{position:relative;padding-top:52px;margin:12px 0 4px}
+.gauge{position:relative;height:26px;border-radius:999px;background:linear-gradient(90deg,#dc2626 0%,#f97316 30%,#f59e0b 50%,#84cc16 78%,#16a34a 100%);box-shadow:inset 0 1px 4px rgba(0,0,0,.18)}
+.gauge-cursor{position:absolute;top:-12px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:17px solid var(--fg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.gauge-pct{position:absolute;top:-46px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-weight:800;font-size:.95rem;padding:4px 13px;border-radius:999px;white-space:nowrap}
+.gauge-zones{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:10px;font-weight:600}
+.level-badge{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:700;color:#fff;font-size:.9rem}
+
 table.t{width:100%;border-collapse:collapse;font-size:.88rem}
 table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
 table.t th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
@@ -165,7 +173,7 @@ table.t th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-s
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <h1>Suivi QHSE &amp; SST — Plateaux techniques</h1>
+      <h1>Conformité des ateliers — Santé &amp; sécurité des établissements</h1>
       <p id="brand-sub">Vice-Rectorat de la Nouvelle-Calédonie · DAFPIC</p>
     </div>
     <div class="top-right hidden" id="top-controls">
@@ -180,7 +188,7 @@ table.t th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-s
 </header>
 <nav id="tabs" class="hidden"><div class="tabs-in" id="tabs-in"></div></nav>
 <main id="view"></main>
-<footer>Outil conçu par <a href="mailto:nicolas.richette@ac-noumea.nc">Nicolas Richette</a> · Vice-Rectorat de la Nouvelle-Calédonie · Version 2.1 · Données conservées uniquement dans ce navigateur</footer>
+<footer>Outil conçu par <a href="mailto:nicolas.richette@ac-noumea.nc">Nicolas Richette</a> · Vice-Rectorat de la Nouvelle-Calédonie · Version 2.1 · Données conservées dans ce navigateur et synchronisées sur internet</footer>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 
@@ -269,7 +277,7 @@ let registry=[]; // [{id, name, code, created}]
 let currentEtabId=null;
 let unlockedByMaster=false;
 let gateMode='login'; // 'login' | 'create'
-let state={v:2,etab:'',role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],lastBackup:null};
+let state={v:2,etab:'',role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};
 const ui={tab:'home',eqSearch:'',eqAtelier:'',eqFilter:'',sigFilter:'open',actFilter:'open',openThemes:new Set(),openDetails:new Set(),prefill:null};
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -326,7 +334,7 @@ function save(){
 
 function loadEtabState(etabEntry){
   currentEtabId=etabEntry.id;
-  state={v:2,etab:etabEntry.name,role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],lastBackup:null};
+  state={v:2,etab:etabEntry.name,role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};
   let raw=null;
   try{raw=localStorage.getItem(etabStorageKey(etabEntry.id))}catch(e){memOnly=true}
   if(raw){
@@ -398,7 +406,8 @@ function convertOld(o){
 function newer(a,b){return (a.maj||'')>=(b.maj||'')}
 function mergeInto(inc){
   let added=0,updated=0;
-  ['equipements','signalements','actions'].forEach(k=>{
+  if(!Array.isArray(state.visites))state.visites=[];
+  ['equipements','signalements','actions','visites'].forEach(k=>{
     (inc[k]||[]).forEach(x=>{
       if(!x||!x.id)return;
       const i=state[k].findIndex(y=>y.id===x.id);
@@ -423,7 +432,7 @@ function readJSONFile(file,cb){
 function doMerge(file){
   readJSONFile(file,o=>{
     const inc=convertOld(o)||o;
-    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
+    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions||inc.visites)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
     const r=mergeInto(inc);save();render();
     toast(`Fusion terminée : ${r.added} élément(s) ajouté(s), ${r.updated} mis à jour`);
   });
@@ -431,10 +440,10 @@ function doMerge(file){
 function doRestore(file){
   readJSONFile(file,o=>{
     const inc=convertOld(o)||o;
-    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
+    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions||inc.visites)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
     if(!confirm('Restaurer cette sauvegarde REMPLACE toutes les données de cet établissement. Continuer ?'))return;
     const keepRole=state.role,keepEtab=state.etab;
-    state={v:2,etab:keepEtab,role:keepRole,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],lastBackup:null};
+    state={v:2,etab:keepEtab,role:keepRole,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};
     mergeInto(inc);save();render();toast('Sauvegarde restaurée');
   });
 }
@@ -764,7 +773,7 @@ function viewSynthese(){
   const eqCheck=state.equipements.filter(needsCheck),eqHs=state.equipements.filter(e=>e.etat==='hs'),eqSurv=state.equipements.filter(e=>e.etat==='surveiller');
   const sigOpen=state.signalements.filter(s=>s.statut!=='traite'),sigDone=state.signalements.filter(s=>s.statut==='traite');
   const acts=state.actions.filter(a=>a.av!=='termine'),total=acts.reduce((s,a)=>s+money(a.budget),0);
-  return `<div class="print-head"><h1 style="margin:0">Synthèse de suivi QHSE &amp; SST</h1><div>${esc(state.etab||'Établissement non renseigné')} — ${fmt(today())}</div></div>
+  return `<div class="print-head"><h1 style="margin:0">Synthèse de conformité — santé &amp; sécurité des ateliers</h1><div>${esc(state.etab||'Établissement non renseigné')} — ${fmt(today())}</div></div>
   <div class="row between noprint"><div><h2>Synthèse</h2><p class="lead">Un point d'étape à partager avec la direction ou à transmettre à la DAFPIC (compte rendu attendu avant le 15 novembre). Aucune donnée nominative n'y figure.</p></div>
   <div class="row"><button class="btn primary" data-act="print">🖨️ Imprimer / PDF</button></div></div>
   <div class="card"><h3>Avancement des points de contrôle</h3>
@@ -788,6 +797,7 @@ function exportCSV(kind){
   if(kind==='eq'){name='Equipements';rows=[['Équipement','Catégorie','Atelier','Repère','État','Dernière vérification','Périodicité (mois)','Prochaine vérification','Observations','Document']].concat(state.equipements.map(e=>{const d=dueInfo(e);return [e.nom,e.cat,atelierLabel(e.atelier),e.repere,ETATS[e.etat]?.l,fmt(e.derniere),e.period||'',d.next?fmt(d.next):'',e.comment,e.doc]}))}
   if(kind==='sg'){name='Signalements';rows=[['Date','Atelier','Équipement','Nature','Danger immédiat','Description','Statut','Suite donnée']].concat(state.signalements.map(s=>[fmt(s.date),atelierLabel(s.atelier),state.equipements.find(e=>e.id===s.equipId)?.nom||'',NATURES[s.cat]?.l,s.urgent?'Oui':'',s.desc,SIG_ST[s.statut]?.l,s.reponse]))}
   if(kind==='ac'){name='Plan_actions';rows=[['Action','Risque','Description','Financement / pilotage','Budget (FCFP)','Année','Échéance','Avancement']].concat(state.actions.map(a=>[a.titre,a.risque,a.desc,a.resp,money(a.budget)||'',a.annee,fmt(a.ech),ACT_ST[a.av]?.l]))}
+  if(kind==='vt'){name='Visites_controle';rows=[['Date','Organisme','Atelier','Personnes reçues','Ce qui a été relevé','Préconisations','Suite prévue']].concat((state.visites||[]).map(v=>[fmt(v.date),(VT_ORG[v.org]||VT_ORG.autre).l,v.atelier&&v.atelier!=='general'?atelierLabel(v.atelier):'Tous',v.qui||'',v.releve||'',v.preconis||'',v.suite||'']))}
   if(kind==='pt'){name='Points_controle';rows=[['Thème','Point','Statut','Observation','Qui peut agir','Échéance']];THEMES.forEach(t=>t.points.forEach(([id,title])=>{const p=state.points[id]||{s:'nv'};rows.push([t.label,title,PT_ST[p.s].l,p.note||'',p.resp||'',fmt(p.ech)])}))}
   download(`${name}_${slug(state.etab)}_${today()}.csv`,csv(rows),'text/csv;charset=utf-8');
 }
@@ -827,6 +837,36 @@ function viewParams(){
 }
 
 /* ═════════════ ACCUEIL ═════════════ */
+function confScore(){
+  const pts=Object.values(ALL_POINTS);
+  if(!pts.length)return 0;
+  const w={ok:1,ec:.5,am:.25,nv:0};
+  const sum=pts.reduce((s,p)=>s+(w[(state.points[p.id]||{}).s||'nv']||0),0);
+  return Math.round(sum/pts.length*100);
+}
+const VT_ORG={cafat:{l:'CAFAT',c:'#0b7a75'},apave:{l:'APAVE / SOCOTEC',c:'#b4501b'},inspection:{l:'Inspection du travail',c:'#7647c2'},autre:{l:'Autre organisme',c:'#64748b'}};
+function visitForm(cur){
+  const opts=activeAteliers().map(a=>`<option value="${a.id}" ${cur&&cur.atelier===a.id?'selected':''}>${esc(a.label)}</option>`).join('');
+  const orgs=Object.entries(VT_ORG).map(([k,o])=>`<option value="${k}" ${cur&&cur.org===k?'selected':''}>${o.l}</option>`).join('');
+  return `<div class="f2">
+  <label>Date de la visite<input type="date" name="date" value="${cur?esc(cur.date):today()}" required></label>
+  <label>Qui est venu ?<select name="org">${orgs}</select></label>
+  <label>Atelier concerné<select name="atelier"><option value="general">Tous / établissement</option>${opts}</select></label>
+  <label>Personnes reçues<input name="qui" value="${cur?esc(cur.qui||''):''}" placeholder="Noms, fonctions (facultatif)"></label>
+  <label>Ce qui a été relevé<textarea name="releve" rows="3" placeholder="Ex : 2 extincteurs manquants, issues de secours dégagées…">${cur?esc(cur.releve||''):''}</textarea></label>
+  <label>Préconisations (ce qu’ils demandent)<textarea name="preconis" rows="3" placeholder="Ex : remplacer les extincteurs, fixer les carters…">${cur?esc(cur.preconis||''):''}</textarea></label>
+  <label>Suite prévue et échéance<input name="suite" value="${cur?esc(cur.suite||''):''}" placeholder="Ex : commander avant décembre (facultatif)"></label>
+  </div>`;
+}
+function editVisit(id){
+  const cur=id?state.visites.find(x=>x.id===id):null;
+  openDlg(cur?'Modifier la visite':'Noter une visite (CAFAT, APAVE, inspection…)',visitForm(cur),d=>{
+    if(!d.date)return false;
+    const rec={date:d.date,org:d.org,atelier:d.atelier,qui:d.qui.trim(),releve:d.releve.trim(),preconis:d.preconis.trim(),suite:d.suite.trim(),maj:nowISO()};
+    if(cur)Object.assign(cur,rec);else state.visites.unshift({id:uid(),...rec});
+    save();render();toast(cur?'Visite modifiée':'Visite enregistrée');
+  });
+}
 function viewHome(){
   const ddfpt=state.role==='ddfpt';
   const chk=state.equipements.filter(needsCheck).length;
@@ -837,22 +877,49 @@ function viewHome(){
   const acts=state.actions.filter(a=>a.av!=='termine').length;
   const days=state.lastBackup?diffDays(state.lastBackup.slice(0,10),today()):null;
   const hasData=state.equipements.length||state.signalements.length||Object.keys(state.points).length;
+  const sc=confScore();
+  const lv=sc>=90?{l:'✓ Établissement conforme',c:'#16a34a',m:'🎉 Bravo ! Vos ateliers sont en conformité. Le curseur reste au vert en entretenant les vérifications régulières.'}
+    :sc>=70?{l:'Presque conforme',c:'#0b7a75',m:'Il ne manque plus que quelques points : cochez-les « En place » dans la liste et le curseur passera au vert.'}
+    :sc>=40?{l:'En progrès',c:'#f59e0b',m:'Votre établissement avance. Chaque point réglé fait monter le curseur — continuez !'}
+    :{l:'À mettre en conformité',c:'#dc2626',m:'Chaque petite action compte : commencez par les points les plus simples, le curseur montera à chaque « En place » coché.'};
+  const visites=state.visites||[];
   return `<h2>${state.etab?esc(state.etab):'Bienvenue'}</h2>
-  <p class="lead">Un outil simple pour suivre les équipements des plateaux techniques et faire remonter les informations utiles à l'amélioration de la sécurité.</p>
-  <div class="card charte"><h3>L'esprit de cet outil</h3>
-    <ul><li>Un outil de <b>progrès partagé</b>, pas un outil de contrôle ni de notation.</li>
-    <li>On décrit des <b>faits</b> (matériel, lieu, date), jamais des personnes.</li>
-    <li>Aucun classement ni comparaison entre ateliers ou établissements.</li>
-    <li>Les signalements peuvent rester anonymes. Un danger immédiat se signale toujours de vive voix.</li></ul></div>
-  ${(hasData&&(days===null||days>14))?`<div class="note warn noprint">Pensez à télécharger une sauvegarde de vos données (<a href="#" data-act="go" data-tab="params">Sauvegarde</a>).</div>`:''}
-  <div class="row noprint" style="margin-bottom:14px"><button class="btn primary" data-act="go" data-tab="signal">Signaler un souci</button><button class="btn" data-act="eq-add">Ajouter un équipement</button></div>
+  <p class="lead">Un outil simple et concret pour que vos ateliers soient sûs et en règle : équipements suivis, points de conformité cochés, visites (CAFAT, APAVE…) notées au même endroit.</p>
+  <div class="card" ${ddfpt?'data-act="go" data-tab="controles" ':''}style="cursor:pointer;border-left:6px solid ${lv.c}">
+    <h3>📈 Où en est votre établissement ?</h3>
+    <div class="gauge-wrap"><div class="gauge-pct" style="left:${sc}%">${sc} %</div><div class="gauge"><div class="gauge-cursor" style="left:${sc}%"></div></div>
+    <div class="gauge-zones"><span>0 % — à travailler</span><span>en progrès</span><span>100 % — conforme</span></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px"><span class="level-badge" style="background:${lv.c}">${lv.l}</span><span class="meta" style="flex:1;min-width:220px">${lv.m}</span></div>
+    ${ddfpt?'<p class="meta" style="margin-top:8px">Le curseur avance à chaque point de conformité coché « En place » — cliquez pour ouvrir la liste, thème par thème.</p>':'<p class="meta" style="margin-top:8px">Le curseur est calculé à partir des points de conformité cochés par le DDFPT.</p>'}
+  </div>
   <div class="grid g-stats">
     <button class="stat" data-act="go" data-tab="equip" data-f="check"><b>${chk}</b><span>équipement(s) à vérifier prochainement</span></button>
     <button class="stat" data-act="go" data-tab="equip" data-f="hs"><b>${hs}</b><span>équipement(s) hors service</span></button>
     <button class="stat" data-act="go" data-tab="signal"><b>${newS}</b><span>signalement(s) reçu(s)${pris?`, ${pris} pris en compte`:''}</span></button>
-    ${ddfpt?`<button class="stat" data-act="go" data-tab="controles"><b>${seen}/${pts}</b><span>points de contrôle examinés</span></button>
+    ${ddfpt?`<button class="stat" data-act="go" data-tab="controles"><b>${seen}/${pts}</b><span>points de conformité examinés</span></button>
     <button class="stat" data-act="go" data-tab="plan"><b>${acts}</b><span>action(s) d'amélioration en cours</span></button>`:''}
-  </div>`;
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>🚶 Une visite (CAFAT, APAVE, inspection…) ? Notez-la en 1 minute</h3>
+    <p class="meta">Date, ce qui a été relevé, préconisations et suites à donner : tout est conservé, retrouvable et exportable pour Excel.</p>
+    <div class="row noprint" style="margin:10px 0"><button class="btn primary" data-act="vt-add">＋ Noter une visite</button>${visites.length?'<button class="btn" data-act="csv" data-v="vt">Exporter les visites (Excel)</button>':''}</div>
+    ${visites.length?visites.map(v=>{const o=VT_ORG[v.org]||VT_ORG.autre;return `<div class="item" style="border-left:4px solid ${o.c}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="color:${o.c}">${esc(o.l)}</b><span class="meta">${fmt(v.date)}${v.atelier&&v.atelier!=='general'?' · '+esc(atelierLabel(v.atelier)):''}</span></div>
+      ${v.qui?`<div class="meta">Reçu par : ${esc(v.qui)}</div>`:''}
+      ${v.releve?`<div>${esc(v.releve)}</div>`:''}
+      ${v.preconis?`<div class="meta">📍 Préconisations : ${esc(v.preconis)}</div>`:''}
+      ${v.suite?`<div class="meta">➡️ Suite prévue : ${esc(v.suite)}</div>`:''}
+      <div class="row noprint"><button class="btn small" data-act="vt-edit" data-id="${v.id}">Modifier</button><button class="btn small danger" data-act="vt-del" data-id="${v.id}">Supprimer</button></div></div>`}).join('')
+    :'<div class="meta">Aucune visite enregistrée pour l\'instant. Dès que la CAFAT ou un organisme de contrôle vient dans vos ateliers, notez-la ici : rien ne se perd.</div>'}
+  </div>
+  <details style="margin-top:14px"><summary class="meta" style="cursor:pointer">L'esprit de cet outil (lire une fois)</summary>
+    <div class="card charte" style="margin-top:8px"><h3>L'esprit de cet outil</h3>
+    <ul><li>Un outil de <b>progrès partagé</b>, pas un outil de contrôle ni de notation.</li>
+    <li>On décrit des <b>faits</b> (matériel, lieu, date), jamais des personnes.</li>
+    <li>Aucun classement ni comparaison entre ateliers ou établissements.</li>
+    <li>Les signalements peuvent rester anonymes. Un danger immédiat se signale toujours de vive voix.</li></ul></div></details>
+  ${(hasData&&(days===null||days>14))?'<div class="note warn noprint">Pensez à télécharger une sauvegarde de vos données (<a href="#" data-act="go" data-tab="params">Sauvegarde</a>).</div>':''}
+  <div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="go" data-tab="signal">Signaler un souci</button><button class="btn" data-act="eq-add">Ajouter un équipement</button></div>`;
 }
 
 /* ═════════════ DIALOGUE ═════════════ */
@@ -952,6 +1019,9 @@ document.addEventListener('click',e=>{
     case 'ac-edit':editAction(id);break;
     case 'ac-done':{const x=state.actions.find(q=>q.id===id);if(x){x.av='termine';x.maj=nowISO();save();render()}break}
     case 'ac-del':if(confirm('Supprimer cette action ?')){state.actions=state.actions.filter(q=>q.id!==id);save();render()}break;
+    case 'vt-add':editVisit(null);break;
+    case 'vt-edit':editVisit(id);break;
+    case 'vt-del':if(confirm('Supprimer cette visite ?')){state.visites=(state.visites||[]).filter(q=>q.id!==id);save();render()}break;
     case 'print':window.print();break;
     case 'csv':exportCSV(el.dataset.v);break;
     case 'add-atelier':{
@@ -964,7 +1034,7 @@ document.addEventListener('click',e=>{
     case 'pick-restore':pickFile(doRestore);break;
     case 'reset':
       if(confirm('Effacer TOUTES les données de cet établissement ? Pensez à télécharger une sauvegarde avant.')&&confirm('Dernière confirmation : cette action est définitive.')){
-        state={v:2,etab:state.etab,role:state.role,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],lastBackup:null};save();render();toast('Données effacées')}
+        state={v:2,etab:state.etab,role:state.role,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};save();render();toast('Données effacées')}
       break;
     case 'delete-etab':
       if(confirm(`Supprimer définitivement l'établissement « ${state.etab} » et toutes ses données de ce navigateur ?`)){
