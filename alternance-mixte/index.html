@@ -557,6 +557,56 @@
     <!-- ONGLET 4 : SONDAGE DES BESOINS DES ÉTABLISSEMENTS                     -->
     <!-- ===================================================================== -->
     <section id="tab-besoins" class="tab-panel hidden space-y-6">
+
+      <!-- Sondage express : intentions (préalable, sans détail) -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm no-print">
+        <p class="text-sm font-semibold text-slate-900">🗳 Sondage express — votre établissement est-il partant ?</p>
+        <p class="text-xs text-slate-600 leading-relaxed mt-1">
+          Question préalable, sans entrer dans le détail : est-ce que votre établissement envisage l'alternance ? Une réponse en 10 secondes. Pour le détail (envies, besoins, ressources), utilisez le grand sondage juste en dessous.
+        </p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Réponse rapide</span>
+          <h2 class="text-base font-bold text-slate-900">Dire l'intention de mon établissement</h2>
+        </div>
+        <form id="intenForm" class="p-5 space-y-5" novalidate>
+          <input type="hidden" id="intenId" value="" />
+          <input type="hidden" id="intenVal" value="" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="intenEtab" class="block text-xs font-semibold text-slate-700 mb-1">Établissement *</label>
+              <select id="intenEtab" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none"></select>
+            </div>
+            <div>
+              <label for="intenNote" class="block text-xs font-semibold text-slate-700 mb-1">Un mot pour préciser (facultatif)</label>
+              <input type="text" id="intenNote" maxlength="200" placeholder="Ex. : on regarde pour la rentrée 2027" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/20 outline-none" />
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-700 mb-2">Votre intention *</p>
+            <div id="intenBtns" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="px-4 py-2.5 rounded-lg bg-[#0f294a] hover:bg-[#1a3a61] text-white text-sm font-semibold transition cursor-pointer">Envoyer ma réponse</button>
+            <button type="button" id="btnIntenReset" class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-medium transition cursor-pointer">Effacer la saisie</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
+          <div class="flex items-center gap-3">
+            <h2 class="text-base font-bold text-slate-900">Intentions reçues</h2>
+            <span id="intenCount" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+          <button type="button" id="btnExportInten" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer">Exporter en CSV</button>
+        </div>
+        <div id="intenSummary" class="px-5 pt-5"></div>
+        <div id="intenList" class="p-5 pt-3 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
       <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm no-print">
         <p class="text-sm font-semibold text-slate-900">🗳️ Sondage — les besoins des établissements sur l'alternance</p>
         <p class="text-xs text-slate-600 leading-relaxed mt-1">
@@ -908,6 +958,64 @@
     toast("Export CSV téléchargé.");
   }
 
+  /* ----- Sondage express : intentions des établissements (préalable, sans détail) ----- */
+  var LS_I = "dafpic-alternance-intentions-v1";
+  var INTENS = [
+    { k: "Oui", label: "Oui, partant", color: "#059669" },
+    { k: "Peut-être", label: "Peut-être, à l'étude", color: "#d97706" },
+    { k: "Non", label: "Non, pas pour l'instant", color: "#dc2626" }
+  ];
+  function intenInfo(k) { for (var j = 0; j < INTENS.length; j++) if (INTENS[j].k === k) return INTENS[j]; return { k: k || "?", label: k || "?", color: "#64748b" }; }
+  var intentions = [];
+  function loadIntentions() { try { var s = localStorage.getItem(LS_I); if (s) intentions = JSON.parse(s) || []; } catch (e) { intentions = []; } }
+  function persistIntentions() { try { localStorage.setItem(LS_I, JSON.stringify(intentions)); } catch (e) { toast("Enregistrement impossible dans ce navigateur.", "error"); } }
+  function renderIntentions() {
+    var n = intentions.length, oui = 0, peut = 0, non = 0;
+    intentions.forEach(function (it) { if (it.intention === "Oui") oui++; else if (it.intention === "Peut-être") peut++; else if (it.intention === "Non") non++; });
+    $("intenCount").textContent = n + " réponse(s)";
+    $("intenSummary").innerHTML = n
+      ? '<div class="flex flex-wrap gap-2">' +
+        '<span class="chip" style="color:#059669">' + oui + " · Oui, partant</span>" +
+        '<span class="chip" style="color:#d97706">' + peut + " · Peut-être</span>" +
+        '<span class="chip" style="color:#dc2626">' + non + " · Non</span></div>"
+      : '<p class="text-sm text-slate-500">Aucune intention reçue pour l\'instant — le formulaire ci-dessus prend 10 secondes.</p>';
+    $("intenList").innerHTML = intentions.slice().sort(function (a, b) { return (b.maj || "").localeCompare(a.maj || ""); }).map(function (it) {
+      var info = intenInfo(it.intention);
+      return '<div class="border border-slate-200 rounded-xl p-4 space-y-1 bg-slate-50/50">' +
+        '<div class="flex items-start justify-between gap-2"><div>' +
+        '<p class="text-sm font-bold text-slate-900">' + esc(it.etablissement || "—") + '</p>' +
+        '<p class="text-xs text-slate-500">' + esc((it.maj || "").slice(0, 10)) + '</p></div>' +
+        '<div class="flex gap-1 no-print shrink-0">' +
+        '<button type="button" data-iedit="' + esc(it.id) + '" class="px-2 py-1 rounded border border-slate-300 text-slate-700 text-xs cursor-pointer">Modifier</button>' +
+        '<button type="button" data-idel="' + esc(it.id) + '" class="px-2 py-1 rounded border border-red-300 text-red-600 text-xs cursor-pointer">Effacer</button></div></div>' +
+        '<p class="text-xs"><span class="chip" style="color:' + info.color + '">' + esc(info.label) + '</span></p>' +
+        (it.note ? '<p class="text-sm text-slate-700">' + esc(it.note) + '</p>' : '') +
+        '</div>';
+    }).join("") || '<p class="text-sm text-slate-500 md:col-span-2">Les réponses apparaîtront ici, avec le compte des « Oui », « Peut-être » et « Non ».</p>';
+  }
+  function readIntention() {
+    return { id: $("intenId").value || ("i" + Date.now() + Math.random().toString(36).slice(2, 6)), maj: nowISO(), etablissement: $("intenEtab").value,
+      intention: $("intenVal").value, note: $("intenNote").value.trim() };
+  }
+  function fillIntention(it) {
+    $("intenId").value = it.id || ""; $("intenEtab").value = it.etablissement || "";
+    $("intenVal").value = it.intention || ""; $("intenNote").value = it.note || "";
+    paintIntenBtns();
+  }
+  function paintIntenBtns() {
+    INTENS.forEach(function (d, i) {
+      var on = $("intenVal").value === d.k;
+      $("intenBtn" + i).style.cssText = "border-color:" + d.color + ";" + (on ? "background:" + d.color + ";color:#fff;" : "color:" + d.color + ";");
+    });
+  }
+  function exportIntentionsCsv() {
+    var head = ["Date", "Établissement", "Intention", "Détail"];
+    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var lines = intentions.map(function (it) { return [q((it.maj || "").slice(0, 10)), q(it.etablissement), q(intenInfo(it.intention).label), q(it.note)].join(";"); });
+    download("sondage-intentions-alternance.csv", "\uFEFF" + head.map(q).join(";") + "\r\n" + lines.join("\r\n"), "text/csv;charset=utf-8");
+    toast("Export CSV téléchargé.");
+  }
+
   function renderDashboard() {
     updateBadge();
     var q = norm($("filterSearch").value), fs = $("filterStatut").value, fe = $("filterEtablissement").value;
@@ -1082,6 +1190,34 @@
     $("besoinsArchList").addEventListener("click", besoinCardClick);
     $("btnExportBesoins").addEventListener("click", exportBesoinsCsv);
 
+    /* ----- sondage express : intentions ----- */
+    $("intenEtab").innerHTML = $("etablissement").innerHTML;
+    $("intenBtns").innerHTML = INTENS.map(function (d, i) {
+      return '<button type="button" id="intenBtn' + i + '" data-inten="' + esc(d.k) + '" class="px-3 py-2.5 rounded-lg border-2 bg-white text-sm font-semibold transition cursor-pointer">' + esc(d.label) + '</button>';
+    }).join("");
+    INTENS.forEach(function (d, i) { $("intenBtn" + i).addEventListener("click", function () { $("intenVal").value = d.k; paintIntenBtns(); }); });
+    $("intenForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!$("intenEtab").value) { toast("Choisissez votre établissement.", "error"); return; }
+      if (!$("intenVal").value) { toast("Choisissez votre intention : Oui, Peut-être ou Non.", "error"); return; }
+      var o = readIntention(), i = -1;
+      if (o.id) for (var j = 0; j < intentions.length; j++) if (intentions[j].id === o.id) i = j;
+      if (i < 0) intentions.unshift(o); else intentions[i] = o;
+      persistIntentions(); renderIntentions();
+      $("intenForm").reset(); $("intenId").value = ""; $("intenVal").value = ""; paintIntenBtns();
+      toast("Intention enregistrée — merci ! Elle est partie sur internet comme le reste.");
+    });
+    $("btnIntenReset").addEventListener("click", function () { $("intenForm").reset(); $("intenId").value = ""; $("intenVal").value = ""; paintIntenBtns(); toast("Saisie effacée."); });
+    $("intenList").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      var id = b.dataset.iedit || b.dataset.idel;
+      var i = intentions.findIndex(function (x) { return x.id === id; }); if (i < 0) return;
+      if (b.dataset.iedit) { fillIntention(intentions[i]); window.scrollTo(0, 0); }
+      else confirmBox("Effacer cette intention ?", function () { intentions.splice(i, 1); persistIntentions(); renderIntentions(); toast("Intention effacée."); });
+    });
+    $("btnExportInten").addEventListener("click", exportIntentionsCsv);
+    loadIntentions(); renderIntentions(); paintIntenBtns();
+
     var fs = $("filterStatut");
     fs.innerHTML = '<option value="">Tous les statuts</option>' + STATUTS.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join("");
     $("dateProposition").value = todayISO();
@@ -1184,6 +1320,6 @@
 })();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1","dafpic-alternance-besoins-v1"]})}catch(e){}</script>
+<script>try{DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1","dafpic-alternance-besoins-v1","dafpic-alternance-intentions-v1"]})}catch(e){}</script>
 </body>
 </html>
