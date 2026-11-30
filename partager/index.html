@@ -138,7 +138,7 @@ input[type=text]{width:100%;font:inherit;font-size:15px;border:1px solid var(--l
     var slugs=sel.map(slugOf).join(",");
     var L=["Bonjour,","","Je vous ai préparé un espace avec les outils suivants :",""];
     sel.forEach(function(s){L.push("• "+s.title)});
-    L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur le bouton bleu : ",BASE+"?installer="+encodeURIComponent(slugs),"","Si vous avez déjà une page d'accueil, ces outils s'ajoutent à celle que vous avez (rien n'est effacé). Sinon, une page vous est créée avec ces outils. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
+    L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur le gros bouton vert « Ajouter à ma page d'accueil » : ",BASE+"?installer="+encodeURIComponent(slugs),"","Si vous avez déjà une page d'accueil, ces outils s'ajoutent à celle que vous avez (rien n'est effacé). Sinon, une page vous est créée avec ces outils. Aucune inscription ni code : un seul clic. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
     sel.forEach(function(s){L.push("• "+s.title+" : "+urlOf(s))});
     return L.join("\n");
   }

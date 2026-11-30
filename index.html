@@ -72,8 +72,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 #banner .install button.pri{background:linear-gradient(120deg,var(--blue),#0e7a8f);color:#fff;border-color:transparent}
 #banner .install button.pri.big{background:linear-gradient(120deg,var(--green),#0e9a63);border-color:transparent;color:#fff;font-size:20px;min-height:58px;width:100%;max-width:460px;box-shadow:0 3px 10px rgba(11,122,75,.35)}
 #banner .install button.pri.big:hover{filter:brightness(1.06)}
-#banner .install .share-actions.no{margin-top:8px}
-#banner .install .share-actions.no button{border-color:var(--line);color:var(--muted);background:#fff;font-size:14px;padding:6px 14px}
+
 #banner .mine{background:var(--green-soft);border:1px solid var(--green);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #banner b{font-family:var(--display);font-size:18px}
 #banner .spacer{margin-left:auto}
@@ -181,12 +180,13 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         var box=document.createElement("div"); box.className="install";
         var names=sel.map(function(s){return "« "+s.title+" »"}).join(", ");
         var gcol={}; GROUPS.forEach(function(g){gcol[g.id]=g.color});
-        box.innerHTML='<div class="inst-head">🤝 '+(isAdd?'Votre collègue vous propose de nouveaux outils':'Votre collègue partage ses outils avec vous')+'</div>'
+        box.innerHTML='<div class="inst-head">🤝 '+(isAdd?'La DAFPIC vous propose de nouveaux outils':'Le service DAFPIC partage ces outils avec vous')+'</div>'
           +'<div class="inst-body">'
-          +'<p class="inst-msg">Vous avez reçu <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
+          +'<p class="inst-msg">La DAFPIC vous transmet <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
           +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
-          +'<div class="share-actions"><button type="button" id="instOk" class="pri big">'+(isAdd?'✅ OUI, ajouter ces outils à ma page d\'accueil':'✅ OUI, créer ma page d\'accueil avec ces outils')+'</button></div>'
-          +'<div class="share-actions no"><button type="button" id="instNo">Non merci</button></div></div>';
+          +'<div class="share-actions"><button type="button" id="instOk" class="pri big">✅ Ajouter à ma page d\'accueil</button></div>'
+          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
+          +'</div>';
         banner.appendChild(box);
         full.hidden=true; $("sections").hidden=true;
         box.querySelector("#instOk").addEventListener("click",function(){
@@ -195,7 +195,6 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
           try{localStorage.setItem(MY,JSON.stringify(merged))}catch(e){}
           location.replace(location.pathname);
         });
-        box.querySelector("#instNo").addEventListener("click",function(){location.replace(location.pathname)});
       }
     } else if(useMine){
       var mb=document.createElement("div"); mb.className="mine";
@@ -245,7 +244,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     var sn=document.createElement("a"); sn.className="card report"; sn.href="signalement/";
     sn.innerHTML='<span class="ico">'+(ICONS.bell||"")+'</span><span class="body"><b>Signaler à la DAFPIC</b><small>Un dysfonctionnement, une suggestion, une question ? Envoyez un signalement directement à ce.dafpic@ac-noumea.nc, avec suivi des demandes. Ce n\'est pas un outil de travail : c\'est la boîte à remontées d\'information.</small></span><span class="arrow">→</span>';
     root.appendChild(sn);
-    if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils partagés par votre collègue. Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
+    if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils transmis par la DAFPIC. Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
   }
 
   render();
