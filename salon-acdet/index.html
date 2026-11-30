@@ -69,12 +69,16 @@ nav{margin-bottom:14px;gap:6px}nav button{background:#fff;color:var(--b);border:
 <div id="adm" hidden><p class="noprint"><button type="button" class="s" id="back-adm">← Accueil</button></p><form id="gate" class="card"><h2>Accès réservé aux administrateurs</h2><label class="f">Code d'accès<input type="password" id="pw" autocomplete="off" required></label><p><button>Ouvrir</button></p><p id="gmsg" role="alert"></p></form>
 <div id="app" hidden>
 <div id="alert" class="card warn" hidden></div>
-<nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="list">Structures</button><button data-v="edit">Nouvelle fiche</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
+<nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="sp">Fiche sponsoring</button><button data-v="list">Structures</button><button data-v="edit">Nouvelle fiche</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
 <section id="dash"></section>
 <section id="todo" hidden>
 <div class="card"><h2>PDF de synthèse</h2><p class="muted">Une page imprimable et claire : chiffres clés, partenaires déjà en contact, tâches à faire (avec cases à cocher et dates prévues) et tâches terminées.</p><button id="pdfsyn">Générer le PDF de synthèse</button></div>
 <div class="card"><h2>Ajouter ou modifier une tâche</h2><div class="grid"><label class="f">Quoi ? *<input id="tk-t" maxlength="120" placeholder="Ex. : dossier de sponsoring"></label><label class="f">Date prévue<input id="tk-due" type="date"></label></div><label class="f">Détail (1 ou 2 lignes)<textarea id="tk-d" rows="2" maxlength="300" style="min-height:0"></textarea></label><div class="row"><button id="tk-add">Ajouter la tâche</button></div></div>
 <div class="card"><h2 id="tk-count"></h2><div id="tk-list"></div></div>
+</section>
+<section id="sp" hidden>
+<div class="card noprint"><h2>Fiche sponsoring</h2><p class="muted">La fiche officielle pour rechercher des sponsors : à télécharger en PDF, en Word (modifiable) ou à envoyer par courriel en un clic.</p><div class="grid"><label class="f">Destinataire du courriel (laisser vide pour l'adresse de l'ACDET)<input id="sp-dest" type="email" placeholder="ex. : contact@entreprise.nc"></label></div><div class="row"><button type="button" id="sp-pdf">📄 Télécharger en PDF</button><button type="button" class="s" id="sp-word">📝 Télécharger en Word</button><button type="button" class="s" id="sp-mail">✉️ Envoyer par courriel</button></div></div>
+<div id="sp-preview"></div>
 </section>
 <section id="list"><div class="card"><div class="grid noprint"><label class="f">Recherche<input id="q" type="search" placeholder="nom, métier, formation…"></label><label class="f">Type<select id="ft"></select></label><label class="f">Suivi<select id="fs"></select></label></div><div class="scroll" id="table"></div></div></section>
 <section id="edit"><form id="form"><div id="fields"></div><div class="card"><div class="grid"><label class="f">Suivi<select name="suivi" id="suivi"></select></label></div><label class="f">Notes internes<textarea name="notes"></textarea></label><div class="row"><button>Enregistrer</button><button type="button" class="s" id="cancel">Annuler</button></div></div></form></section>
@@ -274,6 +278,43 @@ function pdfSyn(){if(!tasks)loadTasks();
  </body></html>`);
  w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
 $("#pdfsyn").onclick=pdfSyn;
+// ---- Fiche sponsoring ----
+function spBody(){
+ const D="………………";
+ return '<div style="font-family:Arial,Helvetica,sans-serif;color:#1c2b33;max-width:19cm;margin:auto">'
+  +'<div style="background:linear-gradient(120deg,#0b4f6c,#0b6e8f);color:#fff;border-radius:14px;padding:18px 22px;text-align:center">'
+  +'<div style="display:inline-block;background:#ffd75e;color:#5b4300;font-weight:bold;border-radius:99px;padding:2px 14px;font-size:12px;letter-spacing:1px">2ᵉ ÉDITION</div>'
+  +'<h1 style="margin:8px 0 2px;font-size:22px">Salon Découverte des Métiers et des Formations</h1>'
+  +'<div style="font-size:26px;font-weight:bold;letter-spacing:2px;margin-top:6px">DEVENEZ SPONSOR</div>'
+  +'<p style="margin:8px 0 0;font-size:14px">Après un an de pause, le salon est de retour, après <strong>2 000 visiteurs en 2025</strong> !</p></div>'
+  +'<table style="width:100%;border-collapse:separate;border-spacing:6px;margin-top:12px"><tr>'
+  +'<td style="width:50%;background:#eef4f9;border-radius:10px;padding:10px;text-align:center"><div style="font-weight:bold;color:#0b4f6c">SAMEDI 28 AOÛT 2027</div><div style="font-size:13px">de 8h à 17h · SALLE D\'HONNEUR · Mairie de Nouméa</div></td>'
+  +'<td style="width:50%;background:#e7f6ee;border-radius:10px;padding:10px;text-align:center"><div style="font-weight:bold;color:#0b7a3b;font-size:16px">ENTRÉE GRATUITE</div><div style="font-size:13px">pour tous les jeunes</div></td></tr></table>'
+  +'<p style="font-size:13px;line-height:1.55;margin-top:12px">Collégiens, lycéens, étudiants : ils viennent explorer leur avenir et rencontrer ceux qui font vivre nos métiers. En sponsorisant le salon, vous soutenez la jeunesse calédonienne et votre nom et votre logo sont mis à l\'honneur toute la journée.</p>'
+  +'<table style="width:100%;border-collapse:separate;border-spacing:6px"><tr>'
+  +'<td style="width:33%;border:2px solid #0b6e8f;border-radius:10px;padding:8px;text-align:center;vertical-align:top"><div style="font-weight:bold;color:#0b6e8f">Visibilité</div><div style="font-size:12px;line-height:1.4">2 000 visiteurs en 2025 : jeunes, familles et enseignants verront votre marque.</div></td>'
+  +'<td style="width:33%;border:2px solid #0b7a75;border-radius:10px;padding:8px;text-align:center;vertical-align:top"><div style="font-weight:bold;color:#0b7a75">Image positive</div><div style="font-size:12px;line-height:1.4">Montrez votre engagement pour la formation et l\'emploi local.</div></td>'
+  +'<td style="width:33%;border:2px solid #b4501b;border-radius:10px;padding:8px;text-align:center;vertical-align:top"><div style="font-weight:bold;color:#b4501b">Talents de demain</div><div style="font-size:12px;line-height:1.4">Faites connaître vos métiers à ceux qui les exerceront.</div></td></tr></table>'
+  +'<h2 style="color:#0b4f6c;font-size:16px;margin:16px 0 6px;text-align:center">CHOISISSEZ VOTRE FORMULE</h2>'
+  +'<table style="width:100%;border-collapse:separate;border-spacing:6px"><tr>'
+  +'<td style="width:33%;border:1px solid #cfd9e0;border-top:6px solid #6b7f8f;border-radius:10px;padding:10px;vertical-align:top"><div style="font-weight:bold">☐ PARTENAIRE</div><div style="font-size:20px;font-weight:bold;color:#0b4f6c;margin:4px 0">30 000 F</div><div style="font-size:12px;line-height:1.6">✓ Nom de l\'entreprise sur le panneau des sponsors<br>✓ Remerciement le jour J</div></td>'
+  +'<td style="width:33%;border:1px solid #cfd9e0;border-top:6px solid #0b6e8f;border-radius:10px;padding:10px;vertical-align:top"><div style="font-weight:bold">☐ ARGENT</div><div style="font-size:20px;font-weight:bold;color:#0b4f6c;margin:4px 0">60 000 F</div><div style="font-size:12px;line-height:1.6">✓ Nom + logo sur le panneau des sponsors<br>✓ Logo sur nos supports de communication<br>✓ Remerciement le jour J</div></td>'
+  +'<td style="width:33%;border:1px solid #cfd9e0;border-top:6px solid #d9a400;border-radius:10px;padding:10px;vertical-align:top"><div style="font-weight:bold">☐ OR</div><div style="font-size:20px;font-weight:bold;color:#a37200;margin:4px 0">100 000 F</div><div style="font-size:12px;line-height:1.6">✓ Logo en grand sur le panneau principal<br>✓ Logo sur l\'affiche et nos réseaux<br>✓ Remerciement le jour J</div></td></tr></table>'
+  +'<p style="font-size:13px;margin-top:8px">☐ Autre montant : '+D+' F &nbsp;&nbsp; ☐ Je souhaite rester anonyme</p>'
+  +'<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><td style="padding:5px 0">Entreprise : '+D+'</td></tr><tr><td style="padding:5px 0">Contact : '+D+'</td></tr><tr><td style="padding:5px 0">Téléphone : '+D+'</td></tr><tr><td style="padding:5px 0">E-mail : '+D+'</td></tr></table>'
+  +'<h2 style="color:#0b4f6c;font-size:16px;margin:16px 0 6px">COMMENT PARTICIPER ?</h2>'
+  +'<ol style="font-size:13px;line-height:1.7;margin:0;padding-left:22px"><li>Cochez votre formule et remplissez vos coordonnées.</li><li>Renvoyez cette fiche, avec votre logo en haute définition, à <strong>acdetnc@gmail.com</strong></li><li>Réglez par virement (mention « Sponsor Salon 2027 »).</li></ol>'
+  +'<table style="width:100%;background:#eef4f9;border-radius:10px;margin-top:12px;font-size:13px;padding:10px"><tr><td><strong>COORDONNÉES BANCAIRES</strong><br>Bénéficiaire : ACDET<br>Banque : SGCB (CCD-ACDET)<br>RIB : 18319 06702 86002927002 18<br>IBAN : FR76 1831 9067 0286 0029 2700 218<br>BIC : SOGENCNNXXX</td></tr></table>'
+  +'<p style="text-align:center;font-weight:bold;color:#0b4f6c;font-size:15px;margin-top:14px">Merci de faire grandir l\'avenir de nos jeunes !</p>'
+  +'<p style="text-align:center;font-size:11px;color:#52667a;margin-top:10px">ACDET · Association Calédonienne pour le Développement de l\'Enseignement Technique<br>1 Av. des frères Carcopino, 98800 Nouméa · acdetnc@gmail.com</p>'
+  +'</div>';
+}
+function spDoc(){return '<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Fiche sponsoring — Salon 2027</title><style>@page{margin:1.2cm}body{font-family:Arial,sans-serif}</style></head><body>'+spBody()+'</body></html>'}
+$("#sp-preview").innerHTML=spBody();
+$("#sp-pdf").onclick=()=>{const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres surgissantes (popup) pour générer le PDF.");return}w.document.write(spDoc());w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)};
+$("#sp-word").onclick=()=>{try{const b=new Blob(["\ufeff"+spDoc()],{type:"application/msword"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Fiche-Sponsoring-Salon-2027.doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){alert("Téléchargement impossible dans ce navigateur.")}};
+$("#sp-mail").onclick=()=>{const d=$("#sp-dest").value.trim();const to=d||"acdetnc@gmail.com"; /* adresse de réception de l'ACDET */
+ location.href="mailto:"+to+"?subject="+encodeURIComponent("Fiche sponsoring - Salon Découverte des Métiers et Formations 2027")+"&body="+encodeURIComponent("Bonjour,\n\nVous trouverez ci-joint notre fiche sponsoring (PDF ou Word) pour le Salon Découverte des Métiers et des Formations, samedi 28 août 2027, salle d'honneur de la mairie de Nouméa.\n\nElle présente les formules de soutien (Partenaire 30 000 F, Argent 60 000 F, Or 100 000 F) et les coordonnées bancaires. Elle est sans engagement.\n\nBien cordialement,\nACDET — acdetnc@gmail.com")};
 $("#lock").onclick=()=>{key=null;$("#app").hidden=true;$("#gate").hidden=false;$("#pw").value="";$("#gmsg").textContent="Espace verrouillé."};
 $("#gate").onsubmit=async e=>{e.preventDefault();
  try{
