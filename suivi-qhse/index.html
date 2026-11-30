@@ -277,8 +277,8 @@ let registry=[]; // [{id, name, code, created}]
 let currentEtabId=null;
 let unlockedByMaster=false;
 let gateMode='login'; // 'login' | 'create'
-let state={v:2,etab:'',role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};
-const ui={tab:'home',eqSearch:'',eqAtelier:'',eqFilter:'',sigFilter:'open',actFilter:'open',openThemes:new Set(),openDetails:new Set(),prefill:null};
+let state={v:2,etab:'',role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],tours:[],archives:[],delegues:[],campagne:'',lastBackup:null};
+const ui={tab:'home',eqSearch:'',eqAtelier:'',eqFilter:'',sigFilter:'open',actFilter:'open',openThemes:new Set(),openDetails:new Set(),prefill:null,tour:null};
 
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -320,6 +320,7 @@ function atelierLabel(id){const a=allAteliers().concat([{id:'general',label:'Gé
 
 function save(){
   if(!currentEtabId)return;
+  ['tours','archives','delegues','visites','equipements','signalements','actions'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[]});
   state.updated=nowISO();
   if(!memOnly){
     try{localStorage.setItem(etabStorageKey(currentEtabId),JSON.stringify(state))}
@@ -334,7 +335,7 @@ function save(){
 
 function loadEtabState(etabEntry){
   currentEtabId=etabEntry.id;
-  state={v:2,etab:etabEntry.name,role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};
+  state={v:2,etab:etabEntry.name,role:'ens',ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],tours:[],archives:[],delegues:[],campagne:'',lastBackup:null};
   let raw=null;
   try{raw=localStorage.getItem(etabStorageKey(etabEntry.id))}catch(e){memOnly=true}
   if(raw){
@@ -407,7 +408,8 @@ function newer(a,b){return (a.maj||'')>=(b.maj||'')}
 function mergeInto(inc){
   let added=0,updated=0;
   if(!Array.isArray(state.visites))state.visites=[];
-  ['equipements','signalements','actions','visites'].forEach(k=>{
+  ['tours','archives','delegues'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[]});
+  ['equipements','signalements','actions','visites','tours','archives','delegues'].forEach(k=>{
     (inc[k]||[]).forEach(x=>{
       if(!x||!x.id)return;
       const i=state[k].findIndex(y=>y.id===x.id);
@@ -422,6 +424,7 @@ function mergeInto(inc){
   });
   (inc.ateliers||[]).forEach(a=>{if(!state.ateliers.includes(a))state.ateliers.push(a)});
   (inc.customAteliers||[]).forEach(a=>{if(!state.customAteliers.find(x=>x.id===a.id))state.customAteliers.push(a)});
+  if(inc.campagne&&!state.campagne)state.campagne=inc.campagne;
   return {added,updated};
 }
 function readJSONFile(file,cb){
@@ -432,7 +435,7 @@ function readJSONFile(file,cb){
 function doMerge(file){
   readJSONFile(file,o=>{
     const inc=convertOld(o)||o;
-    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions||inc.visites)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
+    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions||inc.visites||inc.tours)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
     const r=mergeInto(inc);save();render();
     toast(`Fusion terminée : ${r.added} élément(s) ajouté(s), ${r.updated} mis à jour`);
   });
@@ -440,10 +443,10 @@ function doMerge(file){
 function doRestore(file){
   readJSONFile(file,o=>{
     const inc=convertOld(o)||o;
-    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions||inc.visites)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
+    if(!inc||typeof inc!=='object'||!(inc.signalements||inc.equipements||inc.points||inc.actions||inc.visites||inc.tours)){toast('⚠️ Ce fichier ne ressemble pas à une sauvegarde de cet outil');return}
     if(!confirm('Restaurer cette sauvegarde REMPLACE toutes les données de cet établissement. Continuer ?'))return;
     const keepRole=state.role,keepEtab=state.etab;
-    state={v:2,etab:keepEtab,role:keepRole,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};
+    state={v:2,etab:keepEtab,role:keepRole,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],tours:[],archives:[],delegues:[],campagne:'',lastBackup:null};
     mergeInto(inc);save();render();toast('Sauvegarde restaurée');
   });
 }
@@ -779,6 +782,7 @@ function viewSynthese(){
   <div class="card"><h3>Avancement des points de contrôle</h3>
     <div>${seen} point(s) examiné(s) sur ${pts.length} · ${cnt.ok} en place · ${cnt.ec} en cours d'amélioration · ${cnt.am} à améliorer</div>
     <div class="bar"><i style="width:${Math.round(cnt.ok/pts.length*100)}%"></i></div>
+    <div class="meta" style="margin-top:6px">Tours de plateau archivés cette campagne : ${(state.tours||[]).length}${lastTour()?` — dernier : ${fmt(lastTour().date)}`:''} · campagne ${esc(campagneCourante())}</div>
     <table class="t" style="margin-top:12px"><thead><tr><th>Thème</th><th>En place</th><th>En cours</th><th>À améliorer</th><th>Pas encore vu</th></tr></thead><tbody>
     ${THEMES.map(t=>{const s=themeStats(t);return `<tr><td>${esc(t.label)}</td><td>${s.ok}</td><td>${s.ec}</td><td>${s.am}</td><td>${s.total-s.seen}</td></tr>`}).join('')}</tbody></table></div>
   <div class="card"><h3>Points à améliorer ou en cours (${toImprove.length})</h3>
@@ -797,6 +801,7 @@ function exportCSV(kind){
   if(kind==='eq'){name='Equipements';rows=[['Équipement','Catégorie','Atelier','Repère','État','Dernière vérification','Périodicité (mois)','Prochaine vérification','Observations','Document']].concat(state.equipements.map(e=>{const d=dueInfo(e);return [e.nom,e.cat,atelierLabel(e.atelier),e.repere,ETATS[e.etat]?.l,fmt(e.derniere),e.period||'',d.next?fmt(d.next):'',e.comment,e.doc]}))}
   if(kind==='sg'){name='Signalements';rows=[['Date','Atelier','Équipement','Nature','Danger immédiat','Description','Statut','Suite donnée']].concat(state.signalements.map(s=>[fmt(s.date),atelierLabel(s.atelier),state.equipements.find(e=>e.id===s.equipId)?.nom||'',NATURES[s.cat]?.l,s.urgent?'Oui':'',s.desc,SIG_ST[s.statut]?.l,s.reponse]))}
   if(kind==='ac'){name='Plan_actions';rows=[['Action','Risque','Description','Financement / pilotage','Budget (FCFP)','Année','Échéance','Avancement']].concat(state.actions.map(a=>[a.titre,a.risque,a.desc,a.resp,money(a.budget)||'',a.annee,fmt(a.ech),ACT_ST[a.av]?.l]))}
+  if(kind==='tr'){name='Tours_plateau';rows=[['Date','Atelier','Fait par','Points notés','Bon','En cours','À revoir','Non vu','Remarque']].concat((state.tours||[]).map(t=>{const c=tourCounts(t);return [fmt(t.date),t.atelier&&t.atelier!=='general'?atelierLabel(t.atelier):'Tout l\'établissement',t.auteur||'',Object.keys(t.reponses||{}).length,c.ok,c.ec,c.am,c.nv,t.note||'']}))}
   if(kind==='vt'){name='Visites_controle';rows=[['Date','Organisme','Atelier','Personnes reçues','Ce qui a été relevé','Préconisations','Suite prévue']].concat((state.visites||[]).map(v=>[fmt(v.date),(VT_ORG[v.org]||VT_ORG.autre).l,v.atelier&&v.atelier!=='general'?atelierLabel(v.atelier):'Tous',v.qui||'',v.releve||'',v.preconis||'',v.suite||'']))}
   if(kind==='pt'){name='Points_controle';rows=[['Thème','Point','Statut','Observation','Qui peut agir','Échéance']];THEMES.forEach(t=>t.points.forEach(([id,title])=>{const p=state.points[id]||{s:'nv'};rows.push([t.label,title,PT_ST[p.s].l,p.note||'',p.resp||'',fmt(p.ech)])}))}
   download(`${name}_${slug(state.etab)}_${today()}.csv`,csv(rows),'text/csv;charset=utf-8');
@@ -815,6 +820,7 @@ function viewParams(){
     <div class="f2">
       <label>Nom de l'établissement<input type="text" data-chg="etab" value="${esc(state.etab)}" placeholder="Ex : Lycée professionnel …"></label>
       <label>Code d'accès de l'établissement<input type="text" data-chg="etab-code" value="${esc(entry?entry.code:'')}" minlength="4" placeholder="Code d'accès"></label>
+      <label>Campagne annuelle (à refaire chaque année, à la rentrée)<input type="text" data-chg="campagne" value="${esc(campagneCourante())}" placeholder="Ex : 2026-2027"></label>
     </div>
     <div class="meta" style="margin-bottom:6px">Ateliers de l'établissement (si rien n'est coché, tous sont proposés)</div>
     <div>${chips}</div>
@@ -829,6 +835,16 @@ function viewParams(){
     <p class="meta">« Importer et fusionner » ajoute les éléments d'un autre fichier (signalements d'un collègue, par exemple) sans rien effacer. Les anciennes sauvegardes de la version 1 sont acceptées.</p>
     ${state.signalements.length?`<div class="row"><button class="btn" data-act="sg-export">Envoyer mes signalements au DDFPT (fichier)</button></div>`:''}
   </div>
+  ${ddfpt?`<div class="card"><h3>Déléguer la main (facultatif)</h3>
+    <p class="meta">Le DDFPT garde la main sur le suivi. Vous pouvez indiquer ici un(e) adjoint(e) ou un(e) enseignant(e) à qui vous confiez le tour des ateliers — son nom est rappelé sur l'accueil, et il peut réaliser les tours de plateau et les visites.</p>
+    <div class="row"><input type="text" id="del-nom" placeholder="Nom (ex : Mme Tuheia)" style="max-width:260px"><select id="del-fonction" style="max-width:230px"><option value="adjoint">Adjoint(e) de DDFPT</option><option value="enseignant">Enseignant(e)</option></select><button class="btn" data-act="del-add">＋ Ajouter la délégation</button></div>
+    ${(state.delegues||[]).map(d=>`<div class="item" style="margin-top:8px"><b>${esc(d.nom)}</b> <span class="meta">${esc(DEL_FONC[d.fonction]||d.fonction)}</span><div class="row noprint"><button class="btn small danger" data-act="del-del" data-id="${d.id}">Retirer</button></div></div>`).join('')}
+  </div>
+  <div class="card"><h3>Fin de campagne annuelle</h3>
+    <p class="meta">Chaque année, à la rentrée, clôturez la campagne : le curseur de conformité repart de zéro, les résultats et les tours de plateau sont archivés (consultables et téléchargeables), et les équipements, visites et signalements sont conservés.</p>
+    <div class="row"><button class="btn" data-act="camp-close">📦 Clôturer ${esc(campagneCourante())} et démarrer la campagne suivante</button></div>
+    ${(state.archives||[]).map(a=>`<div class="item" style="margin-top:8px"><b>Campagne ${esc(a.campagne)}</b> — clôturée le ${fmt(a.cloture)}<div class="meta">${a.nb||0} point(s) examiné(s) · score ${a.score||0} % · ${a.nbTours||0} tour(s) de plateau archivé(s)</div><div class="row noprint"><button class="btn small" data-act="csv-arch" data-id="${a.id}">Télécharger (Excel)</button><button class="btn small danger" data-act="arch-del" data-id="${a.id}">Supprimer</button></div></div>`).join('')}
+  </div>`:''}
   ${ddfpt?`<div class="card"><h3>Zone sensible</h3>
     <div class="row">
       <button class="btn danger" data-act="reset">Effacer les données de cet établissement</button>
@@ -867,6 +883,103 @@ function editVisit(id){
     save();render();toast(cur?'Visite modifiée':'Visite enregistrée');
   });
 }
+
+/* ═══════════════ CAMPAGNE ANNUELLE · DÉLÉGATION · TOUR DE PLATEAU ═══════════════ */
+const DEL_FONC={adjoint:'Adjoint(e) de DDFPT',enseignant:'Enseignant(e)'};
+const TOUR_ST={ok:{l:'✔ Bon',c:'#16a34a'},ec:{l:'… En cours',c:'#f59e0b'},am:{l:'! À revoir',c:'#dc2626'}};
+function campagneDefaut(){const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;return m>=8?`${y}-${y+1}`:`${y-1}-${y}`;}
+function campagneCourante(){if(!state.campagne)state.campagne=campagneDefaut();return state.campagne;}
+function tourCounts(t){const c={ok:0,ec:0,am:0,nv:0};Object.values(ALL_POINTS).forEach(p=>{const v=(t.reponses||{})[p.id];if(v&&c[v]!=null)c[v]++;else c.nv++});return c;}
+function lastTour(){const t=(state.tours||[]).slice().sort((a,b)=>(b.maj||'').localeCompare(a.maj||''));return t[0]||null;}
+function tourItem(t){
+  const c=tourCounts(t);
+  const rem=Object.entries(t.notes||{}).filter(([pid,n])=>n&&ALL_POINTS[pid]);
+  const rev=Object.entries(t.reponses||{}).filter(([pid,v])=>v==='am'&&ALL_POINTS[pid]);
+  return `<div class="item" style="border-left:4px solid #0b6e8f">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>Tour du ${fmt(t.date)}${t.atelier&&t.atelier!=='general'?' · '+esc(atelierLabel(t.atelier)):' · tout l\'établissement'}</b><span class="meta">${t.auteur?'par '+esc(t.auteur):''} · campagne ${esc(t.campagne||'')}</span></div>
+    <div class="meta"><b style="color:#16a34a">✔ ${c.ok} bon(s)</b> · <b style="color:#f59e0b">${c.ec} en cours</b> · <b style="color:#dc2626">${c.am} à revoir</b> · ${c.nv} non vu(s)</div>
+    ${rev.length?`<div class="meta">⚠️ À revoir : ${rev.map(([pid])=>esc(ALL_POINTS[pid].title)).join(' · ')}</div>`:''}
+    ${rem.length?`<div class="meta">📌 ${rem.map(([pid,n])=>esc(ALL_POINTS[pid].title)+' : '+esc(n)).join(' · ')}</div>`:''}
+    ${t.note?`<div class="meta">📝 ${esc(t.note)}</div>`:''}
+    <div class="row noprint"><button class="btn small primary" data-act="tour-pdf" data-id="${t.id}">🖨️ PDF</button><button class="btn small" data-act="tour-edit" data-id="${t.id}">Modifier</button><button class="btn small danger" data-act="tour-del" data-id="${t.id}">Supprimer</button></div></div>`;
+}
+function viewTour(){
+  const cur=ui.tour;
+  const tours=(state.tours||[]).slice().sort((a,b)=>((b.date||'')+(b.maj||'')).localeCompare((a.date||'')+(a.maj||'')));
+  let html=`<h2>Tour de plateau</h2>
+  <p class="lead">Faites le tour de votre atelier et cochez au vol : ✔ bon, en cours, à revoir. Le tour est daté, archivé, met à jour le curseur de conformité, et se transforme en PDF d'un clic.</p>
+  <p class="meta">📅 Campagne annuelle : <b>${esc(campagneCourante())}</b> — le tour des ateliers est à refaire chaque année, à la rentrée scolaire.</p>`;
+  if(!cur){
+    html+=`<div class="row noprint" style="margin:10px 0"><button class="btn primary" data-act="tour-start">🚶 Démarrer un tour de plateau</button></div>`;
+  }else{
+    const done=Object.keys(cur.reponses).length,total=Object.keys(ALL_POINTS).length;
+    html+=`<div class="card" style="border-left:6px solid #0b6e8f">
+      <h3>🚶 Tour en cours — ${done}/${total} point(s) noté(s)</h3>
+      <div class="f2">
+        <label>Date du tour<input type="date" data-chg="tour-date" value="${esc(cur.date)}"></label>
+        <label>Atelier visité<select data-chg="tour-atelier">${activeAteliers().map(a=>`<option value="${a.id}" ${cur.atelier===a.id?'selected':''}>${esc(a.label)}</option>`).join('')}</select></label>
+      </div>
+      <label style="margin-top:8px">Fait par (fonction ou nom)<input type="text" data-chg="tour-auteur" value="${esc(cur.auteur)}" placeholder="Ex : DDFPT, adjoint, enseignant référent"></label>
+      ${THEMES.map(t=>{
+        return `<details class="theme" ${t.id===THEMES[0].id?'open':''}><summary><span>${esc(t.label)}<small>${esc(t.sub)}</small></span><span class="badge b-mute">${t.points.length} point(s)</span></summary>
+        ${t.points.map(([id,title])=>{
+          const v=cur.reponses[id]||'';
+          return `<div class="pt"><div class="pt-title">${esc(title)}</div>
+            <div class="seg" role="group" aria-label="État du point">${['ok','ec','am'].map(k=>`<button type="button" class="s-${k}" aria-pressed="${v===k}" data-act="tour-set" data-id="${id}" data-v="${k}">${TOUR_ST[k].l}</button>`).join('')}</div>
+            <input type="text" data-chg="tour-note" data-id="${id}" value="${esc(cur.notes[id]||'')}" placeholder="Remarque (facultatif)" style="margin-top:6px">
+          </div>`;}).join('')}</details>`;
+      }).join('')}
+      <label style="margin-top:8px">Remarque générale du tour<textarea data-chg="tour-gnote" rows="2" placeholder="Ex : commande d'extincteurs passée, carter atelier bois à refixer…">${esc(cur.note)}</textarea></label>
+      <div class="row noprint" style="margin-top:10px"><button class="btn primary" data-act="tour-save">💾 Enregistrer le tour</button><button class="btn" data-act="tour-cancel">Annuler</button></div>
+      <p class="meta">À l'enregistrement : le curseur de conformité est mis à jour avec vos réponses, et le tour est archivé avec sa date — modifiable à tout moment.</p></div>`;
+  }
+  html+=`<h3 style="margin-top:18px">Tours archivés (${tours.length})</h3>`+
+    (tours.length?tours.map(tourItem).join(''):'<div class="meta">Aucun tour archivé pour l\'instant. Chaque tour enregistré garde sa date, ses constats et sa remarque : c\'est votre mémoire annuelle de l\'état des équipements et installations des plateaux techniques.</div>');
+  return html;
+}
+function startTour(editId){
+  const t=editId?(state.tours||[]).find(x=>x.id===editId):null;
+  ui.tour=t?{editId,date:t.date||today(),atelier:t.atelier||'general',auteur:t.auteur||'',reponses:{...(t.reponses||{})},notes:{...(t.notes||{})},note:t.note||''}
+    :{editId:null,date:today(),atelier:'general',auteur:'',reponses:{},notes:{},note:''};
+  ui.tab='tour';render();window.scrollTo(0,0);
+}
+function saveTour(){
+  const cur=ui.tour;if(!cur)return;
+  if(!Object.keys(cur.reponses).length){toast('Cochez au moins un point (bon, en cours ou à revoir)');return;}
+  const rec={id:cur.editId||uid(),date:cur.date||today(),atelier:cur.atelier,auteur:cur.auteur.trim(),reponses:{...cur.reponses},notes:{...cur.notes},note:cur.note.trim(),campagne:campagneCourante(),maj:nowISO()};
+  if(!Array.isArray(state.tours))state.tours=[];
+  if(cur.editId){const i=state.tours.findIndex(x=>x.id===cur.editId);if(i>=0)state.tours[i]=rec;else state.tours.push(rec);}
+  else state.tours.unshift(rec);
+  let n=0;
+  Object.entries(rec.reponses).forEach(([pid,v])=>{
+    if(!ALL_POINTS[pid])return;
+    const p=state.points[pid]||{};
+    state.points[pid]={...p,s:v,maj:nowISO()};
+    if(rec.notes[pid])state.points[pid].note=rec.notes[pid];
+    n++;
+  });
+  ui.tour=null;save();render();
+  toast(`Tour enregistré — ${n} point(s) mis à jour, curseur actualisé`);
+}
+function tourPdf(id){
+  const t=(state.tours||[]).find(x=>x.id===id);if(!t)return;
+  const c=tourCounts(t);
+  const w=window.open('','_blank');
+  if(!w){toast('Autorisez les fenêtres pop-up pour créer le PDF');return;}
+  const rows=THEMES.map(th=>`<tr><th colspan="3">${esc(th.label)}</th></tr>`+th.points.map(([pid,title])=>{
+    const v=(t.reponses||{})[pid]||'nv';const st=TOUR_ST[v]||{l:'Non vu',c:'#888'};
+    return `<tr><td>${esc(title)}</td><td style="color:${st.c};font-weight:700">${st.l}</td><td>${esc((t.notes||{})[pid]||'')}</td></tr>`;
+  }).join('')).join('');
+  w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Tour de plateau — ${esc(state.etab||'')}</title><style>body{font-family:system-ui,sans-serif;color:#000;margin:24px}h1{font-size:1.3rem;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left;font-size:11pt;vertical-align:top}th{background:#eee}</style></head><body>
+  <h1>Tour de plateau — santé &amp; sécurité</h1>
+  <p>${esc(state.etab||'')} — ${fmt(t.date)} — campagne ${esc(t.campagne||'')}${t.auteur?' — par '+esc(t.auteur):''}${t.atelier&&t.atelier!=='general'?' — '+esc(atelierLabel(t.atelier)):' — tout l\'établissement'}</p>
+  <p>✔ ${c.ok} bon(s) · en cours : ${c.ec} · à revoir : ${c.am} · non vu(s) : ${c.nv}</p>
+  ${t.note?`<p><b>Remarque :</b> ${esc(t.note)}</p>`:''}
+  <table>${rows}</table>
+  <p style="margin-top:18px;font-size:10pt">Outil « Conformité des ateliers » — Vice-Rectorat de la Nouvelle-Calédonie · DAFPIC</p>
+  </body></html>`);
+  w.document.close();w.focus();w.print();
+}
 function viewHome(){
   const ddfpt=state.role==='ddfpt';
   const chk=state.equipements.filter(needsCheck).length;
@@ -883,8 +996,10 @@ function viewHome(){
     :sc>=40?{l:'En progrès',c:'#f59e0b',m:'Votre établissement avance. Chaque point réglé fait monter le curseur — continuez !'}
     :{l:'À mettre en conformité',c:'#dc2626',m:'Chaque petite action compte : commencez par les points les plus simples, le curseur montera à chaque « En place » coché.'};
   const visites=state.visites||[];
+  const delegs=(state.delegues||[]).map(d=>`${esc(d.nom)} (${esc(DEL_FONC[d.fonction]||d.fonction)})`).join(' · ');
   return `<h2>${state.etab?esc(state.etab):'Bienvenue'}</h2>
-  <p class="lead">Un outil simple et concret pour que vos ateliers soient sûs et en règle : équipements suivis, points de conformité cochés, visites (CAFAT, APAVE…) notées au même endroit.</p>
+  <p class="lead">Un outil simple et concret pour que vos ateliers soient sûrs et en règle : équipements suivis, points de conformité cochés, visites (CAFAT, APAVE…) notées au même endroit.</p>
+  <p class="meta">📅 Campagne annuelle : <b>${esc(campagneCourante())}</b> — le tour des ateliers est à refaire chaque année, à la rentrée. 👥 Pilotage : <b>DDFPT</b>${delegs?` — délégation : ${delegs}`:''}</p>
   <div class="card" ${ddfpt?'data-act="go" data-tab="controles" ':''}style="cursor:pointer;border-left:6px solid ${lv.c}">
     <h3>📈 Où en est votre établissement ?</h3>
     <div class="gauge-wrap"><div class="gauge-pct" style="left:${sc}%">${sc} %</div><div class="gauge"><div class="gauge-cursor" style="left:${sc}%"></div></div>
@@ -896,6 +1011,7 @@ function viewHome(){
     <button class="stat" data-act="go" data-tab="equip" data-f="check"><b>${chk}</b><span>équipement(s) à vérifier prochainement</span></button>
     <button class="stat" data-act="go" data-tab="equip" data-f="hs"><b>${hs}</b><span>équipement(s) hors service</span></button>
     <button class="stat" data-act="go" data-tab="signal"><b>${newS}</b><span>signalement(s) reçu(s)${pris?`, ${pris} pris en compte`:''}</span></button>
+    <button class="stat" data-act="go" data-tab="tour"><b>${(state.tours||[]).length}</b><span>tour(s) de plateau archivé(s)</span></button>
     ${ddfpt?`<button class="stat" data-act="go" data-tab="controles"><b>${seen}/${pts}</b><span>points de conformité examinés</span></button>
     <button class="stat" data-act="go" data-tab="plan"><b>${acts}</b><span>action(s) d'amélioration en cours</span></button>`:''}
   </div>
@@ -919,7 +1035,7 @@ function viewHome(){
     <li>Aucun classement ni comparaison entre ateliers ou établissements.</li>
     <li>Les signalements peuvent rester anonymes. Un danger immédiat se signale toujours de vive voix.</li></ul></div></details>
   ${(hasData&&(days===null||days>14))?'<div class="note warn noprint">Pensez à télécharger une sauvegarde de vos données (<a href="#" data-act="go" data-tab="params">Sauvegarde</a>).</div>':''}
-  <div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="go" data-tab="signal">Signaler un souci</button><button class="btn" data-act="eq-add">Ajouter un équipement</button></div>`;
+  <div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="tour-start">🚶 Faire le tour de mon plateau</button><button class="btn" data-act="go" data-tab="signal">Signaler un souci</button><button class="btn" data-act="eq-add">Ajouter un équipement</button></div>`;
 }
 
 /* ═════════════ DIALOGUE ═════════════ */
@@ -938,7 +1054,7 @@ function openDlg(title,body,onSubmit){
 
 /* ═════════════ RENDU GÉNÉRAL ═════════════ */
 function tabsFor(){
-  const t=[['home','Accueil'],['equip','Équipements'],['signal','Signalements']];
+  const t=[['home','Accueil'],['tour','Tour de plateau'],['equip','Équipements'],['signal','Signalements']];
   if(state.role==='ddfpt')t.push(['controles','Points de contrôle'],['plan','Plan d\'actions'],['synthese','Synthèse'],['params','Paramètres']);
   else t.push(['params','Mes données']);
   return t;
@@ -958,7 +1074,7 @@ function render(){
   const newS=state.signalements.filter(s=>s.statut==='nouveau').length;
   $('#tabs-in').innerHTML=tabs.map(([id,l])=>`<button class="tab" data-act="go" data-tab="${id}" ${ui.tab===id?'aria-current="page"':''}>${l}${id==='signal'&&newS?`<span class="n">${newS}</span>`:''}</button>`).join('');
   const y=window.scrollY;
-  const v={home:viewHome,equip:viewEquip,signal:viewSignal,controles:viewControles,plan:viewPlan,synthese:viewSynthese,params:viewParams}[ui.tab];
+  const v={home:viewHome,tour:viewTour,equip:viewEquip,signal:viewSignal,controles:viewControles,plan:viewPlan,synthese:viewSynthese,params:viewParams}[ui.tab];
   $('#view').innerHTML=v();
   if(ui.tab==='equip')renderEquipList();
   if(ui.tab==='signal')fillSigEquip();
@@ -1019,6 +1135,37 @@ document.addEventListener('click',e=>{
     case 'ac-edit':editAction(id);break;
     case 'ac-done':{const x=state.actions.find(q=>q.id===id);if(x){x.av='termine';x.maj=nowISO();save();render()}break}
     case 'ac-del':if(confirm('Supprimer cette action ?')){state.actions=state.actions.filter(q=>q.id!==id);save();render()}break;
+    case 'tour-start':startTour(null);break;
+    case 'tour-edit':startTour(id);break;
+    case 'tour-cancel':ui.tour=null;render();break;
+    case 'tour-set':if(ui.tour){ui.tour.reponses[id]=el.dataset.v;render();}break;
+    case 'tour-save':saveTour();break;
+    case 'tour-pdf':tourPdf(id);break;
+    case 'tour-del':if(confirm('Supprimer ce tour de plateau (il ne remettra pas en question les points de contrôle déjà enregistrés) ?')){state.tours=(state.tours||[]).filter(q=>q.id!==id);save();render()}break;
+    case 'del-add':{
+      const ni=$('#del-nom'),fi=$('#del-fonction');
+      const nom=ni?(ni.value||'').trim():'';
+      if(!nom){toast('Indiquez le nom de la personne déléguée');break}
+      if(!Array.isArray(state.delegues))state.delegues=[];
+      state.delegues.push({id:uid(),nom,fonction:fi?(fi.value||'adjoint'):'adjoint',maj:nowISO()});
+      save();render();toast('Délégation enregistrée');break}
+    case 'del-del':if(confirm('Retirer cette délégation ?')){state.delegues=(state.delegues||[]).filter(d=>d.id!==id);save();render()}break;
+    case 'camp-close':{
+      if(!confirm(`Clôturer la campagne ${campagneCourante()} ? Les résultats et les tours de plateau seront archivés (consultables et téléchargeables), et les points de contrôle repartiront de zéro. Les équipements, visites et signalements sont conservés.`))break;
+      const pts=Object.values(ALL_POINTS);
+      const nb=pts.filter(p=>((state.points[p.id]||{}).s||'nv')!=='nv').length;
+      if(!Array.isArray(state.archives))state.archives=[];
+      state.archives.unshift({id:uid(),campagne:campagneCourante(),cloture:today(),score:confScore(),nb,nbTours:(state.tours||[]).length,points:{...state.points},tours:(state.tours||[]).slice(),maj:nowISO()});
+      state.points={};state.tours=[];
+      let next=campagneDefaut();
+      if(next===campagneCourante()){const m=/^(\d{4})-(\d{4})$/.exec(campagneCourante());if(m)next=(+m[1]+1)+'-'+(+m[2]+1);}
+      state.campagne=next;
+      save();render();toast(`Campagne clôturée et archivée — nouvelle campagne : ${state.campagne}`);break}
+    case 'csv-arch':{
+      const a=(state.archives||[]).find(x=>x.id===id);if(!a)break;
+      const rows=[['Thème','Point','Statut','Observation']].concat(THEMES.flatMap(t=>t.points.map(([pid,title])=>{const p=(a.points||{})[pid]||{s:'nv'};return [t.label,title,PT_ST[p.s].l,p.note||'']})));
+      download(`Campagne_${slug(a.campagne)}_${slug(state.etab)}.csv`,csv(rows),'text/csv;charset=utf-8');break}
+    case 'arch-del':if(confirm('Supprimer définitivement cette archive ?')){state.archives=(state.archives||[]).filter(x=>x.id!==id);save();render()}break;
     case 'vt-add':editVisit(null);break;
     case 'vt-edit':editVisit(id);break;
     case 'vt-del':if(confirm('Supprimer cette visite ?')){state.visites=(state.visites||[]).filter(q=>q.id!==id);save();render()}break;
@@ -1034,7 +1181,7 @@ document.addEventListener('click',e=>{
     case 'pick-restore':pickFile(doRestore);break;
     case 'reset':
       if(confirm('Effacer TOUTES les données de cet établissement ? Pensez à télécharger une sauvegarde avant.')&&confirm('Dernière confirmation : cette action est définitive.')){
-        state={v:2,etab:state.etab,role:state.role,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],lastBackup:null};save();render();toast('Données effacées')}
+        state={v:2,etab:state.etab,role:state.role,ateliers:[],customAteliers:[],points:{},equipements:[],signalements:[],actions:[],visites:[],tours:[],archives:[],delegues:[],campagne:'',lastBackup:null};save();render();toast('Données effacées')}
       break;
     case 'delete-etab':
       if(confirm(`Supprimer définitivement l'établissement « ${state.etab} » et toutes ses données de ce navigateur ?`)){
@@ -1078,6 +1225,12 @@ document.addEventListener('change',e=>{
   if(c==='atelier-toggle'){
     state.ateliers=el.checked?[...new Set([...state.ateliers,id])]:state.ateliers.filter(x=>x!==id);save();
   }
+  if(c==='campagne'){state.campagne=el.value.trim();save();}
+  if(c==='tour-date'&&ui.tour){ui.tour.date=el.value||today();}
+  if(c==='tour-atelier'&&ui.tour){ui.tour.atelier=el.value;}
+  if(c==='tour-auteur'&&ui.tour){ui.tour.auteur=el.value;}
+  if(c==='tour-note'&&ui.tour){if(el.value.trim())ui.tour.notes[id]=el.value.trim();else delete ui.tour.notes[id];}
+  if(c==='tour-gnote'&&ui.tour){ui.tour.note=el.value;}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='eq-q'){ui.eqSearch=e.target.value;renderEquipList()}
@@ -1137,10 +1290,34 @@ document.addEventListener('submit',e=>{
 });
 
 /* ═════════════ DÉMARRAGE ═════════════ */
+window.__qhseAfterSync=function(){
+  try{
+    loadRegistry();
+    if(currentEtabId){
+      const raw=localStorage.getItem(etabStorageKey(currentEtabId));
+      if(raw){
+        const fresh=JSON.parse(raw);
+        if(fresh&&fresh.updated&&fresh.updated>(state.updated||'')){
+          const keepRole=state.role,keepTab=ui.tab,keepTour=ui.tour;
+          Object.assign(state,fresh);
+          state.role=keepRole;ui.tab=keepTab;ui.tour=keepTour;
+          ['tours','archives','delegues','visites','equipements','signalements','actions'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[]});
+          toast('Mises à jour de vos collègues récupérées depuis internet');
+        }
+      }
+    }
+    render();
+  }catch(e){}
+};
+window.addEventListener('dcloud',ev=>{if(ev&&ev.detail&&ev.detail.doc==='suiviqhse_cloud_v1')window.__qhseAfterSync();});
 loadRegistry();
 render();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"suiviqhse_cloud_v1",prefix:["suivi_qhse"]})}catch(e){}</script>
+<script>
+window.addEventListener("dcloud",function(ev){if(!(ev&&ev.detail&&ev.detail.doc==="suiviqhse_cloud_v1"))return;try{if(window.__qhseAfterSync)window.__qhseAfterSync();}catch(e){}});
+try{DCLOUD.sync({doc:"suiviqhse_cloud_v1",prefix:["suivi_qhse"]})}catch(e){}
+setTimeout(function(){try{if(window.__qhseAfterSync)window.__qhseAfterSync();}catch(e){}},2500);
+</script>
 </body>
 </html>
