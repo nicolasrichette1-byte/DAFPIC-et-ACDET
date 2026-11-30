@@ -25,7 +25,7 @@ nav{margin-bottom:14px}nav button{background:#fff;color:var(--b)}nav button.on{b
 @media print{nav,button,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
 </style></head><body>
 <header><h1>Salon ACDET — Découverte des métiers et des formations</h1>
-<p>Samedi 28 août 2027 · Salle d'honneur de la mairie de Nouméa · Plus de 2 000 visiteurs attendus</p></header>
+<p>Samedi 28 août 2027 · Salle d'honneur de la mairie de Nouméa <strong>(salle réservée)</strong> · Plus de 2 000 visiteurs attendus</p></header>
 <main>
 <div class="card warn"><strong>Recensement sans engagement.</strong> Ce document sert uniquement à recueillir des intentions, des propositions et des besoins. Il ne constitue ni une inscription, ni une réservation, ni un contrat. Ni l'ACDET ni la structure répondante ne sont engagées. La participation, les emplacements, le matériel, les conditions et le programme restent à étudier et à confirmer.</div>
 <div id="home" class="grid">
@@ -56,6 +56,33 @@ nav{margin-bottom:14px}nav button{background:#fff;color:var(--b)}nav button.on{b
 const TYPES=["Entreprise","Organisme de formation","Établissement scolaire","Autre (institution, association…)"];
 const INTENT=["Intéressé(e) pour participer","Peut-être, à étudier","Souhaite d'abord des informations","Pas disponible"];
 const SUIVI=["À contacter","Contacté","Réponse reçue","À recontacter","Ne participe pas"];
+/* Partenaires déjà en contact (courriels reçus) — préremplissage en 1 clic depuis le tableau de bord */
+const PARTNERS=[
+{nom:"Jeunes Sapeurs-pompiers Calédoniens (JSP)",type:"Autre (institution, association…)",commune:"Nouméa, Dumbéa, Païta, Mont-Dore, SIVM Sud",
+ contact:"Union des pompiers de la NC",fonction:"Coordination des 5 écoles de JSP",email:"uniondespompiers98@gmail.com",
+ intention:INTENT[0],offres:["Démonstrations / ateliers","Présentation de formations","Information sur les aides et l'orientation","Documentation"],
+ domaines:["Sécurité / défense"],
+ detail:"Seront fiers de participer au salon : démonstrations et stand présentant la formation de Jeune Sapeur-pompier auprès des jeunes et de la communauté éducative. L'UPC se tient à leurs côtés.",
+ besoins:["Espace pour démonstration"],
+ autres:"⚠️ Les mineurs JSP ne peuvent PAS assurer la couverture de secours (DPS) de l'événement : faire appel à un organisme agréé.",
+ notes:"En copie du courriel : responsables pédagogiques des 5 écoles (amel_mazurais@hotmail.fr, manon.brasseur988@gmail.com, eddy.aita@ville-montdore.nc, bruno.chitussi@ville-dumbea.nc, sebastien.saudubray@ville-noumea.nc, jlmarlier@lagoon.nc) + DSCGR NC, culture du risque et résilience + formation (damien.chapuis@gouv.nc, vincent.lepley@gouv.nc, christophe.daver@gouv.nc, alexandre.rossignol@gouv.nc, isabelle.spitz@gouv.nc). Acteurs majeurs de la sécurité civile pour la sensibilisation à la culture du risque et aux premiers secours."},
+{nom:"Radio Océane",type:"Autre (institution, association…)",commune:"Nouvelle-Calédonie",
+ contact:"Dany",fonction:"Animation",email:"dany@oceane.nc, irvin@oceane.nc",
+ intention:INTENT[0],offres:["Intervention / mini-conférence","Documentation"],
+ domaines:["Autre"],
+ detail:"Ravis d'accompagner le salon : présence de la radio sur place (interviews variées), retransmissions réseaux sociaux et radio. En amont : préparation d'une émission en impliquant les jeunes (réel auditoire jeune).",
+ besoins:["Accès internet / Wi-Fi","Écran"],
+ autres:"Rencontre proposée semaine 50 ou 51 pour identifier les besoins réels et chiffrer.",
+ notes:"Demande transmise par Irvin. Réponse très favorable."},
+{nom:"Comité Miss Nouvelle-Calédonie (CMNC)",type:"Autre (institution, association…)",commune:"Nouméa",
+ contact:"Stella LE VAN HAO",fonction:"Présidence",email:"stella.levanhao@gmail.com, cmnc.presidence@gmail.com",
+ intention:INTENT[0],offres:["Présentation de métiers","Documentation"],
+ domaines:["Artisanat","Autre"],
+ detail:"Partenariat tripartite envisagé (CMNC / ACDET / lycée Saint-Jean XXIII) : les 3 lauréates de Miss NC 2027 (élection fin juillet 2027) seront présentes le 28 août ; la section mode du lycée Jean XXIII pourrait participer au concours de créateurs.",
+ besoins:[],
+ autres:"Faire signer un engagement de participation aux 5 autres candidates. En cas de désistement : solliciter les Miss et dauphines des années précédentes.",
+ notes:"Déjà partenaire du lycée Jean XXIII cette année (directrice connue). Projet jugé original et valorisant pour les jeunes."}
+];
 const SECTIONS=[
 ["Votre structure",[["type","Type de structure","select",TYPES,1],["nom","Nom de la structure","text",null,1],["commune","Commune / province","text"],["site","Site internet","text"]]],
 ["Personne à contacter",[["contact","Nom et prénom","text",null,1],["fonction","Fonction","text"],["email","Courriel","email"],["tel","Téléphone","tel"]]],
@@ -133,10 +160,16 @@ function dash(){const p=data.filter(interested),sum=k=>p.reduce((a,r)=>a+(Number
  $("#dash").innerHTML=`<div class="grid">${kpi(data.length,"structures recensées")}${kpi(p.length,"intéressées ou à l'étude")}${TYPES.map(t=>kpi(p.filter(r=>r.type==t).length,esc(t)+" (intéressés)")).join("")}</div>
  <div class="card"><h2>Besoins cumulés (intéressés ou à l'étude)</h2><p><strong>${sum("tables")}</strong> tables · <strong>${sum("chaises")}</strong> chaises · <strong>${sum("surface")}</strong> m² · <strong>${sum("personnes")}</strong> personnes sur les stands</p>${count(p,"besoins",opt("besoins"))}</div>
  <div class="grid"><div class="card"><h2>Offres</h2>${count(p,"offres",opt("offres"))}</div><div class="card"><h2>Domaines</h2>${count(p,"domaines",opt("domaines"))}</div><div class="card"><h2>Niveaux</h2>${count(p,"niveaux",opt("niveaux"))}</div><div class="card"><h2>Suivi</h2>${count(data,"suivi",SUIVI)}</div></div>
- <div class="card warn"><h2>Affluence : à vérifier avant toute confirmation</h2><ul><li>Capacité autorisée de la salle d'honneur en simultané, stands compris (à demander à la mairie). 2 000 visiteurs sur 8 heures représentent 250 arrivées par heure en moyenne.</li><li>Sécurité, secours, issues, sens de circulation et file d'attente extérieure.</li><li>Créneaux de visite pour les établissements scolaires et solution en cas de pluie.</li><li>Autorisation d'occupation, assurance, puissance électrique et horaires d'installation.</li></ul></div>`}
+ <div class="card"><h2>🤝 Partenaires déjà en contact (courriels reçus)</h2><p style="font-size:.88rem">Un clic sur « Créer la fiche » préremplit la fiche du partenaire : vérifiez, complétez puis enregistrez.</p>
+ ${PARTNERS.map((p,i)=>`<div style="border-bottom:1px solid var(--l);padding:8px 0"><strong>${esc(p.nom)}</strong> — ${esc(p.contact)} · ${esc(p.email)}<br><span style="font-size:.86rem">${esc(p.detail)}</span>${p.autres?`<br><span style="font-size:.86rem">${esc(p.autres)}</span>`:''}<br><button class="s" type="button" data-p="${i}">Créer la fiche</button></div>`).join("")}</div>
+ <div class="card warn"><h2>À ne pas oublier pour l'organisation</h2><ul><li><strong>Couverture de secours (DPS)</strong> : les Jeunes Sapeurs-pompiers sont mineurs et ne peuvent pas l'assurer — faire appel à un organisme agréé (contacts : DSCGR NC, Union des pompiers).</li><li>Capacité autorisée de la salle d'honneur en simultané, stands compris (salle réservée pour le 28 août 2027 — capacité à confirmer avec la mairie). 2 000 visiteurs sur 8 heures représentent 250 arrivées par heure en moyenne.</li><li>Sécurité, secours, issues, sens de circulation et file d'attente extérieure.</li><li>Créneaux de visite pour les établissements scolaires et solution en cas de pluie.</li><li>Autorisation d'occupation, assurance, puissance électrique et horaires d'installation.</li></ul></div>`}
 function list(){const q=slug($("#q").value||" "),t=$("#ft").value,s=$("#fs").value;
  const rows=data.filter(r=>(!t||r.type==t)&&(!s||r.suivi==s)&&(!$("#q").value||slug(Object.values(r).flat().join(" ")).includes(q))).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
  $("#table").innerHTML=rows.length?`<p>${rows.length} structure(s)</p><table><tr><th>Structure</th><th>Contact</th><th>Propose</th><th>Besoins</th><th>Intérêt / suivi</th><th class="noprint"></th></tr>${rows.map(r=>`<tr><td><strong>${esc(r.nom)}</strong><br>${esc(r.type)}</td><td>${[r.contact,r.tel,r.email].filter(Boolean).map(esc).join("<br>")}</td><td>${esc(r.offres.join(", "))}<br>${esc(r.detail)}</td><td>${esc([...r.besoins,r.tables&&r.tables+" table(s)",r.chaises&&r.chaises+" chaise(s)",r.surface&&r.surface+" m²"].filter(Boolean).join(", "))}<br>${esc(r.autres)}</td><td>${esc(r.intention)}<br><em>${esc(r.suivi)}</em></td><td class="noprint"><button class="s" data-e="${esc(r.id)}">Ouvrir</button> <button class="d" data-d="${esc(r.id)}">Supprimer</button></td></tr>`).join("")}</table>`:"<p>Aucune structure à afficher. Ajoutez une fiche ou importez des réponses.</p>"}
+$("#dash").onclick=e=>{const i=e.target.dataset&&e.target.dataset.p;if(i==null||e.target.tagName!=="BUTTON")return;
+ const p=PARTNERS[+i];if(!p)return;
+ current=null;fillForm(form,p);form.elements.suivi.value="Contacté";form.elements.notes.value=p.notes||"";
+ show("edit");scrollTo(0,0)};
 ["q","ft","fs"].forEach(i=>$("#"+i).oninput=list);
 $("#table").onclick=e=>{const {e:ed,d}=e.target.dataset;if(ed){const r=data.find(x=>x.id==ed);current=r.id;fillForm(form,r);form.elements.suivi.value=r.suivi;form.elements.notes.value=r.notes;show("edit");scrollTo(0,0)}
  if(d&&confirm("Supprimer définitivement cette fiche ?")){data=data.filter(x=>x.id!=d);persist();list()}};
