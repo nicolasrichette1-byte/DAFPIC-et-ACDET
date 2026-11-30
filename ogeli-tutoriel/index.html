@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutoriel OGELI — Aide DDFPT</title>
+<style>
+:root{--bg:#f3f8fb;--card:#fff;--fg:#12263a;--muted:#52667a;--line:#d5e1ea;--accent:#0b6e8f;--on:#fff;--jaune:#f2c200;--vert:#0b7a3b;--orange:#b4501b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:920px;margin:auto;padding:16px 16px 40px}
+header.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:10px}
+h1{font-size:1.4rem;margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+a{color:var(--accent)}
+button{cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:var(--on);border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px;font:inherit}
+button.ghost{background:transparent;color:var(--accent)}
+nav.som{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+nav.som a{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:.85rem;font-weight:600;text-decoration:none;color:var(--accent)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;border-top:6px solid var(--accent)}
+section:nth-of-type(5n+2){border-top-color:#0b7a75}
+section:nth-of-type(5n+3){border-top-color:#b4501b}
+section:nth-of-type(5n+4){border-top-color:#7647c2}
+section:nth-of-type(5n+5){border-top-color:#0b7a3b}
+.step{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on);font-weight:700;margin-right:8px;flex:none}
+h2{display:flex;align-items:center;font-size:1.15rem;margin:0 0 8px}
+ul{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+figure{margin:12px 0 2px;text-align:center}
+figure img{max-width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(18,38,58,.08)}
+figcaption{font-size:.8rem;color:var(--muted);margin-top:4px}
+.k{background:#fdf3c8;border-radius:6px;padding:0 6px;font-weight:600;white-space:nowrap}
+.note{background:#eef4f9;border-radius:10px;padding:10px 14px;font-size:.92rem;margin-top:8px}
+.warn{background:#fdf3c8}
+.head{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media print{
+  body{background:#fff;font-size:12px}
+  nav.som,header.top button{display:none}
+  section{break-inside:avoid;border:1px solid #bbb;border-top:4px solid #0b6e8f!important;box-shadow:none;page-break-inside:avoid}
+  figure img{max-width:100%;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div><h1>🎓 Tutoriel OGELI</h1><p class="muted">Pas à pas à destination des DDFPT — d'après le tutoriel officiel INRS / ES&amp;ST (janvier 2023)</p></div>
+<div class="head"><a href="https://www.esst-inrs.fr/gestion/" target="_blank" rel="noopener"><button type="button">Ouvrir OGELI ↗</button></a><button type="button" class="ghost" onclick="window.print()">🖨 Imprimer / PDF</button></div>
+</header>
+
+<nav class="som">
+<a href="#s1">1. À quoi sert OGELI</a><a href="#s2">2. Se connecter</a><a href="#s3">3. Plan de formation</a><a href="#s4">4. Attestations</a><a href="#s5">5. Retrouver une session</a><a href="#s6">6. Imprimer</a><a href="#s7">7. Pages suivantes</a><a href="#s8">8. Espace formateur</a><a href="#s9">9. Personnes ressources</a><a href="#s10">10. Liste des élèves</a><a href="#s11">11. Diplômes</a><a href="#s12">12. Formateurs</a><a href="#s13">13. Relevé chiffré</a><a href="#s14">14. Naviguer</a>
+</nav>
+
+<section id="s1"><h2><span class="step">1</span>À quoi sert OGELI ?</h2>
+<p>OGELI permet aux DDFPT :</p>
+<ul>
+<li>la <b>traçabilité</b> et l'<b>édition des attestations de formation</b> des élèves ainsi que des <b>procès-verbaux</b> ;</li>
+<li>l'<b>identification de tous les formateurs</b> de l'établissement ;</li>
+<li>le <b>suivi des formations</b> initiées dans l'établissement.</li>
+</ul>
+<div class="note"><b>Centre de ressources académique ES&amp;ST :</b> courriel <span class="k">ce.es-st@ac-versailles.fr</span> · site <a href="https://es-st.ac-versailles.fr/" target="_blank" rel="noopener">es-st.ac-versailles.fr</a> · téléphone <span class="k">06.31.90.71.20</span> (permanence le jeudi).</div>
+</section>
+
+<section id="s2"><h2><span class="step">2</span>Accès et connexion</h2>
+<ol><li>Ouvrez <a href="https://www.esst-inrs.fr/gestion/" target="_blank" rel="noopener">https://www.esst-inrs.fr/gestion/</a></li>
+<li>Renseignez votre <span class="k">identifiant</span> puis votre <span class="k">mot de passe</span>.</li>
+<li>Cliquez sur <span class="k">Validez</span>.</li></ol>
+<figure><img src="img/image5.jpg" alt="Écran de connexion OGELI" loading="lazy"><figcaption>Écran de connexion</figcaption></figure>
+</section>
+
+<section id="s3"><h2><span class="step">3</span>La page « Plan de formation »</h2>
+<p>Cette page présente l'organisation des formations de l'Enseignement de la Santé et Sécurité au Travail (ES&amp;ST) :</p>
+<ul>
+<li><b>SST</b> : Sauvetage Secourisme du Travail ;</li>
+<li><b>PRAP IBC</b> : Prévention des Risques liés à l'Activité Physique (Industrie, Bâtiment, Commerce) ;</li>
+<li><b>PRAP 2S</b> : idem, secteur Sanitaire et Social ;</li>
+<li>et les autres formations (PRE, CACES, R408…).</li>
+</ul>
+<p>Sur cette page vous pouvez :</p>
+<ul>
+<li>modifier vos données personnelles (adresse, mot de passe…) ;</li>
+<li>vous informer sur l'application du RGPD ;</li>
+<li>vous informer sur les diverses formations (formateurs SST, PRAP IBC, PRAP 2S, PRE, CACES, R408…) ;</li>
+<li><b>accéder aux attestations</b> des formations réalisées dans votre établissement ;</li>
+<li>télécharger le tutoriel complet.</li>
+</ul>
+<figure><img src="img/image6.jpg" alt="Page plan de formation" loading="lazy"><figcaption>La page « Plan de formation »</figcaption></figure>
+</section>
+
+<section id="s4"><h2><span class="step">4</span>Ouvrir les attestations de formation</h2>
+<p>Cliquez sur <span class="k">==&gt; accéder aux attestations des formations réalisées dans votre établissement (SST, PRAP, PRE, R 408)</span>.</p>
+</section>
+
+<section id="s5"><h2><span class="step">5</span>Retrouver une session</h2>
+<ul>
+<li>Les sessions (SST, PRAP, PRE, CACES, R408) sont classées <b>chronologiquement</b>, de la date de fin la plus récente à la plus ancienne.</li>
+<li>Vous pouvez <b>limiter la recherche</b> en sélectionnant le type de session.</li>
+<li>Recherche d'une session : soit par <span class="k">numéro</span>, soit par <span class="k">année scolaire</span>.</li>
+</ul>
+<figure><img src="img/image7.jpg" alt="Liste des sessions" loading="lazy"><figcaption>La liste des sessions</figcaption></figure>
+</section>
+
+<section id="s6"><h2><span class="step">6</span>Imprimer les attestations et les procès-verbaux</h2>
+<ul>
+<li><span class="k">Imprimer les attestations de formation</span> : attestations des apprenants de la session choisie.</li>
+<li><span class="k">Editer le procès-verbal</span> : procès-verbal de la session choisie (session clôturée).</li>
+<li>Une session <b>clôturée</b> par un enseignant <b>change de couleur</b> selon le statut des stagiaires.</li>
+</ul>
+<figure><img src="img/image8.jpg" alt="Attestations SST imprimables" loading="lazy"><figcaption>Exemple pour la formation SST : les attestations imprimables</figcaption></figure>
+<p>L'impression est accessible par un <b>clic droit</b> sur l'écran (menu contextuel), puis <span class="k">Imprimer</span> ou <span class="k">Ctrl + P</span>.</p>
+<figure><img src="img/image9.jpg" alt="Menu d'impression" loading="lazy"><figcaption>Le menu d'impression (clic droit)</figcaption></figure>
+<figure><img src="img/image11.jpg" alt="Procès-verbal SST" loading="lazy"><figcaption>Exemple de procès-verbal (SST)</figcaption></figure>
+</section>
+
+<section id="s7"><h2><span class="step">7</span>Passer d'une page à l'autre (liste des sessions)</h2>
+<ul>
+<li>En bas de page, l'ensemble des pages est accessible par clic sur le <span class="k">numéro de page</span> (ascenseur à droite).</li>
+<li>Pour revenir au plan de formation : cliquez sur <span class="k">retour</span> en haut de page à gauche.</li>
+</ul>
+<figure><img src="img/image12.jpg" alt="Pagination de la liste" loading="lazy"><figcaption>La pagination en bas de liste</figcaption></figure>
+</section>
+
+<section id="s8"><h2><span class="step">8</span>L'espace formateur</h2>
+<p>Depuis le plan de formation, accédez à l'<b>espace formateur</b> en cliquant sur l'icône correspondante. Vous pouvez alors :</p>
+<ul>
+<li>consulter, compléter, mettre à jour la <b>liste des personnes ressources en S&amp;ST</b> de votre établissement ;</li>
+<li>mettre à jour les <b>élèves recensés</b> dans votre établissement ;</li>
+<li>consulter <b>votre parcours</b> ;</li>
+<li>consulter et modifier <b>votre fiche</b>.</li>
+</ul>
+<figure><img src="img/image17.jpg" alt="Espace formateur" loading="lazy"><figcaption>L'espace formateur</figcaption></figure>
+</section>
+
+<section id="s9"><h2><span class="step">9</span>Gérer les personnes ressources en S&amp;ST</h2>
+<ul>
+<li>Mettre à jour les informations des personnes ressources et/ou signaler une nouvelle personne : cliquez sur les zones en fond jaune <span class="k">mettre à jour</span> ou <span class="k">signaler une nouvelle personne</span>.</li>
+<li>Mettre à jour la liste des élèves présents dans l'établissement : zone en fond jaune <span class="k">mettre à jour</span>.</li>
+</ul>
+<figure><img src="img/image18.jpg" alt="Personnes ressources S&ST" loading="lazy"><figcaption>La page « Personnes ressources en S&amp;ST »</figcaption></figure>
+<figure><img src="img/image19.jpg" alt="Mettre à jour une personne ressource" loading="lazy"><figcaption>Mise à jour d'une personne ressource</figcaption></figure>
+</section>
+
+<section id="s10"><h2><span class="step">10</span>Mettre à jour la liste des élèves</h2>
+<ul>
+<li><b>Supprimer</b> des fiches : repère croix verte, colonne de droite.</li>
+<li><b>Déplacer</b> les élèves ou étudiants qui ne sont plus dans l'établissement : procédure à suivre sur fond orange.</li>
+<li><b>Consulter ou modifier</b> une fiche élève : fond bleu ciel.</li>
+</ul>
+<div class="note warn"><b>Note :</b> il n'est pas possible d'ajouter des élèves.</div>
+<figure><img src="img/image20.jpg" alt="Liste des élèves" loading="lazy"><figcaption>La liste des élèves</figcaption></figure>
+</section>
+
+<section id="s11"><h2><span class="step">11</span>La liste des diplômes préparés</h2>
+<p>Il est possible d'<b>ajouter un nouveau diplôme</b> pour l'établissement.</p>
+<figure><img src="img/image22.jpg" alt="Liste des diplômes préparés" loading="lazy"><figcaption>Les diplômes préparés dans l'établissement</figcaption></figure>
+</section>
+
+<section id="s12"><h2><span class="step">12</span>Identifier les formateurs</h2>
+<ul>
+<li>Identifiez les <b>formateurs de votre établissement</b> pour chaque formation.</li>
+<li>Si un formateur n'est plus dans votre établissement : cliquez sur <span class="k">mettre à jour</span> — cela envoie un message au correspondant INRS qui procèdera à la mise à jour.</li>
+<li>Si un formateur n'apparaît pas : signalez-le au correspondant INRS à <span class="k">ce.es-st@ac-versailles.fr</span>.</li>
+</ul>
+<figure><img src="img/image23.jpg" alt="Formateurs SST de l'établissement" loading="lazy"><figcaption>Identification des formateurs SST</figcaption></figure>
+</section>
+
+<section id="s13"><h2><span class="step">13</span>Le relevé chiffré des formations</h2>
+<p>Vous pouvez obtenir un <b>relevé chiffré</b> des formations de votre établissement.</p>
+<figure><img src="img/image24.jpg" alt="Relevé chiffré des formations" loading="lazy"><figcaption>Le relevé chiffré des formations SST</figcaption></figure>
+</section>
+
+<section id="s14"><h2><span class="step">14</span>Revenir en arrière</h2>
+<ul>
+<li>De l'espace formateur vers le plan de formation : cliquez sur <span class="k">retour au plan de formation</span> en haut de page.</li>
+<li>Pour revenir à l'espace formateur : cliquez sur <span class="k">retour</span> en haut de page.</li>
+</ul>
+</section>
+
+<p class="muted" style="text-align:center">Tutoriel OGELI · d'après le document officiel INRS / ES&amp;ST (11/01/2023) · adapté pour la consultation rapide · Vice-rectorat de la Nouvelle-Calédonie — DAFPIC</p>
+</div>
+</body>
+</html>
