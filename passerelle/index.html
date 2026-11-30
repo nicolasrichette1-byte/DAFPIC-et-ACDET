@@ -58,6 +58,13 @@ footer{margin-top:28px}
 .legend .sw{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
 .calcard p{margin:4px 0;font-size:.95rem}
 .calcard .yearhead{margin-bottom:2px;color:var(--accent)}
+.calcard.detail{border:2px solid var(--accent)}
+.calcard.detail .yearhead{font-size:1.05rem}
+.ditem{border-left:4px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--bg);display:grid;gap:4px}
+.ditem b{font-size:1rem}
+.ditem .actions{margin-top:2px}
+.ditem .actions button{min-height:38px;padding:5px 12px}
+.calhint{margin-top:8px;font-size:.85rem;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -107,6 +114,8 @@ let view="accueil";
 let calY=null,calM=null,selKey=null;
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function scrollToDetail(){setTimeout(function(){try{var el=document.getElementById("calDetail");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}},60)}
 function parseWhen(w){
  if(!w)return null;
  const s=String(w).toLowerCase();
@@ -133,7 +142,7 @@ function calBlock(){
   const key=calY+"-"+calM+"-"+d;
   const isEv=dated.filter(x=>x.when.y===calY&&x.when.mo===calM&&(x.when.d===d||(x.when.moisEntier&&d===1)));
   const today=(now.getFullYear()===calY&&now.getMonth()===calM&&now.getDate()===d);
-  const btn=h("button",{class:"cday"+(isEv.length?" has":"")+(today?" today":"")+(selKey===key?" sel":""),onclick:()=>{selKey=(selKey===key?null:key);render()}},h("b",null,String(d)));
+  const btn=h("button",{class:"cday"+(isEv.length?" has":"")+(today?" today":"")+(selKey===key?" sel":""),title:isEv.length?(d+" "+MOIS[calM]+" : "+isEv.length+(isEv.length>1?" fiches":" fiche")):null,onclick:()=>{selKey=(selKey===key?null:key);render();if(selKey)scrollToDetail()}},h("b",null,String(d)));
   if(isEv.length)btn.appendChild(h("span",{class:"dots"},...isEv.slice(0,3).map(x=>h("i",{style:"background:var(--"+x.it.s+")"}))));
   grid.appendChild(btn);
  }
@@ -148,13 +157,24 @@ function calBlock(){
   h("div",{class:"legend"},
    h("span",null,h("i",{class:"sw",style:"background:var(--visites)"}),"Visites"),
    h("span",null,h("i",{class:"sw",style:"background:var(--classe)"}),"En classe"),
-   h("span",null,h("i",{class:"sw",style:"background:var(--aide)"}),"Aide")))];
+   h("span",null,h("i",{class:"sw",style:"background:var(--aide)"}),"Aide")),
+  selKey?null:h("p",{class:"calhint"},"👆 Touchez un jour pour voir ce qui est prévu."))];
  if(selKey){
   const p=selKey.split("-"),y=+p[0],mo=+p[1],d=+p[2];
   const lst=dated.filter(x=>x.when.y===y&&x.when.mo===mo&&(x.when.d===d||x.when.moisEntier));
-  parts.push(h("div",{class:"calcard"},h("b",{class:"yearhead"},cap(MOIS[mo])+" "+y+(d>1?" — le "+d+" "+MOIS[mo]:"")),
-   ...lst.map(x=>h("p",null,"• "+x.it.title+" — "+x.it.kind+(x.when.moisEntier?" (dans le mois)":""))),
-   lst.length?null:h("p",null,"Aucune fiche ce jour-là.")));
+  const dt=new Date(y,mo,d),jour=JOURS[dt.getDay()];
+  const items=lst.map(x=>h("div",{class:"ditem",style:"border-left-color:var(--"+x.it.s+")"},
+   h("b",null,x.it.title),
+   h("div",{class:"tags"},
+    h("span",{class:"tag",style:color(x.it.s)},x.it.kind),
+    x.it.prov?h("span",{class:"tag",style:color(x.it.s)},x.it.prov):null,
+    h("span",{class:"tag"},x.when.moisEntier?"Dans le mois":(x.it.when||""))),
+   h("p",{class:"muted"},x.it.text||""),
+   h("div",{class:"actions"},h("button",{class:"ghost",style:color(x.it.s),onclick:()=>go(x.it.s)},"Ouvrir la rubrique"))));
+  parts.push(h("div",{class:"calcard detail",id:"calDetail"},
+   h("b",{class:"yearhead"},"📅 "+cap(jour)+" "+d+" "+MOIS[mo]+" "+y),
+   ...items,
+   lst.length?null:h("p",null,"Rien de prévu ce jour-là.")));
  }
  if(annee.length)parts.push(h("div",{class:"calcard"},h("b",{class:"yearhead"},"Sur toute l'année"),...annee.map(x=>h("p",null,"• "+x.title))));
  return h("div",null,...parts);
