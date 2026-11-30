@@ -60,12 +60,20 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 #banner .install{background:#fff;border:2px solid var(--blue);border-radius:14px;padding:0;margin:14px 0;overflow:hidden;box-shadow:0 4px 14px rgba(11,79,108,.14)}
 #banner .install .inst-head{background:linear-gradient(120deg,var(--blue),#0e7a8f);color:#fff;padding:12px 16px;font-family:var(--display);font-size:19px;display:flex;align-items:center;gap:10px}
 #banner .install .inst-body{padding:14px 16px}
-#banner .install .chip{display:inline-flex;align-items:center;background:var(--blue-soft);border:1.5px solid var(--blue);color:var(--blue);border-radius:99px;padding:4px 14px;margin:4px 6px 2px 0;font-weight:600;font-size:15px}
-#banner .install .inst-note{color:var(--muted);font-size:14px;margin-top:8px}
-#banner .install .share-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#banner .install .inst-msg{font-size:17px;margin:0 0 12px}
+#banner .install .inst-list{display:grid;gap:8px;margin:4px 0}
+#banner .install .inst-item{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+#banner .install .inst-item .ico{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center}
+#banner .install .inst-item .body{display:grid;gap:2px;min-width:0}
+#banner .install .inst-item b{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.15}
+#banner .install .inst-item small{color:var(--muted);font-size:13.5px}
+#banner .install .share-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
 #banner .install button{cursor:pointer;font:inherit;font-weight:600;padding:10px 18px;border-radius:10px;border:2px solid var(--blue)}
 #banner .install button.pri{background:linear-gradient(120deg,var(--blue),#0e7a8f);color:#fff;border-color:transparent}
-#banner .install button+button{background:#fff;color:var(--blue)}
+#banner .install button.pri.big{background:linear-gradient(120deg,var(--green),#0e9a63);border-color:transparent;color:#fff;font-size:20px;min-height:58px;width:100%;max-width:460px;box-shadow:0 3px 10px rgba(11,122,75,.35)}
+#banner .install button.pri.big:hover{filter:brightness(1.06)}
+#banner .install .share-actions.no{margin-top:8px}
+#banner .install .share-actions.no button{border-color:var(--line);color:var(--muted);background:#fff;font-size:14px;padding:6px 14px}
 #banner .mine{background:var(--green-soft);border:1px solid var(--green);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #banner b{font-family:var(--display);font-size:18px}
 #banner .spacer{margin-left:auto}
@@ -172,12 +180,13 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         var isAdd=prev.length>0;
         var box=document.createElement("div"); box.className="install";
         var names=sel.map(function(s){return "« "+s.title+" »"}).join(", ");
-        box.innerHTML='<div class="inst-head">🤝 Espace partagé par un collègue</div><div class="inst-body">'
-          +(isAdd?'<b>'+sel.length+' nouvel(le) outil(s) proposé(s) :</b>':'<b>Cette sélection contient '+sel.length+' outil(s) :</b>')
-          +'<div>'+sel.map(function(s){return '<span class="chip">🧩 '+s.title+'</span>'}).join('')+'</div>'
-          +(isAdd?'<div class="inst-note">Ils seront <b>ajoutés</b> à votre page d\'accueil actuelle — vos outils existants sont conservés.</div>':'')
-          +'<div class="share-actions"><button type="button" id="instOk" class="pri">'+(isAdd?'Ajouter à ma page d\'accueil':'Créer ma page d\'accueil avec ces outils')+'</button>'
-          +'<button type="button" id="instNo">Non merci</button></div></div>';
+        var gcol={}; GROUPS.forEach(function(g){gcol[g.id]=g.color});
+        box.innerHTML='<div class="inst-head">🤝 '+(isAdd?'Votre collègue vous propose de nouveaux outils':'Votre collègue partage ses outils avec vous')+'</div>'
+          +'<div class="inst-body">'
+          +'<p class="inst-msg">Vous avez reçu <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
+          +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
+          +'<div class="share-actions"><button type="button" id="instOk" class="pri big">'+(isAdd?'✅ OUI, ajouter ces outils à ma page d\'accueil':'✅ OUI, créer ma page d\'accueil avec ces outils')+'</button></div>'
+          +'<div class="share-actions no"><button type="button" id="instNo">Non merci</button></div></div>';
         banner.appendChild(box);
         full.hidden=true; $("sections").hidden=true;
         box.querySelector("#instOk").addEventListener("click",function(){
