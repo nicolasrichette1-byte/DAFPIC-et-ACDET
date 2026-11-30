@@ -180,9 +180,13 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         var box=document.createElement("div"); box.className="install";
         var names=sel.map(function(s){return "« "+s.title+" »"}).join(", ");
         var gcol={}; GROUPS.forEach(function(g){gcol[g.id]=g.color});
-        box.innerHTML='<div class="inst-head">🤝 '+(isAdd?'La DAFPIC vous propose de nouveaux outils':'Le service DAFPIC partage ces outils avec vous')+'</div>'
+        var hasAc=sel.some(function(s){return s.group==="acdet"}),hasDaf=sel.some(function(s){return s.group!=="acdet"});
+        var org=hasAc&&hasDaf?"le Vice-rectorat de la Nouvelle-Calédonie et l'A.C.D.E.T.":(hasAc?"l'A.C.D.E.T.":"le Vice-rectorat de la Nouvelle-Calédonie");
+        var pl=hasAc&&hasDaf, v=pl?"ent":"e", v2=pl?"tent":"", v3=pl?"nt":"";
+        var Org=org.charAt(0).toUpperCase()+org.slice(1);
+        box.innerHTML='<div class="inst-head">🤝 '+(isAdd?Org+' vous propose'+v3+' de nouveaux outils':Org+' partag'+v+' ces outils avec vous')+'</div>'
           +'<div class="inst-body">'
-          +'<p class="inst-msg">La DAFPIC vous transmet <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
+          +'<p class="inst-msg">'+Org+' vous transmet'+v2+' <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
           +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
           +'<div class="share-actions"><button type="button" id="instOk" class="pri big">✅ Ajouter à ma page d\'accueil</button></div>'
           +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
@@ -244,7 +248,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     var sn=document.createElement("a"); sn.className="card report"; sn.href="signalement/";
     sn.innerHTML='<span class="ico">'+(ICONS.bell||"")+'</span><span class="body"><b>Signaler à la DAFPIC</b><small>Un dysfonctionnement, une suggestion, une question ? Envoyez un signalement directement à ce.dafpic@ac-noumea.nc, avec suivi des demandes. Ce n\'est pas un outil de travail : c\'est la boîte à remontées d\'information.</small></span><span class="arrow">→</span>';
     root.appendChild(sn);
-    if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils transmis par la DAFPIC. Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
+    if(useMine){var f=document.createElement("p");f.className="section-note";f.style.marginTop="14px";f.textContent="Votre espace contient uniquement les outils qui vous ont été transmis (Vice-rectorat de la Nouvelle-Calédonie / A.C.D.E.T.). Les outils internes (pilotage, signalements) restent accessibles depuis la page complète.";root.appendChild(f)}
   }
 
   render();

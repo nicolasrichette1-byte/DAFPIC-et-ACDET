@@ -136,7 +136,9 @@ input[type=text]{width:100%;font:inherit;font-size:15px;border:1px solid var(--l
   function checked(){var out=[];pick.querySelectorAll("input:checked").forEach(function(c){out.push(items[+c.getAttribute("data-i")])});return out}
   function buildMsg(sel){
     var slugs=sel.map(slugOf).join(",");
-    var L=["Bonjour,","","Je vous ai préparé un espace avec les outils suivants :",""];
+    var hasAc=sel.some(function(s){return s.group==="acdet"}),hasDaf=sel.some(function(s){return s.group!=="acdet"});
+    var org=hasAc&&hasDaf?"le Vice-rectorat de la Nouvelle-Calédonie et l'A.C.D.E.T.":(hasAc?"l'A.C.D.E.T.":"le Vice-rectorat de la Nouvelle-Calédonie");
+    var L=["Bonjour,","","Je vous ai préparé un espace avec les outils suivants, transmis par "+org+" :",""];
     sel.forEach(function(s){L.push("• "+s.title)});
     L.push("","➜ Ouvrez ce lien sur votre ordinateur ou votre téléphone, puis cliquez sur le gros bouton vert « Ajouter à ma page d'accueil » : ",BASE+"?installer="+encodeURIComponent(slugs),"","Si vous avez déjà une page d'accueil, ces outils s'ajoutent à celle que vous avez (rien n'est effacé). Sinon, une page vous est créée avec ces outils. Aucune inscription ni code : un seul clic. Les données saisies dans les outils sont partagées automatiquement entre nous.","","Liens directs (secours) :","");
     sel.forEach(function(s){L.push("• "+s.title+" : "+urlOf(s))});
@@ -147,7 +149,9 @@ input[type=text]{width:100%;font:inherit;font-size:15px;border:1px solid var(--l
     msg.value=sel.length?buildMsg(sel):"Cochez au moins un outil ci-dessus pour générer le message à envoyer.";
     var body=encodeURIComponent(msg.value);
     var to=$("mailTo").value.split(",").map(function(s){return encodeURIComponent(s.trim())}).filter(Boolean).join(",");
-    $("lnkMail").href="mailto:"+to+"?subject="+encodeURIComponent("Outils DAFPIC / ACDET")+"&body="+body;
+    var hasAc=sel.some(function(s){return s.group==="acdet"}),hasDaf=sel.some(function(s){return s.group!=="acdet"});
+    var subj="Outils "+(hasAc&&hasDaf?"Vice-rectorat de la Nouvelle-Calédonie et A.C.D.E.T.":(hasAc?"A.C.D.E.T.":"Vice-rectorat de la Nouvelle-Calédonie"));
+    $("lnkMail").href="mailto:"+to+"?subject="+encodeURIComponent(subj)+"&body="+body;
     $("lnkWa").href="https://wa.me/?text="+body;
   }
   function copyText(t,btn){
