@@ -126,7 +126,7 @@ const TOOLS=[
  {title:"Stage en Nouvelle-Calédonie",path:"stagenc/",read:()=>{const d=stagencData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Offres affichées",d.total],["Offres réelles",d.real],["Offres d'exemple",d.ex]]}}},
- {title:"Code Prévention",path:"codeprvention/",read:()=>{const d=cpData();
+ {title:"Code prévention — Valider ses connaissances avant le stage",path:"codeprvention/",read:()=>{const d=cpData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Résultats conservés",d.total]]}}},
  {title:"Suivi SST — Conformité des plateaux techniques",path:"suivi-qhse/",read:()=>{const d=qhseData();
@@ -168,7 +168,7 @@ function renderRetours(){
  const stg=stagencData();
  if(stg){out.push(`<h3>Stage en Nouvelle-Calédonie — offres</h3><p style="font-size:.9rem"><strong>${stg.real}</strong> offre(s) réelle(s) affichée(s), <strong>${stg.ex}</strong> offre(s) d'exemple (effaçables depuis l'outil). Les candidatures se font en direct auprès des entreprises : aucune donnée élève n'est conservée.</p>`)}
  const cp=cpData();
- if(cp){out.push(`<h3>Code Prévention — résultats</h3><p style="font-size:.9rem"><strong>${cp.total}</strong> résultat(s) conservé(s) dans ce navigateur (détail dans l'outil).</p>`)}
+ if(cp){out.push(`<h3>Code prévention (avant stage) — résultats</h3><p style="font-size:.9rem"><strong>${cp.total}</strong> résultat(s) conservé(s) dans ce navigateur (détail dans l'outil).</p>`)}
  const q=qhseData();
  if(q){out.push(`<h3>Suivi SST — Conformité des plateaux techniques</h3><div class="scroll"><table><tr><th>Établissement</th><th>Équipements</th><th>Signalements en cours</th><th>Actions ouvertes</th><th>Alertes matériel</th></tr>
   ${q.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${r.eq}</td><td class="num">${r.sigOpen} / ${r.sig}</td><td class="num">${r.actOpen} / ${r.act}</td><td class="num">${r.alertes||"0"}</td></tr>`).join("")}</table></div>`)}
@@ -184,7 +184,7 @@ function render(){renderTools();renderRetours()}
 const CDOCS=[
  ["Gestes qui sauvent 2027","gestes2027_cloud_v1"],
  ["Stage en Nouvelle-Calédonie","stagenc_cloud_v1"],
- ["Code Prévention","codeprvention_cloud_v1"],
+ ["Code prévention — Valider ses connaissances avant le stage","codeprvention_cloud_v1"],
  ["Suivi SST — Conformité des plateaux techniques","suiviqhse_cloud_v1"],
  ["Alternance en Public Mixé","alternance_cloud_v1"],
  ["Salon ACDET 2027","acdet_salon_cloud_v1"],

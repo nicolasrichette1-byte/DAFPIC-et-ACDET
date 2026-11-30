@@ -90,7 +90,7 @@ input[type=text]{width:100%;font:inherit;font-size:15px;border:1px solid var(--l
     {group:"sst",title:"Gestes qui sauvent 2027"},
     {group:"dafpic",title:"Répertoire du Personnel — Vice-Rectorat"},
     {group:"dafpic",title:"Stage en Nouvelle-Calédonie"},
-    {group:"sst",title:"Code Prévention"},
+    {group:"sst",title:"Code prévention — Valider ses connaissances avant le stage"},
     {group:"sst",title:"Suivi SST — Conformité des plateaux techniques"},
     {group:"dafpic",title:"Événements des Établissements"},
     {group:"dafpic",title:"Remontée formations – DAFPIC"},
@@ -110,7 +110,7 @@ input[type=text]{width:100%;font:inherit;font-size:15px;border:1px solid var(--l
     {id:"acdet",label:"A.C.D.E.T. (association de soutien)"}
   ];
   var BASE="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/";
-  var PATHS={ "Répertoire du Personnel — Vice-Rectorat":"repertoire/", "Gestes qui sauvent 2027":"gestes/", "Stage en Nouvelle-Calédonie":"stagenc/", "Code Prévention":"codeprvention/", "Suivi SST — Conformité des plateaux techniques":"suivi-qhse/", "Événements des Établissements":"evenements/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "Passerelle École Entreprise":"passerelle/", "Préinscription VAE — Service DAVA":"https://vae.education.gouv.fr/academie/36", "Signaler à la DAFPIC":"signalement/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Passeport Sécurité NC":"https://www.passeportsecurite.nc/", "Aide CAFAT — Sécurité au travail":"https://www.cafat.nc/les-aides-financieres/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
+  var PATHS={ "Répertoire du Personnel — Vice-Rectorat":"repertoire/", "Gestes qui sauvent 2027":"gestes/", "Stage en Nouvelle-Calédonie":"stagenc/", "Code prévention — Valider ses connaissances avant le stage":"codeprvention/", "Suivi SST — Conformité des plateaux techniques":"suivi-qhse/", "Événements des Établissements":"evenements/", "Portail A.C.D.E.T. × MDF":"portail-acdet-mdf/", "Salon ACDET 2027":"salon-acdet/", "ACDET – Adhésions":"adhesions/", "Remontée formations – DAFPIC":"remontee-formation/", "Passerelle École Entreprise":"passerelle/", "Préinscription VAE — Service DAVA":"https://vae.education.gouv.fr/academie/36", "Signaler à la DAFPIC":"signalement/", "OGELI (INRS) — Gestion des formations SST":"https://www.esst-inrs.fr/gestion/", "Passeport Sécurité NC":"https://www.passeportsecurite.nc/", "Aide CAFAT — Sécurité au travail":"https://www.cafat.nc/les-aides-financieres/", "Alternance en Public Mixé — DAFPIC & GRETA-CFA":"alternance-mixte/" };
   function slugOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:p}
   function urlOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:BASE+p}
   function $(id){return document.getElementById(id)}
