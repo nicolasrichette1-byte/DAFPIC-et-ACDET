@@ -44,7 +44,7 @@ nav{margin-bottom:14px;gap:6px}nav button{background:#fff;color:var(--b);border:
 <p><button>Préparer ma réponse</button></p></div></form>
 <div class="card" id="x-done" hidden><h2>Dernière étape : transmettre votre réponse à l'ACDET</h2>
 <p><strong>Rien n'est envoyé automatiquement.</strong> Choisissez une méthode :</p>
-<ol><li>Téléchargez le fichier, puis joignez-le à un courriel adressé à l'ACDET.<div class="row"><button id="x-dl">Télécharger ma réponse</button><button class="s" id="x-mail">Ouvrir un courriel</button></div></li>
+<ol><li>Téléchargez le fichier, puis joignez-le à un courriel adressé à <strong>acdetnc@gmail.com</strong>.<div class="row"><button id="x-dl">Télécharger ma réponse</button><button class="s" id="x-mail">Ouvrir un courriel</button></div></li>
 <li>Ou copiez le code ci-dessous et collez-le dans votre courriel.<textarea id="x-code" readonly></textarea><button class="s" id="x-copy">Copier le code</button> <span id="x-ok" role="status"></span></li></ol></div>
 </div>
 <div id="adm" hidden><p class="noprint"><button type="button" class="s" id="back-adm">← Accueil</button></p><form id="gate" class="card"><h2>Accès réservé aux administrateurs</h2><label class="f">Code d'accès<input type="password" id="pw" autocomplete="off" required></label><p><button>Ouvrir</button></p><p id="gmsg" role="alert"></p></form>
@@ -126,7 +126,7 @@ const decode=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.repla
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"fiche";
 (()=>{
-const EMAIL_ACDET=""; // Indiquer ici l'adresse de réception de l'ACDET
+const EMAIL_ACDET="acdetnc@gmail.com"; // Adresse de réception de l'ACDET
 const form=$("#x-form");buildForm($("#x-fields"));let rec;const id=uid();
 form.addEventListener("input",()=>$("#x-done").hidden=true);
 form.onsubmit=e=>{e.preventDefault();const o=readForm(form);
