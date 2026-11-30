@@ -562,13 +562,13 @@
       <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm no-print">
         <p class="text-sm font-semibold text-slate-900">🗳 Sondage express — votre établissement est-il partant ?</p>
         <p class="text-xs text-slate-600 leading-relaxed mt-1">
-          Question préalable, sans entrer dans le détail : est-ce que votre établissement envisage l'alternance ? Une réponse en 10 secondes. Pour le détail (envies, besoins, ressources), utilisez le grand sondage juste en dessous.
+          <b>Étape 1 — d'abord, l'intention.</b> Question préalable, sans entrer dans le détail : est-ce que votre établissement envisage l'alternance ? Une réponse en 10 secondes. La suite (le sondage détaillé) ne sert que lorsque l'intention est déjà validée (« Oui, partant »).
         </p>
       </div>
 
       <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Réponse rapide</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Étape 1 · réponse rapide</span>
           <h2 class="text-base font-bold text-slate-900">Dire l'intention de mon établissement</h2>
         </div>
         <form id="intenForm" class="p-5 space-y-5" novalidate>
@@ -604,19 +604,20 @@
           <button type="button" id="btnExportInten" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer">Exporter en CSV</button>
         </div>
         <div id="intenSummary" class="px-5 pt-5"></div>
+        <div id="intenRelance" class="px-5 pt-2"></div>
         <div id="intenList" class="p-5 pt-3 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
       <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm no-print">
         <p class="text-sm font-semibold text-slate-900">🗳️ Sondage — les besoins des établissements sur l'alternance</p>
         <p class="text-xs text-slate-600 leading-relaxed mt-1">
-          Envies, besoins, ressources : chaque établissement peut répondre en 2 minutes. Les réponses sont enregistrées dans ce navigateur et synchronisées sur internet, comme les propositions — tout le monde voit la même liste.
+          <b>Étape 2 — l'intention est validée ? On détaille.</b> Ce sondage détaillé concerne les établissements qui ont répondu « Oui, partant » au sondage express ci-dessus. Envies, besoins, ressources : chaque établissement peut répondre en 2 minutes. Les réponses sont enregistrées dans ce navigateur et synchronisées sur internet, comme les propositions — tout le monde voit la même liste.
         </p>
       </div>
 
       <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Réponse</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Étape 2 · réponse détaillée</span>
           <h2 class="text-base font-bold text-slate-900">Exprimer l'envie / le besoin de mon établissement</h2>
         </div>
         <form id="besoinForm" class="p-5 space-y-5" novalidate>
@@ -931,6 +932,7 @@
     $("besoinArchCount").textContent = arch.length;
     $("besoinsArchList").innerHTML = arch.map(function (b) { return cardB(b, true); }).join("")
       || '<p class="text-sm text-slate-500 md:col-span-2">Rien dans l\'archive — le bouton « Archiver » déplace ici les demandes traitées, sans les supprimer.</p>';
+    renderRelance();
   }
 
   function readBesoin() {
@@ -992,6 +994,22 @@
         (it.note ? '<p class="text-sm text-slate-700">' + esc(it.note) + '</p>' : '') +
         '</div>';
     }).join("") || '<p class="text-sm text-slate-500 md:col-span-2">Les réponses apparaîtront ici, avec le compte des « Oui », « Peut-être » et « Non ».</p>';
+    renderRelance();
+  }
+  function renderRelance() {
+    var el = $("intenRelance"); if (!el) return;
+    var detail = {};
+    besoins.forEach(function (b) { if (!b.archive) detail[b.etablissement] = true; });
+    var vus = {}, manquants = [];
+    intentions.forEach(function (it) {
+      if (it.intention !== "Oui") return;
+      var e = it.etablissement;
+      if (e && !detail[e] && !vus[e]) { vus[e] = true; manquants.push(e); }
+    });
+    el.innerHTML = manquants.length
+      ? '<p class="text-xs font-semibold text-slate-600 mb-1">⏳ Ont dit « Oui » mais n\'ont pas encore détaillé leur besoin :</p>' +
+        '<div class="flex flex-wrap gap-1">' + manquants.map(function (e) { return '<span class="chip" style="color:#0f294a">' + esc(e) + '</span>'; }).join("") + '</div>'
+      : "";
   }
   function readIntention() {
     return { id: $("intenId").value || ("i" + Date.now() + Math.random().toString(36).slice(2, 6)), maj: nowISO(), etablissement: $("intenEtab").value,
