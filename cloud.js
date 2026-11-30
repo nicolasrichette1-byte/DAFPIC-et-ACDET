@@ -68,8 +68,7 @@ window.DCLOUD = (function () {
     }
     function adopt() {
       return read(cfg.doc).then(function (d) {
-        emit(cfg.doc, true);
-        if (!d || !d.maj) { if (!cfg.readonly && Object.keys(snapshot()).length) push(); return; }
+        if (!d || !d.maj) { if (!cfg.readonly && Object.keys(snapshot()).length) push(); emit(cfg.doc, true); return; }
         var m = marker() || { maj: "", vals: {} };
         var changed = false, localNew = false;
         Object.keys(d).forEach(function (k) {
@@ -86,6 +85,7 @@ window.DCLOUD = (function () {
         setMarker({ maj: d.maj, vals: snapshot() });
         if (localNew && !cfg.readonly) push();
         if (changed && !__reloading) { __reloading = true; setTimeout(function () { location.reload(); }, 300); }
+        emit(cfg.doc, true);   // émis APRÈS la fusion : les données internet sont déjà écrites localement
       }).catch(function () { emit(cfg.doc, false); });
     }
 

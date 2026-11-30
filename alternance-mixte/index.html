@@ -760,6 +760,27 @@
       engDirection: true, engEntreprise: false, engTuteur: false, engCalendrier: true,
       dateProposition: "2027-01-20", observations: "Exemple — proposition sans engagement." }
   ];
+  /* ----- Données RÉELLES semées dans l'outil (peuvent être modifiées ou supprimées ; l'effacement est définitif) ----- */
+  var LS_RH = "dafpic-alternance-reels-cachees-v1", LS_BH = "dafpic-alternance-reelsb-cachees-v1", LS_IH = "dafpic-alternance-reelsi-cachees-v1";
+  var REELS = [
+    { id: "alt-r1", maj: "2026-07-15T00:00:00.000Z", statut: "En instruction", avisCommentaire: "",
+      etablissement: "Lycée du Mont-Dore", rentreeVisee: "Rentrée 2027", commune: "Le Mont-Dore", province: "Province Sud",
+      niveauFormation: "Niveau 5 (BTS)",
+      intituleDiplome: "BTS CIEL — Cybersécurité, Informatique et réseaux, Électronique",
+      effectifInitial: "23 étudiants projetés 2026 sur deux options (Informatique et Réseaux / Électronique et Réseaux) — classe mixte 25 % apprentis / 75 % cursus continu",
+      nbAlternants: "6",
+      referentNom: "Yanne VALLETTE — responsable BTS / alternance ; dossier suivi par M. Lotfï NAIRI, DDFPT GRETA-CFA",
+      referentContact: "ddfpt1.9830693l@ac-noumea.nc / +687 45.48.44 (lycée du Mont-Dore)",
+      rythmeAlternance: "Alternance en 2e année seulement (~6 alternants : 3 IR + 3 ER, soit ~25 % des effectifs). Rythme moyen 2 semaines en entreprise / 2 semaines au CFA, l'apprenti étant en entreprise pendant les vacances. 1 560 h au centre (900 h en 1re + 660 h en 2e) et 1 248 h en entreprise (32 semaines × 39 h) sur les 2 ans.",
+      entreprisePresentie: "3 accords de principe signés en 2026 : ENERCAL (30/06/2026 — Catherine JABER, DRH ; suivi : L. Pascal, l.pascal@enercal.nc, 52.37.68) ; ELEMENT SARL (29/06/2026 — Emmanuel CHANSON, contact@element.nc, 77.35.02) ; NIUSYSTEM (29/06/2026 — Bruce DEL PIERO, bdelpiero@niusystem.nc, 73.06.45). Autres employeurs potentiels repérés : OPT-NC, DSIN, SLN, EEC Engie, Air Calin, ART Informatique, SF2i, Securical...",
+      tuteurIdentifie: "Suivi du dossier : M. Lotfï NAIRI (DDFPT GRETA-CFA). Tuteurs en entreprise à désigner par les 3 entreprises signataires.",
+      moyensPlateaux: "Salle de TP de plus de 32 PC ; atelier capable d'accueillir jusqu'à 30 étudiants ; équipements à jour par rapport au référentiel — pas d'investissement supplémentaire nécessaire.",
+      critEnt: true, critPlateau: true, critSecurite: true, critCompat: true,
+      engDirection: true, engEntreprise: true, engTuteur: false, engCalendrier: true,
+      dateProposition: "2026-07-15",
+      observations: "Demande d'OUVERTURE DE L'ALTERNANCE POUR 2027 — l'enquête d'opportunité et les accords de principe datent de 2026 (dossier V1.0 du 15/07/2026, à présenter devant le Gouvernement de la NC). Calendrier d'alternance 2027 déjà établi (2 semaines / 2 semaines, de février à décembre 2027, avec CCF et épreuves blanches). Recrutement : alternants ayant validé la 1re année de BTS CIEL, « alternance dating » organisé, stage de fin de 1re année possible en entreprise. Référentiel national BTS CIEL annexé au dossier." }
+  ];
+
 
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -967,6 +988,34 @@
     { k: "Peut-être", label: "Peut-être, à l'étude", color: "#d97706" },
     { k: "Non", label: "Non, pas pour l'instant", color: "#dc2626" }
   ];
+  var REELS_B = [
+    { id: "b-md-ciel", maj: "2026-07-15T00:00:00.000Z", etablissement: "Lycée du Mont-Dore",
+      nom: "Yanne VALLETTE — responsable BTS / alternance", echeance: "Rentrée 2027",
+      text: "Ouverture de l'alternance BTS CIEL pour la rentrée 2027 : 2e année seulement, ~6 alternants (3 Informatique-Réseaux + 3 Électronique), classe mixte 25 % apprentis. Dossier V1.0 du 15/07/2026 prêt à être présenté au Gouvernement de la NC.",
+      envies: ["Lancer une formation en alternance (public mixé)", "Trouver des entreprises / organismes d'accueil", "Former des tuteurs d'alternance"],
+      ress: ["Un référent volontaire dans l'établissement", "Un plateau technique adapté", "Des entreprises partenaires déjà identifiées", "Un emploi du temps aménageable"] }
+  ];
+  var REELS_I = [
+    { id: "i-md-ciel", maj: "2026-06-30T00:00:00.000Z", etablissement: "Lycée du Mont-Dore", intention: "Oui",
+      note: "Intention validée : dossier d'ouverture de l'alternance BTS CIEL pour 2027 — 3 accords de principe signés en 2026 (Enercal, Element, Niusystem)." }
+  ];
+  function hiddenIds(k) { try { return JSON.parse(localStorage.getItem(k) || "[]") || []; } catch (e) { return []; } }
+  function addHidden(k, id) { var h = hiddenIds(k); if (h.indexOf(id) < 0) { h.push(id); try { localStorage.setItem(k, JSON.stringify(h)); } catch (e) {} } }
+  function seedReels() {
+    var hid = hiddenIds(LS_RH), added = false;
+    REELS.forEach(function (r) { if (hid.indexOf(r.id) >= 0) return; if (!proposals.some(function (x) { return x.id === r.id; })) { proposals.unshift(r); added = true; } });
+    if (added) persist();
+  }
+  function seedReelsB() {
+    var hid = hiddenIds(LS_BH), added = false;
+    REELS_B.forEach(function (r) { if (hid.indexOf(r.id) >= 0) return; if (!besoins.some(function (x) { return x.id === r.id; })) { besoins.unshift(r); added = true; } });
+    if (added) persistBesoins();
+  }
+  function seedReelsI() {
+    var hid = hiddenIds(LS_IH), added = false;
+    REELS_I.forEach(function (r) { if (hid.indexOf(r.id) >= 0) return; if (!intentions.some(function (x) { return x.id === r.id; })) { intentions.unshift(r); added = true; } });
+    if (added) persistIntentions();
+  }
   function intenInfo(k) { for (var j = 0; j < INTENS.length; j++) if (INTENS[j].k === k) return INTENS[j]; return { k: k || "?", label: k || "?", color: "#64748b" }; }
   var intentions = [];
   function loadIntentions() { try { var s = localStorage.getItem(LS_I); if (s) intentions = JSON.parse(s) || []; } catch (e) { intentions = []; } }
@@ -1202,7 +1251,7 @@
       if (b.dataset.bedit) { fillBesoin(besoins[i]); window.scrollTo(0, 0); }
       else if (b.dataset.barch) { besoins[i].archive = true; besoins[i].maj = nowISO(); persistBesoins(); renderBesoins(); toast("Demande archivée — elle reste consultable dans l'archive."); }
       else if (b.dataset.bunarch) { besoins[i].archive = false; besoins[i].maj = nowISO(); persistBesoins(); renderBesoins(); toast("Demande rétablie."); }
-      else confirmBox("Effacer cette réponse du sondage ?", function () { besoins.splice(i, 1); persistBesoins(); renderBesoins(); toast("Réponse effacée."); });
+      else confirmBox("Effacer cette réponse du sondage ?", function () { besoins.splice(i, 1); addHidden(LS_BH, id); persistBesoins(); renderBesoins(); toast("Réponse effacée."); });
     };
     $("besoinsList").addEventListener("click", besoinCardClick);
     $("besoinsArchList").addEventListener("click", besoinCardClick);
@@ -1231,7 +1280,7 @@
       var id = b.dataset.iedit || b.dataset.idel;
       var i = intentions.findIndex(function (x) { return x.id === id; }); if (i < 0) return;
       if (b.dataset.iedit) { fillIntention(intentions[i]); window.scrollTo(0, 0); }
-      else confirmBox("Effacer cette intention ?", function () { intentions.splice(i, 1); persistIntentions(); renderIntentions(); toast("Intention effacée."); });
+      else confirmBox("Effacer cette intention ?", function () { intentions.splice(i, 1); addHidden(LS_IH, id); persistIntentions(); renderIntentions(); toast("Intention effacée."); });
     });
     $("btnExportInten").addEventListener("click", exportIntentionsCsv);
     loadIntentions(); renderIntentions(); paintIntenBtns();
@@ -1288,7 +1337,7 @@
     $("btnLoadDemo").addEventListener("click", loadDemo);
     $("btnClearAllProposals").addEventListener("click", function () {
       if (!proposals.length) { toast("La liste est déjà vide.", "warn"); return; }
-      confirmBox("Vider TOUTE la liste des propositions ?", function () { proposals = []; persist(); renderDashboard(); renderSynthese(); toast("Liste vidée."); });
+      confirmBox("Vider TOUTE la liste des propositions ?", function () { proposals = []; REELS.forEach(function (r) { addHidden(LS_RH, r.id); }); persist(); renderDashboard(); renderSynthese(); toast("Liste vidée."); });
     });
 
     $("dashboardBody").addEventListener("change", function (e) {
@@ -1312,6 +1361,7 @@
       else if (b.dataset.del) {
         confirmBox("Supprimer définitivement la proposition « " + proposals[idx].etablissement + " » ?", function () {
           proposals = proposals.filter(function (x) { return x.id !== id; });
+          addHidden(LS_RH, id);
           if (editingId === id) resetForm();
           persist(); renderDashboard(); toast("Proposition supprimée.");
         });
@@ -1333,11 +1383,20 @@
     renderBesoins();
   }
 
+  /* Semis + rafraîchissement APRÈS la synchronisation internet (appelé par le snippet tout en bas,
+     car il s'exécute dans un <script> séparé : les fonctions doivent être exposées sur window). */
+  window.__alternanceAfterSync = function () {
+    load(); loadBesoins(); loadIntentions(); /* recharger ce que la fusion internet vient d'écrire */
+    seedReels(); seedReelsB(); seedReelsI();
+    updateBadge(); updateTotalDisplay();
+    renderDashboard(); renderBesoins(); renderIntentions();
+  };
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup);
   else setup();
 })();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1","dafpic-alternance-besoins-v1","dafpic-alternance-intentions-v1"]})}catch(e){}</script>
+<script>try{window.addEventListener("dcloud",function(ev){if(!(ev&&ev.detail&&ev.detail.doc==="alternance_cloud_v1"))return;try{window.__alternanceAfterSync();}catch(e){}});DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1","dafpic-alternance-besoins-v1","dafpic-alternance-intentions-v1","dafpic-alternance-reels-cachees-v1","dafpic-alternance-reelsb-cachees-v1","dafpic-alternance-reelsi-cachees-v1"]});setTimeout(function(){try{window.__alternanceAfterSync();}catch(e){}},2500);}catch(e){}</script>
 </body>
 </html>
