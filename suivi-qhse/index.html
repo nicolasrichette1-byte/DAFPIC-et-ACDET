@@ -320,6 +320,7 @@ function atelierLabel(id){const a=allAteliers().concat([{id:'general',label:'Gé
 
 function save(){
   if(!currentEtabId)return;
+  if(unlockedByMaster){const i2=$('#save-ind');if(i2)i2.textContent='👁 consultation seule';return;}
   ['tours','archives','delegues','visites','equipements','signalements','actions'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[]});
   state.updated=nowISO();
   if(!memOnly){
@@ -480,7 +481,7 @@ function renderGate(){
   $('#view').innerHTML=`<div class="gate-wrap">
     <div class="gate-card">
       <h2>Accès par établissement</h2>
-      <p class="lead" style="margin-bottom:8px">Chaque établissement dispose de son espace sécurisé par un code d'accès dédié.</p>
+      <p class="lead" style="margin-bottom:8px">Chaque établissement dispose de son espace sécurisé par un code d'accès dédié. Les données restent privées : chaque établissement ne voit que les siennes.</p>
       <div class="gate-tabs" role="tablist">
         <button type="button" role="tab" aria-pressed="${gateMode==='login'}" data-act="gate-mode" data-v="login" ${!hasEtabs?'disabled style="opacity:.45;cursor:not-allowed"':''}>Ouvrir mon établissement</button>
         <button type="button" role="tab" aria-pressed="${gateMode==='create'}" data-act="gate-mode" data-v="create">+ Nouvel établissement</button>
@@ -495,7 +496,7 @@ function renderGate(){
             <input type="password" name="code" required placeholder="Saisissez le code de l'établissement" autofocus>
           </label>
           <div class="note info" style="font-size:.82rem">
-            En cas d'oubli du code de l'établissement, le code de secours académique permet de débloquer l'accès et de réinitialiser le code.
+            Code oublié ? Contactez la DAFPIC (ce.dafpic@ac-noumea.nc), qui pourra débloquer votre accès.
           </div>
           <button type="submit" class="btn primary" style="width:100%;margin-top:6px">Accéder à l'espace de suivi</button>
         </form>
@@ -508,7 +509,7 @@ function renderGate(){
             <input type="text" name="code" required minlength="4" placeholder="Ex : LJG2027 (4 caractères minimum)">
           </label>
           <div class="note info" style="font-size:.82rem">
-            Communiquez ce code aux équipes de l'établissement. Un code de secours académique reste actif en cas d'oubli.
+            Communiquez ce code uniquement aux équipes de l'établissement. Les données restent privées : chaque établissement ne voit que les siennes.
           </div>
           <button type="submit" class="btn primary" style="width:100%;margin-top:6px">Créer l'établissement et ouvrir</button>
         </form>
@@ -816,7 +817,7 @@ function viewParams(){
   return `<h2>${ddfpt?'Paramètres &amp; données':'Mes données'}</h2>
   <p class="lead">Les données restent dans ce navigateur, cloisonnées pour <b>${esc(state.etab)}</b>. Pour les transmettre ou les conserver, utilisez les fichiers de sauvegarde.</p>
   ${ddfpt?`<div class="card"><h3>Établissement, code d'accès et ateliers</h3>
-    ${unlockedByMaster?`<div class="note ok">Accès ouvert via le code de secours <b>DAFPIC2027</b>. Vous pouvez consulter ou redéfinir le code propre à cet établissement ci-dessous.</div>`:''}
+    ${unlockedByMaster?`<div class="note ok">Vue information DAFPIC — consultation seule. Vous pouvez consulter les données et, si l'établissement a perdu son code, en définir un nouveau ci-dessous.</div>`:''}
     <div class="f2">
       <label>Nom de l'établissement<input type="text" data-chg="etab" value="${esc(state.etab)}" placeholder="Ex : Lycée professionnel …"></label>
       <label>Code d'accès de l'établissement<input type="text" data-chg="etab-code" value="${esc(entry?entry.code:'')}" minlength="4" placeholder="Code d'accès"></label>
@@ -845,7 +846,7 @@ function viewParams(){
     <div class="row"><button class="btn" data-act="camp-close">📦 Clôturer ${esc(campagneCourante())} et démarrer la campagne suivante</button></div>
     ${(state.archives||[]).map(a=>`<div class="item" style="margin-top:8px"><b>Campagne ${esc(a.campagne)}</b> — clôturée le ${fmt(a.cloture)}<div class="meta">${a.nb||0} point(s) examiné(s) · score ${a.score||0} % · ${a.nbTours||0} tour(s) de plateau archivé(s)</div><div class="row noprint"><button class="btn small" data-act="csv-arch" data-id="${a.id}">Télécharger (Excel)</button><button class="btn small danger" data-act="arch-del" data-id="${a.id}">Supprimer</button></div></div>`).join('')}
   </div>`:''}
-  ${ddfpt?`<div class="card"><h3>Zone sensible</h3>
+  ${(state.role==='ddfpt'&&!unlockedByMaster)?`<div class="card"><h3>Zone sensible</h3>
     <div class="row">
       <button class="btn danger" data-act="reset">Effacer les données de cet établissement</button>
       <button class="btn danger" data-act="delete-etab">Supprimer cet établissement</button>
@@ -1075,7 +1076,7 @@ function render(){
   $('#tabs-in').innerHTML=tabs.map(([id,l])=>`<button class="tab" data-act="go" data-tab="${id}" ${ui.tab===id?'aria-current="page"':''}>${l}${id==='signal'&&newS?`<span class="n">${newS}</span>`:''}</button>`).join('');
   const y=window.scrollY;
   const v={home:viewHome,tour:viewTour,equip:viewEquip,signal:viewSignal,controles:viewControles,plan:viewPlan,synthese:viewSynthese,params:viewParams}[ui.tab];
-  $('#view').innerHTML=v();
+  $('#view').innerHTML=(unlockedByMaster?'<div class="note info noprint">👁️ Vue information DAFPIC — consultation seule : vous pouvez tout consulter, rien n\'est modifiable ni effacé. Les données de chaque établissement restent privées. Pour débloquer un établissement qui a perdu son code : Paramètres → code d\'accès.</div>':'')+v();
   if(ui.tab==='equip')renderEquipList();
   if(ui.tab==='signal')fillSigEquip();
   window.scrollTo(0,y);
@@ -1086,10 +1087,12 @@ function pickFile(handler){
   const i=document.createElement('input');i.type='file';i.accept='application/json,.json';
   i.onchange=()=>{if(i.files&&i.files[0])handler(i.files[0])};i.click();
 }
+const RO_OK=['gate-mode','logout','role','go','dlg-close','print','csv','csv-arch','sg-copy','sg-mail','sg-export','backup','tour-pdf','tour-cancel'];
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(el.tagName==='A')e.preventDefault();
+  if(unlockedByMaster&&!RO_OK.includes(a)){toast('Vue information DAFPIC — consultation seule : rien n\'est modifié');return}
   switch(a){
     case 'gate-mode':
       gateMode=el.dataset.v;
@@ -1205,6 +1208,7 @@ document.addEventListener('change',e=>{
   if(el.id==='sg-filter'){ui.sigFilter=el.value;render();return}
   if(el.id==='ac-filter'){ui.actFilter=el.value;render();return}
   const c=el.dataset.chg,id=el.dataset.id;if(!c)return;
+  if(unlockedByMaster&&c!=='etab-code'){toast('Vue information DAFPIC — consultation seule : rien n\'est modifié');return}
   if(c==='pt-note')setPoint(id,{note:el.value.trim()});
   if(c==='pt-resp')setPoint(id,{resp:el.value.trim()});
   if(c==='pt-ech')setPoint(id,{ech:el.value});
@@ -1244,14 +1248,14 @@ document.addEventListener('submit',e=>{
     const inputCode=(d.code||'').trim();
     const isMaster=inputCode.toUpperCase()===MASTER_CODE;
     if(inputCode!==entry.code && !isMaster){
-      toast('❌ Code incorrect (utilisez le code de l\'établissement ou le code de secours DAFPIC2027)');
+      toast('❌ Code incorrect');
       return;
     }
     unlockedByMaster=isMaster;
     loadEtabState(entry);
     if(isMaster){
       state.role='ddfpt';
-      toast(`Accès débloqué via le code de secours (${entry.name})`);
+      toast(`Vue information DAFPIC — ${entry.name} (consultation seule)`);
     }else{
       toast(`Bienvenue — ${entry.name}`);
     }
@@ -1282,6 +1286,7 @@ document.addEventListener('submit',e=>{
   }
   if(e.target.id!=='sg-form')return;
   e.preventDefault();
+  if(unlockedByMaster){toast('Vue information DAFPIC — consultation seule : rien n\'est modifié');return}
   const d=Object.fromEntries(new FormData(e.target).entries());
   if(!d.desc.trim()){toast('Décrivez le problème');return}
   state.signalements.unshift({id:uid(),date:today(),atelier:d.atelier,equipId:d.equipId||'',cat:d.cat,urgent:!!d.urgent,desc:d.desc.trim(),auteur:(d.auteur||'').trim(),statut:'nouveau',reponse:'',maj:nowISO()});
