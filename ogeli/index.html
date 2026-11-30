@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OGELI (INRS) — Gestion des formations SST</title>
+<style>
+:root{--bg:#f3f8fb;--card:#fff;--fg:#12263a;--muted:#52667a;--line:#d5e1ea;--accent:#0b6e8f;--on:#fff;--rouge:#b3261e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1822;--card:#162533;--fg:#e8f1f7;--muted:#9fb3c4;--line:#2a3d4f;--accent:#5cc4e0;--on:#08131c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:20px 16px 40px}
+header{text-align:center;padding:18px 0 6px}
+header .badge{display:inline-block;background:var(--rouge);color:#fff;font-weight:700;border-radius:99px;padding:3px 14px;font-size:.8rem;letter-spacing:1px}
+h1{font-size:1.6rem;margin:10px 0 4px}
+.muted{color:var(--muted);font-size:.95rem}
+p{margin:6px 0}
+.tiles{display:grid;gap:16px;margin-top:22px}
+a.tile{display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;border-top:6px solid var(--accent);box-shadow:0 2px 8px rgba(18,38,58,.06);transition:transform .12s}
+a.tile:hover{transform:translateY(-2px)}
+a.tile.tuto{border-top-color:#7647c2}
+.ico{flex:none;width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+a.tile.tuto .ico{background:#7647c2}
+.tile b{font-size:1.1rem;display:block}
+.tile span{font-size:.92rem;color:var(--muted)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:20px;font-size:.92rem}
+.k{background:#fdf3c8;border-radius:6px;padding:0 6px;font-weight:600}
+.back{text-align:center;margin-top:22px}
+.back a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="badge">INRS · ES&amp;ST</div>
+<h1>🎓 OGELI — Gestion des formations SST</h1>
+<p class="muted">Suivi des formations santé et sécurité des élèves, et des habilitations de nos enseignants.</p>
+</header>
+
+<div class="tiles">
+<a class="tile" href="https://www.esst-inrs.fr/gestion/" target="_blank" rel="noopener">
+<div class="ico">🚀</div>
+<div><b>Ouvrir OGELI (site officiel)</b><span>Connexion avec vos identifiants : plan de formation, attestations, procès-verbaux, formateurs, relevés. Le tutoriel ci-dessous vous guide écran par écran.</span></div>
+</a>
+<a class="tile tuto" href="../ogeli-tutoriel/">
+<div class="ico">📘</div>
+<div><b>Tutoriel pas à pas (aide DDFPT)</b><span>14 étapes illustrées : se connecter, retrouver une session, imprimer les attestations et procès-verbaux, gérer les personnes ressources, les élèves et les formateurs. Imprimable en PDF.</span></div>
+</a>
+</div>
+
+<div class="note">💡 Besoin d'aide sur OGELI ? Centre de ressources académique ES&amp;ST : <span class="k">ce.es-st@ac-versailles.fr</span> · <span class="k">06.31.90.71.20</span> (permanence le jeudi).</div>
+
+<p class="back"><a href="../">← Revenir à ma page d'accueil</a></p>
+</div>
+</body>
+</html>
