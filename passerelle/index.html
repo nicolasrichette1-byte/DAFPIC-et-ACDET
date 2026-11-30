@@ -65,6 +65,10 @@ footer{margin-top:28px}
 .ditem .actions{margin-top:2px}
 .ditem .actions button{min-height:38px;padding:5px 12px}
 .calhint{margin-top:8px;font-size:.85rem;color:var(--muted)}
+.ygroup{font-weight:700;margin:12px 0 2px;font-size:.98rem}
+.yeargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:6px}
+.yeargrid .ditem{margin:0}
+.ditem .muted{font-size:.85rem}
 </style>
 
 <div class="wrap">
@@ -129,6 +133,16 @@ function parseWhen(w){
  if(m)return {y:+m[1],annee:true,label:String(w)};
  return null;
 }
+function dcard(f,whenLabel){
+ return h("div",{class:"ditem",style:"border-left-color:var(--"+f.s+")"},
+  h("b",null,f.title),
+  h("div",{class:"tags"},
+   h("span",{class:"tag",style:color(f.s)},f.kind),
+   f.prov?h("span",{class:"tag",style:color(f.s)},f.prov):null,
+   whenLabel?h("span",{class:"tag"},whenLabel):null),
+  h("p",{class:"muted"},f.text||""),
+  h("div",{class:"actions"},h("button",{class:"ghost",style:color(f.s),onclick:()=>go(f.s)},"Ouvrir la rubrique")));
+}
 function calBlock(){
  const now=new Date();
  if(calY==null){calY=now.getFullYear();calM=now.getMonth()}
@@ -163,20 +177,26 @@ function calBlock(){
   const p=selKey.split("-"),y=+p[0],mo=+p[1],d=+p[2];
   const lst=dated.filter(x=>x.when.y===y&&x.when.mo===mo&&(x.when.d===d||x.when.moisEntier));
   const dt=new Date(y,mo,d),jour=JOURS[dt.getDay()];
-  const items=lst.map(x=>h("div",{class:"ditem",style:"border-left-color:var(--"+x.it.s+")"},
-   h("b",null,x.it.title),
-   h("div",{class:"tags"},
-    h("span",{class:"tag",style:color(x.it.s)},x.it.kind),
-    x.it.prov?h("span",{class:"tag",style:color(x.it.s)},x.it.prov):null,
-    h("span",{class:"tag"},x.when.moisEntier?"Dans le mois":(x.it.when||""))),
-   h("p",{class:"muted"},x.it.text||""),
-   h("div",{class:"actions"},h("button",{class:"ghost",style:color(x.it.s),onclick:()=>go(x.it.s)},"Ouvrir la rubrique"))));
+  const items=lst.map(x=>dcard(x.it,x.when.moisEntier?"Dans le mois":(x.it.when||"")));
   parts.push(h("div",{class:"calcard detail",id:"calDetail"},
    h("b",{class:"yearhead"},"📅 "+cap(jour)+" "+d+" "+MOIS[mo]+" "+y),
    ...items,
    lst.length?null:h("p",null,"Rien de prévu ce jour-là.")));
  }
- if(annee.length)parts.push(h("div",{class:"calcard"},h("b",{class:"yearhead"},"Sur toute l'année"),...annee.map(x=>h("p",null,"• "+x.title))));
+ if(annee.length){
+  const GN={visites:"🚌 Visites",classe:"🏫 En classe",aide:"🤝 Aide"};
+  const groups=["visites","classe","aide"].map(k=>{
+   const g=annee.filter(x=>x.s===k);
+   if(!g.length)return null;
+   return h("div",null,
+    h("div",{class:"ygroup",style:"color:var(--"+k+")"},GN[k]+" — "+g.length),
+    h("div",{class:"yeargrid"},...g.map(f=>dcard(f,f.when||""))));
+  }).filter(Boolean);
+  parts.push(h("div",{class:"calcard"},
+   h("b",{class:"yearhead"},"🗓️ Sur toute l'année — "+annee.length+" fiches"),
+   h("p",{class:"calhint"},"Ces actions sont réalisées au fil de l'année scolaire, sans date précise."),
+   ...groups));
+ }
  return h("div",null,...parts);
 }
 const $=s=>document.querySelector(s);
