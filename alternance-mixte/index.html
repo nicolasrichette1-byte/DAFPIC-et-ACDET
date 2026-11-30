@@ -613,6 +613,10 @@
           <button type="button" id="btnExportBesoins" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer">Exporter en CSV</button>
         </div>
         <div id="besoinsList" class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <details id="besoinsArchiveWrap" class="border-t border-slate-200 no-print">
+          <summary class="px-5 py-3 text-sm font-semibold text-slate-700 cursor-pointer">🗄️ Demandes archivées (<span id="besoinArchCount">0</span>)</summary>
+          <div id="besoinsArchList" class="px-5 pb-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </details>
       </div>
     </section>
   </main>
@@ -849,24 +853,34 @@
   }
 
   function renderBesoins() {
-    $("badgeBesoinCount").textContent = besoins.length;
-    $("besoinCount").textContent = besoins.length + " réponse(s)";
-    var chips = function (arr, color) { return (arr || []).map(function (v) { return '<span class="chip" style="color:' + color + '">' + esc(v) + '</span>'; }).join(" "); };
     var list = besoins.slice().sort(function (a, b) { return (b.maj || "").localeCompare(a.maj || ""); });
-    $("besoinsList").innerHTML = list.map(function (b) {
-      return '<div class="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50/50">' +
+    var act = list.filter(function (b) { return !b.archive; });
+    var arch = list.filter(function (b) { return b.archive; });
+    $("badgeBesoinCount").textContent = act.length;
+    $("besoinCount").textContent = act.length + " réponse(s)" + (arch.length ? " · " + arch.length + " archivée(s)" : "");
+    var chips = function (arr, color) { return (arr || []).map(function (v) { return '<span class="chip" style="color:' + color + '">' + esc(v) + '</span>'; }).join(" "); };
+    var cardB = function (b, inArch) {
+      var btns = inArch
+        ? '<button type="button" data-bunarch="' + esc(b.id) + '" class="px-2 py-1 rounded border border-emerald-300 text-emerald-700 text-xs cursor-pointer">Rétablir</button>' +
+          '<button type="button" data-bdel="' + esc(b.id) + '" class="px-2 py-1 rounded border border-red-300 text-red-600 text-xs cursor-pointer">Effacer</button>'
+        : '<button type="button" data-barch="' + esc(b.id) + '" class="px-2 py-1 rounded border border-slate-300 text-slate-700 text-xs cursor-pointer">Archiver</button>' +
+          '<button type="button" data-bedit="' + esc(b.id) + '" class="px-2 py-1 rounded border border-slate-300 text-slate-700 text-xs cursor-pointer">Modifier</button>' +
+          '<button type="button" data-bdel="' + esc(b.id) + '" class="px-2 py-1 rounded border border-red-300 text-red-600 text-xs cursor-pointer">Effacer</button>';
+      return '<div class="border border-slate-200 rounded-xl p-4 space-y-2 ' + (inArch ? 'bg-slate-100/70' : 'bg-slate-50/50') + '">' +
         '<div class="flex items-start justify-between gap-2"><div>' +
-        '<p class="text-sm font-bold text-slate-900">' + esc(b.etablissement || "—") + '</p>' +
+        '<p class="text-sm font-bold text-slate-900">' + esc(b.etablissement || "—") + (b.archive ? ' <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 align-middle">Archivée</span>' : '') + '</p>' +
         '<p class="text-xs text-slate-500">' + esc((b.maj || "").slice(0, 10)) + (b.nom ? ' · ' + esc(b.nom) : '') + ' · pour : ' + esc(b.echeance || "à étudier") + '</p></div>' +
-        '<div class="flex gap-1 no-print shrink-0">' +
-        '<button type="button" data-bedit="' + esc(b.id) + '" class="px-2 py-1 rounded border border-slate-300 text-slate-700 text-xs cursor-pointer">Modifier</button>' +
-        '<button type="button" data-bdel="' + esc(b.id) + '" class="px-2 py-1 rounded border border-red-300 text-red-600 text-xs cursor-pointer">Effacer</button>' +
-        '</div></div>' +
+        '<div class="flex gap-1 no-print shrink-0">' + btns + '</div></div>' +
         (b.text ? '<p class="text-sm text-slate-700">' + esc(b.text) + '</p>' : '') +
         (b.envies && b.envies.length ? '<div class="flex flex-wrap gap-1">' + chips(b.envies, "#0f766e") + '</div>' : '') +
         (b.ress && b.ress.length ? '<div class="flex flex-wrap gap-1">' + chips(b.ress, "#b45309") + '</div>' : '') +
         '</div>';
-    }).join("") || '<p class="text-sm text-slate-500 md:col-span-2">Aucune réponse pour l\'instant — le formulaire ci-dessus est fait pour ça.</p>';
+    };
+    $("besoinsList").innerHTML = act.map(function (b) { return cardB(b, false); }).join("")
+      || '<p class="text-sm text-slate-500 md:col-span-2">Aucune réponse pour l\'instant — le formulaire ci-dessus est fait pour ça.</p>';
+    $("besoinArchCount").textContent = arch.length;
+    $("besoinsArchList").innerHTML = arch.map(function (b) { return cardB(b, true); }).join("")
+      || '<p class="text-sm text-slate-500 md:col-span-2">Rien dans l\'archive — le bouton « Archiver » déplace ici les demandes traitées, sans les supprimer.</p>';
   }
 
   function readBesoin() {
@@ -1050,18 +1064,22 @@
       if (!o.etablissement) { toast("Choisissez l'établissement.", "error"); return; }
       if (!o.id) o.id = "b_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       var i = besoins.findIndex(function (x) { return x.id === o.id; });
-      if (i >= 0) { besoins[i] = o; toast("Réponse mise à jour."); } else { besoins.push(o); toast("Réponse enregistrée — merci !"); }
+      if (i >= 0) { o.archive = besoins[i].archive; besoins[i] = o; toast("Réponse mise à jour."); } else { besoins.push(o); toast("Réponse enregistrée — merci !"); }
       persistBesoins(); renderBesoins();
       $("besoinForm").reset(); $("besoinId").value = "";
     });
     $("btnBesoinReset").addEventListener("click", function () { $("besoinForm").reset(); $("besoinId").value = ""; toast("Saisie effacée."); });
-    $("besoinsList").addEventListener("click", function (e) {
+    var besoinCardClick = function (e) {
       var b = e.target.closest && e.target.closest("button"); if (!b) return;
-      var id = b.dataset.bedit || b.dataset.bdel;
+      var id = b.dataset.bedit || b.dataset.bdel || b.dataset.barch || b.dataset.bunarch;
       var i = besoins.findIndex(function (x) { return x.id === id; }); if (i < 0) return;
       if (b.dataset.bedit) { fillBesoin(besoins[i]); window.scrollTo(0, 0); }
+      else if (b.dataset.barch) { besoins[i].archive = true; besoins[i].maj = nowISO(); persistBesoins(); renderBesoins(); toast("Demande archivée — elle reste consultable dans l'archive."); }
+      else if (b.dataset.bunarch) { besoins[i].archive = false; besoins[i].maj = nowISO(); persistBesoins(); renderBesoins(); toast("Demande rétablie."); }
       else confirmBox("Effacer cette réponse du sondage ?", function () { besoins.splice(i, 1); persistBesoins(); renderBesoins(); toast("Réponse effacée."); });
-    });
+    };
+    $("besoinsList").addEventListener("click", besoinCardClick);
+    $("besoinsArchList").addEventListener("click", besoinCardClick);
     $("btnExportBesoins").addEventListener("click", exportBesoinsCsv);
 
     var fs = $("filterStatut");
