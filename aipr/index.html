@@ -1,0 +1,633 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Préparation AIPR</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Concept : une page de chantier. Fond béton, code couleur des réseaux comme repère de modules, jaune gaz pour l'action. */
+:root {
+  --bg: #e8eaeb;
+  --card: #f5f6f6;
+  --fg: #181c20;
+  --muted: #566069;
+  --line: #c7ccd0;
+  --action: #f2c200;
+  --action-fg: #181c20;
+  --ok: #1f7a46;
+  --ok-bg: #dcefe3;
+  --ko: #b3261e;
+  --ko-bg: #f6dedb;
+  --focus: #1f5fd1;
+  --f-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171a; --card: #1e2327; --fg: #e9ecee; --muted: #9ba5ad; --line: #353d44;
+    --ok: #62c58b; --ok-bg: #19382a; --ko: #f08a82; --ko-bg: #43211f; --focus: #7aa7f5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171a; --card: #1e2327; --fg: #e9ecee; --muted: #9ba5ad; --line: #353d44;
+  --ok: #62c58b; --ok-bg: #19382a; --ko: #f08a82; --ko-bg: #43211f; --focus: #7aa7f5;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  padding-inline: 0;
+}
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 9vw, 64px); line-height: .98; margin: 10px 0 14px; text-wrap: balance; letter-spacing: .005em; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: 28px; line-height: 1.05; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 21px; margin: 0; }
+p { margin: 0 0 12px; max-width: 65ch; }
+.lead { color: var(--muted); font-size: 18px; max-width: 58ch; }
+.stripes { height: 8px; border-radius: 2px; margin: 22px 0 28px;
+  background: linear-gradient(90deg, #d0382f 0 25%, #e0b400 25% 50%, #2f6fd6 50% 75%, #2e9a5b 75% 100%); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+.panel + .panel, .panel + h2, .list + .panel { margin-top: 16px; }
+.exam { display: grid; gap: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  font: 600 16px/1 var(--f-body); padding: 14px 18px; min-height: 48px; border-radius: 4px; cursor: pointer;
+}
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--action); color: var(--action-fg); border-color: var(--action); }
+.btn.primary:hover { filter: brightness(.95); border-color: var(--action); }
+.btn.quiet { background: transparent; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 34px 0 10px; flex-wrap: wrap; }
+.section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+.list { display: grid; gap: 8px; }
+.mod { display: grid; grid-template-columns: 10px 1fr auto; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px 12px 0; overflow: hidden; }
+.mod .sw { align-self: stretch; }
+.mod .t { min-width: 0; }
+.mod .t b { font-family: var(--f-display); font-size: 21px; font-weight: 600; display: block; line-height: 1.1; }
+.mod .t span { color: var(--muted); font-size: 15px; display: block; }
+.mod .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+.mod .btn { padding: 10px 14px; min-height: 44px; }
+.note { margin-top: 30px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+.note p { max-width: 70ch; }
+
+/* quiz */
+.topbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.topbar .eyebrow { display: flex; align-items: center; gap: 8px; }
+.dot { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.timer { font-family: var(--f-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+.timer.low { color: var(--ko); font-weight: 500; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+.bar i { display: block; height: 100%; background: var(--fg); }
+.qnum { font-family: var(--f-mono); font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.crit { display: inline-block; font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ko); color: var(--ko); padding: 1px 6px; border-radius: 3px; margin-left: 8px; vertical-align: 1px; }
+.question { font-size: 21px; line-height: 1.35; font-weight: 500; margin: 0 0 18px; max-width: 60ch; }
+.opts { display: grid; gap: 10px; }
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; text-align: left; align-items: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px; color: var(--fg); font: 500 17px/1.4 var(--f-body); cursor: pointer; min-height: 52px; }
+.opt:hover:not([disabled]) { border-color: var(--fg); }
+.opt .l { font-family: var(--f-mono); font-size: 13px; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 3px; display: grid; place-items: center; color: var(--muted); margin-top: 1px; }
+.opt.good { border-color: var(--ok); background: var(--ok-bg); }
+.opt.good .l { background: var(--ok); border-color: var(--ok); color: var(--card); }
+.opt.bad { border-color: var(--ko); background: var(--ko-bg); }
+.opt.bad .l { background: var(--ko); border-color: var(--ko); color: var(--card); }
+.opt[disabled] { cursor: default; }
+.fb { margin-top: 16px; border-left: 4px solid var(--ok); background: var(--card); border-radius: 0 6px 6px 0; padding: 14px 16px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fb.ko { border-left-color: var(--ko); }
+.fb b { font-family: var(--f-display); font-size: 20px; font-weight: 600; display: block; margin-bottom: 4px; }
+.fb p { margin: 0; }
+.idk { margin-top: 14px; }
+
+/* results */
+.score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
+.score .big { font-family: var(--f-display); font-weight: 700; font-size: clamp(64px, 18vw, 104px); line-height: .9; font-variant-numeric: tabular-nums; }
+.score .of { font-family: var(--f-mono); color: var(--muted); font-size: 15px; }
+.verdict { display: inline-block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; border: 1px solid; }
+.verdict.pass { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+.verdict.fail { color: var(--ko); border-color: var(--ko); background: var(--ko-bg); }
+.bymod { display: grid; gap: 8px; margin: 16px 0 0; }
+.bm { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; font-size: 15px; }
+.bm .nm { min-width: 0; }
+.bm .tr { height: 8px; background: var(--line); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.bm .tr i { display: block; height: 100%; }
+.bm .v { font-family: var(--f-mono); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+label.f { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+input[type=text] { width: 100%; max-width: 420px; font: 500 18px var(--f-body); padding: 12px 14px; min-height: 48px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+.badgebox { margin-top: 18px; display: grid; gap: 14px; justify-items: start; }
+.badgebox img { width: min(100%, 420px); height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.fgrid { display: grid; gap: 12px 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 14px; }
+.fgrid input { width: 100%; font: 500 18px var(--f-body); padding: 12px 14px; min-height: 48px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+#backbar { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 20px; border-bottom: 1px solid var(--line); display: flex; }
+#backbar .btn { font-size: 18px; min-height: 44px; }
+details { margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+summary { cursor: pointer; padding: 14px 16px; font-weight: 600; min-height: 48px; }
+.rev { padding: 0 16px 16px; display: grid; gap: 16px; }
+.rev .it { border-top: 1px solid var(--line); padding-top: 14px; }
+.rev .it p { margin: 0 0 6px; }
+.rev .a { font-size: 15px; color: var(--muted); }
+.rev .a b { color: var(--fg); }
+.small { font-size: 14px; color: var(--muted); }
+@media (max-width: 480px) {
+  .mod { grid-template-columns: 8px 1fr; }
+  .mod .btn { grid-column: 2; justify-self: start; }
+  .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar i { transition: width .25s ease; }
+}
+</style>
+
+<div id="backbar" hidden><button class="btn" id="backBtn" type="button" aria-label="Retour à l'accueil">← Retour</button></div>
+<div class="wrap" id="app"></div>
+
+<script>
+// Banque de questions originales — à faire relire par un formateur AIPR avant usage.
+const MODULES = [
+  { id: "cadre", n: 1, titre: "Cadre et AIPR", sous: "Obligation, profils, validité", couleur: "#2f6fd6" },
+  { id: "dtdict", n: 2, titre: "DT et DICT", sous: "Qui déclare, quand, où", couleur: "#e0b400" },
+  { id: "plans", n: 3, titre: "Plans et précision", sous: "Classes A, B, C et réseaux sensibles", couleur: "#2e9a5b" },
+  { id: "marquage", n: 4, titre: "Marquage et couleurs", sous: "Repérer avant de creuser", couleur: "#d0382f" },
+  { id: "travaux", n: 5, titre: "Travaux et fouille douce", sous: "Techniques et profils", couleur: "#e07a1f" },
+  { id: "urgence", n: 6, titre: "Urgence et sécurité", sous: "Réflexes en cas d'endommagement", couleur: "#8a5a3c" }
+];
+
+// c = index de la bonne réponse, k = question critique (−5 points si erreur à l'examen blanc)
+const QUESTIONS = [
+  // Module 1
+  { m: "cadre", q: "En France, depuis quelle date l'AIPR est-elle obligatoire pour les personnes qui interviennent à proximité des réseaux ?",
+    o: ["1er juillet 2012", "1er janvier 2015", "1er janvier 2018", "1er janvier 2022"], c: 2,
+    e: "La réforme anti-endommagement date de 2012, mais l'obligation de détenir l'AIPR s'applique depuis le 1er janvier 2018." },
+  { m: "cadre", q: "Qui délivre l'AIPR à un salarié ?",
+    o: ["Le préfet du département", "L'exploitant du réseau", "Son employeur", "Le guichet unique"], c: 2,
+    e: "L'AIPR est délivrée par l'employeur, qui vérifie que le salarié possède un justificatif valable (attestation de compétences, diplôme ou titre reconnu, CACES adapté)." },
+  { m: "cadre", q: "Quelle est la durée maximale de validité d'une AIPR ?",
+    o: ["2 ans", "3 ans", "5 ans", "10 ans"], c: 2,
+    e: "5 ans au maximum, et jamais plus longue que la validité du justificatif sur lequel elle s'appuie." },
+  { m: "cadre", q: "Lequel de ces justificatifs permet à un employeur de délivrer l'AIPR ?",
+    o: ["Le permis B", "Une attestation de compétences obtenue après un examen par QCM", "Une attestation de formation interne sans examen", "Un certificat médical d'aptitude"], c: 1,
+    e: "L'attestation de compétences issue de l'examen QCM passé dans un centre d'examen fait partie des justificatifs reconnus." },
+  { m: "cadre", q: "Quels sont les trois profils de l'AIPR ?",
+    o: ["Opérateur, encadrant, concepteur", "Conducteur, contrôleur, déclarant", "Exécutant, exploitant, responsable de projet", "Débutant, confirmé, expert"], c: 0,
+    e: "Le profil correspond à la fonction exercée : opérateur (réalise les travaux), encadrant (dirige ou encadre le chantier), concepteur (prépare le projet)." },
+  { m: "cadre", q: "Une personne titulaire de l'AIPR « concepteur » peut-elle aussi intervenir comme « opérateur » ?",
+    o: ["Oui, le niveau supérieur couvre les niveaux inférieurs", "Non, chaque profil est strictement séparé", "Oui, mais seulement avec l'accord de l'exploitant", "Non, il faut repasser l'examen opérateur"], c: 0,
+    e: "L'AIPR concepteur vaut AIPR encadrant et opérateur, et l'AIPR encadrant vaut AIPR opérateur." },
+
+  // Module 2
+  { m: "dtdict", q: "Qui effectue la DT (déclaration de projet de travaux) ?",
+    o: ["L'exploitant du réseau", "Le responsable de projet", "Le conducteur d'engins", "Le préfet"], c: 1,
+    e: "La DT est faite par le responsable de projet (le maître d'ouvrage), pendant la préparation du projet." },
+  { m: "dtdict", q: "Qui effectue la DICT (déclaration d'intention de commencement de travaux) ?",
+    o: ["Le maître d'ouvrage uniquement", "Le bureau d'études", "L'entreprise qui exécute les travaux", "L'exploitant du réseau"], c: 2,
+    e: "La DICT est faite par l'exécutant des travaux, une fois qu'il connaît précisément son intervention." },
+  { m: "dtdict", q: "En France métropolitaine et dans les DOM, où sont déposées les DT et les DICT ?",
+    o: ["En mairie uniquement", "Auprès de chaque exploitant, par courrier", "Sur le guichet unique des réseaux et canalisations", "À la préfecture"], c: 2,
+    e: "Les déclarations passent par le téléservice du guichet unique, qui indique les exploitants concernés par la zone des travaux. Ce service est propre à la réglementation nationale : il est à remplacer par la procédure locale si elle diffère." },
+  { m: "dtdict", q: "À quoi sert la DT ?",
+    o: ["Obtenir l'autorisation de creuser", "Savoir quels exploitants sont concernés et recevoir les informations sur leurs réseaux dès la conception du projet", "Prévenir les riverains", "Déclarer la fin du chantier"], c: 1,
+    e: "La DT sert à préparer le projet avec une connaissance des réseaux. Elle n'est pas une autorisation de creuser." },
+  { m: "dtdict", q: "Vous êtes l'exécutant des travaux. À quelle condition pouvez-vous commencer à terrasser près d'un réseau sensible ?",
+    o: ["Dès que le marché est signé", "Quand vous avez reçu les récépissés de DICT des exploitants de réseaux sensibles et fait les rendez-vous sur site qu'ils demandent", "Quand le client le décide, sans autre condition", "Dès que le premier exploitant a répondu"], c: 1, k: true,
+    e: "L'exécutant ne démarre pas avant d'avoir les récépissés de DICT de tous les exploitants de réseaux sensibles, ni avant les rendez-vous sur site que ceux-ci demandent." },
+  { m: "dtdict", q: "Le marché de travaux est signé plus de 3 mois après la consultation du guichet unique pour la DT. Que doit faire le responsable de projet ?",
+    o: ["Rien, la DT reste valable", "Renouveler la DT", "Remplacer la DT par un simple appel aux exploitants", "Supprimer la DT et faire seulement la DICT"], c: 1,
+    e: "Au-delà de 3 mois entre la consultation du guichet unique et la signature du marché, la DT doit être renouvelée." },
+
+  // Module 3
+  { m: "plans", q: "Quels documents doivent être disponibles sur le chantier ?",
+    o: ["Seulement le devis", "Le récépissé de DICT, les plans et les prescriptions des exploitants", "Uniquement le planning", "Rien : tout est dans le bureau de l'entreprise"], c: 1, k: true,
+    e: "Le récépissé, les plans reçus et les recommandations des exploitants doivent être accessibles à l'équipe sur place." },
+  { m: "plans", q: "Que signifie la classe de précision A pour un réseau ?",
+    o: ["La localisation la moins précise", "La localisation la plus précise : 40 cm au plus pour un réseau rigide, 50 cm pour un réseau flexible", "Un réseau abandonné", "Un réseau aérien"], c: 1,
+    e: "Classe A : incertitude d'au plus 40 cm (réseau rigide) ou 50 cm (réseau flexible). Classe B : plus que la classe A, jusqu'à 1,5 m. Classe C : plus de 1,5 m, ou localisation impossible à fournir par l'exploitant." },
+  { m: "plans", q: "Un réseau est en classe C. Qu'est-ce que cela impose avant les travaux ?",
+    o: ["Rien de particulier", "Des investigations complémentaires pour mieux le localiser", "L'abandon définitif du projet", "De creuser plus vite pour limiter l'exposition"], c: 1,
+    e: "En classe C (incertitude de plus de 1,5 m ou localisation indisponible), des investigations complémentaires sont nécessaires avant d'engager des travaux près du réseau." },
+  { m: "plans", q: "Lequel de ces réseaux est un réseau sensible pour la sécurité ?",
+    o: ["Une conduite d'eaux pluviales", "Une fibre optique", "Un câble électrique haute tension", "Une conduite d'eau potable"], c: 2, k: true,
+    e: "Les lignes électriques, les canalisations de gaz et de matières dangereuses sont des réseaux sensibles : leur endommagement met des personnes en danger." },
+  { m: "plans", q: "La réponse d'un exploitant signale un réseau sensible dans l'emprise des travaux. Que faire ?",
+    o: ["Ignorer la mention si le plan semble clair", "Appliquer ses recommandations de sécurité et respecter les mesures demandées", "Demander à l'équipe de creuser plus loin", "Attendre que le réseau soit touché pour appeler"], c: 1, k: true,
+    e: "Les recommandations de l'exploitant font partie de la réponse. Elles sont à appliquer avant et pendant les travaux." },
+  { m: "plans", q: "Pendant la fouille, vous trouvez un réseau qui n'apparaît sur aucun plan. Que faites-vous ?",
+    o: ["Vous continuez comme prévu", "Vous le cassez pour avancer", "Vous arrêtez les travaux dans la zone et prévenez votre encadrant", "Vous le recouvrez de terre"], c: 2, k: true,
+    e: "Un réseau inattendu est une situation imprévue : on s'arrête dans la zone, on sécurise, et l'encadrant décide de la suite avec l'exploitant." },
+
+  // Module 4
+  { m: "marquage", q: "À quoi sert le marquage-piquetage ?",
+    o: ["À délimiter la zone de stockage du matériel", "À matérialiser sur le sol l'emplacement des réseaux enterrés avant les travaux", "À signaler les limites de propriété", "À indiquer le sens de circulation du chantier"], c: 1,
+    e: "Le marquage-piquetage rend visibles sur le terrain les réseaux repérés, pour que l'équipe sache où ils passent avant de creuser." },
+  { m: "marquage", q: "Quelle couleur correspond à l'électricité dans le code couleur des réseaux ?",
+    o: ["Jaune", "Bleu", "Rouge", "Vert"], c: 2,
+    e: "Rouge pour l'électricité, jaune pour le gaz, bleu pour l'eau potable, vert pour les télécommunications." },
+  { m: "marquage", q: "Quelle couleur correspond au gaz ?",
+    o: ["Jaune", "Rouge", "Bleu", "Vert"], c: 0, k: true,
+    e: "Jaune pour le gaz. Un marquage ou un grillage jaune appelle une vigilance maximale." },
+  { m: "marquage", q: "Un grillage avertisseur bleu est retrouvé dans la fouille. Il signale un réseau de :",
+    o: ["Gaz", "Électricité", "Télécommunications", "Eau potable"], c: 3,
+    e: "Bleu : eau potable. Le grillage indique qu'un réseau se trouve en dessous, même si le plan ne le montrait pas." },
+  { m: "marquage", q: "Un grillage avertisseur vert apparaît. Il signale un réseau de :",
+    o: ["Télécommunications", "Gaz", "Électricité", "Eau potable"], c: 0,
+    e: "Vert : télécommunications. Là encore, un grillage veut dire qu'un réseau est tout proche." },
+  { m: "marquage", q: "Vous découvrez un grillage avertisseur en creusant à la pelle mécanique. Que faites-vous ?",
+    o: ["Vous arrachez le grillage et poursuivez", "Vous arrêtez l'engin et poursuivez à la main ou par aspiration", "Vous passez en mode plus rapide", "Vous remblayez et changez de zone sans rien dire"], c: 1, k: true,
+    e: "Le grillage prévient qu'un réseau est proche. On arrête l'engin et on dégage le réseau avec des techniques douces." },
+
+  // Module 5
+  { m: "travaux", q: "Que désigne la « fouille douce » ?",
+    o: ["Une fouille réalisée de nuit", "Un dégagement du réseau avec des techniques non agressives (manuelles, aspiration)", "Une fouille sans autorisation", "Un terrassement à faible profondeur seulement"], c: 1,
+    e: "La fouille douce dégage le réseau sans le heurter : outils manuels, aspiration, jet d'air ou d'eau associé à l'aspiration." },
+  { m: "travaux", q: "Parmi ces moyens, lequel n'est PAS une technique de fouille douce ?",
+    o: ["L'aspiration (aspiro-excavatrice)", "Le dégagement manuel précautionneux", "Un jet d'air ou d'eau associé à l'aspiration", "Le godet à dents d'une pelle mécanique"], c: 3, k: true,
+    e: "Les dents d'un godet peuvent arracher un câble ou percer une conduite. Elles n'ont pas leur place au contact d'un réseau." },
+  { m: "travaux", q: "Dans quelle situation faut-il privilégier la fouille douce ?",
+    o: ["Quand la position du réseau est incertaine", "Quand le sol est sec", "Quand le chantier est en retard", "Quand la météo est mauvaise"], c: 0,
+    e: "Plus la localisation est incertaine, plus il faut avancer prudemment : on dégage le réseau avant de l'approcher avec un engin." },
+  { m: "travaux", q: "Quel profil AIPR est prévu pour un conducteur d'engins qui travaille à proximité des réseaux ?",
+    o: ["Concepteur", "Encadrant", "Opérateur", "Aucun, il suit les consignes"], c: 2,
+    e: "Le conducteur d'engins relève du profil opérateur : il réalise physiquement les travaux." },
+  { m: "travaux", q: "Quel profil AIPR est prévu pour la personne qui prépare le projet et fait les déclarations de projet ?",
+    o: ["Opérateur", "Encadrant", "Concepteur", "Aucun profil"], c: 2,
+    e: "Le profil concepteur concerne la préparation du projet et les démarches de déclaration." },
+  { m: "travaux", q: "Un réseau est dégagé dans la fouille. Que faire ensuite ?",
+    o: ["S'en servir comme appui pour une élingue", "Le protéger et le maintenir en place, sans le solliciter", "Le déplacer légèrement pour gagner de la place", "Le laisser sans protection pendant la nuit"], c: 1, k: true,
+    e: "Un réseau dégagé reste fragile. On le protège, on le maintient et on ne s'en sert jamais comme support." },
+
+  // Module 6
+  { m: "urgence", q: "Vous venez d'accrocher une canalisation de gaz avec le godet. Quel est votre premier réflexe ?",
+    o: ["Reboucher la fouille", "Arrêter immédiatement l'engin et éloigner les personnes", "Photographier les dégâts", "Reprendre le terrassement ailleurs"], c: 1, k: true,
+    e: "On arrête immédiatement les engins, puis on alerte (sapeurs-pompiers d'abord, exploitant ensuite), on aménage une zone de sécurité et on accueille les secours." },
+  { m: "urgence", q: "Après un endommagement avec fuite de gaz, qui faut-il alerter, et dans quel ordre ?",
+    o: ["Les sapeurs-pompiers, puis l'exploitant du réseau", "La presse, puis le client", "Le fournisseur de matériel, puis l'exploitant", "L'exploitant seulement, le lendemain"], c: 0, k: true,
+    e: "On alerte d'abord les sapeurs-pompiers, puis l'exploitant du réseau, le plus tôt possible." },
+  { m: "urgence", q: "En cas de fuite de gaz, laquelle de ces actions est à éviter ?",
+    o: ["Éloigner les personnes", "Couper les sources d'étincelles", "Fumer ou laisser un moteur tourner à proximité", "Prévenir les secours"], c: 2, k: true,
+    e: "Toute flamme ou étincelle peut enflammer le gaz. On coupe les moteurs et on interdit de fumer." },
+  { m: "urgence", q: "Après l'endommagement d'une canalisation, que ne faut-il jamais faire ?",
+    o: ["Éloigner les personnes de la zone", "Tenter de colmater la fuite ou de remblayer pour « réparer »", "Accueillir les secours à leur arrivée", "Signaler l'incident à l'exploitant"], c: 1, k: true,
+    e: "L'exécutant n'intervient pas sur l'ouvrage endommagé : ni colmatage, ni extinction d'un gaz enflammé, ni remblaiement. Les secours et l'exploitant s'en chargent." },
+  { m: "urgence", q: "Un câble est touché mais « tout semble normal ». Faut-il le signaler ?",
+    o: ["Non, s'il n'y a pas de fuite ni d'étincelle", "Oui, toujours à l'exploitant et au responsable de projet, même sans dégât apparent", "Seulement si un témoin l'a vu", "Seulement si le client le demande"], c: 1, k: true,
+    e: "Tout endommagement, même superficiel, est signalé à l'exploitant et au responsable de projet. Un choc peut abîmer un réseau sans que cela se voie." },
+  { m: "urgence", q: "Après l'endommagement d'un réseau sensible, quelle suite d'actions correspond à la règle des 4 A ?",
+    o: ["Arrêter, Alerter, Aménager, Accueillir", "Attendre, Analyser, Agir, Archiver", "Alerter, Annoncer, Avancer, Arroser", "Appeler, Attendre, Abriter, Aider"], c: 0, k: true,
+    e: "Arrêter immédiatement les engins ; alerter les sapeurs-pompiers puis l'exploitant ; aménager une zone de sécurité si possible ; accueillir les secours et rester disponible." }
+];
+
+
+(function () {
+  var app = document.getElementById("app");
+  var EXAM_N = 20, EXAM_SECONDS = 30 * 60, PASS = 48, MAX = 60;
+  var S = { view: "home" };
+  var timerId = null;
+
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function modOf(id) { return MODULES.filter(function (m) { return m.id === id; })[0]; }
+  function prep(q) { var order = shuffle(q.o.map(function (_, i) { return i; })); return { q: q, order: order, good: order.indexOf(q.c) }; }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  var LET = ["A", "B", "C", "D"];
+
+  function go(v) { stopTimer(); S = v; render(); window.scrollTo(0, 0); }
+
+  /* ---------- Accueil ---------- */
+  function home() {
+    var prog = store.get("aipr_prog") || {};
+    var ex = store.get("aipr_exam") || {};
+    var rows = MODULES.map(function (m) {
+      var p = prog[m.id];
+      var total = QUESTIONS.filter(function (q) { return q.m === m.id; }).length;
+      var meta = p ? "Meilleur score : " + p.best + " / " + total : total + " questions";
+      return '<div class="mod"><span class="sw" style="background:' + m.couleur + '"></span>' +
+        '<div class="t"><b>' + m.n + ". " + esc(m.titre) + "</b><span>" + esc(m.sous) + '</span><span class="meta">' + meta + "</span></div>" +
+        '<button class="btn" data-train="' + m.id + '">' + (p ? "Refaire" : "Commencer") + "</button></div>";
+    }).join("");
+    var examMeta = ex.best != null ? "Meilleur examen blanc : " + ex.best + " / " + MAX : "Pas encore tenté";
+    app.innerHTML =
+      '<p class="eyebrow">Réseaux enterrés · DT-DICT · Document réalisé par la DAFPIC</p>' +
+      "<h1>Préparation à l'AIPR</h1>" +
+      '<p class="lead">Entraînez-vous module par module avec les explications, puis passez un examen blanc chronométré. Un score d\'au moins 48 sur 60 donne un badge de connaissances à joindre à votre dossier.</p>' +
+      '<div class="stripes" aria-hidden="true"></div>' +
+      '<section class="panel exam"><div><h2>Examen blanc</h2><p>20 questions tirées des 6 modules, sans aide ni correction avant la fin. Une erreur coûte 1 point, 5 points sur une question critique. « Je ne sais pas » rapporte 0.</p></div>' +
+      '<ul class="facts"><li>20 questions</li><li>30 minutes</li><li>Réussite : 48 / 60</li><li>' + examMeta + "</li></ul>" +
+      '<div class="row-actions"><button class="btn primary" id="startExam">Lancer l\'examen blanc</button></div></section>' +
+      '<div class="section-head"><h2>S\'entraîner par module</h2><p>Correction et explication après chaque réponse</p></div>' +
+      '<div class="list">' + rows + "</div>" +
+      '<div class="note"><p><b>Cadre de référence.</b> Les questions suivent la réglementation nationale française sur les travaux à proximité des réseaux (code de l\'environnement). Les textes applicables localement, les exploitants, les services de déclaration et les numéros d\'urgence sont à adapter au contexte du territoire.</p><p><b>Ce que ce badge est, et n\'est pas.</b> Il atteste d\'un résultat obtenu à un test de préparation. Il ne remplace pas l\'attestation de compétences délivrée après l\'examen officiel par QCM en centre d\'examen, sur laquelle l\'employeur s\'appuie pour délivrer l\'AIPR.</p>' +
+      "<p>Les questions sont originales et ne reproduisent pas celles de l'examen officiel.</p><p>Document réalisé par la DAFPIC.</p></div>";
+    document.getElementById("startExam").onclick = startExam;
+    Array.prototype.forEach.call(app.querySelectorAll("[data-train]"), function (b) {
+      b.onclick = function () { startTrain(b.getAttribute("data-train")); };
+    });
+  }
+
+  /* ---------- Entraînement ---------- */
+  function startTrain(id) {
+    var items = shuffle(QUESTIONS.filter(function (q) { return q.m === id; })).map(prep);
+    go({ view: "quiz", mode: "train", mod: id, items: items, i: 0, picked: null, score: 0 });
+  }
+
+  /* ---------- Examen ---------- */
+  function startExam() {
+    var pool = shuffle(QUESTIONS), pick = [];
+    MODULES.forEach(function (m) {
+      pool.filter(function (q) { return q.m === m.id; }).slice(0, 3).forEach(function (q) { pick.push(q); });
+    });
+    var rest = pool.filter(function (q) { return pick.indexOf(q) < 0; });
+    pick = pick.concat(rest.slice(0, EXAM_N - pick.length));
+    var items = shuffle(pick).map(prep);
+    var deadline = Date.now() + EXAM_SECONDS * 1000;
+    go({ view: "quiz", mode: "exam", items: items, i: 0, answers: [], deadline: deadline });
+    timerId = setInterval(tick, 1000);
+    tick();
+  }
+  function fmt(s) { s = Math.max(0, s); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+  function tick() {
+    if (S.view !== "quiz" || S.mode !== "exam") { stopTimer(); return; }
+    var left = Math.round((S.deadline - Date.now()) / 1000);
+    var el = document.getElementById("timer");
+    if (el) { el.textContent = fmt(left); el.className = "timer" + (left <= 300 ? " low" : ""); }
+    if (left <= 0) finishExam();
+  }
+
+  /* ---------- Rendu d'une question ---------- */
+  function quiz() {
+    var it = S.items[S.i], q = it.q, m = modOf(q.m), n = S.items.length;
+    var isExam = S.mode === "exam";
+    var head = '<div class="topbar"><p class="eyebrow"><span class="dot" style="background:' + (isExam ? "var(--fg)" : m.couleur) + '"></span>' +
+      (isExam ? "Examen blanc" : "Module " + m.n + " · " + esc(m.titre)) + "</p>" +
+      (isExam ? '<span class="timer" id="timer" role="timer" aria-label="Temps restant"></span>' : '<button class="btn quiet" id="quit">Quitter</button>') + "</div>" +
+      '<div class="bar" aria-hidden="true"><i style="width:' + Math.round((S.i / n) * 100) + '%"></i></div>';
+    var opts = it.order.map(function (oi, k) {
+      return '<button class="opt" data-k="' + k + '"><span class="l">' + LET[k] + "</span><span>" + esc(q.o[oi]) + "</span></button>";
+    }).join("");
+    app.innerHTML = head +
+      '<p class="qnum">Question ' + (S.i + 1) + " sur " + n + (q.k ? '<span class="crit">Critique</span>' : "") + "</p>" +
+      '<p class="question">' + esc(q.q) + "</p>" +
+      '<div class="opts" id="opts">' + opts + "</div>" +
+      (isExam ? '<div class="idk"><button class="btn quiet" id="idk">Je ne sais pas</button></div>' : '<div id="fbslot"></div>');
+    var qb = document.getElementById("quit");
+    if (qb) qb.onclick = function () { go({ view: "home" }); };
+    Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
+      b.onclick = function () { answer(parseInt(b.getAttribute("data-k"), 10)); };
+    });
+    var idk = document.getElementById("idk");
+    if (idk) idk.onclick = function () { answer(-1); };
+    if (isExam) tick();
+  }
+
+  function answer(k) {
+    var it = S.items[S.i];
+    if (S.mode === "exam") {
+      S.answers[S.i] = k;
+      if (S.i + 1 >= S.items.length) { finishExam(); return; }
+      S.i++; quiz(); window.scrollTo(0, 0);
+      return;
+    }
+    if (S.picked != null) return;
+    S.picked = k;
+    var ok = k === it.good;
+    if (ok) S.score++;
+    Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
+      var bk = parseInt(b.getAttribute("data-k"), 10);
+      b.disabled = true;
+      if (bk === it.good) b.classList.add("good");
+      else if (bk === k) b.classList.add("bad");
+    });
+    var last = S.i + 1 >= S.items.length;
+    document.getElementById("fbslot").innerHTML =
+      '<div class="fb' + (ok ? "" : " ko") + '" role="status"><b>' + (ok ? "Bonne réponse" : "Pas tout à fait") + "</b><p>" + esc(it.q.e) + "</p></div>" +
+      '<div class="row-actions" style="margin-top:16px"><button class="btn primary" id="next">' + (last ? "Voir le bilan" : "Question suivante") + "</button></div>";
+    var nb = document.getElementById("next");
+    nb.focus();
+    nb.onclick = function () {
+      if (last) { finishTrain(); } else { S.i++; S.picked = null; quiz(); window.scrollTo(0, 0); }
+    };
+  }
+
+  /* ---------- Bilans ---------- */
+  function finishTrain() {
+    var id = S.mod, total = S.items.length, sc = S.score;
+    var prog = store.get("aipr_prog") || {};
+    if (!prog[id] || sc > prog[id].best) prog[id] = { best: sc };
+    store.set("aipr_prog", prog);
+    var m = modOf(id);
+    var msg = sc === total ? "Sans faute. Passez au module suivant ou tentez l'examen blanc."
+      : sc >= total - 1 ? "Presque parfait. Relisez l'explication de l'erreur, puis refaites le module."
+      : "Refaites ce module : l'ordre des questions et des réponses change à chaque fois.";
+    stopTimer();
+    S = { view: "trainend", mod: id, sc: sc, total: total, msg: msg };
+    app.innerHTML =
+      '<p class="eyebrow"><span class="dot" style="background:' + m.couleur + '"></span> Module ' + m.n + " · " + esc(m.titre) + "</p>" +
+      '<div class="score"><span class="big">' + sc + '</span><span class="of">/ ' + total + "</span></div>" +
+      "<p>" + msg + "</p>" +
+      '<div class="row-actions"><button class="btn primary" id="again">Refaire le module</button><button class="btn" id="back">Retour aux modules</button></div>';
+    document.getElementById("again").onclick = function () { startTrain(id); };
+    document.getElementById("back").onclick = function () { go({ view: "home" }); };
+    window.scrollTo(0, 0);
+  }
+
+  function finishExam() {
+    if (S.view !== "quiz" || S.mode !== "exam") return;
+    stopTimer();
+    var items = S.items, answers = S.answers, score = 0, good = 0, bad = 0, unk = 0;
+    var perMod = {};
+    MODULES.forEach(function (m) { perMod[m.id] = { ok: 0, n: 0 }; });
+    var review = [];
+    items.forEach(function (it, i) {
+      var a = answers[i];
+      if (a === undefined) a = -1;
+      var pm = perMod[it.q.m]; pm.n++;
+      if (a === it.good) { score += 3; good++; pm.ok++; }
+      else if (a === -1) { unk++; review.push({ it: it, a: a }); }
+      else { score -= it.q.k ? 5 : 1; bad++; review.push({ it: it, a: a }); }
+    });
+    score = Math.max(0, score);
+    var pass = score >= PASS;
+    var ex = store.get("aipr_exam") || {};
+    if (ex.best == null || score > ex.best) ex.best = score;
+    store.set("aipr_exam", ex);
+    S = { view: "result", score: score, pass: pass, good: good, bad: bad, unk: unk, perMod: perMod, review: review, n: items.length, badge: null };
+    resultView();
+  }
+
+  function resultView() {
+    var r = S;
+    var bm = MODULES.map(function (m) {
+      var p = r.perMod[m.id]; if (!p.n) return "";
+      var pc = Math.round((p.ok / p.n) * 100);
+      return '<div class="bm"><div class="nm">' + m.n + ". " + esc(m.titre) + '<div class="tr"><i style="width:' + pc + "%;background:" + m.couleur + '"></i></div></div><div class="v">' + p.ok + " / " + p.n + "</div></div>";
+    }).join("");
+    var revHtml = r.review.map(function (x) {
+      var q = x.it.q;
+      var mine = x.a === -1 ? "Sans réponse" : q.o[x.it.order[x.a]];
+      return '<div class="it"><p><b>' + esc(q.q) + (q.k ? '</b><span class="crit">Critique</span>' : "</b>") + '</p><p class="a">Votre réponse : <b>' + esc(mine) + '</b><br>Bonne réponse : <b>' + esc(q.o[q.c]) + "</b></p><p>" + esc(q.e) + "</p></div>";
+    }).join("");
+    var badgeBlock = "";
+    if (r.pass) {
+      badgeBlock =
+        '<section class="panel" style="margin-top:16px"><h2>Votre badge</h2><p>Renseignez les informations du candidat : elles figurent sur le badge. Rien n\'est envoyé ni enregistré, tout reste sur cet appareil.</p>' +
+        '<div class="fgrid">' +
+        fld("c_prenom", "Prénom", "text", "Prénom", "given-name") +
+        fld("c_nom", "Nom", "text", "NOM", "family-name") +
+        fld("c_naiss", "Date de naissance", "date", "", "bday") +
+        fld("c_tel", "Téléphone", "tel", "xx xx xx", "tel") +
+        fld("c_mail", "E-mail", "email", "prenom.nom@exemple.nc", "email") +
+        fld("c_lieu", "Lieu de l\'évaluation", "text", "Établissement ou centre, ville", "off") +
+        fld("c_date", "Date de l\'évaluation", "date", "", "off", todayIso()) +
+        '</div>' +
+        '<div class="row-actions" style="margin-top:14px"><button class="btn primary" id="mk">Générer mon badge</button></div>' +
+        '<div class="badgebox" id="bb"></div></section>';
+    } else {
+      var weak = MODULES.filter(function (m) { var p = r.perMod[m.id]; return p.n && p.ok / p.n < 0.7; });
+      badgeBlock = '<section class="panel" style="margin-top:16px"><h2>Pas encore de badge</h2><p>Il manque ' + (PASS - r.score) + " point" + (PASS - r.score > 1 ? "s" : "") + ". " +
+        (weak.length ? "Les modules à retravailler en priorité sont :" : "Relisez les corrections ci-dessous, puis retentez.") + "</p>" +
+        (weak.length ? '<div class="row-actions">' + weak.map(function (m) { return '<button class="btn" data-train="' + m.id + '">' + m.n + ". " + esc(m.titre) + "</button>"; }).join("") + "</div>" : "") + "</section>";
+    }
+    app.innerHTML =
+      '<p class="eyebrow">Examen blanc · résultat</p>' +
+      '<div class="score"><span class="big">' + r.score + '</span><span class="of">/ ' + MAX + '</span><span class="verdict ' + (r.pass ? "pass" : "fail") + '">' + (r.pass ? "Réussi" : "Non atteint") + "</span></div>" +
+      '<p class="small">' + r.good + " bonne" + (r.good > 1 ? "s" : "") + " réponse" + (r.good > 1 ? "s" : "") + " · " + r.bad + " erreur" + (r.bad > 1 ? "s" : "") + " · " + r.unk + " sans réponse · seuil " + PASS + " / " + MAX + "</p>" +
+      '<div class="bymod">' + bm + "</div>" + badgeBlock +
+      (r.review.length ? '<details><summary>Corrections (' + r.review.length + ")</summary><div class=\"rev\">" + revHtml + "</div></details>" : "") +
+      '<div class="row-actions" style="margin-top:22px"><button class="btn" id="retry">Nouvel examen blanc</button><button class="btn quiet" id="home">Retour à l\'accueil</button></div>';
+    document.getElementById("retry").onclick = startExam;
+    document.getElementById("home").onclick = function () { go({ view: "home" }); };
+    Array.prototype.forEach.call(app.querySelectorAll("[data-train]"), function (b) {
+      b.onclick = function () { startTrain(b.getAttribute("data-train")); };
+    });
+    var mk = document.getElementById("mk");
+    if (mk) mk.onclick = makeBadge;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Badge ---------- */
+  function refCode(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return "AIPR-" + h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7);
+  }
+  function fit(ctx, text, maxW, size, weight, family) {
+    var s = size;
+    while (s > 28) { ctx.font = weight + " " + s + "px " + family; if (ctx.measureText(text).width <= maxW) break; s -= 2; }
+    return s;
+  }
+  function todayIso() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function frDate(iso) { var p = (iso || "").split("-"); if (p.length !== 3) return ""; return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
+  function fld(id, label, type, ph, ac, v) {
+    return '<div><label class="f" for="' + id + '">' + label + '</label><input type="' + type + '" id="' + id + '" autocomplete="' + ac + '" maxlength="80" placeholder="' + esc(ph) + '"' + (v ? ' value="' + v + '"' : "") + "></div>";
+  }
+  function val(id) { var e = document.getElementById(id); return e ? (e.value || "").replace(/\s+/g, " ").trim() : ""; }
+  function drawBadge(name, score, dateStr, ref, c) {
+    var W = 1000, H = 1000, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var x = cv.getContext("2d");
+    var D = '"Barlow Condensed","Arial Narrow",Arial,sans-serif', B = '"Barlow",Arial,sans-serif', M = '"IBM Plex Mono",Menlo,monospace';
+    x.fillStyle = "#1b1f23"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#f2c200"; x.lineWidth = 8; x.setLineDash([36, 22]);
+    x.strokeRect(36, 36, W - 72, H - 72); x.setLineDash([]);
+    x.textAlign = "center"; x.textBaseline = "alphabetic";
+    x.fillStyle = "#9aa4ab"; x.font = "500 26px " + M;
+    x.fillText("PRÉPARATION · AIPR", W / 2, 120);
+    x.font = "400 22px " + M; x.fillText("Document réalisé par la DAFPIC", W / 2, 158);
+    x.fillStyle = "#ffffff";
+    var t1 = fit(x, "CONNAISSANCES", 800, 150, 700, D);
+    x.font = "700 " + t1 + "px " + D; x.fillText("CONNAISSANCES", W / 2, 270);
+    x.fillStyle = "#f2c200"; x.fillText("VALIDÉES", W / 2, 270 + t1 * 0.92);
+    x.fillStyle = "#9aa4ab"; x.font = "500 26px " + M;
+    x.fillText("DÉCERNÉ À", W / 2, 470);
+    x.fillStyle = "#ffffff";
+    var sz = fit(x, name, 800, 100, 700, D);
+    x.font = "700 " + sz + "px " + D; x.fillText(name, W / 2, 545);
+    x.strokeStyle = "#4a535a"; x.lineWidth = 2; x.beginPath(); x.moveTo(200, 580); x.lineTo(800, 580); x.stroke();
+    var info = [];
+    if (c.naiss) info.push("Né(e) le " + frDate(c.naiss));
+    var ct = [c.tel, c.mail].filter(Boolean).join("  ·  ");
+    if (ct) info.push(ct);
+    if (c.lieu) info.push("Lieu de l'évaluation : " + c.lieu);
+    x.fillStyle = "#e9ecee";
+    info.forEach(function (t, i) {
+      var s = 28; x.font = "500 " + s + "px " + B;
+      while (s > 16 && x.measureText(t).width > 820) { s -= 1; x.font = "500 " + s + "px " + B; }
+      x.fillText(t, W / 2, 622 + 36 * i);
+    });
+    var ys = 622 + 36 * info.length + 28;
+    x.fillStyle = "#e9ecee"; x.font = "500 34px " + B;
+    x.fillText("Examen blanc : " + score + " / 60 (" + Math.round(score / 60 * 100) + " %)", W / 2, ys);
+    x.fillStyle = "#9aa4ab"; x.font = "500 28px " + B;
+    x.fillText("Date de l'évaluation : " + dateStr, W / 2, ys + 42);
+    x.font = "500 24px " + M; x.fillText("Réf. " + ref, W / 2, ys + 80);
+    var cols = ["#d0382f", "#e0b400", "#2f6fd6", "#2e9a5b"];
+    for (var i = 0; i < 4; i++) { x.fillStyle = cols[i]; x.fillRect(120 + i * 190, 850, 190, 14); }
+    x.fillStyle = "#9aa4ab"; x.font = "400 21px " + B;
+    x.fillText("Badge de préparation. Il ne remplace pas l'attestation de compétences", W / 2, 905);
+    x.fillText("délivrée après l'examen officiel en centre d'examen.", W / 2, 935);
+    return cv;
+  }
+  function makeBadge() {
+    var c = { prenom: val("c_prenom"), nom: val("c_nom"), naiss: val("c_naiss"), tel: val("c_tel"), mail: val("c_mail"), lieu: val("c_lieu"), date: val("c_date") };
+    var box = document.getElementById("bb");
+    if (!c.prenom || !c.nom) {
+      box.innerHTML = '<p class="small" role="alert">Saisissez au moins le prénom et le nom pour générer le badge.</p>';
+      document.getElementById(c.prenom ? "c_nom" : "c_prenom").focus(); return;
+    }
+    var name = c.prenom + " " + c.nom.toUpperCase();
+    var dateStr = frDate(c.date) || frDate(todayIso());
+    var ref = refCode(name + "|" + dateStr + "|" + S.score + "|" + Date.now());
+    var load = (document.fonts && document.fonts.load) ? Promise.all([
+      document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('500 30px "Barlow"'), document.fonts.load('500 24px "IBM Plex Mono"')
+    ]).catch(function () {}) : Promise.resolve();
+    load.then(function () {
+      var cv = drawBadge(name, S.score, dateStr, ref, c);
+      var url = cv.toDataURL("image/png");
+      var fname = "badge-aipr-" + name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+      box.innerHTML = '<img alt="Badge Connaissances validées AIPR au nom de ' + esc(name) + '" src="' + url + '">' +
+        '<div class="row-actions"><button class="btn primary" id="dl">Enregistrer le badge (PNG)</button></div><p class="small" id="dlmsg"></p>';
+      document.getElementById("dl").onclick = function () {
+        var msg = document.getElementById("dlmsg");
+        var getDl = (window.claude && window.claude.use) ? window.claude.use("downloads") : Promise.resolve(null);
+        getDl.then(function (d) {
+          if (!d) { msg.textContent = "L'enregistrement direct n'est pas disponible ici. Faites un appui long (ou clic droit) sur l'image pour l'enregistrer."; return; }
+          cv.toBlob(function (blob) {
+            if (!blob) { msg.textContent = "Le fichier n'a pas pu être créé. Faites un appui long (ou clic droit) sur l'image."; return; }
+            d.save({ filename: fname, data: blob }).then(function () { msg.textContent = "Badge enregistré."; })
+              .catch(function (e) { msg.textContent = (e && e.code === "declined") ? "Enregistrement annulé." : "Enregistrement impossible. Faites un appui long (ou clic droit) sur l'image."; });
+          }, "image/png");
+        }).catch(function () { msg.textContent = "Faites un appui long (ou clic droit) sur l'image pour l'enregistrer."; });
+      };
+    });
+  }
+
+  /* ---------- Routeur ---------- */
+  function render() {
+    if (S.view === "home") home();
+    else if (S.view === "quiz") quiz();
+  }
+  var backbar = document.getElementById("backbar");
+  document.getElementById("backBtn").onclick = function () {
+    if (S.view === "quiz" && S.mode === "exam" && !window.confirm("Quitter l'examen blanc ? Votre progression sera perdue.")) return;
+    go({ view: "home" });
+  };
+  new MutationObserver(function () { backbar.hidden = (S.view === "home"); }).observe(app, { childList: true });
+  render();
+})();
+</script>
+<script src="../cloud.js"></script>
+<script>try{DCLOUD.sync({doc:"aipr_cloud_v1",keys:["aipr_prog","aipr_exam"]})}catch(e){}</script>
+
+</body></html>

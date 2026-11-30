@@ -147,7 +147,11 @@ const TOOLS=[
  {title:"Signaler à la DAFPIC",path:"signalement/",read:()=>{const d=ls("dafpic_signalements_v1",null);if(!d)return {st:"Aucun signalement enregistré"};
    const list=Array.isArray(d)?d:(d.list||[]);
    const open=list.filter(x=>!x.traite);
-   return {st:"Signalements · partagés sur internet",counts:[["Total",list.length],["À traiter",open.length],["Traités",list.length-open.length]]}}}];
+   return {st:"Signalements · partagés sur internet",counts:[["Total",list.length],["À traiter",open.length],["Traités",list.length-open.length]]}}},
+ {title:"Préparation AIPR — Interventions près des réseaux",path:"aipr/",read:()=>{const p=ls("aipr_prog",null),e=ls("aipr_exam",null);
+   if(!p&&!e)return {st:"Aucune tentative enregistrée"};
+   const mods=p?Object.keys(p).length:0;
+   return {st:"Progression · partagée sur internet",counts:[["Modules entraînés",mods],["Meilleur examen blanc",e&&e.best!=null?e.best+" / 60":"—"]]}}}];
 const chipClass=t=>t.indexOf("présen")>=0?(t.indexOf("chiffr")>=0?"chip dark":"chip ok"):t.indexOf("Vide")>=0?"chip warn":"chip";
 function renderTools(){
  $("#tools").innerHTML=TOOLS.map(t=>{let r;
