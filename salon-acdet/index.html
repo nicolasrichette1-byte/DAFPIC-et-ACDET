@@ -75,7 +75,7 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 <div id="adm" hidden><p class="noprint"><button type="button" class="s" id="back-adm">← Accueil</button></p><form id="gate" class="card"><h2>Accès réservé aux administrateurs</h2><label class="f">Code d'accès<input type="password" id="pw" autocomplete="off" required></label><p><button>Ouvrir</button></p><p id="gmsg" role="alert"></p></form>
 <div id="app" hidden>
 <div id="alert" class="card warn" hidden></div>
-<nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="sp">Fiche sponsoring</button><button data-v="logos">Logos</button><button data-v="list">Structures</button><button data-v="edit">Nouvelle fiche</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
+<nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="sp">Fiche sponsoring</button><button data-v="logos">Logos</button><button data-v="budget">Budget</button><button data-v="list">Structures</button><button data-v="edit">Nouvelle fiche</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
 <section id="dash"></section>
 <section id="todo" hidden>
 <div class="card"><h2>PDF de synthèse</h2><p class="muted">Une page imprimable et claire : chiffres clés, partenaires déjà en contact, tâches à faire (avec cases à cocher et dates prévues) et tâches terminées.</p><button id="pdfsyn">Générer le PDF de synthèse</button></div>
@@ -89,6 +89,13 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 <section id="logos" hidden>
 <div class="card"><h2>Logos des sponsors et partenaires</h2><p class="muted">Ajoutez ici les logos reçus (PNG, JPG…, 2 Mo maximum par fichier) : ils sont enregistrés dans ce navigateur et synchronisés sur internet, comme les tâches. Vous pourrez les revoir, les télécharger ou les supprimer à tout moment.</p><label class="f">Ajouter des logos<input type="file" id="lg-file" accept="image/*" multiple></label><p id="lg-msg" role="status"></p></div>
 <div class="card"><h2 id="lg-count"></h2><div class="grid" id="lg-grid"></div></div>
+</section>
+<section id="budget" hidden>
+<div class="card"><h2>Budget de l'événement</h2><p class="muted">Le plus simple possible : une ligne = une dépense ou une recette, avec son montant en francs. Les recettes sont les soutiens (sponsors, subventions…), les dépenses sont le prestataire et les frais complémentaires. Le solde se calcule tout seul. À la fin de l'événement, cliquez sur « Archiver » : une copie complète est conservée ici, d'une année sur l'autre.</p><div class="row"><button type="button" id="bg-print">🖨 Imprimer / PDF</button><button type="button" class="s" id="bg-archive">📦 Archiver ce budget</button></div></div>
+<div class="grid"><div class="card"><h2>💰 Recettes (sponsors, subventions…)</h2><div id="bg-rec"></div><div class="grid noprint"><label class="f">Libellé<input id="bg-rec-l" placeholder="ex. : Sponsor Or"></label><label class="f">Montant (F)<input id="bg-rec-n" type="number" min="0" placeholder="ex. : 100000"></label></div><button type="button" class="noprint" id="bg-rec-add">➕ Ajouter la recette</button></div>
+<div class="card"><h2>💸 Dépenses (prestataire, frais complémentaires…)</h2><div id="bg-dep"></div><div class="grid noprint"><label class="f">Libellé<input id="bg-dep-l" placeholder="ex. : Prestataire — organisation du salon"></label><label class="f">Montant (F)<input id="bg-dep-n" type="number" min="0" placeholder="ex. : 500000"></label></div><button type="button" class="noprint" id="bg-dep-add">➕ Ajouter la dépense</button></div></div>
+<div id="bg-total"></div>
+<div class="card noprint"><h2>📦 Archives des budgets (années précédentes)</h2><div id="bg-arch"></div></div>
 </section>
 <section id="list"><div class="card"><div class="grid noprint"><label class="f">Recherche<input id="q" type="search" placeholder="nom, métier, formation…"></label><label class="f">Type<select id="ft"></select></label><label class="f">Suivi<select id="fs"></select></label></div><div class="scroll" id="table"></div></div></section>
 <section id="edit"><form id="form"><div id="fields"></div><div class="card"><div class="grid"><label class="f">Suivi<select name="suivi" id="suivi"></select></label></div><label class="f">Notes internes<textarea name="notes"></textarea></label><div class="row"><button>Enregistrer</button><button type="button" class="s" id="cancel">Annuler</button></div></div></form></section>
@@ -201,7 +208,7 @@ function persist(){const snap=JSON.parse(JSON.stringify(data));queue=queue.then(
 const form=$("#form");buildForm($("#fields"));
 const opts=(a,all)=>(all?`<option value="">${all}</option>`:"")+a.map(x=>`<option>${esc(x)}</option>`).join("");
 $("#ft").innerHTML=opts(TYPES,"Tous");$("#fs").innerHTML=opts(SUIVI,"Tous");$("#suivi").innerHTML=opts(SUIVI);
-function show(v){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="dash")dash();if(v=="list")list();if(v=="todo")todoRender();if(v=="logos")logosRender()}
+function show(v){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="dash")dash();if(v=="list")list();if(v=="todo")todoRender();if(v=="logos")logosRender();if(v=="budget")budgetRender()}
 function blank(){current=null;form.reset();form.elements.suivi.value="À contacter"}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v=="edit")blank();show(b.dataset.v)});
 // Seul le nom est obligatoire côté organisateur (prospects à contacter)
@@ -339,6 +346,39 @@ $("#sp-pdf").onclick=()=>{const w=window.open("","_blank");if(!w){alert("Autoris
 $("#sp-word").onclick=()=>{try{const b=new Blob(["\ufeff"+spDoc()],{type:"application/msword"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Fiche-Sponsoring-Salon-2027.doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){alert("Téléchargement impossible dans ce navigateur.")}};
 $("#sp-mail").onclick=()=>{const d=$("#sp-dest").value.trim();const to=d||"acdetnc@gmail.com"; /* adresse de réception de l'ACDET */
  location.href="mailto:"+to+"?subject="+encodeURIComponent("Fiche sponsoring - Salon Découverte des Métiers et Formations 2027")+"&body="+encodeURIComponent("Bonjour,\n\nVous trouverez ci-joint notre fiche sponsoring (PDF ou Word) pour le Salon Découverte des Métiers et des Formations, samedi 28 août 2027, salle d'honneur de la mairie de Nouméa.\n\nElle présente les formules de soutien (Partenaire 30 000 F, Argent 60 000 F, Or 100 000 F) et les coordonnées bancaires. Elle est sans engagement.\n\nBien cordialement,\nACDET — acdetnc@gmail.com")};
+// ---- Budget de l'événement (recettes, dépenses, solde, archives annuelles) ----
+const BKEY="acdet-salon-budget-2027",BAKEY="acdet-salon-budget-archives-v1";let budget=null,archives=null;
+function loadBudget(){try{const s=localStorage.getItem(BKEY);if(s){const v=JSON.parse(s);if(v&&Array.isArray(v.rec)&&Array.isArray(v.dep)){budget=v;return}}}catch(e){}budget={rec:[],dep:[]}}
+function loadArch(){try{const s=localStorage.getItem(BAKEY);if(s){const v=JSON.parse(s);if(Array.isArray(v)){archives=v;return}}}catch(e){}archives=[]}
+function persistBudget(){try{localStorage.setItem(BKEY,JSON.stringify(budget))}catch(e){warn("Enregistrement impossible dans ce navigateur (espace plein ?).")}}
+function persistArch(){try{localStorage.setItem(BAKEY,JSON.stringify(archives))}catch(e){warn("Enregistrement impossible dans ce navigateur (espace plein ?).")}}
+const fmtF=n=>Number(n||0).toLocaleString("fr-FR")+" F";
+function bgRow(kind,r){return `<div class="tk"><div class="g"><strong>${esc(r.l)}</strong><br><span class="muted">${fmtF(r.n)}</span></div><div class="row"><button class="d" type="button" data-bgd="${kind}:${esc(r.id)}">Supprimer</button></div></div>`}
+function bgTotal(){if(!budget)loadBudget();const R=budget.rec.reduce((a,r)=>a+(Number(r.n)||0),0),D=budget.dep.reduce((a,r)=>a+(Number(r.n)||0),0),S=R-D;
+ $("#bg-total").innerHTML=`<div class="grid"><div class="card" style="text-align:center"><div class="k" style="color:var(--c2)">${fmtF(R)}</div>Total des recettes</div><div class="card" style="text-align:center"><div class="k" style="color:var(--c3)">${fmtF(D)}</div>Total des dépenses</div><div class="card" style="text-align:center"><div class="k" style="color:${S>=0?"var(--c2)":"#a32020"}">${fmtF(S)}</div>Solde (recettes − dépenses)</div></div>`}
+function budgetRender(){if(!budget)loadBudget();if(!archives)loadArch();
+ $("#bg-rec").innerHTML=budget.rec.length?budget.rec.map(r=>bgRow("rec",r)).join(""):"<p class='muted'>Aucune recette pour l'instant.</p>";
+ $("#bg-dep").innerHTML=budget.dep.length?budget.dep.map(r=>bgRow("dep",r)).join(""):"<p class='muted'>Aucune dépense pour l'instant.</p>";
+ bgTotal();
+ const tot=a=>a.rec.reduce((x,r)=>x+(Number(r.n)||0),0),tod=a=>a.dep.reduce((x,r)=>x+(Number(r.n)||0),0);
+ $("#bg-arch").innerHTML=archives.length?archives.map(a=>`<details class="more"><summary>📦 ${esc(a.label)} — archivé le ${esc(a.date)} · recettes ${fmtF(tot(a))} · dépenses ${fmtF(tod(a))} · solde ${fmtF(tot(a)-tod(a))}</summary><div class="card"><p><strong>Recettes</strong></p>${a.rec.map(r=>`<p>${esc(r.l)} — ${fmtF(r.n)}</p>`).join("")||"<p class='muted'>aucune</p>"}<p><strong>Dépenses</strong></p>${a.dep.map(r=>`<p>${esc(r.l)} — ${fmtF(r.n)}</p>`).join("")||"<p class='muted'>aucune</p>"}<button class="d" type="button" data-bga="${esc(a.id)}">Supprimer cette archive</button></div></details>`).join(""):"<p class='muted'>Aucun budget archivé pour l'instant. En fin d'événement, cliquez sur « 📦 Archiver ce budget » : la copie sera conservée ici d'une année sur l'autre.</p>"}
+function bgAdd(kind){if(!budget)loadBudget();const le=$(kind=="rec"?"#bg-rec-l":"#bg-dep-l"),ne=$(kind=="rec"?"#bg-rec-n":"#bg-dep-n");
+ const l=le.value.trim(),n=Number(ne.value);
+ if(!l)return alert("Indiquez le libellé.");if(!n||n<=0)return alert("Indiquez le montant.");
+ budget[kind].push({id:uid(),l,n});persistBudget();le.value="";ne.value="";budgetRender()}
+$("#bg-rec-add").onclick=()=>bgAdd("rec");
+$("#bg-dep-add").onclick=()=>bgAdd("dep");
+$("#bg-print").onclick=()=>window.print();
+$("#bg-archive").onclick=()=>{if(!budget)loadBudget();if(!archives)loadArch();
+ if(!budget.rec.length&&!budget.dep.length)return alert("Le budget est vide : ajoutez au moins une ligne avant d'archiver.");
+ const dflt="Salon du 28 août 2027";const label=prompt("Nom de l'archive (par exemple l'édition de l'année) :",dflt);if(label==null)return;
+ archives.unshift({id:uid(),label:label.trim()||dflt,date:new Date().toLocaleDateString("fr"),rec:JSON.parse(JSON.stringify(budget.rec)),dep:JSON.parse(JSON.stringify(budget.dep))});
+ persistArch();budgetRender();alert("Budget archivé : la copie reste consultable dans la rubrique « Archives des budgets ». Le budget actuel n'est pas effacé : supprimez ses lignes si vous voulez repartir de zéro pour la prochaine édition.")};
+function bgDel(e){const t=e.target;if(!t||!t.getAttribute)return;const k=t.getAttribute("data-bgd");if(!k)return;const i=k.indexOf(":"),kind=k.slice(0,i),id=k.slice(i+1);
+ if(confirm("Supprimer cette ligne ?")){budget[kind]=budget[kind].filter(x=>x.id!=id);persistBudget();budgetRender()}}
+$("#bg-rec").onclick=bgDel;$("#bg-dep").onclick=bgDel;
+$("#bg-arch").onclick=e=>{const t=e.target;if(!t||!t.getAttribute)return;const id=t.getAttribute("data-bga");if(!id)return;
+ if(confirm("Supprimer définitivement cette archive ?")){archives=archives.filter(x=>x.id!=id);persistArch();budgetRender()}};
 // ---- Logos des sponsors ----
 const LKEY="acdet-salon-logos-2027";let logos=null;
 function loadLogos(){try{const s=localStorage.getItem(LKEY);if(s){const v=JSON.parse(s);if(Array.isArray(v)){logos=v;return}}}catch(e){}logos=[]}
@@ -367,6 +407,6 @@ $("#back-adm").onclick=()=>{$("#adm").hidden=true;$("#home").hidden=false;$("#ga
 })();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"acdet_salon_cloud_v1",keys:["acdet-salon-2027","acdet-salon-taches-2027","acdet-salon-logos-2027"]})}catch(e){}</script>
+<script>try{DCLOUD.sync({doc:"acdet_salon_cloud_v1",keys:["acdet-salon-2027","acdet-salon-taches-2027","acdet-salon-logos-2027","acdet-salon-budget-2027","acdet-salon-budget-archives-v1"]})}catch(e){}</script>
 </body>
 </html>
