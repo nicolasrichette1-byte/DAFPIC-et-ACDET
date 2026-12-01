@@ -120,6 +120,13 @@ function qhseData(){const reg=ls("suivi_qhse_sst_etabs_v1",[]);if(!Array.isArray
 function forumsData(){const o=ls("dafpic-forums-salons-v1",null);if(!o||!Array.isArray(o.exposants)||!Array.isArray(o.events))return null;
  const ex=(o.exposants||[]).filter(x=>x&&!x.example),ev=(o.events||[]).filter(x=>x&&!x.example);
  return {ex:ex,ev:ev,exAll:o.exposants.length,evAll:o.events.length,real:ex.length+ev.length}}
+function periodesData(){const p=ls("stage_nc_periods",[]);if(!Array.isArray(p)||!p.length)return null;
+ const cnt={};p.forEach(x=>{let d=x.debut,g=0;while(d&&d<=x.fin&&g<400){cnt[d]=(cnt[d]||0)+1;d=isoAdd2(d,1);g++}});
+ const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,5);
+ const es={};p.forEach(x=>{es[x.etab]=1});
+ return {n:p.length,etabs:Object.keys(es).length,top:top.map(d=>[d,cnt[d]])}}
+function isoAdd2(iso,n){const p=String(iso).split("-").map(Number);if(p.length!==3||isNaN(p[0]))return null;
+ const d=new Date(p[0],p[1]-1,p[2]+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const TOOLS=[
  {title:"Gestes qui sauvent 2027",path:"index.html",read:()=>{const d=gestesData();
    if(!d)return {st:"Vide sur cet appareil"};
@@ -128,9 +135,11 @@ const TOOLS=[
    if(!found||!found.data)return {st:"Vide sur cet appareil"};
    let n=0;Object.keys(found.data).forEach(k=>{n+=((found.data[k]||[]).length)});
    return {st:"Données présentes · synchronisées sur internet",counts:[["Contacts dans le répertoire",n],["Dernière mise à jour",found.updated||"—"]]}}},
- {title:"Stage en Nouvelle-Calédonie",path:"stagenc/",read:()=>{const d=stagencData();
-   if(!d)return {st:"Vide sur cet appareil"};
-   return {st:"Données présentes",counts:[["Offres affichées",d.total],["Offres réelles",d.real],["Offres d'exemple",d.ex]]}}},
+ {title:"Stage en Nouvelle-Calédonie",path:"stagenc/",read:()=>{const d=stagencData(),pd=periodesData();
+   if(!d&&!pd)return {st:"Vide sur cet appareil"};
+   const c=d?[["Offres affichées",d.total],["Offres réelles",d.real],["Offres d'exemple",d.ex]]:[];
+   if(pd){c.push(["Périodes de stage placées",pd.n],["Établissements concernés",pd.etabs],["Jour le plus chargé",pd.top.length?pd.top[0][1]+" classes le "+pd.top[0][0]:"—"])}
+   return {st:"Données présentes · partagées sur internet",counts:c}}},
  {title:"Code prévention — Valider ses connaissances avant le stage",path:"codeprvention/",read:()=>{const d=cpData();
    if(!d)return {st:"Vide sur cet appareil"};
    return {st:"Données présentes",counts:[["Résultats conservés",d.total]]}}},
@@ -176,6 +185,8 @@ function renderRetours(){
   </table>${g.sessions.length>12?`<p style="font-size:.85rem">12 sessions les plus récentes sur ${g.total}.</p>`:""}</div>`)}
  const stg=stagencData();
  if(stg){out.push(`<h3>Stage en Nouvelle-Calédonie — offres</h3><p style="font-size:.9rem"><strong>${stg.real}</strong> offre(s) réelle(s) affichée(s), <strong>${stg.ex}</strong> offre(s) d'exemple (effaçables depuis l'outil). Les candidatures se font en direct auprès des entreprises : aucune donnée élève n'est conservée.</p>`)}
+ const pd=periodesData();
+ if(pd){out.push(`<h3>Stage en Nouvelle-Calédonie — périodes de stage (calendrier partagé)</h3><p style="font-size:.9rem"><strong>${pd.n}</strong> période(s) placée(s) par <strong>${pd.etabs}</strong> établissement(s). Jours les plus chargés : ${pd.top.map(x=>esc(x[0])+(x[1]>1?" ("+x[1]+" classes)":" (1 classe)")).join(" · ")}.</p>`)}
  const cp=cpData();
  if(cp){out.push(`<h3>Code prévention (avant stage) — résultats</h3><p style="font-size:.9rem"><strong>${cp.total}</strong> résultat(s) conservé(s) dans ce navigateur (détail dans l'outil).</p>`)}
  const q=qhseData();
@@ -318,7 +329,7 @@ gate();
 /* Lecture seule : récupère les données partagées sur internet pour les afficher (ne publie rien) */
 try{
 DCLOUD.sync({doc:"gestes2027_cloud_v1",keys:["gestes_2027_sessions_v1","gestes_2027_closures_v1"],readonly:1});
-DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications"],readonly:1});
+DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_periods"],readonly:1});
 DCLOUD.sync({doc:"codeprvention_cloud_v1",keys:["code-prevention-v1","cp-recap-v1"],readonly:1});
 DCLOUD.sync({doc:"suiviqhse_cloud_v1",prefix:["suivi_qhse"],readonly:1});
 DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1"],readonly:1});

@@ -98,6 +98,22 @@
             }
         }
 
+        /* Périodes de stage — calendrier partagé anti-saturation */
+        .pcal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+        .pmonth{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:12px}
+        .pmonth h4{margin:0 0 6px;font-size:.95rem;font-weight:700;color:#0B4F6C;text-transform:capitalize}
+        .pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+        .pday{aspect-ratio:1/1;min-height:30px;border-radius:8px;border:1px solid #E2E8F0;background:#F8FAFC;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;color:#94A3B8;cursor:pointer;position:relative;padding:0}
+        .pday:hover{border-color:#0B4F6C;color:#0B4F6C}
+        .pday.out{visibility:hidden}
+        .pday.today{box-shadow:inset 0 0 0 2px #01BAEF}
+        .pday.sel{outline:3px solid #0B4F6C;outline-offset:1px}
+        .pday .n{position:absolute;bottom:1px;right:3px;font-size:.58rem}
+        .pday.l1{background:#D1FAE5;color:#065F46;border-color:#6EE7B7}
+        .pday.l2{background:#FDE68A;color:#92400E;border-color:#FCD34D}
+        .pday.l3{background:#FECACA;color:#991B1B;border-color:#FCA5A5}
+        .pwd{font-size:.62rem;text-align:center;color:#94A3B8;font-weight:700}
+
         /* Barre de défilement discrète */
         ::-webkit-scrollbar {
             width: 8px;
@@ -193,6 +209,10 @@
                         <i data-lucide="file-signature" class="w-4 h-4"></i>
                         <span>Convention Officielle NC</span>
                     </button>
+                    <button id="nav-periodes" onclick="switchTab('periodes')" class="nav-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-sky-100 hover:bg-white/10">
+                        <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                        <span>Périodes de stage</span>
+                    </button>
                 </nav>
             </div>
         </div>
@@ -216,6 +236,9 @@
                     <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
                         Consulte les entreprises calédoniennes prêtes à accueillir des collégiens (4e, 3e, SEGPA) et des lycéens (2de GT, CAP, Bac Pro, BTS). Postule en un clic et génère automatiquement ta convention officielle prête à signer.
                     </p>
+                    <button onclick="switchTab('periodes')" class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition no-print">
+                        📅 Voir les périodes de stage déjà prises par les établissements
+                    </button>
                 </div>
                 <!-- Motif décoratif lagon -->
                 <div class="hidden lg:block absolute -right-10 -bottom-12 opacity-15 pointer-events-none">
@@ -360,6 +383,9 @@
                         <p class="text-sm text-sky-100 leading-relaxed mb-4">
                             Publiez votre offre en 2 minutes. Les informations saisies serviront automatiquement à pré-remplir la convention officielle du Vice-rectorat de la Nouvelle-Calédonie.
                         </p>
+                        <button onclick="switchTab('periodes')" class="mb-4 w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+                            📅 Voir quand les classes viennent en stage
+                        </button>
                         <ul class="space-y-2.5 text-xs text-sky-100">
                             <li class="flex items-start gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-pacifique shrink-0 mt-0.5"></i>
@@ -863,6 +889,10 @@
                             <input type="text" data-bind="stageLocation" oninput="updateConventionPreview()" class="conv-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                         </div>
 
+                        <button type="button" onclick="convToPeriode()" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-lagon text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            📅 Placer cette période dans le calendrier partagé des stages
+                        </button>
+
                         <!-- Statut âge pour calcul automatique plafond NC -->
                         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">Tranche d'âge de l'élève (Contrôle Code du travail NC) :</label>
@@ -1219,6 +1249,60 @@
             </div>
         </section>
 
+        <!-- ========================================================= -->
+        <!-- 4. PÉRIODES DE STAGE PAR CLASSE (CALENDRIER PARTAGÉ)       -->
+        <!-- ========================================================= -->
+        <section id="tab-periodes" class="hidden fade-in space-y-6">
+            <div class="bg-gradient-to-r from-lagon via-[#0E6285] to-pacifique rounded-3xl p-6 sm:p-8 text-white shadow-md">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-3">
+                        <i data-lucide="users" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Partagé entre tous les établissements — synchronisé sur internet</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Périodes de stage — qui part, quand, quelle classe</h2>
+                    <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
+                        Chaque établissement place ici ses périodes de stage, classe par classe. D'un coup d'œil, tout le monde voit les semaines déjà prises : placez vos stages sur les jours <b class="text-emerald-200">encore libres</b> et évitez les jours <b class="text-red-200">déjà saturés</b> — les entreprises accueillent mieux et plus volontiers.
+                    </p>
+                    <button onclick="openPeriodeForm()" class="mt-4 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-corail hover:bg-corailHover text-white font-bold text-sm shadow-md transition">
+                        ＋ Placer une période de stage
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calendrier de l'année -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">L'année en un coup d'œil</h3>
+                        <p class="text-xs text-slate-500">Vert : 1 à 2 classes · Orange : 3 à 4 classes · Rouge : 5 classes ou plus (saturé) · Gris : personne</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="pMoveYear(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">◀</button>
+                        <span id="periodes-year" class="px-3 py-1.5 rounded-xl bg-lagon text-white text-sm font-extrabold">—</span>
+                        <button type="button" onclick="pMoveYear(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">▶</button>
+                    </div>
+                </div>
+                <div id="periodes-cal"></div>
+                <div id="periodes-detail"></div>
+            </div>
+
+            <!-- Liste par établissement -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <h3 class="text-lg font-extrabold text-slate-900 mb-3">Périodes enregistrées, établissement par établissement</h3>
+                <div id="periodes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Mode d'emploi express -->
+            <div class="bg-sky-50 border border-sky-200 rounded-3xl p-5">
+                <h3 class="text-sm font-extrabold text-lagon mb-2">Comment on fait, en 3 gestes</h3>
+                <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+                    <li>Chaque établissement clique sur <b>« Placer une période de stage »</b> : établissement, classe, du … au … — c'est tout, pas de validation à attendre.</li>
+                    <li>Le calendrier se met à jour <b>pour tout le monde</b> (partagé sur internet) : les autres établissements voient vos semaines et choisissent ailleurs si c'est plein.</li>
+                    <li>Besoin d'une entreprise ? Les <b>offres</b> sont dans l'Espace Jeunes, et la <b>convention</b> peut ajouter automatiquement la période ici (bouton dans l'étape 4).</li>
+                </ol>
+            </div>
+        </section>
+
     </main>
 
     <!-- PIED DE PAGE INSTITUTIONNEL -->
@@ -1234,6 +1318,50 @@
             </button>
         </div>
     </footer>
+
+    <!-- MODALE : PLACER UNE PÉRIODE DE STAGE -->
+    <div id="periode-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4 fade-in max-h-[92%] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="periode-modal-title" class="text-lg font-extrabold text-slate-900">Placer une période de stage</h3>
+                <button type="button" onclick="closePeriodeForm()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 -mt-2">Aucune validation à attendre : la période est visible immédiatement par tous les établissements et le vice-rectorat. Pas de nom d'élève.</p>
+            <form id="periode-form" onsubmit="savePeriodeForm(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Établissement *</label>
+                    <input id="pf-etab" required placeholder="Ex : Collège de Dumbéa-sur-Mer" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-lagon outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Classe *</label>
+                        <input id="pf-classe" required placeholder="Ex : 3e B, 2nde PRO…" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-lagon outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nb d'élèves (facultatif)</label>
+                        <input id="pf-nb" type="number" min="1" max="60" placeholder="Ex : 24" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-lagon outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Du *</label>
+                        <input id="pf-debut" type="date" required oninput="pAlert()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-lagon outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Au *</label>
+                        <input id="pf-fin" type="date" required oninput="pAlert()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-lagon outline-none">
+                    </div>
+                </div>
+                <div id="pf-alert" class="hidden text-xs font-semibold p-3 rounded-xl border"></div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closePeriodeForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">Annuler</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-corail hover:bg-corailHover text-white text-xs font-bold shadow-md">Enregistrer — partagé à tous</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- LOGIQUE JAVASCRIPT COMPLÈTE -->
     <script>
@@ -1902,7 +2030,7 @@
         // 4. NAVIGATION & NOTIFICATIONS UI
         // =========================================================================
         function switchTab(tabName) {
-            ['jeunes', 'entreprises', 'convention'].forEach(t => {
+            ['jeunes', 'entreprises', 'convention', 'periodes'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`nav-${t}`);
                 btn.classList.remove('bg-white', 'text-lagon', 'shadow-sm');
@@ -1916,6 +2044,9 @@
 
             if (tabName === 'convention') {
                 updateConventionPreview();
+            }
+            if (tabName === 'periodes') {
+                renderPeriodes();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2518,6 +2649,139 @@
             };
         }
 
+        // =========================================================================
+        // PÉRIODES DE STAGE PAR CLASSE — calendrier partagé anti-saturation
+        // =========================================================================
+        const PKEY = 'stage_nc_periods';
+        let periodes = [];
+        try { const pv = JSON.parse(localStorage.getItem(PKEY)); if (Array.isArray(pv)) periodes = pv; } catch (e) {}
+        let pYear = new Date().getFullYear(), pSelDay = null, pEditId = null;
+        const P_MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+        function savePeriodes() {
+            localStorage.setItem(PKEY, JSON.stringify(periodes));
+            renderPeriodes();
+        }
+        function pIsoAdd(iso, n) {
+            const p = iso.split('-').map(Number);
+            const d = new Date(p[0], p[1] - 1, p[2] + n);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function classesOn(iso) { return periodes.filter(p => p.debut <= iso && p.fin >= iso); }
+        function pMaxLoad(debut, fin, excludeId) {
+            let max = 0, d = debut, guard = 0;
+            while (d && d <= fin && guard < 400) {
+                const n = classesOn(d).filter(p => p.id !== excludeId).length;
+                if (n > max) max = n;
+                d = pIsoAdd(d, 1); guard++;
+            }
+            return max;
+        }
+        function fmtDayFr(iso) {
+            try { const p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; }
+        }
+        function renderPeriodes() { renderPeriodesCal(); renderPeriodesList(); }
+        function pMoveYear(n) { pYear += n; pSelDay = null; renderPeriodesCal(); }
+        function pDay(iso) { pSelDay = (pSelDay === iso ? null : iso); renderPeriodesCal(); }
+        function renderPeriodesCal() {
+            const y = pYear;
+            document.getElementById('periodes-year').textContent = y;
+            const tIso = (function () { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+            let h = '<div class="pcal">';
+            for (let m = 0; m < 12; m++) {
+                h += '<div class="pmonth"><h4>' + P_MONTHS[m] + ' ' + y + '</h4><div class="pgrid">';
+                ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(w => { h += '<span class="pwd">' + w + '</span>'; });
+                const start = (new Date(y, m, 1).getDay() + 6) % 7, nb = new Date(y, m + 1, 0).getDate();
+                for (let i = 0; i < start; i++) h += '<span class="pday out"></span>';
+                for (let d = 1; d <= nb; d++) {
+                    const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                    const n = classesOn(iso).length;
+                    h += '<button type="button" class="pday' + (n === 0 ? '' : (n <= 2 ? ' l1' : (n <= 4 ? ' l2' : ' l3'))) + (iso === tIso ? ' today' : '') + (pSelDay === iso ? ' sel' : '') + '" onclick="pDay(\'' + iso + '\')" aria-label="' + iso + ' : ' + n + ' classe(s) en stage">' + d + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+                }
+                h += '</div></div>';
+            }
+            h += '</div>';
+            document.getElementById('periodes-cal').innerHTML = h;
+            const det = document.getElementById('periodes-detail');
+            if (!pSelDay) {
+                const es = {}; periodes.forEach(p => { es[p.etab] = 1; });
+                det.innerHTML = '<p class="text-xs text-slate-500 mt-3">👆 Touchez un jour pour voir qui est en stage ce jour-là.' + (periodes.length ? ' Actuellement : <b>' + periodes.length + '</b> période(s), <b>' + Object.keys(es).length + '</b> établissement(s).' : '') + '</p>';
+            } else {
+                const cls = classesOn(pSelDay);
+                det.innerHTML = '<div class="mt-3 p-3.5 rounded-2xl bg-sky-50 border border-sky-200"><b class="text-sm text-lagon">📅 ' + fmtDayFr(pSelDay) + ' — ' + cls.length + ' classe(s) en stage</b>' +
+                    (cls.length ? '<div class="mt-2 space-y-1">' + cls.map(p => '<div class="text-xs text-slate-700">• <b>' + escapeHtml(p.etab) + '</b> — ' + escapeHtml(p.classe) + (p.nb ? ' (' + p.nb + ' élèves)' : '') + ' · du ' + fmtDayFr(p.debut) + ' au ' + fmtDayFr(p.fin) + '</div>').join('') + '</div>' : '<p class="text-xs text-slate-500 mt-1">Journée encore libre : bonne date pour placer un stage !</p>') + '</div>';
+            }
+        }
+        function renderPeriodesList() {
+            const host = document.getElementById('periodes-list');
+            if (!periodes.length) { host.innerHTML = '<p class="text-sm text-slate-500">Aucune période enregistrée pour l\'instant. Cliquez sur le bouton corail « Placer une période de stage » : établissement, classe et dates suffisent.</p>'; return; }
+            const byE = {}; periodes.forEach(p => { (byE[p.etab] = byE[p.etab] || []).push(p); });
+            host.innerHTML = Object.keys(byE).sort().map(e => {
+                const ps = byE[e].slice().sort((a, b) => a.debut.localeCompare(b.debut));
+                return '<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">' +
+                    '<div class="flex items-center justify-between gap-2 mb-1"><b class="text-sm text-lagon">🏫 ' + escapeHtml(e) + '</b>' +
+                    '<button type="button" onclick="openPeriodeForm()" class="text-[11px] font-bold text-lagon hover:underline whitespace-nowrap">+ classe</button></div>' +
+                    ps.map(p => '<div class="flex items-center justify-between gap-2 py-2 border-t border-slate-100"><div class="text-xs leading-snug"><b class="text-slate-800">' + escapeHtml(p.classe) + '</b>' + (p.nb ? ' <span class="text-slate-500">· ' + p.nb + ' élèves</span>' : '') + '<br><span class="text-slate-500">du ' + fmtDayFr(p.debut) + ' au ' + fmtDayFr(p.fin) + '</span></div>' +
+                        '<div class="flex gap-1 shrink-0"><button type="button" onclick="openPeriodeForm(\'' + p.id + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold">Modifier</button>' +
+                        '<button type="button" onclick="delPeriode(\'' + p.id + '\')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-semibold">Effacer</button></div></div>').join('') + '</div>';
+            }).join('');
+        }
+        function delPeriode(id) {
+            const p = periodes.find(x => x.id === id); if (!p) return;
+            if (!confirm('Effacer la période de la classe ' + p.classe + ' (' + p.etab + ') ?\n\nL\'effacement est partagé à tous les appareils.')) return;
+            periodes = periodes.filter(x => x.id !== id);
+            savePeriodes(); showToast('Période effacée — partagé à tous');
+        }
+        function pAlert() {
+            const a = document.getElementById('pf-alert');
+            const d1 = document.getElementById('pf-debut').value, d2 = document.getElementById('pf-fin').value;
+            if (!d1 || !d2) { a.classList.add('hidden'); return; }
+            const fin = d2 < d1 ? d1 : d2;
+            const n = pMaxLoad(d1, fin, pEditId);
+            a.classList.remove('hidden');
+            if (n === 0) { a.className = 'text-xs font-semibold p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800'; a.textContent = '✅ Aucune classe n\'est en stage sur cette période pour l\'instant : parfait pour ne pas saturer les entreprises.'; }
+            else if (n <= 2) { a.className = 'text-xs font-semibold p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-800'; a.textContent = '⚠️ Déjà ' + n + ' classe(s) en stage sur cette période — encore raisonnable, mais pensez aux semaines plus libres.'; }
+            else { a.className = 'text-xs font-semibold p-3 rounded-xl border bg-red-50 border-red-200 text-red-800'; a.textContent = '🛑 Attention : jusqu\'à ' + n + ' classes déjà en stage sur cette période. Décaler un peu aide vraiment les entreprises à suivre tout le monde.'; }
+        }
+        function openPeriodeForm(id, prefill) {
+            pEditId = id || null;
+            const p = id ? periodes.find(x => x.id === id) : null;
+            let lastEtab = ''; try { lastEtab = localStorage.getItem('stage_nc_last_etab') || ''; } catch (e) {}
+            document.getElementById('periode-modal-title').textContent = p ? 'Modifier la période' : 'Placer une période de stage';
+            document.getElementById('pf-etab').value = p ? p.etab : ((prefill && prefill.etab) || lastEtab);
+            document.getElementById('pf-classe').value = p ? p.classe : ((prefill && prefill.classe) || '');
+            document.getElementById('pf-nb').value = (p && p.nb) ? p.nb : '';
+            document.getElementById('pf-debut').value = p ? p.debut : ((prefill && prefill.debut) || '');
+            document.getElementById('pf-fin').value = p ? p.fin : ((prefill && prefill.fin) || '');
+            document.getElementById('periode-modal').classList.remove('hidden');
+            pAlert();
+        }
+        function closePeriodeForm() { document.getElementById('periode-modal').classList.add('hidden'); }
+        function savePeriodeForm(ev) {
+            ev.preventDefault();
+            const etab = document.getElementById('pf-etab').value.trim();
+            const classe = document.getElementById('pf-classe').value.trim();
+            let debut = document.getElementById('pf-debut').value, fin = document.getElementById('pf-fin').value;
+            const nb = parseInt(document.getElementById('pf-nb').value, 10) || 0;
+            if (!etab || !classe || !debut || !fin) return;
+            if (fin < debut) { const t = debut; debut = fin; fin = t; }
+            if (pEditId) {
+                const p = periodes.find(x => x.id === pEditId);
+                if (p) { p.etab = etab; p.classe = classe; p.nb = nb; p.debut = debut; p.fin = fin; }
+            } else {
+                periodes.push({ id: 'p' + Date.now(), etab, classe, nb, debut, fin });
+            }
+            try { localStorage.setItem('stage_nc_last_etab', etab); } catch (e) {}
+            closePeriodeForm();
+            savePeriodes();
+            showToast('Période enregistrée — partagée sur internet avec tous les établissements');
+        }
+        function convToPeriode() {
+            const g = k => { const el = document.querySelector('[data-bind="' + k + '"]'); return el ? el.value : ''; };
+            switchTab('periodes');
+            openPeriodeForm(null, { etab: g('schoolName'), classe: g('studentClass'), debut: g('dateStart'), fin: g('dateEnd') });
+        }
+
         // Initialisation au chargement — on attend la récupération internet
         // (sinon les offres effacées par un autre appareil pourraient revenir)
         window.addEventListener('DOMContentLoaded', () => {
@@ -2527,6 +2791,7 @@
                 renderOffers();
                 renderHoursEditor();
                 selectConvType(currentConvType);
+                renderPeriodes();
                 lucide.createIcons();
             };
             const c = window.__stagencCloud;
@@ -2538,7 +2803,7 @@
         });
     </script>
 <script src="../cloud.js"></script>
-<script>try{window.__stagencCloud=DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_conv_draft","stage_nc_seed_deleted"]})}catch(e){}</script>
+<script>try{window.__stagencCloud=window.DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_conv_draft","stage_nc_seed_deleted","stage_nc_periods"]})}catch(e){}</script>
 <script>
 (function(){
   try{
