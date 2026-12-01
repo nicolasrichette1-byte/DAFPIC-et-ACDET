@@ -109,7 +109,7 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
     <div>
       <div class="brand">Logiciels de la DAFPIC <small>Vice-Rectorat · Nouvelle-Calédonie</small></div>
       <h1>📅 Événements des Établissements</h1>
-      <p class="lead">Un agenda simple et partagé : publiez les événements de votre établissement (portes ouvertes, forums, immersions, remises de prix…) pour que les autres collèges et lycées — et le vice-rectorat — les connaissent et évitent deux événements le même jour. Tout est enregistré et synchronisé sur internet : chacun publie, tout le monde voit.</p>
+      <p class="lead">Un agenda simple et partagé : publiez les événements de votre établissement (portes ouvertes, forums, immersions, remises de prix…) pour que les autres collèges et lycées — et le vice-rectorat — les connaissent et évitent deux événements le même jour. Tout est enregistré et synchronisé sur internet : chacun publie, tout le monde voit. Les interventions validées dans la Passerelle et les formations « Gestes qui sauvent » planifiées apparaissent ici automatiquement (lecture seule).</p>
     </div>
     <button class="add" onclick="openForm()">＋ Ajouter un événement</button>
   </div>
@@ -133,6 +133,7 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
         <span><span class="sw" style="background:#7C3AED"></span>Concours</span>
         <span><span class="sw" style="background:#DB2777"></span>Vie scolaire</span>
         <span><span class="sw" style="background:#4D7C0F"></span>Interventions école-entreprise</span>
+        <span><span class="sw" style="background:#9D174D"></span>Formations « Gestes qui sauvent »</span>
       </div>
     </div>
     <div>
@@ -179,7 +180,8 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
 <div id="syncbar">Synchronisation internet…</div>
 
 <script src="../cloud.js"></script>
-<script>try{window.__evCloud=DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1","dafpic_evenements_seed_deleted"]})}catch(e){}</script>
+<script>try{window.__evCloud=DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1","dafpic_evenements_seed_deleted"]})}catch(e){}
+try{DCLOUD.sync({doc:"gestes2027_cloud_v1",keys:["gestes_2027_sessions_v1"],readonly:1})}catch(e){}</script>
 <script>
 var KEY="dafpic_evenements_v1";
 var INVITES=["Vice-recteur","Cabinet du vice-rectorat","Inspecteurs (IA-IPR / IEN)","DAFPIC","Élus","Province Sud","Province Nord","Îles Loyauté","Commune / Mairie","Entreprises partenaires","Parents d'élèves","Presse"];
@@ -232,6 +234,22 @@ var DEFAULT_EVENTS=[
 ];
 function getDelSeeds(){try{var v=JSON.parse(localStorage.getItem(SEEDDEL));return Array.isArray(v)?v:[]}catch(e){return[]}}
 
+/* ---------- Gestes qui sauvent : sessions affichées automatiquement (lecture seule) ---------- */
+function autoEvs(){
+  try{
+    var raw=JSON.parse(localStorage.getItem("gestes_2027_sessions_v1")||"[]");
+    if(!Array.isArray(raw))return[];
+    return raw.filter(function(s){return s&&s.date}).map(function(s){
+      return {id:"gt-"+s.id,auto:"gestes",
+        nom:"Formation « Gestes qui sauvent » — "+(s.classe||"")+(s.effectif?" ("+s.effectif+" élèves)":""),
+        etab:s.etab||"",date:s.date,
+        horaires:s.debut?(s.debut+(s.fin?" – "+s.fin:"")):"",
+        public:"Formation secourisme",desc:"",
+        contact:s.contact||"",referent:"",invites:[]};
+    });
+  }catch(e){return[]}
+}
+
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function $(id){return document.getElementById(id)}
 function todayIso(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -248,6 +266,7 @@ function fmtDay(iso){var d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;retu
 /* ---------- couleur par catégorie ---------- */
 function evColor(e){
   var s=((e.public||"")+" "+(e.nom||"")).toLowerCase();
+  if(s.indexOf("gestes")>=0||s.indexOf("secourisme")>=0)return "#9D174D";
   if(s.indexOf("intervention")>=0||s.indexOf("école-entreprise")>=0)return "#4D7C0F";
   if(s.indexOf("concours")>=0||s.indexOf("créathlon")>=0||s.indexOf("échecs")>=0)return "#7C3AED";
   if(s.indexOf("olympiade")>=0||s.indexOf("mundialito")>=0||s.indexOf("arena")>=0)return "#EA580C";
@@ -265,7 +284,7 @@ function evColor(e){
 /* ---------- calendrier ---------- */
 function calToday(){var d=new Date();calY=d.getFullYear();calM=d.getMonth();selDay=null;render()}
 function calMove(n){calM+=n;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}render()}
-function evsOn(iso){return evs.filter(function(e){return e.date===iso})}
+function evsOn(iso){return evs.concat(autoEvs()).filter(function(e){return e.date===iso})}
 function renderCal(){
   var first=new Date(calY,calM,1);
   $("calTitle").textContent=first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
@@ -292,7 +311,7 @@ function renderCal(){
 }
 
 /* ---------- liste ---------- */
-function sorted(){return evs.slice().sort(function(a,b){return (a.date+String(a.horaires||"")).localeCompare(b.date+String(b.horaires||""))})}
+function sorted(){return evs.concat(autoEvs()).slice().sort(function(a,b){return (a.date+String(a.horaires||"")).localeCompare(b.date+String(b.horaires||""))})}
 function clearDayFilter(){selDay=null;render()}
 function evCard(e,past){
   var d=new Date(e.date+"T00:00:00"), dm=isNaN(d)?{getDate:function(){return ""},toLocaleDateString:function(){return ""}}:d;
@@ -315,10 +334,12 @@ function evCard(e,past){
       (chips?'<div class="chips">'+chips+'</div>':"")+
       (e.desc?'<div class="desc">'+esc(e.desc)+'</div>':"")+
       who+
-      '<div class="acts">'+
-        '<button class="ghost" onclick="openForm(\''+e.id+'\')">Modifier</button>'+
-        '<button class="danger" onclick="delEv(\''+e.id+'\')">Effacer</button>'+
-      '</div>'+
+      (e.auto
+        ?'<div class="who">🩹 Automatique — programmée dans l\'outil « Gestes qui sauvent 2027 » (lecture seule)</div>'
+        :'<div class="acts">'+
+          '<button class="ghost" onclick="openForm(\''+e.id+'\')">Modifier</button>'+
+          '<button class="danger" onclick="delEv(\''+e.id+'\')">Effacer</button>'+
+        '</div>')+
     '</div>'+
   '</article>';
 }
@@ -370,7 +391,7 @@ function saveForm(ev){
   editId=null;
 }
 function delEv(id){
-  var e=evs.find(function(x){return x.id===id});if(!e)return;
+  var e=evs.find(function(x){return x.id===id});if(!e||e.auto)return;
   if(!confirm("Effacer cet événement ?\n\n« "+e.nom+" » — "+e.etab+"\n\nL'effacement est définitif et se propage à tous les appareils."))return;
   evs=evs.filter(function(x){return x.id!==id});
   if(DEFAULT_EVENTS.some(function(d){return d.id===id})){var dl=getDelSeeds();if(dl.indexOf(id)<0){dl.push(id);try{localStorage.setItem(SEEDDEL,JSON.stringify(dl))}catch(err){}}}
@@ -386,6 +407,9 @@ function toast(m){var t=document.createElement("div");t.className="toast";t.text
     if(!e.detail||e.detail.doc!=="evenements_cloud_v1")return;
     if(e.detail.ok){b.textContent="Synchronisation internet active";b.classList.remove("off")}
     else{b.textContent="Synchronisation internet indisponible (hors ligne ?)";b.classList.add("off")}
+  });
+  window.addEventListener("dcloud",function(e){
+    if(e.detail&&e.detail.doc==="gestes2027_cloud_v1"&&e.detail.ok){try{render()}catch(err){}}
   });
 })();
 

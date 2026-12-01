@@ -236,9 +236,14 @@
                     <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
                         Consulte les entreprises calédoniennes prêtes à accueillir des collégiens (4e, 3e, SEGPA) et des lycéens (2de GT, CAP, Bac Pro, BTS). Postule en un clic et génère automatiquement ta convention officielle prête à signer.
                     </p>
-                    <button onclick="switchTab('periodes')" class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition no-print">
-                        📅 Voir les périodes de stage déjà prises par les établissements
-                    </button>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button onclick="switchTab('periodes')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+                            📅 Voir les périodes de stage déjà prises par les établissements
+                        </button>
+                        <a href="../codeprvention/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition no-print">
+                            🔐 Code prévention — à valider avant de partir en stage
+                        </a>
+                    </div>
                 </div>
                 <!-- Motif décoratif lagon -->
                 <div class="hidden lg:block absolute -right-10 -bottom-12 opacity-15 pointer-events-none">

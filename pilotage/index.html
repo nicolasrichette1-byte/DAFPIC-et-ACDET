@@ -155,9 +155,16 @@ const TOOLS=[
    const mem=(d.members||[]),y=new Date().getFullYear(),cur=mem.filter(m=>+m.annee===y);
    return {st:"Données présentes · synchronisées sur internet",counts:[["Adhérents (tous exercices)",mem.length],["Exercice "+y,cur.length],["Paiements enregistrés (ex. "+y+")",cur.filter(m=>m.pay==="paye").length]]}}},
  {title:"Portail A.C.D.E.T. × MDF",path:"portail-acdet-mdf/",read:()=>({st:"Voir le portail dédié"})},
- {title:"Passerelle École Entreprise",path:"passerelle/",read:()=>{const d=ls("passerelle-v2",null);if(!d)return {st:"Aucune fiche ajoutée"};
-   const it=(d.items||[]),hid=(d.hidden||[]);
-   return {st:"Fiches · partagées sur internet",counts:[["Fiches ajoutées",it.length],["Fiches d'exemple visibles",6-hid.length],["Total affiché",it.length+6-hid.length]]}}},
+ {title:"Passerelle École Entreprise",path:"passerelle/",read:()=>{const d=ls("passerelle-v2",null),iv=ls("passerelle-interventions-v1",null);
+   const it=d?(d.items||[]):[],hid=d?(d.hidden||[]):[];
+   const ia=(iv&&Array.isArray(iv.items))?iv.items:[];
+   if(!d&&!ia.length)return {st:"Aucune fiche ajoutée"};
+   const c=[["Fiches ajoutées",it.length]];
+   if(ia.length)c.push(["Interventions (propositions et recherches)",ia.length],["En attente de validation",ia.filter(x=>x.statut!=="validee").length],["Validées → agenda Événements",ia.filter(x=>x.statut==="validee").length]);
+   return {st:"Fiches · partagées sur internet",counts:c}}},
+ {title:"Alternance en Public Mixé — DAFPIC & GRETA-CFA",path:"alternance-mixte/",read:()=>{const p=ls("dafpic-alternance-publicmixe-v1",[]),b=ls("dafpic-alternance-besoins-v1",[]),i=ls("dafpic-alternance-intentions-v1",[]);
+   if(!Array.isArray(p)||!p.length)return {st:"Aucun dossier sur cet appareil"};
+   return {st:"Dossiers · partagés sur internet",counts:[["Dossiers",p.length],["Validées",p.filter(x=>x.statut==="Validée").length],["En instruction ou complément",p.filter(x=>x.statut==="En instruction"||x.statut==="Complément demandé").length],["Intentions (sondage express)",Array.isArray(i)?i.length:0],["Besoins exprimés (sondage)",Array.isArray(b)?b.length:0]]}}},
  {title:"Signaler à la DAFPIC",path:"signalement/",read:()=>{const d=ls("dafpic_signalements_v1",null);if(!d)return {st:"Aucun signalement enregistré"};
    const list=Array.isArray(d)?d:(d.list||[]);
    const open=list.filter(x=>!x.traite);
@@ -187,6 +194,12 @@ function renderRetours(){
  if(stg){out.push(`<h3>Stage en Nouvelle-Calédonie — offres</h3><p style="font-size:.9rem"><strong>${stg.real}</strong> offre(s) réelle(s) affichée(s), <strong>${stg.ex}</strong> offre(s) d'exemple (effaçables depuis l'outil). Les candidatures se font en direct auprès des entreprises : aucune donnée élève n'est conservée.</p>`)}
  const pd=periodesData();
  if(pd){out.push(`<h3>Stage en Nouvelle-Calédonie — périodes de stage (calendrier partagé)</h3><p style="font-size:.9rem"><strong>${pd.n}</strong> période(s) placée(s) par <strong>${pd.etabs}</strong> établissement(s). Jours les plus chargés : ${pd.top.map(x=>esc(x[0])+(x[1]>1?" ("+x[1]+" classes)":" (1 classe)")).join(" · ")}.</p>`)}
+ const al=ls("dafpic-alternance-publicmixe-v1",[]);
+ if(Array.isArray(al)&&al.length){out.push(`<h3>Alternance Public Mixé — dossiers</h3><div class="scroll"><table><tr><th>Établissement</th><th>Diplôme / formation visée</th><th>Statut</th><th>Mise à jour</th></tr>
+  ${al.slice(0,10).map(x=>`<tr><td>${esc(x.etablissement||"")}</td><td>${esc(x.intituleDiplome||"")}</td><td>${esc(x.statut||"")}</td><td>${esc((x.maj||"").slice(0,10))}</td></tr>`).join("")}</table>${al.length>10?`<p style="font-size:.85rem">10 dossiers les plus récents sur ${al.length}.</p>`:""}</div>`)}
+ const ivp=ls("passerelle-interventions-v1",null);
+ if(ivp&&Array.isArray(ivp.items)&&ivp.items.length){const en=ivp.items.filter(x=>x.statut!=="validee"),va=ivp.items.filter(x=>x.statut==="validee");
+  out.push(`<h3>Passerelle École Entreprise — interventions</h3><p style="font-size:.9rem"><strong>${en.length}</strong> en attente de validation, <strong>${va.length}</strong> validée(s) (inscrites automatiquement dans l'agenda Événements). ${en.slice(0,5).map(x=>esc(x.titre)+" — "+esc(x.qui)).join(" · ")}</p>`)}
  const cp=cpData();
  if(cp){out.push(`<h3>Code prévention (avant stage) — résultats</h3><p style="font-size:.9rem"><strong>${cp.total}</strong> résultat(s) conservé(s) dans ce navigateur (détail dans l'outil).</p>`)}
  const q=qhseData();
@@ -332,7 +345,7 @@ DCLOUD.sync({doc:"gestes2027_cloud_v1",keys:["gestes_2027_sessions_v1","gestes_2
 DCLOUD.sync({doc:"stagenc_cloud_v1",keys:["stage_nc_offers","stage_nc_applications","stage_nc_periods"],readonly:1});
 DCLOUD.sync({doc:"codeprvention_cloud_v1",keys:["code-prevention-v1","cp-recap-v1"],readonly:1});
 DCLOUD.sync({doc:"suiviqhse_cloud_v1",prefix:["suivi_qhse"],readonly:1});
-DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1"],readonly:1});
+DCLOUD.sync({doc:"alternance_cloud_v1",keys:["dafpic-alternance-publicmixe-v1","dafpic-alternance-besoins-v1","dafpic-alternance-intentions-v1"],readonly:1});
 DCLOUD.sync({doc:"acdet_salon_cloud_v1",keys:["acdet-salon-2027"],readonly:1});
 DCLOUD.sync({doc:"remontee_cloud_v1",keys:["dafpic-suivi"],readonly:1});
 DCLOUD.sync({doc:"forum_events_v1",keys:["dafpic-forums-salons-v1"],readonly:1});
