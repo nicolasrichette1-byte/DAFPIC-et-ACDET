@@ -167,7 +167,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   /* ---------- rendu ---------- */
   function render(){
     var params=new URLSearchParams(location.search);
-    if(params.get("plein")!=null){try{localStorage.removeItem(MY)}catch(e){}location.replace(location.pathname);return}
+    if(params.get("plein")!=null){try{localStorage.removeItem(MY)}catch(e){}location.replace(BASE);return}
     var installer=params.get("installer");
     var mine=myPaths(), useMine=mine.length&&mine.some(function(x){return x!==null})&&!showAll;
     var banner=$("banner"); banner.innerHTML="";
@@ -189,18 +189,20 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         var Org=org.charAt(0).toUpperCase()+org.slice(1);
         box.innerHTML='<div class="inst-head">🤝 '+(isAdd?Org+' vous propose'+v3+' de nouveaux outils':Org+' partag'+v+' ces outils avec vous')+'</div>'
           +'<div class="inst-body">'
-          +'<p class="inst-msg">'+Org+' vous transmet'+v2+' <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
-          +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
+          +'<p class="inst-msg">'+Org+' vous transmet'+v2+' <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert ci-dessous</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
           +'<div class="share-actions"><button type="button" id="instOk" class="pri big">✅ Ajouter à ma page d\'accueil</button></div>'
-          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
+          +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
+          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. La liste des outils se trouve plus bas. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
           +'</div>';
         banner.appendChild(box);
         full.hidden=true; $("sections").hidden=true;
         box.querySelector("#instOk").addEventListener("click",function(){
           var merged=prev.slice();
           slugs.forEach(function(s){if(merged.indexOf(s)<0)merged.push(s)});
-          try{localStorage.setItem(MY,JSON.stringify(merged))}catch(e){}
-          location.replace(location.pathname);
+          var saved=true;
+          try{localStorage.setItem(MY,JSON.stringify(merged))}catch(e){saved=false}
+          if(!saved){alert("Votre navigateur a refusé l'enregistrement (mode privé ou réglages stricts ?). Ouvrez ce lien dans une fenêtre normale du navigateur, puis recliquez sur le bouton.");return}
+          location.replace(BASE);
         });
       }
     } else if(useMine){
