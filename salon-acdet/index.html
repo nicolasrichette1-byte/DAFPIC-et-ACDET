@@ -53,6 +53,7 @@ nav{margin-bottom:14px;gap:6px}nav button{background:#fff;color:var(--b);border:
 #x-form .checks label:has(input:checked),#form .checks label:has(input:checked){background:#e7f2f8;border-color:var(--c1);font-weight:600}
 #x-form .checks,#form .checks{background:#fff;border:1px solid var(--l);border-radius:10px;padding:10px}
 #x-done{border-left:6px solid var(--c2)}
+details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:700;color:var(--b);background:#fff;border:1px solid var(--l);border-radius:10px;padding:12px 16px;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:"▸ "}details.more[open]>summary::before{content:"▾ "}
 #home>.card{border-radius:14px;box-shadow:0 2px 10px rgba(11,79,108,.08)}
 @media print{nav,button,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid;box-shadow:none;border-top-width:4px!important}}
 </style></head><body>
@@ -128,25 +129,37 @@ const PARTNERS=[
  autres:"Faire signer un engagement de participation aux 5 autres candidates. En cas de désistement : solliciter les Miss et dauphines des années précédentes.",
  notes:"Déjà partenaire du lycée Jean XXIII cette année (directrice connue). Projet jugé original et valorisant pour les jeunes."}
 ];
-const SECTIONS=[
-["Votre structure",[["type","Type de structure","select",TYPES,1],["nom","Nom de la structure","text",null,1],["commune","Commune / province","text"],["site","Site internet","text"]]],
-["Personne à contacter",[["contact","Nom et prénom","text",null,1],["fonction","Fonction","text"],["email","Courriel","email"],["tel","Téléphone","tel"]]],
-["Votre intérêt (sans engagement)",[["intention","Participation envisagée","select",INTENT,1],["personnes","Personnes envisagées sur le stand","number"]]],
-["Ce que vous pourriez proposer",[
+/* Formulaire allégé : « L'essentiel » d'abord, tous les détails regroupés dans une partie dépliable (facultative).
+   Toutes les rubriques restent dans FIELDS : aucune information déjà enregistrée n'est perdue. */
+const SECTIONS_MAIN=[
+["L'essentiel",[
+["nom","Nom de la structure","text",null,1],
+["type","Type de structure","select",TYPES,1],
+["contact","Personne à contacter","text"],
+["email","Courriel","email"],
+["tel","Téléphone","tel"],
+["detail","Précisions : ce qu'ils proposent, ce qu'ils demandent, remarques…","area"]]]];
+const SECTIONS_MORE=[
+["Compléments (facultatif)",[
+["commune","Commune / province","text"],["site","Site internet","text"],
+["fonction","Fonction de la personne contact","text"],["personnes","Personnes envisagées sur le stand","number"],
+["intention","Participation envisagée","select",INTENT]]],
+["Propositions (facultatif)",[
 ["offres","Cochez ce qui convient","checks",["Présentation de métiers","Présentation de formations","Offres d'emploi","Alternance / apprentissage","Stages","Démonstrations / ateliers","Intervention / mini-conférence","Information sur les aides et l'orientation","Documentation"]],
 ["domaines","Domaines concernés","checks",["Industrie / maintenance","Mine / métallurgie","BTP","Numérique","Santé / social","Commerce / gestion","Hôtellerie / restauration / tourisme","Agriculture / environnement","Maritime","Transport / logistique","Sécurité / défense","Enseignement / animation","Artisanat","Autre"]],
-["niveaux","Niveaux de formation","checks",["Sans diplôme / remise à niveau","CAP / BEP","Baccalauréat","Bac +2","Bac +3 et plus","Formation continue / VAE"]],
-["detail","Précisez les métiers, formations ou animations proposés","area"]]],
-["Vos besoins éventuels (à étudier)",[
+["niveaux","Niveaux de formation","checks",["Sans diplôme / remise à niveau","CAP / BEP","Baccalauréat","Bac +2","Bac +3 et plus","Formation continue / VAE"]]]],
+["Besoins (facultatif)",[
 ["besoins","Cochez vos besoins","checks",["Électricité","Accès internet / Wi-Fi","Écran","Grilles ou panneaux d'affichage","Espace pour démonstration","Espace de conférence","Accès pour déchargement","Stationnement","Accessibilité (mobilité réduite)"]],
 ["tables","Nombre de tables","number"],["chaises","Nombre de chaises","number"],["surface","Surface souhaitée (m²)","number"],
 ["autres","Autres besoins, contraintes ou questions","area"]]]];
+const SECTIONS=[...SECTIONS_MAIN,...SECTIONS_MORE];
 const FIELDS=SECTIONS.flatMap(s=>s[1]);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function buildForm(el){
- el.innerHTML=SECTIONS.map(([t,fs])=>`<div class="card"><h2>${t}</h2><div class="grid">`+fs.filter(f=>!["checks","area"].includes(f[2])).map(([k,l,ty,o,r])=>`<label class="f">${l}${r?" *":""}${ty=="select"?`<select name="${k}" ${r?"required":""}><option value="">— choisir —</option>${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<input name="${k}" type="${ty}" ${ty=="number"?'min="0"':""} ${r?"required":""}>`}</label>`).join("")+"</div>"+fs.filter(f=>["checks","area"].includes(f[2])).map(([k,l,ty,o])=>ty=="area"?`<label class="f">${l}<textarea name="${k}"></textarea></label>`:`<p><strong>${l}</strong></p><div class="checks">${o.map(x=>`<label><input type="checkbox" name="${k}" value="${esc(x)}">${esc(x)}</label>`).join("")}</div>`).join("")+"</div>").join("");
+ const card=([t,fs])=>`<div class="card"><h2>${t}</h2><div class="grid">`+fs.filter(f=>!["checks","area"].includes(f[2])).map(([k,l,ty,o,r])=>`<label class="f">${l}${r?" *":""}${ty=="select"?`<select name="${k}" ${r?"required":""}><option value="">— choisir —</option>${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<input name="${k}" type="${ty}" ${ty=="number"?'min="0"':""} ${r?"required":""}>`}</label>`).join("")+"</div>"+fs.filter(f=>["checks","area"].includes(f[2])).map(([k,l,ty,o])=>ty=="area"?`<label class="f">${l}<textarea name="${k}"></textarea></label>`:`<p><strong>${l}</strong></p><div class="checks">${o.map(x=>`<label><input type="checkbox" name="${k}" value="${esc(x)}">${esc(x)}</label>`).join("")}</div>`).join("")+"</div>";
+ el.innerHTML=`<p class="muted" style="margin:0 0 10px">Seuls les champs marqués <strong>*</strong> sont obligatoires — tout le reste est facultatif, à compléter seulement si vous le voulez.</p>`+SECTIONS_MAIN.map(card).join("")+`<details class="more"><summary>Détails supplémentaires (facultatif — cliquer pour déplier)</summary>`+SECTIONS_MORE.map(card).join("")+`</details>`;
 }
 function readForm(form){const d=new FormData(form),o={};FIELDS.forEach(([k,,t])=>o[k]=t=="checks"?d.getAll(k):String(d.get(k)||"").trim());return o}
 function fillForm(form,o){form.reset();FIELDS.forEach(([k,,t])=>{if(t=="checks")form.querySelectorAll(`[name="${k}"]`).forEach(c=>c.checked=(o[k]||[]).includes(c.value));else form.elements[k].value=o[k]||""})}
@@ -205,15 +218,17 @@ function dash(){const p=data.filter(interested),sum=k=>p.reduce((a,r)=>a+(Number
  $("#dash").innerHTML=`<div class="grid">${kpi(data.length,"structures recensées")}${kpi(p.length,"intéressées ou à l'étude")}${TYPES.map(t=>kpi(p.filter(r=>r.type==t).length,esc(t)+" (intéressés)")).join("")}</div>
  <div class="card"><h2>Besoins cumulés (intéressés ou à l'étude)</h2><p><strong>${sum("tables")}</strong> tables · <strong>${sum("chaises")}</strong> chaises · <strong>${sum("surface")}</strong> m² · <strong>${sum("personnes")}</strong> personnes sur les stands</p>${count(p,"besoins",opt("besoins"))}</div>
  <div class="grid"><div class="card"><h2>Offres</h2>${count(p,"offres",opt("offres"))}</div><div class="card"><h2>Domaines</h2>${count(p,"domaines",opt("domaines"))}</div><div class="card"><h2>Niveaux</h2>${count(p,"niveaux",opt("niveaux"))}</div><div class="card"><h2>Suivi</h2>${count(data,"suivi",SUIVI)}</div></div>
- <div class="card"><h2>🤝 Partenaires déjà en contact (courriels reçus)</h2><p style="font-size:.88rem">Un clic sur « Créer la fiche » préremplit la fiche du partenaire : vérifiez, complétez puis enregistrez.</p>
- ${PARTNERS.map((p,i)=>`<div style="border-bottom:1px solid var(--l);padding:8px 0"><strong>${esc(p.nom)}</strong> — ${esc(p.contact)} · ${esc(p.email)}<br><span style="font-size:.86rem">${esc(p.detail)}</span>${p.autres?`<br><span style="font-size:.86rem">${esc(p.autres)}</span>`:''}<br><button class="s" type="button" data-p="${i}">Créer la fiche</button></div>`).join("")}</div>
+ <div class="card"><h2>🤝 Partenaires déjà en contact (courriels reçus)</h2><p style="font-size:.88rem">Ces partenaires ont déjà répondu par courriel. Le bouton recopie automatiquement toutes leurs informations dans une fiche : <strong>vous n'avez rien à ressaisir</strong>, il suffit de vérifier et d'enregistrer.</p>
+ ${PARTNERS.map((p,i)=>{const ex=data.some(x=>slug(x.nom)==slug(p.nom));return `<div style="border-bottom:1px solid var(--l);padding:8px 0"><strong>${esc(p.nom)}</strong> — ${esc(p.contact)} · ${esc(p.email)}<br><span style="font-size:.86rem">${esc(p.detail)}</span>${p.autres?`<br><span style="font-size:.86rem">${esc(p.autres)}</span>`:''}<br><button class="s" type="button" data-p="${i}">${ex?"✅ Fiche créée — l'ouvrir pour la consulter ou la modifier":"➕ Créer la fiche (informations déjà remplies)"}</button></div>`}).join("")}</div>
  <div class="card warn"><h2>À ne pas oublier pour l'organisation</h2><ul><li><strong>Couverture de secours (DPS)</strong> : les Jeunes Sapeurs-pompiers sont mineurs et ne peuvent pas l'assurer — faire appel à un organisme agréé (contacts : DSCGR NC, Union des pompiers).</li><li>Capacité autorisée de la salle d'honneur en simultané, stands compris (salle réservée pour le 28 août 2027 — capacité à confirmer avec la mairie). 2 000 visiteurs sur 8 heures représentent 250 arrivées par heure en moyenne.</li><li>Sécurité, secours, issues, sens de circulation et file d'attente extérieure.</li><li>Créneaux de visite pour les établissements scolaires et solution en cas de pluie.</li><li>Autorisation d'occupation, assurance, puissance électrique et horaires d'installation.</li></ul></div>`}
 function list(){const q=slug($("#q").value||" "),t=$("#ft").value,s=$("#fs").value;
  const rows=data.filter(r=>(!t||r.type==t)&&(!s||r.suivi==s)&&(!$("#q").value||slug(Object.values(r).flat().join(" ")).includes(q))).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
  $("#table").innerHTML=rows.length?`<p>${rows.length} structure(s)</p><table><tr><th>Structure</th><th>Contact</th><th>Propose</th><th>Besoins</th><th>Intérêt / suivi</th><th class="noprint"></th></tr>${rows.map(r=>`<tr><td><strong>${esc(r.nom)}</strong><br>${esc(r.type)}</td><td>${[r.contact,r.tel,r.email].filter(Boolean).map(esc).join("<br>")}</td><td>${esc(r.offres.join(", "))}<br>${esc(r.detail)}</td><td>${esc([...r.besoins,r.tables&&r.tables+" table(s)",r.chaises&&r.chaises+" chaise(s)",r.surface&&r.surface+" m²"].filter(Boolean).join(", "))}<br>${esc(r.autres)}</td><td>${esc(r.intention)}<br><span class="badge b${Math.max(0,SUIVI.indexOf(r.suivi))}">${esc(r.suivi)}</span></td><td class="noprint"><button class="s" data-e="${esc(r.id)}">Ouvrir</button> <button class="d" data-d="${esc(r.id)}">Supprimer</button></td></tr>`).join("")}</table>`:"<p>Aucune structure à afficher. Ajoutez une fiche ou importez des réponses.</p>"}
 $("#dash").onclick=e=>{const i=e.target.dataset&&e.target.dataset.p;if(i==null||e.target.tagName!=="BUTTON")return;
  const p=PARTNERS[+i];if(!p)return;
- current=null;fillForm(form,p);form.elements.suivi.value="Contacté";form.elements.notes.value=p.notes||"";
+ const ex=data.find(x=>slug(x.nom)==slug(p.nom));
+ if(ex){current=ex.id;fillForm(form,ex);form.elements.suivi.value=ex.suivi;form.elements.notes.value=ex.notes||""}
+ else{current=null;fillForm(form,p);form.elements.suivi.value="Contacté";form.elements.notes.value=p.notes||""}
  show("edit");scrollTo(0,0)};
 ["q","ft","fs"].forEach(i=>$("#"+i).oninput=list);
 $("#table").onclick=e=>{const {e:ed,d}=e.target.dataset;if(ed){const r=data.find(x=>x.id==ed);current=r.id;fillForm(form,r);form.elements.suivi.value=r.suivi;form.elements.notes.value=r.notes;show("edit");scrollTo(0,0)}
