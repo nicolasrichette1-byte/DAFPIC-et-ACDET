@@ -54,6 +54,17 @@ nav{margin-bottom:14px;gap:6px}nav button{background:#fff;color:var(--b);border:
 #x-form .checks,#form .checks{background:#fff;border:1px solid var(--l);border-radius:10px;padding:10px}
 #x-done{border-left:6px solid var(--c2)}
 details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:700;color:var(--b);background:#fff;border:1px solid var(--l);border-radius:10px;padding:12px 16px;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:"▸ "}details.more[open]>summary::before{content:"▾ "}
+/* Budget associatif : tableau à deux colonnes Recettes | Dépenses */
+.bt{width:100%;border-collapse:collapse;margin-top:4px}
+.bt th{padding:8px 10px;text-align:left;font-size:.95rem}
+.bt th.br{background:#e7f6ee;color:#0b7a3b;border:1px solid #bfe3cd}
+.bt th.bd{background:#fdeaea;color:#a32020;border:1px solid #f0c4c4}
+.bt td{border:1px solid var(--l);vertical-align:top;padding:6px 12px;width:50%}
+.bt .btot{background:#eef4f9;color:var(--b);border:1px solid var(--l);font-size:.95rem}
+.bl{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dotted var(--l)}
+.bl:last-child{border-bottom:0}.bl .bl-a{margin-left:auto;font-weight:700;white-space:nowrap;color:var(--b)}
+.bl button{padding:0 8px;min-height:0;font-size:.8rem}
+#bg-solde{font-size:1.15rem;margin:10px 0 0}
 #home>.card{border-radius:14px;box-shadow:0 2px 10px rgba(11,79,108,.08)}
 @media print{nav,button,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid;box-shadow:none;border-top-width:4px!important}}
 </style></head><body>
@@ -78,7 +89,7 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 <nav class="row"><button data-v="dash">Tableau de bord</button><button data-v="todo">À faire</button><button data-v="sp">Fiche sponsoring</button><button data-v="logos">Logos</button><button data-v="budget">Budget</button><button data-v="list">Contacts</button><button data-v="edit">➕ Nouveau contact</button><button data-v="io">Importer / exporter</button><button type="button" id="lock">Verrouiller</button></nav>
 <section id="dash"></section>
 <section id="todo" hidden>
-<div class="card"><h2>PDF de synthèse</h2><p class="muted">Une page imprimable et claire : chiffres clés, partenaires déjà en contact, tâches à faire (avec cases à cocher et dates prévues) et tâches terminées.</p><button id="pdfsyn">Générer le PDF de synthèse</button></div>
+<div class="card"><h2>PDF de synthèse</h2><p class="muted">Une page imprimable et claire, mise à jour automatiquement : chiffres clés, budget complet (recettes, dépenses, solde), partenaires déjà en contact, tâches à faire (avec cases à cocher et dates prévues) et tâches terminées.</p><button id="pdfsyn">Générer le PDF de synthèse</button></div>
 <div class="card"><h2>Ajouter ou modifier une tâche</h2><div class="grid"><label class="f">Quoi ? *<input id="tk-t" maxlength="120" placeholder="Ex. : dossier de sponsoring"></label><label class="f">Date prévue<input id="tk-due" type="date"></label></div><label class="f">Détail (1 ou 2 lignes)<textarea id="tk-d" rows="2" maxlength="300" style="min-height:0"></textarea></label><div class="row"><button id="tk-add">Ajouter la tâche</button></div></div>
 <div class="card"><h2 id="tk-count"></h2><div id="tk-list"></div></div>
 </section>
@@ -92,9 +103,13 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 </section>
 <section id="budget" hidden>
 <div class="card"><h2>Budget de l'événement</h2><p class="muted">Le plus simple possible : une ligne = une dépense ou une recette, avec son montant en francs. Les recettes sont les soutiens (sponsors, subventions…), les dépenses sont le prestataire et les frais complémentaires. Le solde se calcule tout seul. À la fin de l'événement, cliquez sur « Archiver » : une copie complète est conservée ici, d'une année sur l'autre.</p><div class="row"><button type="button" id="bg-print">🖨 Imprimer / PDF</button><button type="button" class="s" id="bg-archive">📦 Archiver ce budget</button></div></div>
-<div class="grid"><div class="card"><h2>💰 Recettes (sponsors, subventions…)</h2><div id="bg-rec"></div><div class="grid noprint"><label class="f">Libellé<input id="bg-rec-l" placeholder="ex. : Sponsor Or"></label><label class="f">Montant (F)<input id="bg-rec-n" type="number" min="0" placeholder="ex. : 100000"></label></div><button type="button" class="noprint" id="bg-rec-add">➕ Ajouter la recette</button></div>
-<div class="card"><h2>💸 Dépenses (prestataire, frais complémentaires…)</h2><div id="bg-dep"></div><div class="grid noprint"><label class="f">Libellé<input id="bg-dep-l" placeholder="ex. : Prestataire — organisation du salon"></label><label class="f">Montant (F)<input id="bg-dep-n" type="number" min="0" placeholder="ex. : 500000"></label></div><button type="button" class="noprint" id="bg-dep-add">➕ Ajouter la dépense</button></div></div>
-<div id="bg-total"></div>
+<div class="card"><h2>Budget associatif — Salon du 28 août 2027</h2>
+<table class="bt"><tr><th class="br">💰 Recettes (sponsors, subventions…)</th><th class="bd">💸 Dépenses (prestataire, frais complémentaires…)</th></tr>
+<tr><td id="bg-rec" class="bcell"></td><td id="bg-dep" class="bcell"></td></tr>
+<tr><th id="bg-tr" class="btot"></th><th id="bg-td" class="btot"></th></tr></table>
+<p id="bg-solde"></p></div>
+<div class="grid noprint"><div class="card"><h2>➕ Ajouter une recette</h2><div class="grid"><label class="f">Libellé<input id="bg-rec-l" placeholder="ex. : Sponsor Or"></label><label class="f">Montant (F)<input id="bg-rec-n" type="number" min="0" placeholder="ex. : 100000"></label></div><button type="button" id="bg-rec-add">➕ Ajouter</button></div>
+<div class="card"><h2>➕ Ajouter une dépense</h2><div class="grid"><label class="f">Libellé<input id="bg-dep-l" placeholder="ex. : Prestataire — organisation du salon"></label><label class="f">Montant (F)<input id="bg-dep-n" type="number" min="0" placeholder="ex. : 500000"></label></div><button type="button" id="bg-dep-add">➕ Ajouter</button></div></div>
 <div class="card noprint"><h2>📦 Archives des budgets (années précédentes)</h2><div id="bg-arch"></div></div>
 </section>
 <section id="list"><div class="card"><h2>Contacts et partenaires du salon</h2><p class="muted">Le carnet d'adresses du salon : chaque contact = une organisation en vue (entreprise, association, établissement…). Recherchez, ouvrez un contact pour le modifier, ou exportez vers Excel.</p><div class="grid noprint"><label class="f">Recherche<input id="q" type="search" placeholder="nom, métier, formation…"></label><label class="f">Type<select id="ft"></select></label><label class="f">Suivi<select id="fs"></select></label></div><div class="scroll" id="table"></div></div></section>
@@ -295,15 +310,17 @@ $("#tk-add").onclick=()=>{if(!tasks)loadTasks();const t=$("#tk-t").value.trim();
  if(currentTask){const x=tasks.find(v=>v.id==currentTask);if(x){x.t=t;x.d=d;x.due=due;x.maj=new Date().toISOString()}}
  else tasks.push({id:uid(),t,d,due,done:false,maj:new Date().toISOString()});
  currentTask=null;$("#tk-t").value="";$("#tk-d").value="";$("#tk-due").value="";$("#tk-add").textContent="Ajouter la tâche";persistTasks();todoRender()};
-function pdfSyn(){if(!tasks)loadTasks();
+function pdfSyn(){if(!tasks)loadTasks();if(!budget)loadBudget();
  const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres surgissantes (popup) pour générer le PDF.");return}
  const fa=data.filter(interested),ud=tasks.filter(t=>!t.done),dn=tasks.filter(t=>t.done);
+ const BR=budget.rec.reduce((a,r)=>a+(Number(r.n)||0),0),BD=budget.dep.reduce((a,r)=>a+(Number(r.n)||0),0),BS=BR-BD;
  const tr=t=>`<tr><td style="width:22px;text-align:center">${t.done?"☑":"☐"}</td><td><strong>${esc(t.t)}</strong>${t.d?`<br><span style="color:#52667a;font-size:.9rem">${esc(t.d)}</span>`:""}</td><td style="white-space:nowrap">${esc(t.due||"—")}</td></tr>`;
  w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Salon ACDET — Synthèse</title><style>body{font:13px/1.5 system-ui,Arial,sans-serif;color:#1c2b33;margin:24px}h1{color:#0b4f6c;font-size:20px;margin:0}h2{color:#0b6e8f;font-size:15px;border-bottom:2px solid #d5dde3;padding-bottom:4px;margin:18px 0 8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cfd9e0;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef4f9}.k{color:#0b4f6c;font-weight:700}</style></head><body>
  <h1>Salon ACDET — Découverte des métiers et des formations</h1>
  <p>Samedi <strong>28 août 2027</strong> · Salle d'honneur de la mairie de Nouméa <strong>(salle réservée)</strong> · Plus de 2 000 visiteurs attendus</p>
- <h2>Chiffres clés</h2><ul><li><span class="k">${data.length}</span> structures recensées</li><li><span class="k">${fa.length}</span> intéressées ou à l'étude</li><li><span class="k">${ud.length}</span> tâches en cours · <span class="k">${dn.length}</span> terminées</li></ul>
- <h2>Partenaires déjà en contact</h2><table><tr><th>Partenaire</th><th>Contact</th><th>Courriel</th><th>Suivi</th></tr>${PARTNERS.map(p=>`<tr><td><strong>${esc(p.nom)}</strong></td><td>${esc(p.contact)}</td><td>${esc(p.email)}</td><td>${data.some(x=>slug(x.nom)==slug(p.nom))?"Fiche créée":"Fiche à créer (tableau de bord, 1 clic)"}</td></tr>`).join("")}</table>
+ <h2>Chiffres clés</h2><ul><li><span class="k">${data.length}</span> contacts recensés (organisations en vue pour le salon)</li><li><span class="k">${fa.length}</span> intéressées ou à l'étude</li><li><span class="k">${ud.length}</span> tâches en cours · <span class="k">${dn.length}</span> terminées</li></ul>
+ <h2>Budget de l'événement</h2><table><tr><th style="width:50%">💰 Recettes</th><th style="width:50%">💸 Dépenses</th></tr><tr><td>${budget.rec.map(r=>`<div>${esc(r.l)} — <strong>${fmtF(r.n)}</strong></div>`).join("")||"<i>aucune</i>"}</td><td>${budget.dep.map(r=>`<div>${esc(r.l)} — <strong>${fmtF(r.n)}</strong></div>`).join("")||"<i>aucune</i>"}</td></tr><tr><th>TOTAL : ${fmtF(BR)}</th><th>TOTAL : ${fmtF(BD)}</th></tr><tr><td colspan="2"><strong>Solde : ${fmtF(BS)}</strong> (recettes − dépenses)</td></tr></table>
+ <h2>Partenaires déjà en contact</h2><table><tr><th>Partenaire</th><th>Contact</th><th>Courriel</th><th>Suivi</th></tr>${PARTNERS.map(p=>`<tr><td><strong>${esc(p.nom)}</strong></td><td>${esc(p.contact)}</td><td>${esc(p.email)}</td><td>${data.some(x=>slug(x.nom)==slug(p.nom))?"Contact créé":"À recopier depuis le tableau de bord (1 clic)"}</td></tr>`).join("")}</table>
  <h2>Tâches à faire (${ud.length})</h2><table><tr><th></th><th>Tâche</th><th>Date prévue</th></tr>${ud.map(tr).join("")}</table>
  ${dn.length?`<h2>Tâches terminées (${dn.length})</h2><table><tr><th></th><th>Tâche</th><th>Date</th></tr>${dn.map(tr).join("")}</table>`:""}
  <p style="color:#52667a;font-size:.85rem">Document généré le ${new Date().toLocaleDateString("fr")} — ACDET · Gestes qui sauvent 2027.</p>
@@ -354,9 +371,11 @@ function loadArch(){try{const s=localStorage.getItem(BAKEY);if(s){const v=JSON.p
 function persistBudget(){try{localStorage.setItem(BKEY,JSON.stringify(budget))}catch(e){warn("Enregistrement impossible dans ce navigateur (espace plein ?).")}}
 function persistArch(){try{localStorage.setItem(BAKEY,JSON.stringify(archives))}catch(e){warn("Enregistrement impossible dans ce navigateur (espace plein ?).")}}
 const fmtF=n=>Number(n||0).toLocaleString("fr-FR")+" F";
-function bgRow(kind,r){return `<div class="tk"><div class="g"><strong>${esc(r.l)}</strong><br><span class="muted">${fmtF(r.n)}</span></div><div class="row"><button class="d" type="button" data-bgd="${kind}:${esc(r.id)}">Supprimer</button></div></div>`}
+function bgRow(kind,r){return `<div class="bl"><span>${esc(r.l)}</span><span class="bl-a">${fmtF(r.n)}</span><button class="d" type="button" data-bgd="${kind}:${esc(r.id)}" title="Supprimer">✕</button></div>`}
 function bgTotal(){if(!budget)loadBudget();const R=budget.rec.reduce((a,r)=>a+(Number(r.n)||0),0),D=budget.dep.reduce((a,r)=>a+(Number(r.n)||0),0),S=R-D;
- $("#bg-total").innerHTML=`<div class="grid"><div class="card" style="text-align:center"><div class="k" style="color:var(--c2)">${fmtF(R)}</div>Total des recettes</div><div class="card" style="text-align:center"><div class="k" style="color:var(--c3)">${fmtF(D)}</div>Total des dépenses</div><div class="card" style="text-align:center"><div class="k" style="color:${S>=0?"var(--c2)":"#a32020"}">${fmtF(S)}</div>Solde (recettes − dépenses)</div></div>`}
+ $("#bg-tr").innerHTML="TOTAL : "+fmtF(R);
+ $("#bg-td").innerHTML="TOTAL : "+fmtF(D);
+ $("#bg-solde").innerHTML=`Solde : <strong style="color:${S>=0?"var(--c2)":"#a32020"}">${fmtF(S)}</strong> <span style="font-weight:400;font-size:.9rem">(recettes − dépenses${S<0?" — déficit à couvrir par de nouvelles recettes":""})</span>`}
 function budgetRender(){if(!budget)loadBudget();if(!archives)loadArch();
  $("#bg-rec").innerHTML=budget.rec.length?budget.rec.map(r=>bgRow("rec",r)).join(""):"<p class='muted'>Aucune recette pour l'instant.</p>";
  $("#bg-dep").innerHTML=budget.dep.length?budget.dep.map(r=>bgRow("dep",r)).join(""):"<p class='muted'>Aucune dépense pour l'instant.</p>";
