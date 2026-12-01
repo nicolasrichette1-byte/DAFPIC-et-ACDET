@@ -132,6 +132,7 @@ details.inv input{width:17px;height:17px;accent-color:var(--blue)}
         <span><span class="sw" style="background:#EA580C"></span>Olympiades</span>
         <span><span class="sw" style="background:#7C3AED"></span>Concours</span>
         <span><span class="sw" style="background:#DB2777"></span>Vie scolaire</span>
+        <span><span class="sw" style="background:#4D7C0F"></span>Interventions école-entreprise</span>
       </div>
     </div>
     <div>
@@ -247,6 +248,7 @@ function fmtDay(iso){var d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;retu
 /* ---------- couleur par catégorie ---------- */
 function evColor(e){
   var s=((e.public||"")+" "+(e.nom||"")).toLowerCase();
+  if(s.indexOf("intervention")>=0||s.indexOf("école-entreprise")>=0)return "#4D7C0F";
   if(s.indexOf("concours")>=0||s.indexOf("créathlon")>=0||s.indexOf("échecs")>=0)return "#7C3AED";
   if(s.indexOf("olympiade")>=0||s.indexOf("mundialito")>=0||s.indexOf("arena")>=0)return "#EA580C";
   if(s.indexOf("portes ouvertes")>=0||s.indexOf("jpo")>=0)return "#0B7A4B";

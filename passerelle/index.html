@@ -43,6 +43,14 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600;font-size:
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:10px;width:max-content;max-width:90%}
 footer{margin-top:28px}
+/* interventions — mise en relation école / entreprise */
+:root{--prop:#0e7a6f;--rech:#b4531b;--warnbg:#fff3cd;--warnfg:#7a5b00;--warnbd:#e6c200;--okbg:#e3f7e8;--okfg:#0b7a4b;--okbd:#74d193}
+@media (prefers-color-scheme:dark){:root{--prop:#4fd0c6;--rech:#ffa06b;--warnbg:#3d2f00;--warnfg:#ffd84d;--warnbd:#8a6d00;--okbg:#0d3320;--okfg:#5fe39a;--okbd:#1f6b43}}
+.st{border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:700;display:inline-block}
+.st.attente{background:var(--warnbg);color:var(--warnfg);border:1px solid var(--warnbd)}
+.st.validee{background:var(--okbg);color:var(--okfg);border:1px solid var(--okbd)}
+.lnk{display:inline-flex;align-items:center;border:2px solid var(--c,var(--accent));color:var(--c,var(--accent));border-radius:10px;padding:6px 14px;font-weight:600;text-decoration:none;min-height:44px}
+.tags button[aria-current]{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:var(--on)}
 /* calendrier de l'année */
 .calcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -90,7 +98,8 @@ footer{margin-top:28px}
 const S={
  visites:{n:"Visites",t:"Visites en entreprise",d:"Découvrir un lieu de travail et ses métiers",kinds:["Visite proposée","Visite recherchée","Visite réalisée"]},
  classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée","Intervention réalisée"]},
- aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets et autres demandes",kinds:["Je propose","Je recherche"]}
+ aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets et autres demandes",kinds:["Je propose","Je recherche"]},
+ interv:{n:"Interventions",t:"Interventions en établissement",d:"Une entreprise propose un thème et des dates, ou un établissement cherche un intervenant : validation de l'établissement, puis inscription automatique dans l'agenda Événements"}
 };
 const PROV=["Province Sud","Province Nord","Îles Loyauté","À distance","Toute la Nouvelle-Calédonie"];
 /* Visites et découvertes réellement réalisées (année 2026) — fonds commun, partagé sur internet */
@@ -115,6 +124,13 @@ const REAL=[
  {id:"pw-c5",s:"classe",kind:"Intervention réalisée",title:"Actions de prévention et sécurité — collèges et lycées",prov:"Toute la Nouvelle-Calédonie",when:"Année 2026",text:"Interventions des partenaires de prévention, sécurité et santé (ex. : Croix-Rouge, forces de sécurité) auprès des élèves (ex. : classes de 4e) : prévention, sécurité et gestes utiles.",contact:"Partenaires prévention / sécurité / santé"}
 ];
 const KEY="passerelle-v2";
+/* --- interventions : propositions d'entreprises et recherches d'établissements --- */
+const KEYIV="passerelle-interventions-v1";
+let iv={items:[]};
+try{const vi=JSON.parse(localStorage.getItem(KEYIV));if(vi&&Array.isArray(vi.items))iv=vi}catch(e){}
+const saveIv=()=>{try{localStorage.setItem(KEYIV,JSON.stringify(iv))}catch(e){saved=false}};
+let ivf="tout";
+const DOMAINES=["Découverte des métiers","Économie / Entrepreneuriat","Numérique","Sciences & industrie","Environnement / Développement durable","Prévention, santé, sécurité","Culture, sport, citoyenneté","Langues & communication","Autre"];
 let st={items:[],hidden:[]},saved=true;
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items)&&Array.isArray(v.hidden))st=v}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){saved=false}};
@@ -216,7 +232,7 @@ function go(v){view=v;render();scrollTo(0,0)}
 function info(){
  const gone=st.hidden.length;
  $("#info").replaceChildren(h("div",{class:"info"},
-  h("p",null,"Ajoutez vos fiches : visites, interventions, demandes d\'aide. Les fiches « Visite réalisée » et « Intervention réalisée » montrent ce qui a déjà été fait dans les établissements cette année."),
+  h("p",null,"Ajoutez vos fiches : visites, interventions, demandes d\'aide. Dans l'onglet Interventions : une entreprise propose un thème et des dates (l'établissement valide), ou un établissement cherche un intervenant — une fois validé, l'intervention rejoint automatiquement l'agenda \u00c9vénements. Les fiches « Visite réalisée » et « Intervention réalisée » montrent ce qui a déjà été fait dans les établissements cette année."),
   gone?h("div",{class:"tags"},
    h("button",{class:"ghost",onclick:()=>{st.hidden=[];save();render()}},"Rétablir les fiches effacées")):null))
 }
@@ -242,6 +258,7 @@ function render(){
    calBlock());
   return
  }
+ if(view==="interv"){m.replaceChildren(...intervMain());return}
  const v=S[view],items=all().filter(i=>i.s===view);
  m.replaceChildren(h("section",{style:color(view)},
   h("div",{class:"head"},h("div",null,h("h2",null,v.t),h("p",{class:"muted"},v.d)),h("button",{onclick:()=>edit(view)},"Ajouter une fiche")),
@@ -273,8 +290,128 @@ function interest(it){
   h("div",{class:"row"},h("button",{class:"ghost",onclick:()=>$("#dlg").close()},"Fermer"),
    h("button",{onclick:()=>{try{navigator.clipboard.writeText(area.value).then(()=>{$("#dlg").close();toast("Message copié")},fallback)}catch(e){fallback()}}},"Copier le message")))
 }
+/* ---------- onglet Interventions : proposer / chercher / valider ---------- */
+function fmtIso(iso){try{const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return iso}}
+function intervMain(){
+ const NB={prop:iv.items.filter(x=>x.sens==="proposition").length,rech:iv.items.filter(x=>x.sens==="recherche").length,
+  attente:iv.items.filter(x=>x.statut!=="validee").length,validee:iv.items.filter(x=>x.statut==="validee").length};
+ const F=[["tout","Tout",iv.items.length],["prop","🙋 Propositions d'entreprises",NB.prop],["rech","🔎 Recherches d'établissements",NB.rech],["attente","🟡 En attente",NB.attente],["validee","🟢 Validées",NB.validee]];
+ let items=iv.items.slice().sort((a,b)=>(b.dateCrea||"").localeCompare(a.dateCrea||""));
+ if(ivf==="prop")items=items.filter(x=>x.sens==="proposition");
+ if(ivf==="rech")items=items.filter(x=>x.sens==="recherche");
+ if(ivf==="attente")items=items.filter(x=>x.statut!=="validee");
+ if(ivf==="validee")items=items.filter(x=>x.statut==="validee");
+ return [h("section",{},
+  h("div",{class:"head"},h("div",null,
+    h("h2",null,"Mise en relation — interventions en établissement"),
+    h("p",{class:"muted"},"Une entreprise propose un thème, un programme simplifié, des dates et des établissements : l'établissement (ou les classes) valide, et l'intervention s'inscrit automatiquement dans l'agenda \u00c9vénements, visible par tous. Un établissement peut aussi publier une recherche d'intervenant sur un domaine précis.")),
+   h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},
+    h("button",{style:color("prop"),onclick:()=>openIntervForm("proposition")},"🙋 Proposer une intervention"),
+    h("button",{style:color("rech"),onclick:()=>openIntervForm("recherche")},"🔎 Chercher un intervenant"))),
+  h("div",{class:"tags",style:"margin-top:12px"},...F.map(([k,n,c])=>h("button",{class:"ghost","aria-current":ivf===k?"page":false,onclick:()=>{ivf=k;render()}},n+(c?" ("+c+")":" (0)")))),
+  h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
+}
+function ivCard(it){
+ const att=it.statut!=="validee",c=it.sens==="proposition"?"prop":"rech";
+ return h("article",{class:"card",style:"--c:var(--"+c+");border-left:6px solid var(--"+c+")"},
+  h("div",{class:"tags"},
+   h("span",{class:"tag"},it.sens==="proposition"?"🙋 Proposition":"🔎 Recherche"),
+   it.domaine?h("span",{class:"tag"},it.domaine):null),
+  h("h3",null,it.titre),
+  h("p",{class:"muted"},(it.sens==="proposition"?"Proposé par ":"Recherche portée par ")+it.qui+(it.etabs?" · Pour : "+it.etabs:"")),
+  it.dates?h("p",{class:"muted"},"📅 Dates souhaitées : "+it.dates):null,
+  it.programme?h("p",null,it.programme):null,
+  h("div",{class:"tags"},h("span",{class:"st "+(att?"attente":"validee")},att?"🟡 En attente de validation de l'établissement":"🟢 Validée — inscrite dans l'agenda \u00c9vénements")),
+  att?null:h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")),
+  h("p",{class:"muted"},"📞 "+(it.contact||"contact à demander")),
+  h("div",{class:"actions"},
+   att?h("button",{style:color(c),onclick:()=>validateInterv(it)},it.sens==="proposition"?"✅ Valider (accord de l'établissement)":"✅ Intervenant trouvé — fixer la date"):null,
+   att?null:h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans \u00c9vénements"),
+   att?null:h("button",{class:"ghost",onclick:()=>{it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l'événement dans l'agenda si besoin")}},"↩ Rouvrir"),
+   h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
+   sure("Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);saveIv();render();toast("Fiche effacée")})))
+}
+function openIntervForm(sens,old){
+ const prop=sens==="proposition";
+ const fields=[
+  field(prop?"Entreprise / organisme qui propose":"Établissement qui recherche",inp("qui",prop?"Ex. : OPT-NC, Médef-NC, Le Moana Tour…":"Ex. : Collège de Koumac")),
+  field(prop?"Thème de l'intervention":"Intitulé de la recherche",inp("titre",prop?"Ex. : Découvrir les métiers du numérique":"Ex. : Intervenant sécurité routière pour des 3e")),
+  field("Domaine",opt("domaine",DOMAINES))];
+ if(prop)fields.push(field("Établissements visés",inp("etabs","Ex. : Lycée de Koutio, collège de Dumbéa — ou : ouvert à tous")));
+ fields.push(
+  field("Dates souhaitées",inp("dates","Ex. : semaine du 16 mars, jeudi après-midi…")),
+  field(prop?"Programme simplifié (ce que l'intervenant fera)":"Descriptif (attendus, classes concernées…)",h("textarea",{name:"programme",rows:"3",maxlength:"600",placeholder:prop?"Ex. : 1 h de présentation des métiers + 1 h d'atelier…":"Ex. : 2 classes de 3e, 1 h par classe, idéalement en présentiel"})),
+  field("Contact",inp("contact","Courriel ou téléphone")),
+  h("div",{class:"row"},h("button",{type:"button",class:"ghost",onclick:()=>$("#dlg").close()},"Annuler"),h("button",{type:"submit"},"Enregistrer")));
+ const form=h("form",{onsubmit:e=>{
+   e.preventDefault();
+   const data=Object.fromEntries(new FormData(form));
+   if(!String(data.qui||"").trim()||!String(data.titre||"").trim()){toast("Indiquez au moins le nom et le thème.");return}
+   const it={id:old?old.id:"iv"+Date.now(),sens,qui:String(data.qui).trim(),titre:String(data.titre).trim(),domaine:data.domaine,
+    etabs:String(data.etabs||"").trim(),dates:String(data.dates||"").trim(),programme:String(data.programme||"").trim(),contact:String(data.contact||"").trim(),
+    statut:old?old.statut:"attente",dateRet:old?old.dateRet||"":"",horairesRet:old?old.horairesRet||"":"",
+    evtId:old?old.evtId||"":"",dateCrea:old?old.dateCrea||new Date().toISOString():new Date().toISOString()};
+   const i=iv.items.findIndex(x=>x.id===it.id);
+   if(i<0)iv.items.unshift(it);else iv.items[i]=it;
+   $("#dlg").close();saveIv();render();toast(prop?"Proposition enregistrée et partagée — en attente de validation de l'établissement":"Recherche enregistrée et partagée — les intervenants peuvent se manifester")}},
+  ...fields);
+ open_(sens==="proposition"?"prop":"rech",h("h2",null,old?"Modifier la fiche":(prop?"Proposer une intervention":"Chercher un intervenant")),
+  h("p",{class:"muted"},prop?"Décrivez votre proposition : thème, programme simplifié, établissements visés et dates. L'établissement valide, puis l'intervention rejoint automatiquement l'agenda commun.":"Décrivez ce que vous cherchez : domaine, attendus, période. Les entreprises et organismes partenaires vous répondront via le contact indiqué."),form);
+ if(old)for(const el of form.elements)if(el.name&&old[el.name]!=null)el.value=old[el.name]
+}
+function validateInterv(it){
+ const form=h("form",{onsubmit:e=>{
+   e.preventDefault();
+   const d=Object.fromEntries(new FormData(form));
+   if(!d.dateRet){toast("Choisissez la date retenue.");return}
+   doValidate(it,String(d.dateRet),String(d.horaires||"").trim())}},
+  h("p",{class:"muted"},it.sens==="proposition"?"L'établissement (ou les classes) a accepté : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous.":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous."),
+  field("Date retenue",h("input",{name:"dateRet",type:"date",required:""})),
+  field("Horaires (facultatif)",h("input",{name:"horaires",placeholder:"Ex. : 9h – 11h"})),
+  h("div",{class:"row"},h("button",{type:"button",class:"ghost",onclick:()=>$("#dlg").close()},"Annuler"),h("button",{type:"submit"},"✅ Confirmer et inscrire à l'agenda")));
+ open_(it.sens==="proposition"?"prop":"rech",h("h2",null,"Valider l'intervention"),form)
+}
+function doValidate(it,dateRet,horaires){
+ it.statut="validee";it.dateRet=dateRet;it.horairesRet=horaires||"";
+ if(!it.evtId||String(it.evtId).indexOf("pw-ev-")!==0)it.evtId="pw-ev-"+it.id;
+ saveIv();
+ const ev={id:it.evtId,
+  nom:"Intervention — "+it.titre,
+  etab:it.sens==="proposition"?(it.etabs||it.qui):it.qui,
+  date:dateRet,horaires:it.horairesRet||"",lieu:"",
+  public:"Intervention école-entreprise",
+  referent:it.sens==="proposition"?it.qui:"",
+  contact:it.contact||"",invites:["Entreprises partenaires"],
+  desc:(it.sens==="proposition"?"Proposition de : "+it.qui+". ":"Recherche concrétisée — intervenant trouvé. ")+(it.domaine?"Domaine : "+it.domaine+". ":"")+(it.programme||"")};
+ publishToEvenements(ev)
+  .then(()=>toast("Validé ! L'intervention est inscrite dans l'agenda \u00c9vénements, visible par tous"))
+  .catch(()=>toast("Validé ! Enregistré ici — il sera partagé sur internet dès que la connexion reviendra"));
+ render();
+}
+function publishToEvenements(ev){
+ const readArr=()=>{try{const a=JSON.parse(localStorage.getItem("dafpic_evenements_v1")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+ const local=readArr();
+ const j=local.findIndex(x=>x.id===ev.id);
+ if(j<0)local.unshift(ev);else local[j]=ev;
+ try{localStorage.setItem("dafpic_evenements_v1",JSON.stringify(local))}catch(e){}
+ return new Promise((res,rej)=>{
+  const DC=window.DCLOUD;
+  if(!DC||!DC.read||!DC.write){rej(new Error("cloud indisponible"));return}
+  DC.read("evenements_cloud_v1").then(d=>{
+   d=(d&&typeof d==="object")?d:{};
+   let remote=[];try{remote=JSON.parse(d["dafpic_evenements_v1"]||"[]")}catch(e){}
+   if(!Array.isArray(remote))remote=[];
+   const by={};local.forEach(x=>{by[x.id]=x});remote.forEach(x=>{if(!by[x.id])by[x.id]=x});
+   const merged=Object.keys(by).map(k=>by[k]);
+   try{localStorage.setItem("dafpic_evenements_v1",JSON.stringify(merged))}catch(e){}
+   d["dafpic_evenements_v1"]=JSON.stringify(merged);d.maj=new Date().toISOString();
+   DC.write("evenements_cloud_v1",d).then(res).catch(()=>res());
+  }).catch(rej);
+ });
+}
 render();
 </script>
 <script src="../cloud.js"></script>
-<script>try{DCLOUD.sync({doc:"passerelle_cloud_v1",keys:["passerelle-v2"]})}catch(e){}</script>
+<script>try{window.DCLOUD.sync({doc:"passerelle_cloud_v1",keys:["passerelle-v2","passerelle-interventions-v1"]})}catch(e){}
+try{window.DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1"]})}catch(e){}</script>
 </html>
