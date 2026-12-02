@@ -955,6 +955,49 @@
     .pill-done { background: var(--lagoon-light); color: var(--lagoon); }
     .pill-ko { background: var(--err-bg); color: var(--err); }
 
+    .dec-box {
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+
+    .dec-box h5 {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.85rem;
+      color: var(--navy);
+    }
+
+    .dec-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .dec-btn {
+      flex: 1;
+      min-width: 90px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      border-radius: 9px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dec-btn:hover { border-color: var(--lagoon); }
+    .dec-btn.active-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .dec-btn.active-ko { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+
+    .dec-date {
+      margin-top: 0.45rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1614,7 +1657,7 @@
     </section>
 
     <!-- =================================================================
-         ONGLET 2 : ESPACE SUIVI & COMMISSION (CODE : ACDET2027)
+         ONGLET 2 : ESPACE SUIVI & COMMISSION
          ================================================================= -->
     <section id="panel-suivi" class="panel">
       <!-- Écran de verrouillage -->
@@ -1622,18 +1665,14 @@
         <div style="font-size:2.2rem; margin-bottom:0.5rem;">🔐</div>
         <h2 style="color:var(--navy); margin-bottom:0.35rem;">Espace Suivi &amp; Commission Paritaire</h2>
         <p style="font-size:0.88rem; color:var(--muted);">
-          Accès sécurisé réservé aux représentants de l’<strong>A.C.D.E.T.</strong> et de la <strong>MDF</strong> (code requis : <code>ACDET2027</code>).
+          Accès sécurisé réservé aux représentants de l’<strong>A.C.D.E.T.</strong> et de la <strong>MDF</strong>.<br />
+          Le code d’accès est communiqué par le secrétariat du dispositif.
         </p>
         <div class="auth-input-group">
-          <input type="password" id="accessCodeInput" placeholder="Entrez le code 'ACDET2027'..." aria-label="Code d'accès" />
+          <input type="password" id="accessCodeInput" placeholder="Code d'accès..." aria-label="Code d'accès" />
           <button type="button" id="unlockBtn" class="btn btn-primary">Accéder</button>
         </div>
         <div id="authError" style="color:var(--err); font-size:0.83rem; font-weight:700; margin-top:0.6rem; display:none;"></div>
-        <div style="margin-top:1rem;">
-          <button type="button" id="hintCodeBtn" class="btn btn-outline btn-sm" style="font-size:0.76rem;">
-            🔑 Remplir le code (ACDET2027)
-          </button>
-        </div>
       </div>
 
       <!-- Tableau de bord déverrouillé -->
@@ -1672,7 +1711,7 @@
             <select id="statusFilter" style="width:auto; min-width:230px;">
               <option value="ALL">Tous les dossiers</option>
               <option value="EN_INSTRUCTION">En instruction</option>
-              <option value="ACCORD_TRIPARTITE">Accord tripartite validé</option>
+              <option value="ACCORD_TRIPARTITE">Validé (A.C.D.E.T. + MDF)</option>
               <option value="REALISE_JUSTIF_OK">Action réalisée — Justificatif reçu</option>
               <option value="REFUSE">Refusé</option>
             </select>
@@ -1833,6 +1872,7 @@
 
       let currentStep = 1;
       let activeModalId = null;
+      let modalDecisions = null;
 
       function fmtCFP(val) {
         return (Number(val) || 0).toLocaleString('fr-FR') + ' F CFP';
@@ -2229,7 +2269,7 @@
           checkAuth();
           showToast('🔓 Espace Suivi déverrouillé.');
         } else {
-          errEl.textContent = '❌ Code incorrect. Utilisez ACDET2027.';
+          errEl.textContent = '❌ Code incorrect. Contactez le secrétariat du dispositif.';
           errEl.style.display = 'block';
         }
       }
@@ -2237,7 +2277,7 @@
       function getStatusBadge(st) {
         switch (st) {
           case 'ACCORD_TRIPARTITE':
-            return '<span class="pill pill-ok">✅ Accord tripartite validé</span>';
+            return '<span class="pill pill-ok">✅ Validé — A.C.D.E.T. + MDF</span>';
           case 'REALISE_JUSTIF_OK':
             return '<span class="pill pill-done">📁 Réalisé — Justificatif OK</span>';
           case 'REFUSE':
@@ -2245,6 +2285,54 @@
           default:
             return '<span class="pill pill-inst">⏳ En instruction</span>';
         }
+      }
+
+      function todayFr() {
+        return new Date().toLocaleDateString('fr-FR');
+      }
+
+      function deriveStatut(dec, justifRecu) {
+        const avisAcdet = dec.acdet.avis;
+        const avisMdf = dec.mdf.avis;
+        if (avisAcdet === 'DEFAVORABLE' || avisMdf === 'DEFAVORABLE') return 'REFUSE';
+        if (avisAcdet === 'FAVORABLE' && avisMdf === 'FAVORABLE') {
+          return justifRecu ? 'REALISE_JUSTIF_OK' : 'ACCORD_TRIPARTITE';
+        }
+        return 'EN_INSTRUCTION';
+      }
+
+      window.setDecision = function (org, avis) {
+        if (!modalDecisions) return;
+        const dec = modalDecisions[org];
+        if (dec.avis !== avis) {
+          dec.avis = avis;
+          dec.date = avis ? todayFr() : null;
+        }
+        refreshModalDecisions();
+      };
+
+      window.refreshModalStatut = function () {
+        if (!modalDecisions) return;
+        const justif = document.getElementById('chkJustif').checked;
+        document.getElementById('modStatutBadge').innerHTML = getStatusBadge(deriveStatut(modalDecisions, justif));
+      };
+
+      function refreshModalDecisions() {
+        if (!modalDecisions) return;
+        [['acdet', 'Acdet'], ['mdf', 'Mdf']].forEach(([org, cap]) => {
+          const dec = modalDecisions[org];
+          document.getElementById('dec' + cap + 'Ok').classList.toggle('active-ok', dec.avis === 'FAVORABLE');
+          document.getElementById('dec' + cap + 'Ko').classList.toggle('active-ko', dec.avis === 'DEFAVORABLE');
+          const dateEl = document.getElementById('dec' + cap + 'Date');
+          if (dec.avis === 'FAVORABLE') {
+            dateEl.textContent = dec.date ? 'Validé le ' + dec.date : 'Validé';
+          } else if (dec.avis === 'DEFAVORABLE') {
+            dateEl.textContent = dec.date ? 'Refusé le ' + dec.date : 'Refusé';
+          } else {
+            dateEl.textContent = 'Décision en attente';
+          }
+        });
+        refreshModalStatut();
       }
 
       function renderDashboard() {
@@ -2289,9 +2377,12 @@
 
         tbody.innerHTML = filtered.map(d => {
           const s = d.steps || {};
+          const dec = d.decisions || {};
+          const avisOf = (org, fallback) => (dec[org] && dec[org].avis) ? dec[org].avis : (fallback ? 'FAVORABLE' : null);
+          const mark = (label, avis) => avis === 'FAVORABLE' ? label + ' ✓' : avis === 'DEFAVORABLE' ? label + ' ✖' : label + ' ·';
           const checksSummary = [
-            s.accordAcdet ? 'A.C.D.E.T. ✓' : 'A.C.D.E.T. ·',
-            s.accordMdf ? 'MDF ✓' : 'MDF ·',
+            mark('A.C.D.E.T.', avisOf('acdet', s.accordAcdet)),
+            mark('MDF', avisOf('mdf', s.accordMdf)),
             s.visuels7j ? 'Logo 7j ✓' : 'Logo 7j ·',
             s.justificatifRecu ? 'Justif ✓' : 'Justif ·'
           ].join(' | ');
@@ -2322,6 +2413,12 @@
         document.getElementById('modalTitle').textContent = `${d.etabNom} — ${d.projTitre}`;
 
         const s = d.steps || {};
+        modalDecisions = {
+          acdet: Object.assign({ avis: null, date: null }, (d.decisions && d.decisions.acdet) || {}),
+          mdf: Object.assign({ avis: null, date: null }, (d.decisions && d.decisions.mdf) || {})
+        };
+        if (!modalDecisions.acdet.avis && s.accordAcdet) modalDecisions.acdet.avis = 'FAVORABLE';
+        if (!modalDecisions.mdf.avis && s.accordMdf) modalDecisions.mdf.avis = 'FAVORABLE';
         document.getElementById('modalBody').innerHTML = `
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; background:#F8FAFC; padding:0.9rem; border-radius:12px; margin-bottom:1rem;">
             <div><strong>Porteur :</strong> ${d.porteurNom} (${d.porteurFonction})</div>
@@ -2336,29 +2433,41 @@
           <strong>Bénéficiaire versement (Art. 4) :</strong> ${d.benefVersement}</p>
 
           <div style="border-top:1px solid var(--line); padding-top:1rem; margin-top:1rem;">
-            <h4 style="color:var(--navy); margin-bottom:0.75rem;">Décision tripartite &amp; suivi</h4>
-            <div class="grid-2">
-              <div class="field">
-                <label class="lbl" for="modStatut">Statut du dossier</label>
-                <select id="modStatut">
-                  <option value="EN_INSTRUCTION" ${d.statut === 'EN_INSTRUCTION' ? 'selected' : ''}>⏳ En instruction</option>
-                  <option value="ACCORD_TRIPARTITE" ${d.statut === 'ACCORD_TRIPARTITE' ? 'selected' : ''}>✅ Accord tripartite validé</option>
-                  <option value="REALISE_JUSTIF_OK" ${d.statut === 'REALISE_JUSTIF_OK' ? 'selected' : ''}>📁 Action réalisée — Justificatif reçu</option>
-                  <option value="REFUSE" ${d.statut === 'REFUSE' ? 'selected' : ''}>✕ Refusé</option>
-                </select>
+            <h4 style="color:var(--navy); margin-bottom:0.75rem;">Décisions des partenaires &amp; suivi</h4>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.75rem; margin-bottom:0.85rem;">
+              <div class="dec-box">
+                <h5>Décision A.C.D.E.T.</h5>
+                <div class="dec-btns">
+                  <button type="button" class="dec-btn" id="decAcdetOk" onclick="setDecision('acdet','FAVORABLE')">✅ Valider</button>
+                  <button type="button" class="dec-btn" id="decAcdetKo" onclick="setDecision('acdet','DEFAVORABLE')">✖ Refuser</button>
+                  <button type="button" class="dec-btn" id="decAcdetNa" onclick="setDecision('acdet',null)">↺ Attente</button>
+                </div>
+                <div class="dec-date" id="decAcdetDate"></div>
               </div>
-              <div class="field">
-                <label class="lbl" for="modMontant">Montant attribué MDF (F CFP — Art. 4)</label>
-                <input type="number" id="modMontant" min="0" max="150000" step="500" value="${d.montantMdfAccorde}" />
+              <div class="dec-box">
+                <h5>Décision M.D.F.</h5>
+                <div class="dec-btns">
+                  <button type="button" class="dec-btn" id="decMdfOk" onclick="setDecision('mdf','FAVORABLE')">✅ Valider</button>
+                  <button type="button" class="dec-btn" id="decMdfKo" onclick="setDecision('mdf','DEFAVORABLE')">✖ Refuser</button>
+                  <button type="button" class="dec-btn" id="decMdfNa" onclick="setDecision('mdf',null)">↺ Attente</button>
+                </div>
+                <div class="dec-date" id="decMdfDate"></div>
               </div>
+            </div>
+            <div class="field" style="margin-bottom:0.85rem;">
+              <label class="lbl">Statut du dossier (calculé automatiquement d’après les deux décisions)</label>
+              <div id="modStatutBadge"></div>
+            </div>
+            <div class="field">
+              <label class="lbl" for="modMontant">Montant attribué MDF (F CFP — Art. 4)</label>
+              <input type="number" id="modMontant" min="0" max="150000" step="500" value="${d.montantMdfAccorde}" />
+            </div>
             </div>
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.5rem; margin:0.75rem 0;">
-              <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkAcdet" ${s.accordAcdet ? 'checked' : ''}> Avis favorable A.C.D.E.T.</label>
-              <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkMdf" ${s.accordMdf ? 'checked' : ''}> Validation MDF</label>
-              <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkVis7j" ${s.visuels7j ? 'checked' : ''}> Validation visuels 7j (Art. 6.1)</label>
+                            <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkVis7j" ${s.visuels7j ? 'checked' : ''}> Validation visuels 7j (Art. 6.1)</label>
               <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkVersement" ${s.versementOk ? 'checked' : ''}> Versement effectué</label>
-              <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkJustif" ${s.justificatifRecu ? 'checked' : ''}> Justificatif financier reçu (Art. 4)</label>
+              <label class="chk-card" style="margin:0;"><input type="checkbox" id="chkJustif" ${s.justificatifRecu ? 'checked' : ''} onchange="refreshModalStatut()"> Justificatif financier reçu (Art. 4)</label>
             </div>
 
             <div class="field">
@@ -2373,6 +2482,7 @@
           </div>
         `;
 
+        refreshModalDecisions();
         document.getElementById('detailModal').classList.add('open');
       };
 
@@ -2381,7 +2491,8 @@
         const idx = list.findIndex(item => item.id === activeModalId);
         if (idx === -1) return;
 
-        const newStatut = document.getElementById('modStatut').value;
+        const justifRecu = document.getElementById('chkJustif').checked;
+        const newStatut = deriveStatut(modalDecisions, justifRecu);
         const newMontant = Number(document.getElementById('modMontant').value) || 0;
 
         const otherRetenus = list.filter((item, i) => i !== idx && (item.statut === 'ACCORD_TRIPARTITE' || item.statut === 'REALISE_JUSTIF_OK'));
@@ -2392,12 +2503,16 @@
 
         list[idx].statut = newStatut;
         list[idx].montantMdfAccorde = newMontant;
+        list[idx].decisions = {
+          acdet: { avis: modalDecisions.acdet.avis, date: modalDecisions.acdet.date },
+          mdf: { avis: modalDecisions.mdf.avis, date: modalDecisions.mdf.date }
+        };
         list[idx].steps = {
-          accordAcdet: document.getElementById('chkAcdet').checked,
-          accordMdf: document.getElementById('chkMdf').checked,
+          accordAcdet: modalDecisions.acdet.avis === 'FAVORABLE',
+          accordMdf: modalDecisions.mdf.avis === 'FAVORABLE',
           visuels7j: document.getElementById('chkVis7j').checked,
           versementOk: document.getElementById('chkVersement').checked,
-          justificatifRecu: document.getElementById('chkJustif').checked
+          justificatifRecu: justifRecu
         };
         list[idx].notesCommission = document.getElementById('modNotes').value.trim();
 
@@ -2445,7 +2560,12 @@
             visibilite: ['Apposition du logo MDF'],
             statut: 'ACCORD_TRIPARTITE',
             steps: { accordAcdet: true, accordMdf: true, visuels7j: true, versementOk: true, justificatifRecu: false },
-            notesCommission: 'Accord tripartite validé.'
+            decisions: {
+              acdet: { avis: 'FAVORABLE', date: '20/11/2026' },
+              mdf: { avis: 'FAVORABLE', date: '21/11/2026' }
+            },
+            steps: { accordAcdet: true, accordMdf: true, visuels7j: true, versementOk: true, justificatifRecu: false },
+            notesCommission: 'Validé par l’A.C.D.E.T. puis par la MDF.'
           }
         ];
         saveDossiers(samples);
@@ -2561,10 +2681,6 @@
         document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
         document.getElementById('accessCodeInput').addEventListener('keydown', e => {
           if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); }
-        });
-        document.getElementById('hintCodeBtn').addEventListener('click', () => {
-          document.getElementById('accessCodeInput').value = ACCESS_CODE;
-          showToast('🔑 Code ACDET2027 pré-saisi.');
         });
         document.getElementById('lockBtn').addEventListener('click', () => {
           sessionStorage.removeItem(AUTH_KEY);
