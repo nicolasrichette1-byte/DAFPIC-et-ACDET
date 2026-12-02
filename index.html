@@ -158,8 +158,10 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   var SSTKEY="dafpic_sst_open_v1";
   function $(id){return document.getElementById(id)}
   function urlOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:BASE+p}
-  function slugOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:p}
+  var SLUGS={"Passeport Sécurité NC":"passeport-securite","Préinscription VAE — Service DAVA":"vae-dava","Aide CAFAT — Sécurité au travail":"aide-cafat"};
+  function slugOf(s){var p=PATHS[s.title]||"";return SLUGS[s.title]||(p.indexOf("http")===0?p:p)}
   function normSlug(x){return String(x||"").trim().replace(/\/+$/,"")}
+  function siteKeys(s){var k=[normSlug(slugOf(s))],p=normSlug(PATHS[s.title]||"");if(k.indexOf(p)<0)k.push(p);return k}
   function myPaths(){try{return JSON.parse(localStorage.getItem(MY))||[]}catch(e){return[]}}
   var showAll=false;
   var sstOpen=false;
@@ -177,10 +179,10 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     if(installer!=null&&installer!==""){
       var rawSlugs=installer.split(/[,;\s]+/).map(normSlug).filter(Boolean), slugs=[];
       rawSlugs.forEach(function(x){if(slugs.indexOf(x)<0)slugs.push(x)});
-      var sel=SITES.filter(function(s){return slugs.indexOf(normSlug(slugOf(s)))>=0});
+      var sel=SITES.filter(function(s){return slugs.some(function(x){return siteKeys(s).indexOf(x)>=0})});
       if(!sel.length){
         slugs.forEach(function(x){
-          var cand=SITES.filter(function(s){var n=normSlug(slugOf(s));return n.indexOf(x)===0&&n.length>x.length});
+          var cand=SITES.filter(function(s){return siteKeys(s).some(function(n){return n.indexOf(x)===0&&n.length>x.length})});
           if(cand.length===1&&sel.indexOf(cand[0])<0)sel.push(cand[0]);
         });
         sel.sort(function(a,b){return SITES.indexOf(a)-SITES.indexOf(b)});
@@ -233,9 +235,9 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     }
 
     var root=$("sections"); root.innerHTML="";
-    if(useMine && mineN.some(function(x){return SITES.some(function(s){return s.group==="sst"&&normSlug(slugOf(s))===x})})) sstOpen=true;
+    if(useMine && mineN.some(function(x){return SITES.some(function(s){return s.group==="sst"&&siteKeys(s).indexOf(x)>=0})})) sstOpen=true;
     GROUPS.forEach(function(g){
-      var list=SITES.filter(function(s){return s.group===g.id && (!useMine || mineN.indexOf(normSlug(slugOf(s)))>=0)});
+      var list=SITES.filter(function(s){ if(s.group!==g.id) return false; if(!useMine) return true; return mineN.some(function(x){ return siteKeys(s).indexOf(x)>=0; }); });
       if(!list.length)return;
       var sec=document.createElement("section");
       sec.innerHTML='<h2><span class="dot '+g.dot+'"></span>'+g.label+'</h2><p class="section-note">'+g.note+'</p>';
