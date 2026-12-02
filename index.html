@@ -159,6 +159,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   function $(id){return document.getElementById(id)}
   function urlOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:BASE+p}
   function slugOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:p}
+  function normSlug(x){return String(x||"").trim().replace(/\/+$/,"")}
   function myPaths(){try{return JSON.parse(localStorage.getItem(MY))||[]}catch(e){return[]}}
   var showAll=false;
   var sstOpen=false;
@@ -169,12 +170,21 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     var params=new URLSearchParams(location.search);
     if(params.get("plein")!=null){try{localStorage.removeItem(MY)}catch(e){}location.replace(BASE);return}
     var installer=params.get("installer");
-    var mine=myPaths(), useMine=mine.length&&mine.some(function(x){return x!==null})&&!showAll;
+    var mine=myPaths(), mineN=mine.map(normSlug), useMine=mine.length&&mine.some(function(x){return x!==null})&&!showAll;
     var banner=$("banner"); banner.innerHTML="";
     var full=$("fullpage"); full.hidden=useMine;
 
     if(installer!=null&&installer!==""){
-      var slugs=installer.split(","), sel=SITES.filter(function(s){return slugs.indexOf(slugOf(s))>=0});
+      var rawSlugs=installer.split(/[,;\s]+/).map(normSlug).filter(Boolean), slugs=[];
+      rawSlugs.forEach(function(x){if(slugs.indexOf(x)<0)slugs.push(x)});
+      var sel=SITES.filter(function(s){return slugs.indexOf(normSlug(slugOf(s)))>=0});
+      if(!sel.length){
+        slugs.forEach(function(x){
+          var cand=SITES.filter(function(s){var n=normSlug(slugOf(s));return n.indexOf(x)===0&&n.length>x.length});
+          if(cand.length===1&&sel.indexOf(cand[0])<0)sel.push(cand[0]);
+        });
+        sel.sort(function(a,b){return SITES.indexOf(a)-SITES.indexOf(b)});
+      }
       if(sel.length){
         var prev=[];
         try{prev=JSON.parse(localStorage.getItem(MY))||[]}catch(e){}
@@ -204,6 +214,11 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
           if(!saved){alert("Votre navigateur a refusé l'enregistrement (mode privé ou réglages stricts ?). Ouvrez ce lien dans une fenêtre normale du navigateur, puis recliquez sur le bouton.");return}
           location.replace(BASE);
         });
+      } else {
+        var warn=document.createElement("div"); warn.className="install";
+        warn.innerHTML='<div class="inst-head">\u26a0\ufe0f Lien d\'installation incomplet</div>'
+          +'<div class="inst-body"><p class="inst-msg">Le lien reçu a été tronqué ou modifié par votre messagerie : l\'outil partagé n\'a pas pu être reconnu. <b>La page complète s\'affiche ci-dessous</b> : repérez l\'outil qui vous a été transmis dans la liste, ou demandez à votre correspondant de renvoyer le lien.</p></div>';
+        banner.appendChild(warn);
       }
     } else if(useMine){
       var mb=document.createElement("div"); mb.className="mine";
@@ -218,9 +233,9 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     }
 
     var root=$("sections"); root.innerHTML="";
-    if(useMine && mine.some(function(x){return SITES.some(function(s){return s.group==="sst"&&slugOf(s)===x})})) sstOpen=true;
+    if(useMine && mineN.some(function(x){return SITES.some(function(s){return s.group==="sst"&&normSlug(slugOf(s))===x})})) sstOpen=true;
     GROUPS.forEach(function(g){
-      var list=SITES.filter(function(s){return s.group===g.id && (!useMine || mine.indexOf(slugOf(s))>=0)});
+      var list=SITES.filter(function(s){return s.group===g.id && (!useMine || mineN.indexOf(normSlug(slugOf(s)))>=0)});
       if(!list.length)return;
       var sec=document.createElement("section");
       sec.innerHTML='<h2><span class="dot '+g.dot+'"></span>'+g.label+'</h2><p class="section-note">'+g.note+'</p>';
