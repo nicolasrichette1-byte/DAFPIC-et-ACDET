@@ -543,14 +543,6 @@
     .budget-status.warn { background: var(--warn-bg); color: var(--warn); }
     .budget-status.err { background: var(--err-bg); color: var(--err); }
 
-    .derog-box {
-      background: var(--coral-light);
-      border: 1px solid #F5C2B4;
-      border-radius: 11px;
-      padding: 0.85rem 1rem;
-      margin-bottom: 1rem;
-    }
-
     /* Checkboxes engagements */
     .chk-card {
       display: flex;
@@ -1243,10 +1235,10 @@
           <div id="formContainer">
             <div class="card-header">
               <h2>Dossier de candidature — Partenariat A.C.D.E.T. × MDF</h2>
-              <p>Complétez les 6 étapes ci-dessous. Le montant standard de soutien est de <strong>50 000 F CFP par projet</strong> (ajustable sur accord tripartite préalable selon l’article 4).</p>
+              <p>Seules les cases marquées <strong>*</strong> sont obligatoires — le reste est facultatif. Le montant standard de soutien est de <strong>50 000 F CFP par projet</strong> (article 4 de la convention).</p>
             </div>
 
-            <!-- Indicateur d'étapes (6 étapes) -->
+            <!-- Indicateur d'étapes (4 étapes) -->
             <div class="stepper" id="stepper">
               <div class="step-ind active" data-step="1">
                 <span class="s-num">1</span>
@@ -1254,7 +1246,7 @@
               </div>
               <div class="step-ind" data-step="2">
                 <span class="s-num">2</span>
-                <span class="s-lbl">Action &amp; Thème</span>
+                <span class="s-lbl">Projet</span>
               </div>
               <div class="step-ind" data-step="3">
                 <span class="s-num">3</span>
@@ -1262,15 +1254,7 @@
               </div>
               <div class="step-ind" data-step="4">
                 <span class="s-num">4</span>
-                <span class="s-lbl">Visibilité MDF</span>
-              </div>
-              <div class="step-ind" data-step="5">
-                <span class="s-num">5</span>
-                <span class="s-lbl">Engagements</span>
-              </div>
-              <div class="step-ind" data-step="6">
-                <span class="s-num">6</span>
-                <span class="s-lbl">Récap &amp; Ref.</span>
+                <span class="s-lbl">Récap &amp; envoi</span>
               </div>
             </div>
 
@@ -1384,9 +1368,9 @@
 
               <!-- ÉTAPE 3 : BUDGET & FINANCEMENT -->
               <div class="form-step" data-step="3">
-                <h3 class="step-title">3. Budget prévisionnel &amp; calcul automatique de l’écart</h3>
+                <h3 class="step-title">3. Budget &amp; engagement</h3>
                 <p class="hint" style="margin-bottom: 1rem;">
-                  L’enveloppe annuelle de 150 000 F CFP est répartie sur 3 projets maximum, soit une aide repère de <strong>50 000 F CFP par projet</strong>.
+                  L’aide repère est de <strong>50 000 F CFP par projet</strong> (3 projets maximum par an). L’équilibre du budget se calcule tout seul.
                 </p>
 
                 <div class="grid-2">
@@ -1397,27 +1381,17 @@
                   <div class="field">
                     <label class="lbl" for="montantMdf">Aide demandée à la MDF (F CFP repère : 50 000 F) <span class="req">*</span></label>
                     <input type="number" id="montantMdf" min="1000" max="50000" step="500" value="50000" required />
-                    <div class="hint" id="mdfCapHint">Plafond standard : 50 000 F CFP par projet.</div>
-                  </div>
-                </div>
-
-                <div class="derog-box">
-                  <label style="display:flex; align-items:center; gap:0.55rem; font-size:0.84rem; font-weight:700; color:var(--navy); cursor:pointer;">
-                    <input type="checkbox" id="derogCheck" style="width:16px; height:16px; accent-color:var(--coral);" />
-                    Demande exceptionnelle supérieure à 50 000 F CFP (soumise à accord tripartite préalable MDF / A.C.D.E.T. / Établissement — Art. 4)
-                  </label>
-                  <div id="derogReasonWrap" style="display:none; margin-top:0.65rem;">
-                    <input type="text" id="derogReason" placeholder="Précisez la justification de cette demande dérogatoire (max. 150 000 F CFP)..." />
+                    <div class="hint" id="mdfCapHint">Plafond standard : 50 000 F CFP par projet. Pour une aide supérieure, contactez l’A.C.D.E.T. au préalable.</div>
                   </div>
                 </div>
 
                 <div class="grid-2">
                   <div class="field">
-                    <label class="lbl" for="autofinancement">Apport Établissement / FSE / Coopérative (F CFP)</label>
+                    <label class="lbl" for="autofinancement">Apport Établissement / FSE / Coopérative (F CFP, facultatif)</label>
                     <input type="number" id="autofinancement" min="0" step="500" value="0" />
                   </div>
                   <div class="field">
-                    <label class="lbl" for="autresCofin">Autres cofinancements (CAFAT, Vice-Rectorat, Provinces...) (F CFP)</label>
+                    <label class="lbl" for="autresCofin">Autres cofinancements (CAFAT, Vice-Rectorat, Provinces…, facultatif)</label>
                     <input type="number" id="autresCofin" min="0" step="500" value="0" />
                   </div>
                 </div>
@@ -1455,94 +1429,20 @@
                     <input type="text" id="detailDepenses" placeholder="Ex : Prestation intervenants, supports pédagogiques, matériel..." required />
                   </div>
                 </div>
+                <label class="chk-card">
+                  <input type="checkbox" id="engOk" style="width:16px; height:16px; accent-color:var(--lagoon);" />
+                  <span><strong>Je m’engage à respecter la convention A.C.D.E.T. × MDF</strong> : valeurs mutualistes, logo MDF soumis à validation 7 jours avant diffusion (<em>partenariats@mdf.nc</em>), assurance responsabilité civile, sécurité et encadrement, et envoi des justificatifs après l’action.</span>
+                </label>
 
                 <div class="step-nav">
                   <button type="button" class="btn btn-outline" data-prev="2">← Précédent</button>
-                  <button type="button" class="btn btn-primary" data-next="4">Étape suivante : Visibilité →</button>
+                  <button type="button" class="btn btn-primary" data-next="4">Étape suivante : Récapitulatif →</button>
                 </div>
               </div>
 
-              <!-- ÉTAPE 4 : PLAN DE VISIBILITÉ MDF -->
+              <!-- ÉTAPE 4 : RÉCAPITULATIF & VALIDATION -->
               <div class="form-step" data-step="4">
-                <h3 class="step-title">4. Contreparties de visibilité au bénéfice de la MDF (Article 3)</h3>
-                <p class="hint" style="margin-bottom: 1rem;">
-                  En contrepartie du soutien financier, l’action doit prévoir des mesures de visibilité adaptées au bénéfice de la Mutuelle des Fonctionnaires (MDF) en respectant sa charte graphique.
-                </p>
-
-                <label class="chk-card">
-                  <input type="checkbox" name="visibilite" value="Apposition du logo MDF sur tous les supports de communication" checked />
-                  <span><strong>Apposition du logo MDF</strong> sur les supports de communication de l’événement (affiches, flyers, générique vidéo, programmes).</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" name="visibilite" value="Mention du soutien de la MDF sur les supports numériques et imprimés" checked />
-                  <span><strong>Mention explicite du soutien de la MDF</strong> sur les supports numériques (site du lycée, Pronote, réseaux sociaux) et imprimés.</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" name="visibilite" value="Présence de supports de communication MDF lors de l'événement" />
-                  <span><strong>Présence de supports de communication MDF</strong> (kakémono, documentation prévention) lors de la manifestation ou projection.</span>
-                </label>
-
-                <div class="field" style="margin-top: 0.85rem;">
-                  <label class="lbl" for="visibiliteAutre">Autres mesures de visibilité envisagées (presse locale, invitation des représentants MDF/A.C.D.E.T.)</label>
-                  <input type="text" id="visibiliteAutre" placeholder="Ex : Invitation de la MDF et de l'A.C.D.E.T. à la restitution..." />
-                </div>
-
-                <div class="alert-box">
-                  <strong>⏳ Rappel important — Article 6.1 (Validation préalable) :</strong><br />
-                  Tout usage des marques, logos et images de la MDF doit respecter sa charte graphique et être soumis à <strong>validation préalable par courriel (<a href="mailto:partenariats@mdf.nc" style="color:inherit;">partenariats@mdf.nc</a>) sous sept (7) jours ouvrés</strong> avant diffusion.
-                </div>
-
-                <div class="step-nav">
-                  <button type="button" class="btn btn-outline" data-prev="3">← Précédent</button>
-                  <button type="button" class="btn btn-primary" data-next="5">Étape suivante : Engagements →</button>
-                </div>
-              </div>
-
-              <!-- ÉTAPE 5 : ENGAGEMENTS RÉGLEMENTAIRES & ÉTHIQUES -->
-              <div class="form-step" data-step="5">
-                <h3 class="step-title">5. Engagements réglementaires, éthiques &amp; conventionnels</h3>
-
-                <label class="chk-card chk-master" for="chkAll">
-                  <input type="checkbox" id="chkAll" />
-                  <span>Tout cocher — Accepter l’ensemble des 5 engagements de la convention A.C.D.E.T. × MDF</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" class="eng-item" />
-                  <span><strong>1. Valeurs mutualistes &amp; éthique (Art. 7) :</strong> Respecter les valeurs portées par la MDF, les règles de transparence du parrainage et les dispositions anti-corruption (Loi Sapin II), sans publicité pour l’alcool, le tabac ou les jeux d’argent.</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" class="eng-item" />
-                  <span><strong>2. Validation graphique préalable sous 7 jours ouvrés (Art. 6.1) :</strong> Soumettre tout support comportant le logo MDF à <em>partenariats@mdf.nc</em> au moins 7 jours ouvrés avant publication ou impression.</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" class="eng-item" />
-                  <span><strong>3. Assurance Responsabilité Civile (Art. 8) :</strong> Certifier que l’établissement ou l’organisateur est couvert par une assurance responsabilité civile valide pour les dommages causés aux tiers durant l’action.</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" class="eng-item" />
-                  <span><strong>4. Sécurité &amp; réglementation (Art. 7.3) :</strong> Respecter l’ensemble des normes de sécurité, d’encadrement scolaire et d’autorisations liées à l’activité menée.</span>
-                </label>
-
-                <label class="chk-card">
-                  <input type="checkbox" class="eng-item" />
-                  <span><strong>5. Justificatifs financiers obligatoires (Art. 4) :</strong> Transmettre à la MDF et à l’A.C.D.E.T., à l’issue de l’action, les justificatifs attestant de l’utilisation des fonds versés (factures, état des dépenses ou document équivalent).</span>
-                </label>
-
-                <div class="step-nav">
-                  <button type="button" class="btn btn-outline" data-prev="4">← Précédent</button>
-                  <button type="button" class="btn btn-primary" data-next="6">Étape suivante : Récapitulatif →</button>
-                </div>
-              </div>
-
-              <!-- ÉTAPE 6 : RÉCAPITULATIF & VALIDATION -->
-              <div class="form-step" data-step="6">
-                <h3 class="step-title">6. Récapitulatif de la candidature &amp; attribution du numéro de dossier</h3>
+                <h3 class="step-title">4. Récapitulatif de la candidature &amp; envoi</h3>
                 <p class="hint" style="margin-bottom: 1rem;">
                   Vérifiez les informations ci-dessous avant de valider l’enregistrement officiel de votre dossier.
                 </p>
@@ -1550,7 +1450,7 @@
                 <div id="recapBoxFinal" style="background:#F8FAFC; border:1px solid var(--line); border-radius:12px; padding:1.15rem; margin-bottom:1.25rem; font-size:0.87rem; line-height:1.5;"></div>
 
                 <div class="step-nav">
-                  <button type="button" class="btn btn-outline" data-prev="5">← Précédent</button>
+                  <button type="button" class="btn btn-outline" data-prev="3">← Précédent</button>
                   <button type="submit" class="btn btn-lagoon">✅ Enregistrer et soumettre le dossier</button>
                 </div>
               </div>
@@ -1573,14 +1473,6 @@
             </div>
           </div>
         </div>
-
-        <!-- COLONNE LATÉRALE SECONDAIRE : IDÉE AUDIOVISUEL & RESSOURCES -->
-        <aside class="sidebar-stack">
-          <!-- Idée Audiovisuel « Jeunes et Toiles » en second plan (discrète) -->
-          <div class="inspire-card">
-            <span class="badge-tag">💡 Idée d’action (Inspiration)</span>
-            <h3>Court-métrage sécurité au travail</h3>
-            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.6rem;">
         <!-- COLONNE LATÉRALE SECONDAIRE : IDÉE & RESSOURCES -->
         <aside class="sidebar-stack">
           <!-- Idée Audiovisuel « Jeunes et Toiles » en second plan (discrète) -->
@@ -1666,7 +1558,7 @@
         <h2 style="color:var(--navy); margin-bottom:0.35rem;">Espace Suivi &amp; Commission Paritaire</h2>
         <p style="font-size:0.88rem; color:var(--muted);">
           Accès sécurisé réservé aux représentants de l’<strong>A.C.D.E.T.</strong> et de la <strong>MDF</strong>.<br />
-          Le code d’accès est communiqué par le secrétariat du dispositif.
+          Le code d’accès est communiqué par le secrétariat du dispositif — il n’est pas nécessaire aux enseignants pour déposer un projet.
         </p>
         <div class="auth-input-group">
           <input type="password" id="accessCodeInput" placeholder="Code d'accès..." aria-label="Code d'accès" />
@@ -1734,7 +1626,7 @@
                 <th>Projet &amp; Thématiques</th>
                 <th>Coût / Aide MDF</th>
                 <th>Statut</th>
-                <th>Suivi Convention</th>
+                <th>Validation A.C.D.E.T. / MDF</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -1953,7 +1845,7 @@
           else if (s < currentStep) ind.classList.add('done');
         });
 
-        if (currentStep === 6) {
+        if (currentStep === 4) {
           buildRecapFinal();
         }
       }
@@ -1994,14 +1886,10 @@
         if (step === 3) {
           const cout = Number(document.getElementById('coutTotal').value) || 0;
           const mdf = Number(document.getElementById('montantMdf').value) || 0;
-          const isDerog = document.getElementById('derogCheck').checked;
-          const maxAllowed = isDerog ? MAX_ANNUAL_ENVELOPE : STANDARD_AID;
 
-          if (mdf <= 0 || mdf > maxAllowed) {
+          if (mdf <= 0 || mdf > STANDARD_AID) {
             document.getElementById('montantMdf').classList.add('invalid');
-            errBox.textContent = isDerog
-              ? '⚠️ L’aide MDF ne peut excéder l’enveloppe globale de 150 000 F CFP.'
-              : '⚠️ L’aide repère est de 50 000 F CFP par projet (cochez la demande dérogatoire si nécessaire).';
+            errBox.textContent = '⚠️ L’aide repère est de 50 000 F CFP par projet (pour une aide supérieure, contactez l’A.C.D.E.T. au préalable).';
             errBox.style.display = 'block';
             return false;
           }
@@ -2011,27 +1899,8 @@
             errBox.style.display = 'block';
             return false;
           }
-          if (isDerog && !document.getElementById('derogReason').value.trim()) {
-            document.getElementById('derogReason').classList.add('invalid');
-            errBox.textContent = '⚠️ Veuillez motiver la demande dérogatoire.';
-            errBox.style.display = 'block';
-            return false;
-          }
-        }
-
-        if (step === 4) {
-          const vis = stepEl.querySelectorAll('input[name="visibilite"]:checked');
-          if (vis.length === 0) {
-            errBox.textContent = '⚠️ Veuillez sélectionner au moins une contrepartie de visibilité (Art. 3).';
-            errBox.style.display = 'block';
-            return false;
-          }
-        }
-
-        if (step === 5) {
-          const engItems = Array.from(document.querySelectorAll('.eng-item'));
-          if (!engItems.every(cb => cb.checked)) {
-            errBox.textContent = '⚠️ Veuillez cocher l’ensemble des 5 engagements réglementaires et éthiques.';
+          if (!document.getElementById('engOk').checked) {
+            errBox.textContent = '⚠️ Merci de cocher la case d’engagement à la convention A.C.D.E.T. × MDF.';
             errBox.style.display = 'block';
             return false;
           }
@@ -2084,7 +1953,9 @@
           <div>• <strong>Projet :</strong> ${titre}</div>
           <div>• <strong>Thématiques :</strong> ${themes}</div>
           <div>• <strong>Budget :</strong> Coût total ${cout} — <strong>Aide MDF sollicitée : ${mdf}</strong></div>
-          <div>• <strong>Engagements :</strong> 5 / 5 validés (Règlementaire, éthique, assurance RC, visibilité 7j, justificatifs)</div>
+          <div>• <strong>Public :</strong> ${document.getElementById('publicCible').value} (${document.getElementById('nbEleves').value} élèves) — ${document.getElementById('datePrevue').value}</div>
+          <div>• <strong>Visibilité MDF :</strong> logo + mention du soutien (Article 3)</div>
+          <div>• <strong>Engagement convention :</strong> ${document.getElementById('engOk').checked ? 'accepté ✓' : 'à cocher'}</div>
         `;
       }
 
@@ -2104,9 +1975,7 @@
         document.getElementById('projPartenaires').value = 'Association Jeunes et Toiles (hsinger.cinema@gmail.com), CAFAT, INRS';
 
         document.getElementById('coutTotal').value = 231000;
-        document.getElementById('derogCheck').checked = false;
-        document.getElementById('derogReasonWrap').style.display = 'none';
-        document.getElementById('montantMdf').value = 50000;
+                document.getElementById('montantMdf').value = 50000;
         document.getElementById('autofinancement').value = 81000;
         document.getElementById('autresCofin').value = 100000;
         document.getElementById('benefVersement').value = 'L\'établissement scolaire concerné';
@@ -2170,9 +2039,7 @@
         document.getElementById('projDesc').value = p.desc;
         document.getElementById('projPartenaires').value = p.partenaires;
         document.getElementById('coutTotal').value = p.cout;
-        document.getElementById('derogCheck').checked = false;
-        document.getElementById('derogReasonWrap').style.display = 'none';
-        document.getElementById('montantMdf').value = 50000;
+                document.getElementById('montantMdf').value = 50000;
         document.getElementById('autofinancement').value = p.auto;
         document.getElementById('autresCofin').value = p.autres;
         document.getElementById('detailDepenses').value = p.dep;
@@ -2182,14 +2049,12 @@
 
       function handleFormSubmit(e) {
         e.preventDefault();
-        if (!validateStep(6)) return;
+        if (!validateStep(4)) return;
 
         const list = getDossiers();
         const ref = `MDF-ACDET-2027-${String(list.length + 1).padStart(4, '0')}`;
         const themes = Array.from(document.querySelectorAll('input[name="theme"]:checked')).map(c => c.value);
-        const visibilite = Array.from(document.querySelectorAll('input[name="visibilite"]:checked')).map(c => c.value);
-        const visAutre = document.getElementById('visibiliteAutre').value.trim();
-        if (visAutre) visibilite.push(visAutre);
+        const visibilite = ['Apposition du logo MDF sur tous les supports de communication', 'Mention du soutien de la MDF sur les supports numériques et imprimés'];
 
         const dossier = {
           id: ref,
@@ -2211,8 +2076,8 @@
           coutTotal: Number(document.getElementById('coutTotal').value) || 0,
           montantMdfDemande: Number(document.getElementById('montantMdf').value) || 0,
           montantMdfAccorde: Number(document.getElementById('montantMdf').value) || 0,
-          derogation: document.getElementById('derogCheck').checked,
-          derogReason: document.getElementById('derogReason').value.trim(),
+          derogation: false,
+          derogReason: '',
           autofinancement: Number(document.getElementById('autofinancement').value) || 0,
           autresCofin: Number(document.getElementById('autresCofin').value) || 0,
           benefVersement: document.getElementById('benefVersement').value,
@@ -2378,14 +2243,8 @@
         tbody.innerHTML = filtered.map(d => {
           const s = d.steps || {};
           const dec = d.decisions || {};
-          const avisOf = (org, fallback) => (dec[org] && dec[org].avis) ? dec[org].avis : (fallback ? 'FAVORABLE' : null);
-          const mark = (label, avis) => avis === 'FAVORABLE' ? label + ' ✓' : avis === 'DEFAVORABLE' ? label + ' ✖' : label + ' ·';
-          const checksSummary = [
-            mark('A.C.D.E.T.', avisOf('acdet', s.accordAcdet)),
-            mark('MDF', avisOf('mdf', s.accordMdf)),
-            s.visuels7j ? 'Logo 7j ✓' : 'Logo 7j ·',
-            s.justificatifRecu ? 'Justif ✓' : 'Justif ·'
-          ].join(' | ');
+          const okAcdet = (dec.acdet && dec.acdet.avis) ? dec.acdet.avis === 'FAVORABLE' : !!s.accordAcdet;
+          const okMdf = (dec.mdf && dec.mdf.avis) ? dec.mdf.avis === 'FAVORABLE' : !!s.accordMdf;
 
           return `
             <tr>
@@ -2394,7 +2253,10 @@
               <td><strong>${d.projTitre}</strong><br><span style="font-size:0.78rem; color:var(--lagoon); font-weight:600;">${(d.themes || []).join(', ')}</span></td>
               <td><span style="font-size:0.78rem; color:var(--muted);">Total : ${fmtCFP(d.coutTotal)}</span><br><strong style="color:var(--navy);">MDF : ${fmtCFP(d.montantMdfAccorde)}</strong></td>
               <td>${getStatusBadge(d.statut)}</td>
-              <td style="font-size:0.76rem; color:var(--muted); font-weight:600;">${checksSummary}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-sm ${okAcdet ? 'btn-lagoon' : 'btn-outline'}" onclick="decideValidate('${d.id}','acdet')" title="Valider ou retirer l’avis de l’A.C.D.E.T.">${okAcdet ? '✅ A.C.D.E.T.' : '☐ A.C.D.E.T.'}</button>
+                <button type="button" class="btn btn-sm ${okMdf ? 'btn-lagoon' : 'btn-outline'}" onclick="decideValidate('${d.id}','mdf')" title="Valider ou retirer la validation de la MDF">${okMdf ? '✅ MDF' : '☐ MDF'}</button>
+              </td>
               <td>
                 <button type="button" class="btn btn-primary btn-sm" onclick="openDossierModal('${d.id}')">Instruire</button>
               </td>
@@ -2402,6 +2264,38 @@
           `;
         }).join('');
       }
+
+      window.decideValidate = function (id, org) {
+        const list = getDossiers();
+        const idx = list.findIndex(item => item.id === id);
+        if (idx === -1) return;
+        const d = list[idx];
+        if (!d.decisions) d.decisions = { acdet: { avis: null, date: null }, mdf: { avis: null, date: null } };
+        const dec = d.decisions[org] || (d.decisions[org] = { avis: null, date: null });
+        dec.avis = dec.avis === 'FAVORABLE' ? null : 'FAVORABLE';
+        dec.date = dec.avis ? todayFr() : null;
+        const avisA = d.decisions.acdet ? d.decisions.acdet.avis : null;
+        const avisM = d.decisions.mdf ? d.decisions.mdf.avis : null;
+        const newStatut = deriveStatut({ acdet: { avis: avisA }, mdf: { avis: avisM } }, d.steps && d.steps.justificatifRecu);
+        if (newStatut === 'ACCORD_TRIPARTITE' && d.statut !== 'ACCORD_TRIPARTITE' && d.statut !== 'REALISE_JUSTIF_OK') {
+          const otherRetenus = list.filter((item, i) => i !== idx && (item.statut === 'ACCORD_TRIPARTITE' || item.statut === 'REALISE_JUSTIF_OK'));
+          if (otherRetenus.length >= MAX_ANNUAL_PROJECTS) {
+            dec.avis = null; dec.date = null;
+            showToast('⚠️ Quota annuel atteint (3 projets max).');
+            saveDossiers(list);
+            renderDashboard();
+            return;
+          }
+        }
+        d.statut = newStatut;
+        if (!d.steps) d.steps = {};
+        d.steps.accordAcdet = avisA === 'FAVORABLE';
+        d.steps.accordMdf = avisM === 'FAVORABLE';
+        if (newStatut === 'ACCORD_TRIPARTITE' && !(Number(d.montantMdfAccorde) > 0)) d.montantMdfAccorde = d.montantMdfDemande || 0;
+        saveDossiers(list);
+        renderDashboard();
+        showToast(dec.avis === 'FAVORABLE' ? '✅ Avis favorable ' + (org === 'acdet' ? 'A.C.D.E.T.' : 'MDF') + ' enregistré.' : '↩️ Avis retiré — dossier de nouveau en instruction.');
+      };
 
       window.openDossierModal = function (id) {
         const list = getDossiers();
@@ -2622,47 +2516,17 @@
           });
         });
 
-        document.getElementById('derogCheck').addEventListener('change', (e) => {
-          const wrap = document.getElementById('derogReasonWrap');
-          const mdfInput = document.getElementById('montantMdf');
-          const hint = document.getElementById('mdfCapHint');
-          if (e.target.checked) {
-            wrap.style.display = 'block';
-            mdfInput.max = MAX_ANNUAL_ENVELOPE;
-            hint.textContent = 'Demande dérogatoire activée (plafond max. 150 000 F CFP).';
-          } else {
-            wrap.style.display = 'none';
-            mdfInput.max = STANDARD_AID;
-            if (Number(mdfInput.value) > STANDARD_AID) mdfInput.value = STANDARD_AID;
-            hint.textContent = 'Plafond standard : 50 000 F CFP par projet.';
-          }
-          updateBudgetCalc();
-        });
-
         ['coutTotal', 'montantMdf', 'autofinancement', 'autresCofin'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateBudgetCalc);
         });
         updateBudgetCalc();
-
-        const chkAll = document.getElementById('chkAll');
-        const engItems = Array.from(document.querySelectorAll('.eng-item'));
-        chkAll.addEventListener('change', () => {
-          engItems.forEach(cb => { cb.checked = chkAll.checked; });
-        });
-        engItems.forEach(cb => {
-          cb.addEventListener('change', () => {
-            chkAll.checked = engItems.every(i => i.checked);
-            chkAll.indeterminate = !chkAll.checked && engItems.some(i => i.checked);
-          });
-        });
 
         document.getElementById('candidatureForm').addEventListener('submit', handleFormSubmit);
         document.getElementById('printRecapBtn').addEventListener('click', () => window.print());
         document.getElementById('newDossierBtn').addEventListener('click', () => {
           document.getElementById('candidatureForm').reset();
           document.getElementById('montantMdf').value = 50000;
-          document.getElementById('derogReasonWrap').style.display = 'none';
-          chkAll.indeterminate = false;
+          document.getElementById('engOk').checked = false;
           updateBudgetCalc();
           currentStep = 1;
           goToStep(1);

@@ -160,8 +160,8 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   function urlOf(s){var p=PATHS[s.title]||"";return p.indexOf("http")===0?p:BASE+p}
   var SLUGS={"Passeport Sécurité NC":"passeport-securite","Préinscription VAE — Service DAVA":"vae-dava","Aide CAFAT — Sécurité au travail":"aide-cafat"};
   function slugOf(s){var p=PATHS[s.title]||"";return SLUGS[s.title]||(p.indexOf("http")===0?p:p)}
-  function normSlug(x){return String(x||"").trim().replace(/\/+$/,"")}
-  function siteKeys(s){var k=[normSlug(slugOf(s))],p=normSlug(PATHS[s.title]||"");if(k.indexOf(p)<0)k.push(p);return k}
+  function normSlug(x){var v=String(x||"").trim();try{v=decodeURIComponent(v)}catch(e){}try{v=decodeURIComponent(v)}catch(e){}return v.replace(/\/+$/,"")}
+  function siteKeys(s){var k=[normSlug(slugOf(s))],p=normSlug(PATHS[s.title]||""),t=normSlug(s.title);if(k.indexOf(p)<0)k.push(p);if(t&&k.indexOf(t)<0)k.push(t);return k}
   function myPaths(){try{return JSON.parse(localStorage.getItem(MY))||[]}catch(e){return[]}}
   var showAll=false;
   var sstOpen=false;
@@ -210,7 +210,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         full.hidden=true; $("sections").hidden=true;
         box.querySelector("#instOk").addEventListener("click",function(){
           var merged=prev.slice();
-          slugs.forEach(function(s){if(merged.indexOf(s)<0)merged.push(s)});
+          sel.map(slugOf).forEach(function(s){if(merged.indexOf(s)<0)merged.push(s)});
           var saved=true;
           try{localStorage.setItem(MY,JSON.stringify(merged))}catch(e){saved=false}
           if(!saved){alert("Votre navigateur a refusé l'enregistrement (mode privé ou réglages stricts ?). Ouvrez ce lien dans une fenêtre normale du navigateur, puis recliquez sur le bouton.");return}
