@@ -18,7 +18,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        tailwind.config = {
+        if (window.tailwind) tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
@@ -2063,7 +2063,7 @@
             toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 fade-in pointer-events-auto max-w-sm`;
             toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 shrink-0 text-pacifique"></i><span>${message}</span>`;
             container.appendChild(toast);
-            lucide.createIcons();
+            if(window.lucide)lucide.createIcons();
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transition = 'opacity 0.3s';
@@ -2115,7 +2115,7 @@
                         <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-lagon text-white text-xs font-semibold">Voir toutes les offres</button>
                     </div>
                 `;
-                lucide.createIcons();
+                if(window.lucide)lucide.createIcons();
                 return;
             }
 
@@ -2168,7 +2168,7 @@
                 `;
             }).join('');
 
-            lucide.createIcons();
+            if(window.lucide)lucide.createIcons();
         }
 
         function resetFilters() {
@@ -2236,7 +2236,7 @@
                     <span>Préparer ma convention avec cette offre</span>
                     <i data-lucide="file-text" class="w-4 h-4"></i>
                 </button>`;
-            lucide.createIcons();
+            if(window.lucide)lucide.createIcons();
 
             const modal = document.getElementById('contact-modal');
             modal.classList.remove('hidden');
@@ -2797,7 +2797,7 @@
                 renderHoursEditor();
                 selectConvType(currentConvType);
                 renderPeriodes();
-                lucide.createIcons();
+                if(window.lucide)lucide.createIcons();
             };
             const c = window.__stagencCloud;
             if (c && c.ready && typeof c.ready.then === 'function') {
