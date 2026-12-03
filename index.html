@@ -97,10 +97,10 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 
   </main>
 
-  <footer class="footer">
+  <footer class="footer" id="piedPage">
     Page des logiciels — hébergée sur GitHub Pages (gratuit). Pour proposer un nouvel outil ou signaler un problème : <a href="signalement/" style="color:var(--muted)">Signaler à la DAFPIC</a>.
     <br>Espace réservé : <a href="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/pilotage/" title="Espace de pilotage DAFPIC × ACDET" style="color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)">Pilotage DAFPIC × ACDET</a>
-    <br><span title="Si cette version n'est pas la plus récente, faites Ctrl + F5 pour actualiser la page">Version 3.4 — 3 déc. 2026</span>
+    <br><span title="Si cette version n'est pas la plus récente, faites Ctrl + F5 pour actualiser la page">Version 3.5 — 3 déc. 2026</span>
   </footer>
 </div>
 
@@ -290,6 +290,50 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 
   render();
 })();
+
+  /* ---------- Installation sur le bureau / l'écran d'accueil ---------- */
+  try{(function(){
+    var deferred=null,btn=null;
+    function steps(){
+      return '<div style="text-align:left;font-size:0.92rem;line-height:1.55">'
+        +'<p style="margin:0 0 8px"><b>🖥️ Ordinateur — Edge :</b> menu <b>⋯</b> (en haut à droite) → <b>Applications</b> → <b>Installer ce site en tant qu\'application</b>.</p>'
+        +'<p style="margin:0 0 8px"><b>🖥️ Ordinateur — Chrome :</b> menu <b>⋮</b> → <b>Enregistrer et partager</b> → <b>Installer la page en tant qu\'application…</b></p>'
+        +'<p style="margin:0 0 8px"><b>📱 iPhone / iPad — Safari :</b> bouton <b>Partager</b> (le carré avec la flèche) → faire défiler → <b>Sur l\'écran d\'accueil</b> → Ajouter.</p>'
+        +'<p style="margin:0"><b>📱 Android — Chrome :</b> menu <b>⋮</b> → <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.</p>'
+        +'<p style="margin:10px 0 0;color:var(--muted);font-size:0.85rem">Une icône « DAFPIC » est créée : l\'outil s\'ouvre dans sa propre fenêtre, comme un vrai logiciel, avec vos données et la synchronisation internet habituelles.</p></div>';
+    }
+    function overlay(){
+      var bg=document.createElement("div");
+      bg.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,32,48,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+      var card=document.createElement("div");
+      card.style.cssText="background:#fff;border-radius:14px;max-width:560px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,0.35);color:#1c2b36";
+      card.innerHTML='<h3 style="margin:0 0 10px;color:#0b4f6c">🖥️ Installer sur le bureau (ou l\'écran d\'accueil)</h3>'+steps()
+        +'<button type="button" class="instDeskClose" style="margin-top:14px;background:#0b4f6c;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:0.95rem;cursor:pointer">Fermer</button>';
+      bg.appendChild(card);
+      document.body.appendChild(bg);
+      bg.addEventListener("click",function(e){if(e&&e.target===bg){try{bg.parentNode.removeChild(bg)}catch(err){}}});
+      var cl=card.querySelector(".instDeskClose");
+      if(cl&&cl.addEventListener)cl.addEventListener("click",function(){try{bg.parentNode.removeChild(bg)}catch(err){}});
+    }
+    function makeBtn(){
+      var foot=document.getElementById("piedPage");
+      if(!foot||document.getElementById("btnDesktop"))return;
+      btn=document.createElement("button");
+      btn.type="button";btn.id="btnDesktop";
+      btn.style.cssText="margin-top:10px;background:#0b4f6c;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:1rem;font-weight:600;cursor:pointer";
+      btn.textContent="🖥️ Installer sur mon bureau";
+      btn.title="Crée une icône « DAFPIC » sur le bureau ou l\'écran d\'accueil : l\'outil s\'ouvre dans sa propre fenêtre, comme un vrai logiciel.";
+      btn.addEventListener("click",function(){
+        if(deferred){deferred.prompt();deferred=null;if(btn)btn.textContent="✅ Installation lancée — acceptez la fenêtre du navigateur";}
+        else overlay();
+      });
+      foot.appendChild(btn);
+    }
+    makeBtn();
+    try{window.addEventListener&&window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(btn)btn.textContent="🖥️ Installer sur mon bureau (1 clic)"});}catch(e){}
+    try{window.addEventListener&&window.addEventListener("appinstalled",function(){if(btn)btn.textContent="✅ DAFPIC installé sur cet appareil"});}catch(e){}
+    try{if(typeof navigator!=="undefined"&&navigator.serviceWorker&&navigator.serviceWorker.register)navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}
+  })();}catch(e){}
 </script>
 </body>
 </html>
