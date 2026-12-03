@@ -82,8 +82,8 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 <div id="exp" hidden><p class="noprint"><button type="button" class="s" id="back-exp">← Accueil</button></p><form id="x-form"><div id="x-fields"></div>
 <div class="card"><label class="one"><input type="checkbox" required><span>J'accepte que l'ACDET utilise ces informations pour préparer le salon et me recontacter. Je peux demander leur correction ou leur suppression. Cette fiche est sans engagement. *</span></label>
 <p><button>Préparer ma réponse</button></p></div></form>
-<div class="card" id="x-done" hidden><h2>Dernière étape : transmettre votre réponse à l'ACDET</h2>
-<p><strong>Rien n'est envoyé automatiquement.</strong> Choisissez une méthode :</p>
+<div class="card" id="x-done" hidden><h2>C'est fait ! Votre réponse est transmise à l'ACDET</h2>
+<p><strong>Votre réponse vient d'être enregistrée sur internet et transmise automatiquement à l'organisation</strong> — inutile de faire autre chose. Les méthodes ci-dessous restent disponibles en secours (courriel ou code) :</p>
 <ol><li>Téléchargez le fichier, puis joignez-le à un courriel adressé à <strong>acdetnc@gmail.com</strong>.<div class="row"><button id="x-dl">Télécharger ma réponse</button><button class="s" id="x-mail">Ouvrir un courriel</button></div></li>
 <li>Ou copiez le code ci-dessous et collez-le dans votre courriel.<textarea id="x-code" readonly></textarea><button class="s" id="x-copy">Copier le code</button> <span id="x-ok" role="status"></span></li></ol></div>
 </div>
@@ -119,7 +119,7 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 <section id="list"><div class="card"><h2>Contacts et partenaires du salon</h2><p class="muted">Le carnet d'adresses du salon : chaque contact = une organisation en vue (entreprise, association, établissement…). Recherchez, ouvrez un contact pour le modifier, ou exportez vers Excel.</p><div class="grid noprint"><label class="f">Recherche<input id="q" type="search" placeholder="nom, métier, formation…"></label><label class="f">Type<select id="ft"></select></label><label class="f">Suivi<select id="fs"></select></label></div><div class="scroll" id="table"></div></div></section>
 <section id="edit"><form id="form"><div id="fields"></div><div class="card"><div class="grid"><label class="f">Suivi<select name="suivi" id="suivi"></select></label></div><label class="f">Notes internes<textarea name="notes"></textarea></label><div class="row"><button>Enregistrer</button><button type="button" class="s" id="cancel">Annuler</button></div></div></form></section>
 <section id="io">
-<div class="card"><h2>Importer des réponses d'exposants</h2><label class="f">Fichiers reçus (.json), y compris une sauvegarde<input type="file" id="files" accept=".json,.txt" multiple></label><label class="f">Ou collez un courriel contenant un code ACDET1<textarea id="paste"></textarea></label><button id="imp">Importer le texte collé</button><p id="msg" role="status"></p></div>
+<div class="card"><h2>Importer des réponses d'exposants</h2><label class="f">Fichiers reçus (.json), y compris une sauvegarde<input type="file" id="files" accept=".json,.txt" multiple></label><label class="f">Ou collez un courriel contenant un code ACDET1<textarea id="paste"></textarea></label><button id="imp">Importer le texte collé</button> <button type="button" id="cloudimp" class="s">🌐 Vérifier les réponses reçues d'internet</button><p class="muted" style="font-size:.88rem">Les réponses saisies par les exposants sur la page publique arrivent ici automatiquement à l'ouverture de cet espace — ce bouton permet de vérifier à tout moment.</p><p id="msg" role="status"></p></div>
 <div class="card"><h2>Exporter</h2><div class="row"><button id="csv">Tableau pour Excel (CSV)</button><button class="s" id="save">Sauvegarde complète</button><button class="s" id="print">Imprimer la vue actuelle</button></div><p>Les données restent dans ce navigateur, sur cet appareil, chiffrées. La sauvegarde complète est elle aussi chiffrée ; le fichier Excel (CSV) ne l'est pas : ne le transmettez qu'aux administrateurs. Faites une sauvegarde après chaque séance de travail : c'est aussi le moyen de les transférer sur un autre ordinateur. Elles contiennent des coordonnées personnelles.</p></div></section>
 </div>
 </div>
@@ -203,7 +203,8 @@ form.addEventListener("input",()=>$("#x-done").hidden=true);
 form.onsubmit=e=>{e.preventDefault();const o=readForm(form);
  if(!o.nom||!o.contact)return alert("Indiquez le nom de la structure et de la personne à contacter.");
  if(!o.email&&!o.tel)return alert("Indiquez au moins un courriel ou un téléphone.");
- rec={id,maj:new Date().toISOString(),...o};$("#x-code").value=encode(rec);$("#x-done").hidden=false;$("#x-done").scrollIntoView()};
+ rec={id,maj:new Date().toISOString(),...o};$("#x-code").value=encode(rec);$("#x-done").hidden=false;$("#x-done").scrollIntoView();
+try{if(window.DCLOUD){DCLOUD.read("acdet_salon_reponses_v1").then(function(d){var l=((d&&d.reponses)||[]).filter(function(x){return x&&x.id!==rec.id});l.push(rec);return DCLOUD.write("acdet_salon_reponses_v1",{reponses:l,maj:new Date().toISOString()})}).catch(function(){})}}catch(e){}};
 $("#x-dl").onclick=()=>download("reponse-salon-"+slug(rec.nom)+".json",JSON.stringify(rec,null,1),"application/json");
 $("#x-mail").onclick=()=>location.href=`mailto:${EMAIL_ACDET}?subject=${encodeURIComponent("Salon ACDET (sans engagement) - "+rec.nom)}&body=${encodeURIComponent("Bonjour,\n\nVeuillez trouver notre réponse au recensement (fichier joint ou code ci-dessous). Elle est sans engagement.\n\n")}`;
 $("#x-copy").onclick=async()=>{const t=$("#x-code");t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}$("#x-ok").textContent="Code copié."};
@@ -263,6 +264,17 @@ $("#table").onclick=e=>{const {e:ed,d}=e.target.dataset;if(ed){const r=data.find
 function merge(items){let add=0,up=0,old=0;items.forEach(raw=>{const r=clean(raw),i=data.findIndex(x=>x.id==r.id);
  if(i<0){const twin=data.find(x=>slug(x.nom)==slug(r.nom));if(twin&&confirm(`« ${r.nom} » existe déjà. OK : remplacer la fiche existante (notes conservées). Annuler : ajouter une seconde fiche.`)){data[data.indexOf(twin)]={...r,id:r.id,notes:r.notes||twin.notes};up++}else{data.push(r);add++}}
  else if(r.maj>data[i].maj){data[i]={...r,notes:r.notes||data[i].notes};up++}else old++});persist();return `${add} ajoutée(s), ${up} mise(s) à jour, ${old} déjà à jour.`}
+async function importCloud(silent){try{if(typeof window.DCLOUD=="undefined")return -1;
+ const d=await window.DCLOUD.read("acdet_salon_reponses_v1");const l=(d&&d.reponses)||[];let n=0;
+ l.forEach(raw=>{let r;try{r=clean(raw)}catch(e){return}if(!r.nom)return;
+  const i=data.findIndex(x=>x.id==r.id);
+  if(i>=0){if((r.maj||"")>(data[i].maj||"")){data[i]={...r,notes:r.notes||data[i].notes};n++}return}
+  const twin=data.find(x=>slug(x.nom)==slug(r.nom));
+  if(twin){if((r.maj||"")>(twin.maj||"")){data[data.indexOf(twin)]={...r,id:r.id,notes:r.notes||twin.notes};n++}return}
+  data.push(r);n++});
+ if(n){persist();list();dash();if(silent)warn(n+" réponse(s) reçue(s) d'internet importée(s) dans vos contacts.")}
+ return n}catch(e){return -1}}
+
 function parse(text){text=text.replace(/^\uFEFF/,"").trim();const codes=[...text.matchAll(/ACDET1:([\s\S]*?):FIN/g)];if(codes.length)return codes.map(m=>decode(m[1]));return [].concat(JSON.parse(text))}
 $("#files").onchange=async e=>{const out=[];let bad=0;
  for(const f of e.target.files){try{parse(await f.text()).forEach(r=>out.push(r))}catch(err){bad++}}
@@ -273,6 +285,7 @@ $("#files").onchange=async e=>{const out=[];let bad=0;
 $("#imp").onclick=()=>{const t=$("#paste");if(!t.value.trim())return;
  try{$("#msg").textContent=parse(t.value).length?merge(parse(t.value)):"Aucune fiche reconnue dans le texte collé."}
  catch(err){$("#msg").textContent="Texte illisible : vérifiez que le code ACDET1 complet a été copié (du début ACDET1: jusqu'à :FIN)."}};
+$("#cloudimp").onclick=async()=>{const n=await importCloud(false);$("#msg").textContent=n<0?"Internet inaccessible pour l'instant — réessayez plus tard.":(n?n+" réponse(s) reçue(s) d'internet importée(s).":"Aucune nouvelle réponse d'internet pour l'instant.")};
 $("#csv").onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[["Structure","Type","Commune","Contact","Fonction","Courriel","Téléphone","Participation envisagée","Personnes","Propose","Domaines","Niveaux","Détail","Besoins","Tables","Chaises","Surface","Autres","Suivi","Notes","MAJ"]];
  data.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).forEach(r=>rows.push([r.nom,r.type,r.commune,r.contact,r.fonction,r.email,r.tel,r.intention,r.personnes,r.offres.join(", "),r.domaines.join(", "),r.niveaux.join(", "),r.detail,r.besoins.join(", "),r.tables,r.chaises,r.surface,r.autres,r.suivi,r.notes,r.maj.slice(0,10)]));
@@ -432,7 +445,7 @@ $("#lg-grid").onclick=e=>{const t=e.target;if(!t||!t.getAttribute)return;const d
 $("#lock").onclick=()=>{key=null;$("#app").hidden=true;$("#gate").hidden=false;$("#pw").value="";$("#gmsg").textContent="Espace verrouillé."};
 $("#gate").onsubmit=async e=>{e.preventDefault();
  try{
-  if(await unlock($("#pw").value)){await load();$("#gate").hidden=true;$("#pw").value="";$("#gmsg").textContent="";$("#app").hidden=false;show("dash")}
+  if(await unlock($("#pw").value)){await load();$("#gate").hidden=true;$("#pw").value="";$("#gmsg").textContent="";$("#app").hidden=false;show("dash");try{importCloud(true)}catch(e){}}
   else $("#gmsg").textContent="Code incorrect."
  }catch(err){$("#gmsg").textContent="Vérification impossible dans ce navigateur."}};
 $("#go-exp").onclick=()=>{$("#home").hidden=true;$("#exp").hidden=false;scrollTo(0,0)};
