@@ -175,14 +175,13 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
     var card=document.createElement("div");
     card.style.cssText="background:#fff;border-radius:14px;max-width:620px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,0.35);color:#1c2b36";
     var h='<h3 style="margin:0 0 6px;color:#0b4f6c">✏️ Changer mes outils</h3>'
-      +'<p style="margin:0 0 10px;font-size:0.9rem;color:var(--muted)">Cochez ce que vous voulez garder sur VOTRE page, puis enregistrez. Cela ne change pas la page des autres.</p>';
+      +'<p style="margin:0 0 10px;font-size:0.9rem;color:var(--muted)">Voici les outils actuellement sur VOTRE page : décochez ceux que vous voulez retirer, puis enregistrez. Pour ajouter un nouvel outil, demandez le lien de partage.</p>';
     GROUPS.forEach(function(g){
-      var list=SITES.filter(function(s){return s.group===g.id});
+      var list=SITES.filter(function(s){return s.group===g.id&&siteKeys(s).some(function(k){return mine.indexOf(k)>=0})});
       if(!list.length)return;
       h+='<h4 style="margin:10px 0 4px;color:#0b4f6c">'+g.label+'</h4>';
       list.forEach(function(s){
-        var on=siteKeys(s).some(function(k){return mine.indexOf(k)>=0});
-        h+='<label style="display:block;margin:3px 0;font-size:0.95rem;cursor:pointer"><input type="checkbox" '+(on?"checked":"")+' data-site="'+String(SITES.indexOf(s))+'"> '+s.title+'</label>';
+        h+='<label style="display:block;margin:3px 0;font-size:0.95rem;cursor:pointer"><input type="checkbox" checked data-site="'+String(SITES.indexOf(s))+'"> '+s.title+'</label>';
       });
     });
     h+='<div style="margin-top:14px">'
@@ -271,7 +270,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
           +'<p class="inst-msg">'+Org+' vous transmet'+v2+' <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert ci-dessous</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
           +'<div class="share-actions"><button type="button" id="instOk" class="pri big">✅ Ajouter à ma page d\'accueil</button></div>'
           +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
-          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. La liste des outils se trouve plus bas. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
+          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
           +'</div>';
         banner.appendChild(box);
         full.hidden=true; $("sections").hidden=true;
@@ -285,9 +284,12 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         });
       } else {
         var warn=document.createElement("div"); warn.className="install";
+        full.hidden=true; $("sections").hidden=true;
         warn.innerHTML='<div class="inst-head">\u26a0\ufe0f Lien d\'installation incomplet</div>'
-          +'<div class="inst-body"><p class="inst-msg">Le lien reçu a été tronqué ou modifié par votre messagerie : l\'outil partagé n\'a pas pu être reconnu. <b>La page complète s\'affiche ci-dessous</b> : repérez l\'outil qui vous a été transmis dans la liste, ou demandez à votre correspondant de renvoyer le lien.</p></div>';
+          +'<div class="inst-body"><p class="inst-msg">Le lien reçu a été tronqué ou modifié par votre messagerie : l\'outil partagé n\'a pas pu être reconnu. Demandez à votre correspondant de renvoyer le lien.</p>'
+          +'<div class="share-actions"><button type="button" id="warnAll" class="pri">Ouvrir quand même ma page d\'accueil</button></div></div>';
         banner.appendChild(warn);
+        warn.querySelector("#warnAll").addEventListener("click",function(){location.replace(location.pathname)});
       }
     } else if(useMine){
       var mb=document.createElement("div"); mb.className="mine";
@@ -295,11 +297,9 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         +'<span class="spacer"></span>'
         +'<span class="spacer"></span>'
         +'<button type="button" id="btnEditMine" style="padding:6px 12px;min-height:0">✏️ Changer mes outils</button>'
-        +'<button type="button" id="btnSeeAll" style="padding:6px 12px;min-height:0">Voir tous les outils</button>'
         +'<button type="button" id="btnOff" class="ghost" style="padding:6px 12px;min-height:0;border:1px solid var(--line);color:var(--muted)">Revenir à la page complète (désactiver)</button>';
       banner.appendChild(mb);
       mb.querySelector("#btnEditMine").addEventListener("click",function(){openMineEditor()});
-      mb.querySelector("#btnSeeAll").addEventListener("click",function(){showAll=true;render()});
       mb.querySelector("#btnOff").addEventListener("click",function(){try{localStorage.removeItem(MY)}catch(e){};render()});
     }
 
