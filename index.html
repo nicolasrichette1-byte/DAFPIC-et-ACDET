@@ -268,9 +268,10 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
         box.innerHTML='<div class="inst-head">🤝 '+(isAdd?Org+' vous propose'+v3+' de nouveaux outils':Org+' partag'+v+' ces outils avec vous')+'</div>'
           +'<div class="inst-body">'
           +'<p class="inst-msg">'+Org+' vous transmet'+v2+' <b>'+sel.length+' outil(s)</b>. Pour les installer, <b>cliquez sur le gros bouton vert ci-dessous</b> : ils arriveront sur votre page d\'accueil, et ce que vous avez déjà est conservé.</p>'
+          +(isAdd?'<p class="inst-msg" style="font-size:0.9rem">ℹ️ Votre page contient déjà <b>'+prev.length+' outil(s)</b> : ils sont conservés et resteront à côté des nouveaux. C\'est pour cela que vous pouvez voir d\'autres outils après l\'installation. Pour en retirer : bouton « ✏️ Changer mes outils » en haut de votre page d\'accueil.</p>':'')
           +'<div class="share-actions"><button type="button" id="instOk" class="pri big">✅ Ajouter à ma page d\'accueil</button></div>'
           +'<div class="inst-list">'+sel.map(function(s){return '<div class="inst-item"><span class="ico '+(gcol[s.group]||'i-blue')+'">'+(ICONS[s.icon]||'')+'</span><span class="body"><b>'+s.title+'</b><small>'+s.desc+'</small></span></div>'}).join('')+'</div>'
-          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. Pour les enlever plus tard : bouton « Revenir à la page complète » en haut de votre page d\'accueil.</div>'
+          +'<div class="inst-note">Aucune inscription, aucun code : un seul clic, et vos outils sont installés. Pour retirer un outil plus tard : bouton « ✏️ Changer mes outils » en haut de votre page d\'accueil.</div>'
           +'</div>';
         banner.appendChild(box);
         full.hidden=true; $("sections").hidden=true;
