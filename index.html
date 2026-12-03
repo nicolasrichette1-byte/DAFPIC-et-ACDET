@@ -100,7 +100,7 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   <footer class="footer" id="piedPage">
     Page des logiciels — hébergée sur GitHub Pages (gratuit). Pour proposer un nouvel outil ou signaler un problème : <a href="signalement/" style="color:var(--muted)">Signaler à la DAFPIC</a>.
     <br>Espace réservé : <a href="https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/pilotage/" title="Espace de pilotage DAFPIC × ACDET" style="color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)">Pilotage DAFPIC × ACDET</a>
-    <br><span title="Si cette version n'est pas la plus récente, faites Ctrl + F5 pour actualiser la page">Version 3.5 — 3 déc. 2026</span>
+    <br><span title="Si cette version n'est pas la plus récente, faites Ctrl + F5 pour actualiser la page">Version 3.6 — 3 déc. 2026</span>
   </footer>
 </div>
 
@@ -164,6 +164,57 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
   function normSlug(x){var v=String(x||"").trim();try{v=decodeURIComponent(v)}catch(e){}try{v=decodeURIComponent(v)}catch(e){}return v.replace(/\/+$/,"")}
   function siteKeys(s){var k=[normSlug(slugOf(s))],p=normSlug(PATHS[s.title]||""),t=normSlug(s.title);if(k.indexOf(p)<0)k.push(p);if(t&&k.indexOf(t)<0)k.push(t);return k}
   function myPaths(){try{return JSON.parse(localStorage.getItem(MY))||[]}catch(e){return[]}}
+
+  /* ---------- ✏️ Changer mes outils : ajouter/retirer des outils de SA page ---------- */
+  function openMineEditor(){
+    if(!document||!document.body)return;
+    var mine=myPaths().map(normSlug);
+    var ov=document.createElement("div");
+    ov.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,32,48,0.55);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px";
+    var card=document.createElement("div");
+    card.style.cssText="background:#fff;border-radius:14px;max-width:620px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,0.35);color:#1c2b36";
+    var h='<h3 style="margin:0 0 6px;color:#0b4f6c">✏️ Changer mes outils</h3>'
+      +'<p style="margin:0 0 10px;font-size:0.9rem;color:var(--muted)">Cochez ce que vous voulez garder sur VOTRE page, puis enregistrez. Cela ne change pas la page des autres.</p>';
+    GROUPS.forEach(function(g){
+      var list=SITES.filter(function(s){return s.group===g.id});
+      if(!list.length)return;
+      h+='<h4 style="margin:10px 0 4px;color:#0b4f6c">'+g.label+'</h4>';
+      list.forEach(function(s){
+        var on=siteKeys(s).some(function(k){return mine.indexOf(k)>=0});
+        h+='<label style="display:block;margin:3px 0;font-size:0.95rem;cursor:pointer"><input type="checkbox" '+(on?"checked":"")+' data-site="'+String(SITES.indexOf(s))+'"> '+s.title+'</label>';
+      });
+    });
+    h+='<div style="margin-top:14px">'
+      +'<button type="button" id="mineSave" style="background:#0b4f6c;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:0.95rem;font-weight:600;cursor:pointer">💾 Enregistrer ma page</button> '
+      +'<button type="button" id="mineClose" style="background:#fff;color:#0b4f6c;border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:0.95rem;cursor:pointer">Annuler</button>'
+      +'</div>';
+    card.innerHTML=h;
+    ov.appendChild(card);
+    document.body.appendChild(ov);
+    function close(){try{ov.parentNode.removeChild(ov)}catch(e){}}
+    ov.addEventListener("click",function(e){if(e&&e.target===ov)close()});
+    card.addEventListener("click",function(e){
+      if(!e||!e.target)return;
+      if(e.target.id==="mineClose"){close();return}
+      if(e.target.id==="mineSave"){
+        var keep=[];
+        var boxes=ov.querySelectorAll("input");
+        boxes.forEach(function(c){
+          if(!c.checked||!c.getAttribute)return;
+          var i=c.getAttribute("data-site");
+          if(i==null)return;
+          var st=SITES[+i];
+          if(!st)return;
+          var sl=slugOf(st);
+          if(keep.indexOf(sl)<0)keep.push(sl);
+        });
+        try{localStorage.setItem(MY,JSON.stringify(keep))}catch(e){}
+        close();
+        showAll=false;
+        render();
+      }
+    });
+  }
   var showAll=false;
   var sstOpen=false;
   try{sstOpen=localStorage.getItem(SSTKEY)==="1"}catch(e){}
@@ -242,9 +293,11 @@ h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
       mb.innerHTML='<b>\u2713 Votre espace personnalis\u00e9</b><span style="color:var(--muted)"> — vos outils habituels.</span>'
         +'<span class="spacer"></span>'
         +'<span class="spacer"></span>'
+        +'<button type="button" id="btnEditMine" style="padding:6px 12px;min-height:0">✏️ Changer mes outils</button>'
         +'<button type="button" id="btnSeeAll" style="padding:6px 12px;min-height:0">Voir tous les outils</button>'
         +'<button type="button" id="btnOff" class="ghost" style="padding:6px 12px;min-height:0;border:1px solid var(--line);color:var(--muted)">Revenir à la page complète (désactiver)</button>';
       banner.appendChild(mb);
+      mb.querySelector("#btnEditMine").addEventListener("click",function(){openMineEditor()});
       mb.querySelector("#btnSeeAll").addEventListener("click",function(){showAll=true;render()});
       mb.querySelector("#btnOff").addEventListener("click",function(){try{localStorage.removeItem(MY)}catch(e){};render()});
     }
