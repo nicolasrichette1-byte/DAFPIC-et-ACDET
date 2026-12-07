@@ -322,7 +322,7 @@ function ivCard(it){
   it.dates?h("p",{class:"muted"},"📅 Dates souhaitées : "+it.dates):null,
   it.programme?h("p",null,it.programme):null,
   h("div",{class:"tags"},h("span",{class:"st "+(att?"attente":"validee")},att?"🟡 En attente de validation de l'établissement":"🟢 Validée — inscrite dans l'agenda \u00c9vénements")),
-  att?null:h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")),
+  att?null:h("p",{class:"muted"},"✅ Date retenue (proposée par l'établissement) : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")),
   h("p",{class:"muted"},"📞 "+(it.contact||"contact à demander")),
   h("div",{class:"actions"},
    att?h("button",{style:color(c),onclick:()=>validateInterv(it)},it.sens==="proposition"?"✅ Valider (accord de l'établissement)":"✅ Intervenant trouvé — fixer la date"):null,
@@ -363,10 +363,10 @@ function validateInterv(it){
  const form=h("form",{onsubmit:e=>{
    e.preventDefault();
    const d=Object.fromEntries(new FormData(form));
-   if(!d.dateRet){toast("Choisissez la date retenue.");return}
+   if(!d.dateRet){toast("Indiquez la date proposée par l'établissement.");return}
    doValidate(it,String(d.dateRet),String(d.horaires||"").trim())}},
-  h("p",{class:"muted"},it.sens==="proposition"?"L'établissement (ou les classes) a accepté : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous.":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous."),
-  field("Date retenue",h("input",{name:"dateRet",type:"date",required:""})),
+  h("p",{class:"muted"},it.sens==="proposition"?"L'établissement (ou les classes) a accepté : notez simplement la date qu'il propose — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous.":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous."),
+  field(it.sens==="proposition"?"Date proposée par l'établissement":"Date retenue",h("input",{name:"dateRet",type:"date",required:""})),
   field("Horaires (facultatif)",h("input",{name:"horaires",placeholder:"Ex. : 9h – 11h"})),
   h("div",{class:"row"},h("button",{type:"button",class:"ghost",onclick:()=>$("#dlg").close()},"Annuler"),h("button",{type:"submit"},"✅ Confirmer et inscrire à l'agenda")));
  open_(it.sens==="proposition"?"prop":"rech",h("h2",null,"Valider l'intervention"),form)
