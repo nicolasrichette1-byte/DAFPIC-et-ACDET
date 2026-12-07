@@ -311,6 +311,14 @@ function intervMain(){
   h("div",{class:"tags",style:"margin-top:12px"},...F.map(([k,n,c])=>h("button",{class:"ghost","aria-current":ivf===k?"page":false,onclick:()=>{ivf=k;render()}},n+(c?" ("+c+")":" (0)")))),
   h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
 }
+async function copyRepLink(it){
+ const u=location.origin+location.pathname+"?rep="+encodeURIComponent(it.id);
+ const m="Lien de réponse copié — envoyez-le à l\'établissement.";
+ try{await navigator.clipboard.writeText(u);toast(m)}catch(e){
+  const t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e2){}t.remove();
+  if(ok)toast(m);else prompt("Copiez ce lien de réponse :",u)}}
+
 function ivCard(it){
  const att=it.statut!=="validee",c=it.sens==="proposition"?"prop":"rech";
  return h("article",{class:"card",style:"--c:var(--"+c+");border-left:6px solid var(--"+c+")"},
@@ -321,11 +329,13 @@ function ivCard(it){
   h("p",{class:"muted"},(it.sens==="proposition"?"Proposé par ":"Recherche portée par ")+it.qui+(it.etabs?" · Pour : "+it.etabs:"")),
   it.dates?h("p",{class:"muted"},"📅 Dates souhaitées : "+it.dates):null,
   it.programme?h("p",null,it.programme):null,
+  (it.reps&&it.reps.length)?h("div",{style:"margin:6px 0"},h("p",{style:"margin:0 0 4px;font-weight:600;font-size:.92rem"},"🏫 Réponses des établissements ("+it.reps.length+")"),it.reps.map(function(r){return h("p",{class:"muted",style:"margin:2px 0"},"• "+(r.etab||"Établissement")+" — "+(r.nom||"")+(r.contact?" ("+r.contact+")":"")+(r.dates?" — 📅 "+r.dates:"")+(r.note?" — "+r.note:""))})):null,
   h("div",{class:"tags"},h("span",{class:"st "+(att?"attente":"validee")},att?"🟡 En attente de validation de l'établissement":"🟢 Validée — inscrite dans l'agenda \u00c9vénements")),
   att?null:h("p",{class:"muted"},"✅ Date retenue (proposée par l'établissement) : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")),
   h("p",{class:"muted"},"📞 "+(it.contact||"contact à demander")),
   h("div",{class:"actions"},
    att?h("button",{style:color(c),onclick:()=>validateInterv(it)},it.sens==="proposition"?"✅ Valider (accord de l'établissement)":"✅ Intervenant trouvé — fixer la date"):null,
+   att&&it.sens==="proposition"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Lien réponse lycée"):null,
    att?null:h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans \u00c9vénements"),
    att?null:h("button",{class:"ghost",onclick:()=>{it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l'événement dans l'agenda si besoin")}},"↩ Rouvrir"),
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
@@ -368,6 +378,7 @@ function validateInterv(it){
   h("p",{class:"muted"},it.sens==="proposition"?"L'établissement (ou les classes) a accepté : notez simplement la date qu'il propose — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous.":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous."),
   field(it.sens==="proposition"?"Date proposée par l'établissement":"Date retenue",h("input",{name:"dateRet",type:"date",required:""})),
   field("Horaires (facultatif)",h("input",{name:"horaires",placeholder:"Ex. : 9h – 11h"})),
+  (it.reps&&it.reps.length)?h("p",{class:"muted"},"🏫 Réponses reçues : "+it.reps.map(function(r){return (r.etab||"?")+" — "+(r.dates||"(date à préciser)")+(r.nom?" ("+r.nom+")":"")}).join(" · ")):null,
   h("div",{class:"row"},h("button",{type:"button",class:"ghost",onclick:()=>$("#dlg").close()},"Annuler"),h("button",{type:"submit"},"✅ Confirmer et inscrire à l'agenda")));
  open_(it.sens==="proposition"?"prop":"rech",h("h2",null,"Valider l'intervention"),form)
 }
@@ -412,6 +423,65 @@ function publishToEvenements(ev){
 render();
 </script>
 <script src="../cloud.js"></script>
+<script>
+(function(){
+var REP=null;try{REP=new URLSearchParams(location.search).get("rep")}catch(e){}
+if(!REP)return;
+var DOC="passerelle_cloud_v1",KEYIV="passerelle-interventions-v1";
+try{Array.prototype.forEach.call(document.body.children,function(el){if(el.tagName!=="SCRIPT")el.style.display="none"})}catch(e){}
+function esc(v){return String(v==null?"":v).replace(/[&<>"\']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function mergeRep(ivObj,repId,rep){
+ var o=JSON.parse(JSON.stringify(ivObj));if(!o.items)o.items=[];
+ var it=null;for(var i=0;i<o.items.length;i++)if(o.items[i].id===repId)it=o.items[i];
+ if(!it)return null;
+ it.reps=(it.reps||[]).filter(function(r){return r&&r.etab!==rep.etab});
+ it.reps.push(rep);it.maj=new Date().toISOString();
+ return o}
+function show(html){var d=document.createElement("div");d.style.cssText="max-width:660px;margin:24px auto;padding:0 12px;font-family:system-ui,Segoe UI,sans-serif";d.innerHTML=html;document.body.appendChild(d);return d}
+function loadItem(cb){
+ try{window.DCLOUD.read(DOC).then(function(d){
+   var it=null;
+   if(d&&d[KEYIV]){var iv;try{iv=JSON.parse(d[KEYIV])}catch(e){iv=null}
+    if(iv&&iv.items)iv.items.forEach(function(x){if(x.id===REP)it=x})}
+   cb({item:it,data:d});
+ }).catch(function(){cb({item:null,data:null})})}catch(e){cb({item:null,data:null})}}
+var box=show('<div class="card" style="border-left:6px solid var(--accent,#0e9aa7);padding:16px"><h2>Proposition d\'intervention</h2><p id="r-sum" class="muted">Chargement…</p><hr style="border:none;border-top:1px solid var(--l,#ddd);margin:12px 0">'
+ +'<h3>Votre réponse — votre établissement propose ses dates</h3>'
+ +'<label style="display:block;margin:8px 0">Votre établissement<input id="r-etab" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<label style="display:block;margin:8px 0">Votre nom<input id="r-nom" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<label style="display:block;margin:8px 0">Pour vous recontacter (courriel ou téléphone)<input id="r-contact" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<label style="display:block;margin:8px 0">Dates que vous proposez<input id="r-dates" placeholder="Ex. : 12 mars, ou 19 mars matin" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<label style="display:block;margin:8px 0">Remarque (facultatif)<input id="r-note" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<p><button id="r-send" style="padding:12px 20px;font-weight:700">✅ Envoyer notre réponse</button></p>'
+ +'<p id="r-msg" class="muted"></p></div>');
+function g(id){return box.querySelector(id).value.trim()}
+loadItem(function(res){
+ var it=res.item;
+ box.querySelector("#r-sum").innerHTML=it?
+  ('<strong>'+esc(it.titre)+'</strong><br>Proposé par : '+esc(it.qui||"entreprise")+
+   (it.programme?'<br>'+esc(it.programme):'')+
+   (it.dates?'<br>📅 Dates souhaitées par l\'entreprise : '+esc(it.dates):'')+
+   (it.etabs?'<br>Établissements visés : '+esc(it.etabs):''))
+  :'Détails de la proposition indisponibles pour l\'instant — vous pouvez quand même répondre, votre réponse sera rattachée dès que la connexion revient.';
+ box.querySelector("#r-send").onclick=function(){
+  var rep={etab:g("#r-etab"),nom:g("#r-nom"),contact:g("#r-contact"),dates:g("#r-dates"),note:g("#r-note"),maj:new Date().toISOString()};
+  if(!rep.etab||!rep.nom||!rep.contact||!rep.dates){box.querySelector("#r-msg").textContent="Merci de remplir tous les champs (sauf la remarque).";return}
+  var btn=box.querySelector("#r-send");btn.disabled=true;btn.textContent="Envoi…";
+  var msg=function(t){box.querySelector("#r-msg").textContent=t;btn.disabled=false;btn.textContent="✅ Envoyer notre réponse"};
+  window.DCLOUD.read(DOC).then(function(d){
+   if(!d||!d[KEYIV]){msg("Proposition introuvable sur internet — réessayez dans un instant.");return}
+   var ivObj;try{ivObj=JSON.parse(d[KEYIV])}catch(e){ivObj={items:[]}}
+   var nv=mergeRep(ivObj,REP,rep);
+   if(!nv){msg("Proposition introuvable.");return}
+   d[KEYIV]=JSON.stringify(nv);d.maj=new Date().toISOString();
+   window.DCLOUD.write(DOC,d).then(function(){
+    box.innerHTML='<h2>✅ Merci ! Votre réponse est enregistrée.</h2><p>Le DAFPIC la voit immédiatement dans la fiche de la proposition, avec vos dates et votre contact. Vous pouvez fermer cette page.</p>';
+   }).catch(function(){msg("Internet inaccessible pour l\'instant — vérifiez la connexion puis renvoyez.")});
+  }).catch(function(){msg("Internet inaccessible pour l\'instant — vérifiez la connexion puis renvoyez.")});
+ };
+});
+})();
+</script>
 <script>try{window.DCLOUD.sync({doc:"passerelle_cloud_v1",keys:["passerelle-v2","passerelle-interventions-v1"]})}catch(e){}
 try{window.DCLOUD.sync({doc:"evenements_cloud_v1",keys:["dafpic_evenements_v1"]})}catch(e){}</script>
 </html>
