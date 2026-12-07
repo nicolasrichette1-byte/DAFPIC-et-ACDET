@@ -581,17 +581,19 @@ loadItem(function(res){
  };
  function refreshFixHint(){
   var el=box.querySelector("#r-fixhint");if(!el)return;
-  var who={};
-  if(res.item&&res.item.reps)res.item.reps.forEach(function(r){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!who[x])who[x]=(r.etab||"Établissement")+(r.nom?" ("+r.nom+")":"")})});
-  dates.forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!who[x]){who[x]="votre proposition (en cours)";}});
-  var ds=Object.keys(who).sort();
-  el.innerHTML=ds.length?("Dates déjà proposées — par qui :<br>"+ds.map(function(x){return "• 📅 "+fiso(x)+" — "+who[x]}).join("<br>")):"";
+  var rows=[];
+  if(res.item&&res.item.reps)res.item.reps.forEach(function(r,ri){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x))rows.push({d:x,r:r,i:ri})})});
+  dates.forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!rows.some(function(q){return q.d===x}))rows.push({d:x,r:null,i:-1})});
+  rows.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  el.innerHTML=rows.length?("Dates déjà proposées — par qui — validez ou écartez chaque date :<br>"+rows.map(function(q){
+   var lab=q.r?((q.r.etab||"Établissement")+(q.r.nom?" ("+q.r.nom+")":"")):"votre proposition (en cours)";
+   var btns=q.i>=0?" <button type=\"button\" class=\"rbtn-ok\" data-d=\""+q.d+"\" data-i=\""+q.i+"\" style=\"margin-left:6px;padding:4px 10px\">✅ Valider cette date</button> <button type=\"button\" class=\"rbtn-no\" data-d=\""+q.d+"\" data-i=\""+q.i+"\" style=\"padding:4px 10px\">✖️ Écarter</button>":"";
+   return "• 📅 "+fiso(q.d)+" — "+esc(lab)+btns}).join("<br>")):"";
+  el.onclick=function(ev){var t=ev&&ev.target;while(t&&t!==el&&t.tagName!=="BUTTON")t=t.parentNode;if(!t||t===el||t.tagName!=="BUTTON")return;var d=t.getAttribute("data-d");if(!d)return;if(t.className==="rbtn-ok")keepDate(d,t);else if(t.className==="rbtn-no")dropDate(d,t)};
  }
- box.querySelector("#r-fixbtn").onclick=function(){
-  var fixd=box.querySelector("#r-fixdate").value;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(fixd)){box.querySelector("#r-fixmsg").textContent="Choisissez d’abord la date définitive dans le calendrier.";return}
-  var btn=this;btn.disabled=true;btn.textContent="Enregistrement…";
-  var msg2=function(t){box.querySelector("#r-fixmsg").textContent=t;btn.disabled=false;btn.textContent="📌 Fixer cette date (définitif)"};
+ function keepDate(fixd,btn){
+  if(btn){btn.disabled=true;btn.textContent="…"}
+  var msg2=function(t){box.querySelector("#r-fixmsg").textContent=t;if(btn){btn.disabled=false;btn.textContent="✅ Valider cette date"}};
   window.DCLOUD.read(DOC).then(function(d){
    if(!d||!d[KEYIV]){msg2("Projet introuvable sur internet — réessayez dans un instant.");return}
    var ivObj;try{ivObj=JSON.parse(d[KEYIV])}catch(e){ivObj={items:[]}}
@@ -620,6 +622,34 @@ loadItem(function(res){
     box.innerHTML='<h2>🤝 C’est fixé !</h2><p>La date du <b>'+fiso(fixd)+'</b> est confirmée et inscrite automatiquement dans l’agenda. Le DAFPIC le voit immédiatement — rien d’autre à faire. Vous pouvez fermer cette page.</p>';
    }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
   }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
+ }
+ function dropDate(ddate,btn){
+  if(btn){btn.disabled=true;btn.textContent="…"}
+  var msg2=function(t){box.querySelector("#r-fixmsg").textContent=t;if(btn){btn.disabled=false;btn.textContent="✖️ Écarter"}};
+  window.DCLOUD.read(DOC).then(function(d){
+   if(!d||!d[KEYIV]){msg2("Projet introuvable sur internet — réessayez dans un instant.");return}
+   var ivObj;try{ivObj=JSON.parse(d[KEYIV])}catch(e){ivObj={items:[]}}
+   var it=null;for(var i=0;i<ivObj.items.length;i++)if(ivObj.items[i].id===REP)it=ivObj.items[i];
+   if(!it){msg2("Projet introuvable.");return}
+   if(it.statut==="fixee"||it.statut==="validee"){msg2("La date est déjà fixée — rien à modifier.");return}
+   var changed=false;
+   (it.reps||[]).forEach(function(r){var parts=String(r.dates||"").split(";").map(function(x){return x.trim()}).filter(Boolean);var np=parts.filter(function(x){return x!==ddate});if(np.length!==parts.length){r.dates=np.join("; ");changed=true}});
+   if(!changed){msg2("Cette date ne fait plus partie des propositions.");return}
+   d[KEYIV]=JSON.stringify(ivObj);
+   try{if(d["passerelle-v2"]){var st2=null;try{st2=JSON.parse(d["passerelle-v2"])}catch(e){st2=null}
+    if(st2&&st2.items&&Array.isArray(st2.items)){st2.items=st2.items.filter(function(x){return !(x&&String(x.id).indexOf("prov-"+REP)===0&&String(x.when||"")===ddate)});d["passerelle-v2"]=JSON.stringify(st2)}}}catch(e){}
+   d.maj=new Date().toISOString();
+   window.DCLOUD.write(DOC,d).then(function(){
+    res.item=it;refreshFixHint();
+    box.querySelector("#r-fixmsg").textContent="✖️ Date écartée — elle n’apparaît plus dans les propositions et le point ⏳ est retiré du calendrier.";
+    if(btn){btn.disabled=false;btn.textContent="✖️ Écarter"}
+   }).catch(function(){msg2("Internet inaccessible pour l'instant — réessayez.")});
+  }).catch(function(){msg2("Internet inaccessible pour l'instant — réessayez.")});
+ }
+ box.querySelector("#r-fixbtn").onclick=function(){
+  var fixd=box.querySelector("#r-fixdate").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fixd)){box.querySelector("#r-fixmsg").textContent="Choisissez d’abord la date définitive dans le calendrier.";return}
+  keepDate(fixd,null);
  };
  refreshFixHint();
 });
