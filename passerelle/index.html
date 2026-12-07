@@ -525,7 +525,8 @@ var box=show('<div class="card" style="border-left:6px solid var(--accent,#0e9aa
  +'<p id="r-fixhint" class="muted" style="font-size:.9rem"></p>'
  +'<label style="display:block;margin:8px 0">Date définitive retenue<input id="r-fixdate" type="date" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
  +'<label style="display:block;margin:8px 0">Horaires (facultatif)<input id="r-horaires" placeholder="Ex. : 9h – 11h" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
- +'<p class="muted" style="margin:4px 0;font-size:.9rem">En confirmant, la date devient définitive et s’inscrit toute seule dans l’agenda — le DAFPIC est prévenu automatiquement, rien d’autre à faire.</p>'
+ +'<p class="muted" style="margin:4px 0;font-size:.9rem">💡 Les boutons ✅ ci-dessus suffisent si la bonne date est déjà dans la liste. Ces deux champs servent uniquement à fixer une AUTRE date (ex. : convenue par téléphone) — les horaires sont facultatifs.</p>'
+ +'<p class="muted" style="margin:4px 0;font-size:.9rem">En confirmant, la date devient définitive et s’inscrit toute seule dans l’agenda — le DAFPIC est prévenu automatiquement. 📅 Pense-bête : relancez l’établissement 15 jours avant la date.</p>'
  +'<p><button id="r-fixbtn" style="padding:12px 20px;font-weight:700">📌 Fixer cette date (définitif)</button></p>'
  +'<p id="r-fixmsg" class="muted"></p></div></div>');
 function g(id){return box.querySelector(id).value.trim()}
@@ -609,7 +610,7 @@ loadItem(function(res){
     if(st2&&st2.items&&Array.isArray(st2.items)){st2.items=st2.items.filter(function(x){return x&&String(x.id).indexOf("prov-"+REP)!==0});d["passerelle-v2"]=JSON.stringify(st2)}}}catch(e){}
    d.maj=new Date().toISOString();
    window.DCLOUD.write(DOC,d).then(function(){
-    var ev={id:"pw-ev-"+REP,nom:"Intervention — "+(it.titre||""),etab:etabName||(it.sens==="proposition"?(it.etabs||it.qui):it.qui),date:fixd,horaires:it.horairesRet||"",lieu:"",public:"Intervention école-entreprise",referent:it.sens==="proposition"?(it.qui||""):"",contact:it.contact||"",invites:["Entreprises partenaires"],desc:"Date fixée en ligne par l'organisateur. "+(it.programme||"")};
+    var ev={id:"pw-ev-"+REP,nom:"Intervention — "+(it.titre||""),etab:etabName||(it.sens==="proposition"?(it.etabs||it.qui):it.qui),date:fixd,horaires:it.horairesRet||"",lieu:"",public:"Intervention école-entreprise",referent:it.sens==="proposition"?(it.qui||""):"",contact:it.contact||"",invites:["Entreprises partenaires"],desc:"Date fixée en ligne par l'organisateur. 📅 Relancer l’établissement 15 jours avant. "+(it.programme||"")};
     window.DCLOUD.read("evenements_cloud_v1").then(function(d2){
      d2=(d2&&typeof d2==="object")?d2:{};
      var arr=[];try{arr=JSON.parse(d2["dafpic_evenements_v1"]||"[]")}catch(e){arr=[]}
@@ -619,7 +620,7 @@ loadItem(function(res){
      d2["dafpic_evenements_v1"]=JSON.stringify(merged);d2.maj=new Date().toISOString();
      window.DCLOUD.write("evenements_cloud_v1",d2).catch(function(){});
     }).catch(function(){});
-    box.innerHTML='<h2>🤝 C’est fixé !</h2><p>La date du <b>'+fiso(fixd)+'</b> est confirmée et inscrite automatiquement dans l’agenda. Le DAFPIC le voit immédiatement — rien d’autre à faire. Vous pouvez fermer cette page.</p>';
+    box.innerHTML='<h2>🤝 C’est fixé !</h2><p>La date du <b>'+fiso(fixd)+'</b> est confirmée et inscrite automatiquement dans l’agenda. Le DAFPIC le voit immédiatement — rien d’autre à faire. 📅 Pense-bête : relancez l’établissement 15 jours avant la date. Vous pouvez fermer cette page.</p>';
    }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
   }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
  }
