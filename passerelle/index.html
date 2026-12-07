@@ -312,6 +312,41 @@ function intervMain(){
   h("div",{class:"tags",style:"margin-top:12px"},...F.map(([k,n,c])=>h("button",{class:"ghost","aria-current":ivf===k?"page":false,onclick:()=>{ivf=k;render()}},n+(c?" ("+c+")":" (0)")))),
   h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
 }
+function recapText(it){
+ const iso=v=>String(v||"").split(";").map(function(x){return fmtIso(x.trim())}).join(" ou ");
+ const L=[];
+ L.push("RÉCAPITULATIF — "+(it.titre||"Intervention"));
+ L.push("Proposé par : "+(it.qui||"—"));
+ if(it.etabs)L.push("Pour : "+it.etabs);
+ if(it.dates)L.push("Période souhaitée : "+it.dates);
+ if(it.programme)L.push("");
+ if(it.programme)L.push(it.programme);
+ L.push("");
+ const reps=it.reps||[];
+ L.push("RÉPONSES DES ÉTABLISSEMENTS ("+reps.length+") :");
+ reps.forEach(function(r){
+  L.push("• "+(r.etab||"Établissement")+(r.nom?" — "+r.nom:"")+(r.contact?" ("+r.contact+")":"")+(r.dates?" — 📅 "+iso(r.dates):"")+(r.note?" — "+r.note:""));
+ });
+ if(!reps.length)L.push("(aucune réponse pour l'instant)");
+ L.push("");
+ L.push("Statut : "+(it.statut==="validee"?("Validée — date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):"En attente des établissements"));
+ L.push("Pour répondre : "+location.origin+location.pathname+"?rep="+encodeURIComponent(it.id));
+ return L.join("\n");
+}
+function recapInterv(it){
+ const txt=recapText(it);
+ const copy=async()=>{try{await navigator.clipboard.writeText(txt);toast("Récapitulatif copié — collez-le dans votre courriel")}catch(e){
+  const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e2){}t.remove();
+  if(ok)toast("Récapitulatif copié — collez-le dans votre courriel");else prompt("Copiez ce récapitulatif :",txt)}};
+ open_("prop",h("h2",null,"📄 Récapitulatif à envoyer"),
+  h("p",{class:"muted"},"Copiez-le dans un courriel pour Pépite (ou un autre partenaire) — les réponses des établissements, leurs dates et les contacts y sont déjà."),
+  h("pre",{style:"white-space:pre-wrap;background:#f6f8fa;border:1px solid #ddd;border-radius:8px;padding:12px;font-size:.9rem;max-height:50vh;overflow:auto"},txt),
+  h("div",{class:"row"},
+   h("button",{onclick:copy},"📋 Copier le récap"),
+   h("a",{class:"ghost",style:"text-decoration:none;display:inline-flex;align-items:center",href:"mailto:?subject="+encodeURIComponent("Récapitulatif — "+(it.titre||"Intervention"))+"&body="+encodeURIComponent(txt)},"✉️ Envoyer par courriel"),
+   h("button",{class:"ghost",onclick:()=>$("#dlg").close()},"Fermer")));
+}
 async function copyRepLink(it){
  // &r= marqueur de fraîcheur : chaque lien copié est une URL neuve pour le navigateur,
  // donc l'établissement reçoit toujours la dernière version du formulaire (jamais le cache).
@@ -339,6 +374,7 @@ function ivCard(it){
   h("div",{class:"actions"},
    att?h("button",{style:color(c),onclick:()=>validateInterv(it)},it.sens==="proposition"?"✅ Valider (accord de l'établissement)":"✅ Intervenant trouvé — fixer la date"):null,
    att&&it.sens==="proposition"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Lien réponse lycée"):null,
+   h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
    att?null:h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans \u00c9vénements"),
    att?null:h("button",{class:"ghost",onclick:()=>{it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l'événement dans l'agenda si besoin")}},"↩ Rouvrir"),
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
