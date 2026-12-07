@@ -313,7 +313,9 @@ function intervMain(){
   h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
 }
 async function copyRepLink(it){
- const u=location.origin+location.pathname+"?rep="+encodeURIComponent(it.id);
+ // &r= marqueur de fraîcheur : chaque lien copié est une URL neuve pour le navigateur,
+ // donc l'établissement reçoit toujours la dernière version du formulaire (jamais le cache).
+ const u=location.origin+location.pathname+"?rep="+encodeURIComponent(it.id)+"&r="+Date.now().toString(36);
  const m="Lien de réponse copié — envoyez-le à l\'établissement.";
  try{await navigator.clipboard.writeText(u);toast(m)}catch(e){
   const t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();
