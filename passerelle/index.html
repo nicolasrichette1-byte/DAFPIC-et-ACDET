@@ -570,10 +570,11 @@ loadItem(function(res){
  };
  function refreshFixHint(){
   var el=box.querySelector("#r-fixhint");if(!el)return;
-  var ds=[];
-  if(res.item&&res.item.reps)res.item.reps.forEach(function(r){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&ds.indexOf(x)<0)ds.push(x)})});
-  dates.forEach(function(x){if(ds.indexOf(x)<0)ds.push(x)});
-  el.innerHTML=ds.length?("Dates déjà proposées : "+ds.map(function(x){return fiso(x)}).join(" · ")):"";
+  var who={};
+  if(res.item&&res.item.reps)res.item.reps.forEach(function(r){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!who[x])who[x]=(r.etab||"Établissement")+(r.nom?" ("+r.nom+")":"")})});
+  dates.forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!who[x]){who[x]="votre proposition (en cours)";}});
+  var ds=Object.keys(who).sort();
+  el.innerHTML=ds.length?("Dates déjà proposées — par qui : "+ds.map(function(x){return fiso(x)+" — "+who[x]}).join(" · ")):"";
  }
  box.querySelector("#r-fixbtn").onclick=function(){
   var fixd=box.querySelector("#r-fixdate").value;
