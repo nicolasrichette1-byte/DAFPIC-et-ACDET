@@ -358,6 +358,17 @@ async function copyRepLink(it){
   let ok=false;try{ok=document.execCommand("copy")}catch(e2){}t.remove();
   if(ok)toast(m);else prompt("Copiez ce lien de réponse :",u)}}
 
+function repLines(it){
+ var rows=[];
+ it.reps.forEach(function(r){var ds=(r.dates?String(r.dates).split(";").map(function(x){return x.trim()}).filter(Boolean):[]);if(!ds.length)rows.push({d:"",r:r});else ds.forEach(function(x){rows.push({d:x,r:r})})});
+ rows.sort(function(a,b){var x=a.d||"9999",y=b.d||"9999";return x<y?-1:x>y?1:0});
+ var seen={};
+ return rows.map(function(row){var r=row.r;var lab=(r.etab||"Établissement")+(r.nom?" — "+r.nom:"")+(r.contact?" ("+r.contact+")":"");
+  if(!row.d)return h("p",{class:"muted",style:"margin:2px 0"},"• "+lab+(r.note?" — "+r.note:""));
+  var key=String(r.etab||"")+"|"+String(r.nom||"");var first=!seen[key];seen[key]=1;
+  return h("p",{class:"muted",style:"margin:2px 0"},"📅 "+(/^\d{4}-\d{2}-\d{2}$/.test(row.d)?fmtIso(row.d):row.d)+" — "+lab+(first&&r.note?" — "+r.note:""))})
+}
+
 function ivCard(it){
  const c=it.sens==="proposition"?"prop":"rech";
  const done=it.statut==="validee"||it.statut==="fixee";
@@ -369,7 +380,7 @@ function ivCard(it){
   h("p",{class:"muted"},(it.sens==="proposition"?"Proposé par ":"Recherche portée par ")+it.qui+(it.etabs?" · Pour : "+it.etabs:"")),
   it.dates?h("p",{class:"muted"},"📅 Dates souhaitées : "+it.dates):null,
   it.programme?h("p",null,it.programme):null,
-  (it.reps&&it.reps.length)?h("div",{style:"margin:6px 0"},h("p",{style:"margin:0 0 4px;font-weight:600;font-size:.92rem"},"🏫 Réponses des établissements ("+it.reps.length+")"),...it.reps.map(function(r){return h("p",{class:"muted",style:"margin:2px 0"},"• "+(r.etab||"Établissement")+" — "+(r.nom||"")+(r.contact?" ("+r.contact+")":"")+(r.dates?" — 📅 "+r.dates.split(";").map(function(x){return fmtIso(x.trim())}).join(" ou "):"")+(r.note?" — "+r.note:""))})):null,
+  (it.reps&&it.reps.length)?h("div",{style:"margin:6px 0"},h("p",{style:"margin:0 0 4px;font-weight:600;font-size:.92rem"},"🏫 Réponses des établissements ("+it.reps.length+")"),...repLines(it)):null,
   h("div",{class:"tags"},h("span",{class:"st "+(done?"validee":"attente")},done?(it.statut==="fixee"?"🤝 Date fixée en ligne par l'organisateur — inscrite dans l'agenda Événements":"🟢 Validée — inscrite dans l'agenda Événements"):(it.statut==="dafpicok"?"🤝 Feu vert DAFPIC donné — les dates arrivent en ligne (⏳)":"🟡 Projet à valider par le DAFPIC (avant la mise en relation)"))),
   it.statut==="dafpicok"?h("p",{class:"muted",style:"margin:2px 0"},"🧭 Et maintenant, sans vous : les établissements proposent leurs dates avec le lien 🔗 (points ⏳ dans le calendrier), puis l’organisateur (ex. : Pépite) fixe la date définitive en ligne, sur cette même page de réponse — l’agenda s’alimente tout seul."):null,
   done?h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):null,
@@ -574,7 +585,7 @@ loadItem(function(res){
   if(res.item&&res.item.reps)res.item.reps.forEach(function(r){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!who[x])who[x]=(r.etab||"Établissement")+(r.nom?" ("+r.nom+")":"")})});
   dates.forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!who[x]){who[x]="votre proposition (en cours)";}});
   var ds=Object.keys(who).sort();
-  el.innerHTML=ds.length?("Dates déjà proposées — par qui : "+ds.map(function(x){return fiso(x)+" — "+who[x]}).join(" · ")):"";
+  el.innerHTML=ds.length?("Dates déjà proposées — par qui :<br>"+ds.map(function(x){return "• 📅 "+fiso(x)+" — "+who[x]}).join("<br>")):"";
  }
  box.querySelector("#r-fixbtn").onclick=function(){
   var fixd=box.querySelector("#r-fixdate").value;
