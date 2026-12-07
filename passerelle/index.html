@@ -598,11 +598,13 @@ loadItem(function(res){
   var el=box.querySelector("#r-fixhint");if(!el)return;
   var rows=[];
   if(res.item&&res.item.reps)res.item.reps.forEach(function(r,ri){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x))rows.push({d:x,r:r,i:ri})})});
+  if(res.item&&res.item.reps)res.item.reps.forEach(function(r,ri){var any=String(r.dates||"").split(";").some(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x.trim())});if(!any&&r&&r.etab)rows.push({d:"",r:r,i:-2})});
   dates.forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!rows.some(function(q){return q.d===x}))rows.push({d:x,r:null,i:-1})});
-  rows.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  rows.sort(function(a,b){var x=a.d||"9999",y=b.d||"9999";return x<y?-1:x>y?1:0});
   el.innerHTML=rows.length?("Dates déjà proposées — par qui — validez ou écartez chaque date :<br>"+rows.map(function(q){
    var lab=q.r?((q.r.etab||"Établissement")+(q.r.nom?" ("+q.r.nom+")":"")):"votre proposition (en cours)";
    var btns=q.i>=0?" <button type=\"button\" class=\"rbtn-ok\" data-d=\""+q.d+"\" data-i=\""+q.i+"\" style=\"margin-left:6px;padding:4px 10px\">✅ Valider cette date</button> <button type=\"button\" class=\"rbtn-no\" data-d=\""+q.d+"\" data-i=\""+q.i+"\" style=\"padding:4px 10px\">✖️ Écarter</button>":"";
+   if(q.d==="")return "• "+esc(lab)+(q.r&&q.r.note?" — "+esc(q.r.note):"")+(q.r&&q.r.contact?" — contact : "+esc(q.r.contact):"")+" — 📭 n’a pas encore proposé de date (elle peut en ajouter en renvoyant le formulaire, ou fixez-en une pour elle ci-dessous)";
    return "• 📅 "+fiso(q.d)+" — "+esc(lab)+btns}).join("<br>")):"";
   el.onclick=function(ev){var t=ev&&ev.target;while(t&&t!==el&&t.tagName!=="BUTTON")t=t.parentNode;if(!t||t===el||t.tagName!=="BUTTON")return;var d=t.getAttribute("data-d");if(!d)return;if(t.className==="rbtn-ok")keepDate(d,t);else if(t.className==="rbtn-no")dropDate(d,t)};
  }
