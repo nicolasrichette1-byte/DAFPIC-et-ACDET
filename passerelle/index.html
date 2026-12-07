@@ -295,17 +295,18 @@ function interest(it){
 function fmtIso(iso){try{const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return iso}}
 function intervMain(){
  const NB={prop:iv.items.filter(x=>x.sens==="proposition").length,rech:iv.items.filter(x=>x.sens==="recherche").length,
-  attente:iv.items.filter(x=>x.statut!=="validee").length,validee:iv.items.filter(x=>x.statut==="validee").length};
- const F=[["tout","Tout",iv.items.length],["prop","🙋 Propositions d'entreprises",NB.prop],["rech","🔎 Recherches d'établissements",NB.rech],["attente","🟡 En attente",NB.attente],["validee","🟢 Validées",NB.validee]];
+  attente:iv.items.filter(x=>x.statut==="attente").length,encours:iv.items.filter(x=>x.statut==="dafpicok").length,validee:iv.items.filter(x=>x.statut==="validee"||x.statut==="fixee").length};
+ const F=[["tout","Tout",iv.items.length],["prop","🙋 Propositions d'entreprises",NB.prop],["rech","🔍 Recherches d'établissements",NB.rech],["attente","🟡 À valider",NB.attente],["encours","🤝 Mise en relation",NB.encours],["validee","🟢 Dates fixées",NB.validee]];
  let items=iv.items.slice().sort((a,b)=>(b.dateCrea||"").localeCompare(a.dateCrea||""));
  if(ivf==="prop")items=items.filter(x=>x.sens==="proposition");
  if(ivf==="rech")items=items.filter(x=>x.sens==="recherche");
- if(ivf==="attente")items=items.filter(x=>x.statut!=="validee");
- if(ivf==="validee")items=items.filter(x=>x.statut==="validee");
+ if(ivf==="attente")items=items.filter(x=>x.statut==="attente");
+ if(ivf==="encours")items=items.filter(x=>x.statut==="dafpicok");
+ if(ivf==="validee")items=items.filter(x=>x.statut==="validee"||x.statut==="fixee");
  return [h("section",{},
   h("div",{class:"head"},h("div",null,
     h("h2",null,"Mise en relation — interventions en établissement"),
-    h("p",{class:"muted"},"Une entreprise propose un thème, un programme simplifié, des dates et des établissements : l'établissement (ou les classes) valide, et l'intervention s'inscrit automatiquement dans l'agenda \u00c9vénements, visible par tous. Un établissement peut aussi publier une recherche d'intervenant sur un domaine précis.")),
+    h("p",{class:"muted"},"Une entreprise propose un thème, un programme, des dates, des établissements visés. Circuit : ① le DAFPIC donne son feu vert au projet — ② les établissements proposent leurs dates en ligne (⏳ dans le calendrier) — ③ l'organisateur fixe la date définitive en ligne : tout s'inscrit automatiquement dans l'agenda Événements, sans paperasse. Un établissement peut aussi publier une recherche d'intervenant.")),
    h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},
     h("button",{style:color("prop"),onclick:()=>openIntervForm("proposition")},"🙋 Proposer une intervention"),
     h("button",{style:color("rech"),onclick:()=>openIntervForm("recherche")},"🔎 Chercher un intervenant"))),
@@ -329,7 +330,7 @@ function recapText(it){
  });
  if(!reps.length)L.push("(aucune réponse pour l'instant)");
  L.push("");
- L.push("Statut : "+(it.statut==="validee"?("Validée — date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):"En attente des établissements"));
+ L.push("Statut : "+(it.statut==="validee"||it.statut==="fixee"?("Date fixée : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):(it.statut==="dafpicok"?"Feu vert DAFPIC donné — les établissements proposent leurs dates":"En attente du feu vert DAFPIC")));
  L.push("Pour répondre : "+location.origin+location.pathname+"?rep="+encodeURIComponent(it.id));
  return L.join("\n");
 }
@@ -358,7 +359,8 @@ async function copyRepLink(it){
   if(ok)toast(m);else prompt("Copiez ce lien de réponse :",u)}}
 
 function ivCard(it){
- const att=it.statut!=="validee",c=it.sens==="proposition"?"prop":"rech";
+ const c=it.sens==="proposition"?"prop":"rech";
+ const done=it.statut==="validee"||it.statut==="fixee";
  return h("article",{class:"card",style:"--c:var(--"+c+");border-left:6px solid var(--"+c+")"},
   h("div",{class:"tags"},
    h("span",{class:"tag"},it.sens==="proposition"?"🙋 Proposition":"🔎 Recherche"),
@@ -368,15 +370,16 @@ function ivCard(it){
   it.dates?h("p",{class:"muted"},"📅 Dates souhaitées : "+it.dates):null,
   it.programme?h("p",null,it.programme):null,
   (it.reps&&it.reps.length)?h("div",{style:"margin:6px 0"},h("p",{style:"margin:0 0 4px;font-weight:600;font-size:.92rem"},"🏫 Réponses des établissements ("+it.reps.length+")"),it.reps.map(function(r){return h("p",{class:"muted",style:"margin:2px 0"},"• "+(r.etab||"Établissement")+" — "+(r.nom||"")+(r.contact?" ("+r.contact+")":"")+(r.dates?" — 📅 "+r.dates.split(";").map(function(x){return fmtIso(x.trim())}).join(" ou "):"")+(r.note?" — "+r.note:""))})):null,
-  h("div",{class:"tags"},h("span",{class:"st "+(att?"attente":"validee")},att?"🟡 En attente de validation de l'établissement":"🟢 Validée — inscrite dans l'agenda \u00c9vénements")),
-  att?null:h("p",{class:"muted"},"✅ Date retenue (proposée par l'établissement) : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")),
+  h("div",{class:"tags"},h("span",{class:"st "+(done?"validee":"attente")},done?(it.statut==="fixee"?"🤝 Date fixée en ligne par l'organisateur — inscrite dans l'agenda Événements":"🟢 Validée — inscrite dans l'agenda Événements"):(it.statut==="dafpicok"?"🤝 Feu vert DAFPIC donné — les dates arrivent en ligne (⏳)":"🟡 Projet à valider par le DAFPIC (avant la mise en relation)"))),
+  done?h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):null,
   h("p",{class:"muted"},"📞 "+(it.contact||"contact à demander")),
   h("div",{class:"actions"},
-   att?h("button",{style:color(c),onclick:()=>validateInterv(it)},it.sens==="proposition"?"✅ Valider (accord de l'établissement)":"✅ Intervenant trouvé — fixer la date"):null,
-   att&&it.sens==="proposition"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Lien réponse lycée"):null,
+   it.statut==="attente"?h("button",{style:color(c),onclick:()=>approveInterv(it)},"✅ DAFPIC : OK pour ce projet — lancer la mise en relation"):null,
+   it.statut==="dafpicok"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Lien réponse (établissements + organisateur)"):null,
+   it.statut==="dafpicok"?h("button",{onclick:()=>validateInterv(it)},"✅ Fixer la date moi-même"):null,
    h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
-   att?null:h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans \u00c9vénements"),
-   att?null:h("button",{class:"ghost",onclick:()=>{it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l'événement dans l'agenda si besoin")}},"↩ Rouvrir"),
+   done?h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans Événements"):null,
+   done?h("button",{class:"ghost",onclick:()=>{it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l'événement dans l'agenda si besoin")}},"↩ Rouvrir"):null,
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
    sure("Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);st.items=st.items.filter(x=>String(x.id).indexOf("prov-"+it.id)!==0);saveIv();save();render();toast("Fiche effacée")})))
 }
@@ -408,6 +411,13 @@ function openIntervForm(sens,old){
   h("p",{class:"muted"},prop?"Décrivez votre proposition : thème, programme simplifié, établissements visés et dates. L'établissement valide, puis l'intervention rejoint automatiquement l'agenda commun.":"Décrivez ce que vous cherchez : domaine, attendus, période. Les entreprises et organismes partenaires vous répondront via le contact indiqué."),form);
  if(old)for(const el of form.elements)if(el.name&&old[el.name]!=null)el.value=old[el.name]
 }
+function approveInterv(it){
+ open_(it.sens==="proposition"?"prop":"rech",h("h2",null,"✅ Feu vert DAFPIC"),
+  h("p",{class:"muted"},"Vous validez ici le PROJET, avant la mise en relation. Ensuite, plus besoin de vous : vous envoyez le lien 🔗 aux établissements et à l'organisateur (ex. : Pépite). Ils proposent leurs dates en ligne (⏳ dans le calendrier), l'organisateur fixe la date définitive en ligne, et tout s'inscrit automatiquement dans l'agenda Événements."),
+  h("div",{class:"row"},
+   h("button",{onclick:()=>{it.statut="dafpicok";saveIv();render();$("#dlg").close();toast("Feu vert donné ! Copiez le lien 🔗 et envoyez-le aux établissements et à l'organisateur")}},"✅ Confirmer le feu vert"),
+   h("button",{class:"ghost",onclick:()=>$("#dlg").close()},"Annuler")));
+}
 function prefillDate(it){try{if(it.reps&&it.reps.length){for(var i=0;i<it.reps.length;i++){var ds=String(it.reps[i].dates||"").split(";");for(var j=0;j<ds.length;j++){var v=ds[j].trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v}}}}catch(e){}return ""}
 function validateInterv(it){
  const form=h("form",{onsubmit:e=>{
@@ -415,7 +425,7 @@ function validateInterv(it){
    const d=Object.fromEntries(new FormData(form));
    if(!d.dateRet){toast("Indiquez la date proposée par l'établissement.");return}
    doValidate(it,String(d.dateRet),String(d.horaires||"").trim())}},
-  h("p",{class:"muted"},it.sens==="proposition"?"L'établissement (ou les classes) a accepté : notez simplement la date qu'il propose — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous.":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil \u00c9vénements, visible par tous."),
+  h("p",{class:"muted"},it.sens==="proposition"?"Fixez ici la date retenue — l'intervention sera ajoutée automatiquement dans l'outil Événements, visible par tous. (Les établissements et l'organisateur peuvent aussi la fixer eux-mêmes en ligne via le lien 🔗 — dans ce cas vous n'avez rien à faire.)":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil Événements, visible par tous."),
   field(it.sens==="proposition"?"Date proposée par l'établissement":"Date retenue",h("input",{name:"dateRet",type:"date",required:"",value:prefillDate(it)})),
   field("Horaires (facultatif)",h("input",{name:"horaires",placeholder:"Ex. : 9h – 11h"})),
   (it.reps&&it.reps.length)?h("p",{class:"muted"},"🏫 Réponses reçues : "+it.reps.map(function(r){return (r.etab||"?")+" — "+(r.dates?r.dates.split(";").map(function(x){return fmtIso(x.trim())}).join(" ou "):"(date à préciser)")+(r.nom?" ("+r.nom+")":"")}).join(" · ")):null,
@@ -486,18 +496,26 @@ function loadItem(cb){
     if(iv&&iv.items)iv.items.forEach(function(x){if(x.id===REP)it=x})}
    cb({item:it,data:d});
  }).catch(function(){cb({item:null,data:null})})}catch(e){cb({item:null,data:null})}}
-var box=show('<div class="card" style="border-left:6px solid var(--accent,#0e9aa7);padding:16px"><h2>Proposition d\'intervention</h2><p id="r-sum" class="muted">Chargement…</p><hr style="border:none;border-top:1px solid var(--l,#ddd);margin:12px 0">'
+var box=show('<div class="card" style="border-left:6px solid var(--accent,#0e9aa7);padding:16px"><h2>Proposition d\'intervention</h2><p id="r-sum" class="muted">Chargement…</p><div id="r-gate"></div><div id="r-formwrap"><hr style="border:none;border-top:1px solid var(--l,#ddd);margin:12px 0">'
  +'<h3>Votre réponse — votre établissement propose ses dates</h3>'
  +'<label style="display:block;margin:8px 0">Votre établissement<input id="r-etab" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
  +'<label style="display:block;margin:8px 0">Votre nom<input id="r-nom" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
  +'<label style="display:block;margin:8px 0">Pour vous recontacter (courriel ou téléphone)<input id="r-contact" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
- +'<label style="display:block;margin:8px 0"><b>Vos dates proposées</b> — vous pouvez en proposer plusieurs, c’est le DAFPIC qui retiendra la meilleure<input id="r-dates" type="date" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<label style="display:block;margin:8px 0"><b>Vos dates proposées</b> — vous pouvez en proposer plusieurs, <input id="r-dates" type="date" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
  +'<p style="margin:4px 0"><button type="button" id="r-add" style="padding:8px 14px;font-weight:700">➕ Ajouter cette date</button></p>'
  +'<p id="r-dlabel" class="muted" style="margin:0"></p>'
  +'<div id="r-list"></div>'
  +'<label style="display:block;margin:8px 0">Remarque (facultatif)<input id="r-note" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
  +'<p><button id="r-send" style="padding:12px 20px;font-weight:700">✅ Envoyer notre réponse</button></p>'
- +'<p id="r-msg" class="muted"></p></div>');
+ +'<p id="r-msg" class="muted"></p></div>'
+ +'<div id="r-fixwrap"><hr style="border:none;border-top:1px solid var(--l,#ddd);margin:12px 0">'
+ +'<h3>📌 Vous fixez la date définitive ? (ex. : Pépite)</h3>'
+ +'<p id="r-fixhint" class="muted" style="font-size:.9rem"></p>'
+ +'<label style="display:block;margin:8px 0">Date définitive retenue<input id="r-fixdate" type="date" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<label style="display:block;margin:8px 0">Horaires (facultatif)<input id="r-horaires" placeholder="Ex. : 9h – 11h" style="width:100%;padding:8px;margin-top:4px;box-sizing:border-box"></label>'
+ +'<p class="muted" style="margin:4px 0;font-size:.9rem">En confirmant, la date devient définitive et s’inscrit toute seule dans l’agenda — le DAFPIC est prévenu automatiquement, rien d’autre à faire.</p>'
+ +'<p><button id="r-fixbtn" style="padding:12px 20px;font-weight:700">📌 Fixer cette date (définitif)</button></p>'
+ +'<p id="r-fixmsg" class="muted"></p></div></div>');
 function g(id){return box.querySelector(id).value.trim()}
 function fiso(v){var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?("📅 "+["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][new Date(+m[1],+m[2]-1,+m[3]).getDay()]+" "+(+m[3])+" "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][+m[2]-1]+" "+m[1]):v}
 try{box.querySelector("#r-dates").addEventListener("change",function(){box.querySelector("#r-dlabel").textContent=this.value?fiso(this.value):""})}catch(e){}
@@ -513,6 +531,13 @@ loadItem(function(res){
    (it.dates?'<br>📅 Dates souhaitées par l\'entreprise : '+esc(it.dates):'')+
    (it.etabs?'<br>Établissements visés : '+esc(it.etabs):''))
   :'Détails de la proposition indisponibles pour l\'instant — vous pouvez quand même répondre, votre réponse sera rattachée dès que la connexion revient.';
+ var gate="";
+ if(it){
+  if(it.statut==="attente")gate='<div style="border-left:6px solid #e8a13a;background:#fdf6ec;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">⏳ Projet en cours de validation</h2><p style="margin:0">Le DAFPIC doit d’abord donner son feu vert à ce projet. Revenez ouvrir ce lien dans quelques jours.</p></div>';
+  else if(it.statut==="fixee"||it.statut==="validee")gate='<div style="border-left:6px solid #2e8b57;background:#eef7f0;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">✅ La date est déjà fixée</h2><p style="margin:0">Date retenue : <b>'+esc(it.dateRet||"")+(it.horairesRet?" · "+esc(it.horairesRet):"")+'</b>. Merci — vous pouvez fermer cette page.</p></div>';
+ }
+ if(gate){box.querySelector("#r-gate").innerHTML=gate;box.querySelector("#r-formwrap").style.display="none";box.querySelector("#r-fixwrap").style.display="none"}
+ else if(!it){box.querySelector("#r-fixwrap").style.display="none"}
  box.querySelector("#r-send").onclick=function(){
   var rep={etab:g("#r-etab"),nom:g("#r-nom"),contact:g("#r-contact"),dates:dates.join("; "),note:g("#r-note"),maj:new Date().toISOString()};
   if(!rep.etab||!rep.nom||!rep.contact||!dates.length){box.querySelector("#r-msg").textContent="Merci de remplir tous les champs : établissement, nom, contact, et AU MOINS UNE DATE (choisissez-la puis cliquez ➕ Ajouter cette date).";return}
@@ -531,7 +556,7 @@ loadItem(function(res){
      if(st2&&st2.items&&Array.isArray(st2.items)&&Array.isArray(st2.hidden)){
       var base="prov-"+REP+"-"+String(rep.etab).toLowerCase().replace(/[^a-z0-9]+/g,"-");
       st2.items=st2.items.filter(function(x){return x&&String(x.id).indexOf(base)!==0});
-      dates.forEach(function(dt){st2.items.push({id:base+"-"+dt,s:"visites",kind:"⏳ Proposition (provisoire)",title:(cur.titre||"Intervention")+" — "+rep.etab,prov:rep.etab,when:dt,text:"Date proposée par l'établissement via le lien de réponse — provisoire, en attente de validation du DAFPIC.",contact:rep.nom+(rep.contact?" · "+rep.contact:"")})});
+      dates.forEach(function(dt){st2.items.push({id:base+"-"+dt,s:"visites",kind:"⏳ Proposition (provisoire)",title:(cur.titre||"Intervention")+" — "+rep.etab,prov:rep.etab,when:dt,text:"Date proposée par l'établissement via le lien de réponse — provisoire, en attente de la date définitive.",contact:rep.nom+(rep.contact?" · "+rep.contact:"")})});
       d["passerelle-v2"]=JSON.stringify(st2);
      }
     }
@@ -542,6 +567,48 @@ loadItem(function(res){
    }).catch(function(){msg("Internet inaccessible pour l\'instant — vérifiez la connexion puis renvoyez.")});
   }).catch(function(){msg("Internet inaccessible pour l\'instant — vérifiez la connexion puis renvoyez.")});
  };
+ function refreshFixHint(){
+  var el=box.querySelector("#r-fixhint");if(!el)return;
+  var ds=[];
+  if(res.item&&res.item.reps)res.item.reps.forEach(function(r){String(r.dates||"").split(";").forEach(function(x){x=x.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&ds.indexOf(x)<0)ds.push(x)})});
+  dates.forEach(function(x){if(ds.indexOf(x)<0)ds.push(x)});
+  el.innerHTML=ds.length?("Dates déjà proposées : "+ds.map(function(x){return fiso(x)}).join(" · ")):"";
+ }
+ box.querySelector("#r-fixbtn").onclick=function(){
+  var fixd=box.querySelector("#r-fixdate").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fixd)){box.querySelector("#r-fixmsg").textContent="Choisissez d’abord la date définitive dans le calendrier.";return}
+  var btn=this;btn.disabled=true;btn.textContent="Enregistrement…";
+  var msg2=function(t){box.querySelector("#r-fixmsg").textContent=t;btn.disabled=false;btn.textContent="📌 Fixer cette date (définitif)"};
+  window.DCLOUD.read(DOC).then(function(d){
+   if(!d||!d[KEYIV]){msg2("Projet introuvable sur internet — réessayez dans un instant.");return}
+   var ivObj;try{ivObj=JSON.parse(d[KEYIV])}catch(e){ivObj={items:[]}}
+   var it=null;for(var i=0;i<ivObj.items.length;i++)if(ivObj.items[i].id===REP)it=ivObj.items[i];
+   if(!it){msg2("Projet introuvable.");return}
+   if(it.statut==="fixee"||it.statut==="validee"){msg2("La date est déjà fixée — rien à faire.");return}
+   var etabName=box.querySelector("#r-etab").value.trim();
+   var nom=box.querySelector("#r-nom").value.trim(),ctc=box.querySelector("#r-contact").value.trim();
+   if(ctc)it.contact=(etabName?etabName+(nom?" · "+nom:"")+" · ":"")+ctc;
+   it.statut="fixee";it.dateRet=fixd;it.horairesRet=box.querySelector("#r-horaires").value.trim();
+   d[KEYIV]=JSON.stringify(ivObj);
+   try{if(d["passerelle-v2"]){var st2=null;try{st2=JSON.parse(d["passerelle-v2"])}catch(e){st2=null}
+    if(st2&&st2.items&&Array.isArray(st2.items)){st2.items=st2.items.filter(function(x){return x&&String(x.id).indexOf("prov-"+REP)!==0});d["passerelle-v2"]=JSON.stringify(st2)}}}catch(e){}
+   d.maj=new Date().toISOString();
+   window.DCLOUD.write(DOC,d).then(function(){
+    var ev={id:"pw-ev-"+REP,nom:"Intervention — "+(it.titre||""),etab:etabName||(it.sens==="proposition"?(it.etabs||it.qui):it.qui),date:fixd,horaires:it.horairesRet||"",lieu:"",public:"Intervention école-entreprise",referent:it.sens==="proposition"?(it.qui||""):"",contact:it.contact||"",invites:["Entreprises partenaires"],desc:"Date fixée en ligne par l'organisateur. "+(it.programme||"")};
+    window.DCLOUD.read("evenements_cloud_v1").then(function(d2){
+     d2=(d2&&typeof d2==="object")?d2:{};
+     var arr=[];try{arr=JSON.parse(d2["dafpic_evenements_v1"]||"[]")}catch(e){arr=[]}
+     if(!Array.isArray(arr))arr=[];
+     var by={};by[ev.id]=ev;for(var i2=0;i2<arr.length;i2++)if(arr[i2]&&!by[arr[i2].id])by[arr[i2].id]=arr[i2];
+     var merged=Object.keys(by).map(function(k){return by[k]});
+     d2["dafpic_evenements_v1"]=JSON.stringify(merged);d2.maj=new Date().toISOString();
+     window.DCLOUD.write("evenements_cloud_v1",d2).catch(function(){});
+    }).catch(function(){});
+    box.innerHTML='<h2>🤝 C’est fixé !</h2><p>La date du <b>'+fiso(fixd)+'</b> est confirmée et inscrite automatiquement dans l’agenda. Le DAFPIC le voit immédiatement — rien d’autre à faire. Vous pouvez fermer cette page.</p>';
+   }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
+  }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
+ };
+ refreshFixHint();
 });
 })();
 </script>
