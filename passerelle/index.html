@@ -293,6 +293,17 @@ function interest(it){
 }
 /* ---------- onglet Interventions : proposer / chercher / valider ---------- */
 function fmtIso(iso){try{const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return iso}}
+function ivRappels(){
+ var t=new Date();t.setHours(0,0,0,0);var out=[];
+ iv.items.forEach(function(it){
+  if((it.statut!=="fixee"&&it.statut!=="validee")||!it.dateRet)return;
+  var d=new Date(it.dateRet+"T00:00:00");if(isNaN(d))return;
+  var j=Math.round((d-t)/86400000);if(j<0||j>15)return;
+  var cts=[];(it.reps||[]).forEach(function(r){if(r&&r.contact)cts.push((r.etab||"Établissement")+" : "+r.contact)});
+  if(!cts.length&&it.contact)cts.push(it.contact);
+  out.push({j:j,it:it,cts:cts})});
+ out.sort(function(a,b){return a.j-b.j});return out}
+
 function intervMain(){
  const NB={prop:iv.items.filter(x=>x.sens==="proposition").length,rech:iv.items.filter(x=>x.sens==="recherche").length,
   attente:iv.items.filter(x=>x.statut==="attente").length,encours:iv.items.filter(x=>x.statut==="dafpicok").length,validee:iv.items.filter(x=>x.statut==="validee"||x.statut==="fixee").length};
@@ -311,6 +322,9 @@ function intervMain(){
     h("button",{style:color("prop"),onclick:()=>openIntervForm("proposition")},"🙋 Proposer une intervention"),
     h("button",{style:color("rech"),onclick:()=>openIntervForm("recherche")},"🔎 Chercher un intervenant"))),
   h("div",{class:"tags",style:"margin-top:12px"},...F.map(([k,n,c])=>h("button",{class:"ghost","aria-current":ivf===k?"page":false,onclick:()=>{ivf=k;render()}},n+(c?" ("+c+")":" (0)")))),
+  (function(){var RP=ivRappels();return RP.length?h("div",{style:"border-left:6px solid #e8a13a;background:#fdf6ec;padding:12px;border-radius:8px;margin-top:12px"},
+   h("p",{style:"margin:0 0 6px;font-weight:700"},"⏰ Rappels — date fixée à 15 jours ou moins : relancez chacun (heure précise, formalités d’accueil)"),
+   ...RP.map(function(r){return h("p",{class:"muted",style:"margin:2px 0"},"• "+(r.j===0?"aujourd’hui":"dans "+r.j+" jour"+(r.j>1?"s":""))+" — "+fmtIso(r.it.dateRet)+" — "+(r.it.titre||"")+" — contacts : "+(r.cts.length?r.cts.join(" · "):"—"))})):null})(),
   h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
 }
 function recapText(it){
@@ -620,7 +634,10 @@ loadItem(function(res){
      d2["dafpic_evenements_v1"]=JSON.stringify(merged);d2.maj=new Date().toISOString();
      window.DCLOUD.write("evenements_cloud_v1",d2).catch(function(){});
     }).catch(function(){});
-    box.innerHTML='<h2>🤝 C’est fixé !</h2><p>La date du <b>'+fiso(fixd)+'</b> est confirmée et inscrite automatiquement dans l’agenda. Le DAFPIC le voit immédiatement — rien d’autre à faire. 📅 Pense-bête : relancez l’établissement 15 jours avant la date. Vous pouvez fermer cette page.</p>';
+    var ctsL="";(it.reps||[]).forEach(function(r){if(r&&r.contact)ctsL+='<li>'+esc(r.etab||"Établissement")+(r.nom?" — "+esc(r.nom):"")+' : <a href="mailto:'+esc(r.contact)+'">'+esc(r.contact)+'</a></li>'});
+    box.innerHTML='<h2>🤝 C’est fixé !</h2><p>La date du <b>'+fiso(fixd)+'</b> est confirmée et inscrite automatiquement dans l’agenda. Le DAFPIC le voit immédiatement.</p>'
+     +(ctsL?'<p style="font-weight:700;margin:8px 0 2px">📋 Contacts des établissements — écrivez-leur pour préciser l’heure exacte et les formalités d’accueil :</p><ul style="margin:4px 0 8px">'+ctsL+'</ul>':'<p>📋 Pense-bête : relancez l’établissement 15 jours avant la date pour préciser l’heure et les formalités.</p>')
+     +'<p class="muted" style="font-size:.9rem">📅 Pense-bête : relancez chacun 15 jours avant la date. Vous pouvez fermer cette page.</p>';
    }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
   }).catch(function(){msg2("Internet inaccessible pour l'instant — vérifiez la connexion puis renvoyez.")});
  }
