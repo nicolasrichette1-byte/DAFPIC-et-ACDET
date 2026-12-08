@@ -405,7 +405,7 @@ function ivCard(it){
    it.statut==="dafpicok"?h("button",{onclick:()=>validateInterv(it)},"✅ Fixer la date moi-même (secours)"):null,
    h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
    done?h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans Événements"):null,
-   done?h("button",{class:"ghost",onclick:()=>{it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l'événement dans l'agenda si besoin")}},"↩ Rouvrir"):null,
+   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider » et la page de réponse se verrouille à nouveau — rien n’est perdu : les réponses et la date retenue sont conservées."))return;it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l’événement dans l’agenda si besoin")}},"↩ Remettre en attente"):null,
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
    sure("Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);st.items=st.items.filter(x=>String(x.id).indexOf("prov-"+it.id)!==0);saveIv();save();render();toast("Fiche effacée")})))
 }
