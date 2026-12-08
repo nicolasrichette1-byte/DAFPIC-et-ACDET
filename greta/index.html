@@ -136,6 +136,7 @@
   <button data-tab="calibrage" onclick="showTab('calibrage')">⚖️ Calibrage GRETA</button>
   <button data-tab="planning" onclick="showTab('planning')">📅 Planning</button>
   <button data-tab="stagiaires" id="navStgBtn" onclick="showTab('stagiaires')">👥 Dossier stagiaire</button>
+  <button data-tab="formateurs" id="navFmBtn" onclick="showTab('formateurs')">🎓 Formateurs</button>
   <button data-tab="settings" onclick="showTab('settings')">⚙️ Paramètres</button>
 </nav>
 
@@ -579,6 +580,56 @@
   <div id="stgPrint"></div>
 </section>
 
+<!-- ===== FORMATEURS ===== -->
+<section id="tab-formateurs" style="display:none">
+  <div class="card">
+    <h2>🎓 Répertoire des formateurs
+      <input id="fmSearch" placeholder="🔎 Rechercher (nom, n° agrément, spécialité)..." style="max-width:280px;margin-left:14px" oninput="renderFormateurs()">
+      <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="printFormateurs()">🖨️ Imprimer / PDF</button>
+      <button class="btn btn-primary btn-sm" onclick="newFormateur()">＋ Formateur</button></span></h2>
+    <p class="hint">💡 Agrément DTEFP : la date d’échéance (renouvellement tous les 3 ans) est calculée automatiquement, avec un rappel 90 jours avant. Les spécialités servent à choisir le bon intervenant dans les propositions et l’annexe financière.</p>
+    <div id="fmRappels" style="font-size:14px"></div>
+    <table id="fmTable" style="margin-top:8px">
+      <thead><tr><th>Formateur</th><th>N° agrément DTEFP</th><th>Date</th><th>Échéance</th><th>Spécialités</th><th>CV</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="fmEmpty" style="display:none">Aucun formateur. Cliquez « ＋ Formateur » pour commencer 👇</div>
+  </div>
+
+  <div class="card" id="fmForm" style="display:none">
+    <h2>🎓 Formateur — <span id="fmTitle"></span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="closeFormateur()">✕ Fermer</button>
+      </span></h2>
+    <div class="grid g3">
+      <div><label>Prénom</label><input id="fmPrenom" oninput="saveFormateur()"></div>
+      <div><label>Nom</label><input id="fmNom" oninput="saveFormateur()"></div>
+      <div><label>Statut dans l’organisme</label><select id="fmStatut" onchange="saveFormateur()"><option>Patenté</option><option>Vacataire (enseignant)</option></select></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>N° agrément DTEFP</label><input id="fmAgr" placeholder="Ex : AGR-2024-0123" oninput="saveFormateur()"></div>
+      <div><label>Date de l’agrément</label><input type="date" id="fmDate" oninput="saveFormateur();fmDateSync();"></div>
+      <div><label>Échéance — renouvellement (3 ans, modifiable)</label><input type="date" id="fmEche" oninput="saveFormateur()"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Téléphone</label><input id="fmTel" oninput="saveFormateur()"></div>
+      <div><label>Email</label><input id="fmMail" oninput="saveFormateur()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Spécialités (une par ligne — reprises dans les propositions et l’annexe financière)</label>
+      <textarea id="fmSpec" rows="3" placeholder="Ex :&#10;Français : remise à niveau&#10;Management d’équipe&#10;Bureautique / Excel" oninput="saveFormateur()"></textarea></div>
+    <div style="margin-top:12px;padding:12px;background:#eef2ff;border-radius:12px">
+      <label style="margin-bottom:6px">📄 CV du formateur (PDF, Word… jusqu’à 3 Mo — enregistré dans l’outil)</label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('fmCVInput').click()">⬆️ Joindre / remplacer le CV</button>
+        <input type="file" id="fmCVInput" accept=".pdf,.doc,.docx,.odt,.rtf" style="display:none" onchange="formateurCVFile(this)">
+        <div id="fmCVStatus" style="font-size:13px"></div>
+        <button class="btn btn-danger btn-sm" onclick="formateurCVDel()">🗑️ Retirer le CV</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== CALIBRAGE GRETA ===== -->
 <section id="tab-calibrage" style="display:none">
   <div class="card">
@@ -741,6 +792,7 @@
 </section>
 
 </main>
+<datalist id="formAgrList"></datalist>
 <div class="toast" id="toast"></div>
 <div id="docPrint"></div>
 <div id="modOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:55;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
@@ -1526,7 +1578,7 @@ function load(){
     db.teamVer=1;
   }
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
-  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];
+  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];
   db.calibrage=Object.assign({tarifJour:50000,tarifHeure:7000,hJour:7,depl:15000,repas:2500,prep:0,tgc:0,modalite:'Présentiel',marge:0,agr:'',action:'',volH:'',jours:'',effectif:'',repasNb:'',deplNb:'',regles:''},db.calibrage||{});
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
@@ -1547,7 +1599,7 @@ function saveDocFields(){
   }catch(e){}
 }
 function showTab(id){
-  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','calibrage','stagiaires','settings'].forEach(t=>{
+  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
     const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
   });
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
@@ -1562,6 +1614,7 @@ function showTab(id){
   else if(id==='planning')renderPlanning();
   else if(id==='calibrage')renderCalibrage();
   else if(id==='stagiaires')renderStagiaires();
+  else if(id==='formateurs')renderFormateurs();
 }
 /* ---- clients ---- */
 function cliName(id){const c=db.clients.find(x=>x.id===id);return c?c.name:'';}
@@ -2177,7 +2230,7 @@ function propMod(i,f,v){
 }
 function addModule(){
   const p=propsCur();if(!p)return;
-  p.modules.push({titre:'',type:'Professionnalisant',heures:'',pu:Number(db.calibrage&&db.calibrage.tarifHeure)||7000,eval:'',objs:'',seqs:''});
+  p.modules.push({titre:'',formateur:'',type:'Professionnalisant',heures:'',pu:Number(db.calibrage&&db.calibrage.tarifHeure)||7000,eval:'',objs:'',seqs:''});
   save();renderModules();prTotRefresh();renderPropPreview();
 }
 function delModule(i){
@@ -2197,6 +2250,7 @@ function renderModules(){
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
       '<input value="'+esc(m.titre||'')+'" placeholder="Titre du module (ex : Module 1 — Bureautique)" style="flex:1;min-width:200px;font-weight:700" onchange="propMod('+i+',\'titre\',this.value)">'+
       '<select onchange="propMod('+i+',\'type\',this.value)" style="width:auto"><option'+(m.type==='Prérequis'?' selected':'')+'>Prérequis</option><option'+(m.type!=='Prérequis'?' selected':'')+'>Professionnalisant</option></select>'+
+      '<input value="'+esc(m.formateur||'')+'" list="formAgrList" placeholder="Formateur" title="Formateur / intervenant du module" style="width:150px" onchange="propMod('+i+',\'formateur\',this.value)">'+
       '<input value="'+esc(m.heures||'')+'" placeholder="30 h" title="Durée du module" style="width:80px" onchange="propMod('+i+',\'heures\',this.value)">'+
       '<input type="number" value="'+(Number(m.pu)||0)+'" title="Coût unitaire F HT par heure (pour le devis)" style="width:110px" onchange="propMod('+i+',\'pu\',this.value)">'+
       '<button class="btn btn-danger btn-sm" onclick="delModule('+i+')">🗑️</button></div>'+
@@ -2252,6 +2306,8 @@ function propPreviewHTML(p){
       '<span style="font-size:10px;font-weight:800;letter-spacing:1px;color:#991b1b">'+esc(tag)+'</span>'+
       '<span style="font-size:14px;font-weight:800">'+esc(m.titre||'')+'</span>'+
       '<span style="font-size:15px;font-weight:800">'+esc(m.heures||fmtH(parseH(m.heures)))+'</span></div>';
+    if(m.formateur){const fF=formateurFind(m.formateur);
+      h+='<p style="font-size:12px;margin:6px 0 0"><b>Intervenant :</b> '+esc(m.formateur)+(fF&&fF.agrement?' — agrément DTEFP n° '+esc(fF.agrement):'')+'</p>';}
     const sq=propSeqs(m);
     if(m.objs)h+='<p style="font-size:13px;margin:8px 0 4px"><b>Objectifs</b></p><ul style="font-size:13px;padding-left:18px">'+propLines(m.objs).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
     if(m.eval)h+='<p style="font-size:12px;margin:8px 0"><b>Évaluation :</b> '+esc(m.eval)+'</p>';
@@ -2350,6 +2406,129 @@ modules:[
   seqs:"Séquence 1 - Introduction au merchandising et comportement d'achat des clients | 5 h\nSéquence 2 - Tenue et présentation des linéaires, règles de présentation des rayons | 6 h\nSéquence 3 - Implantation du magasin, des rayons et des produits | 7 h\nSéquence 4 - Logique d'implantation verticale et horizontale | 6 h\nSéquence 5 - Balisage, signalétique et affichage des prix et informations obligatoires | 6 h",
   eval:"Cas pratiques individuels en fin de formation, évaluations formatives en cours de parcours."}
 ]};
+/* ---- Formateurs : agréments DTEFP, rappel de renouvellement (3 ans), spécialités, CV ---- */
+let fmCur=null;
+function formateursEnsure(){db.formateurs=db.formateurs||[];}
+function formateursCur(){return db.formateurs.find(x=>x.id===fmCur);}
+function fmDisplayName(f){return ((f.prenom||'')+' '+(f.nom||'')).trim();}
+function addYearsISO(iso,y){
+  if(!iso)return '';
+  const p=iso.split('-');let dd=p[2];
+  if(p[1]==='02'&&dd==='29')dd='28';
+  return (Number(p[0])+y)+'-'+p[1]+'-'+dd;
+}
+function formateurEcheance(f){return f.echeance||addYearsISO(f.dateAgrement,3);}
+function formateursStatusAgr(f){
+  const e=formateurEcheance(f);if(!e)return 'valide';
+  const today=todayISO();
+  if(e<today)return 'expire';
+  if(today>=addDaysISO(e,-90))return 'bientot';
+  return 'valide';
+}
+function formateursRappels(){
+  const today=todayISO();const out=[];
+  (db.formateurs||[]).forEach(f=>{
+    const e=formateurEcheance(f);if(!e)return;
+    if(e<today)out.push(['⏰','Agrément DTEFP de '+fmDisplayName(f)+' EXPIRÉ depuis le '+fmtJ(e)+' — renouvellement nécessaire.']);
+    else if(today>=addDaysISO(e,-90))out.push(['🔁','Agrément DTEFP de '+fmDisplayName(f)+' à renouveler avant le '+fmtJ(e)+' (échéance des 3 ans).']);
+  });
+  return out;
+}
+function formateurFind(name){
+  const n=String(name||'').trim().toLowerCase();if(!n)return null;
+  return (db.formateurs||[]).find(f=>fmDisplayName(f).toLowerCase()===n||((f.nom||'')+' '+(f.prenom||'')).trim().toLowerCase()===n)||null;
+}
+function fillFormateursDatalist(){
+  if(typeof formAgrList==='undefined')return;
+  formAgrList.innerHTML=(db.formateurs||[]).filter(f=>fmDisplayName(f)).map(f=>'<option value="'+esc(fmDisplayName(f))+'">').join('');
+}
+const FM_PILLS={'valide':['#d1fae5','#047857','Valide'],'bientot':['#fef3c7','#b45309','À renouveler'],'expire':['#fee2e2','#b91c1c','Expiré']};
+function renderFormateurs(){
+  formateursEnsure();fillFormateursDatalist();
+  const q=(fmSearch.value||'').toLowerCase();
+  const list=db.formateurs.filter(f=>!q||(fmDisplayName(f)+' '+(f.agrement||'')+' '+(f.specialites||'')).toLowerCase().indexOf(q)>=0)
+    .sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+  fmTable.innerHTML=list.map(f=>{
+    const st=formateursStatusAgr(f);const pill=FM_PILLS[st];
+    const specs=propLines(f.specialites);
+    return '<tr><td><b>'+esc(fmDisplayName(f)||'(sans nom)')+'</b>'+(f.statut?'<div class="hint">'+esc(f.statut)+'</div>':'')+'</td>'+
+    '<td>'+esc(f.agrement||'—')+'</td><td>'+fmtJ(f.dateAgrement||'')+'</td>'+
+    '<td>'+fmtJ(formateurEcheance(f))+' <span class="pill" style="background:'+pill[0]+';color:'+pill[1]+'">'+pill[2]+'</span></td>'+
+    '<td>'+(specs.length?esc(specs.slice(0,2).join(', '))+(specs.length>2?'…':''):'—')+'</td>'+
+    '<td>'+(f.cvData?'<a href="'+f.cvData+'" download="'+esc(f.cvName||'cv')+'" title="Ouvrir le CV">📄 CV</a>':'—')+'</td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openFormateur('+f.id+')">Ouvrir</button>'+
+    ' <button class="btn btn-danger btn-sm" onclick="delFormateur('+f.id+')">🗑️</button></td></tr>';}).join('');
+  fmEmpty.style.display=list.length?'none':'';
+  const rp=formateursRappels();
+  fmRappels.innerHTML=rp.length?('<ul style="margin:4px 0;padding-left:18px">'+rp.map(r=>'<li>'+r[0]+' '+esc(r[1])+'</li>').join('')+'</ul>')
+    :'<span style="color:#15803d">✅ Tous les agréments sont valides (aucun renouvellement dans les 90 jours).</span>';
+  const nb=(typeof navFmBtn!=='undefined')?navFmBtn:null;
+  if(nb)nb.innerHTML=rp.length?('🎓 Formateurs <span class="navb">'+rp.length+'</span>'):('🎓 Formateurs');
+}
+function newFormateur(){
+  formateursEnsure();
+  const f={id:Date.now(),nom:'',prenom:'',statut:'Patenté',agrement:'',dateAgrement:'',echeance:'',specialites:'',tel:'',email:'',cvName:'',cvData:''};
+  db.formateurs.unshift(f);save();openFormateur(f.id);
+}
+function openFormateur(id){
+  const f=db.formateurs.find(x=>x.id===id);if(!f)return;fmCur=id;
+  fmPrenom.value=f.prenom||'';fmNom.value=f.nom||'';fmStatut.value=f.statut||'Patenté';
+  fmAgr.value=f.agrement||'';fmDate.value=f.dateAgrement||'';fmEche.value=formateurEcheance(f)||'';
+  fmSpec.value=f.specialites||'';fmTel.value=f.tel||'';fmMail.value=f.email||'';
+  fmCVStatus.innerHTML=f.cvData?('CV enregistré : <a href="'+f.cvData+'" download="'+esc(f.cvName||'cv')+'">📄 '+esc(f.cvName||'ouvrir')+'</a>'):
+    '<span class="muted">Aucun CV enregistré (PDF, Word… jusqu\u2019à 3 Mo).</span>';
+  document.getElementById('fmForm').style.display='';
+  fmTitle.textContent=fmDisplayName(f)||'nouveau formateur';
+  renderFormateurs();
+}
+function closeFormateur(){document.getElementById('fmForm').style.display='none';fmCur=null;renderFormateurs();}
+function fmDateSync(){if(fmDate.value)fmEche.value=addYearsISO(fmDate.value,3);}
+function saveFormateur(){
+  const f=formateursCur();if(!f)return;
+  try{
+    const oldDate=f.dateAgrement;
+    f.prenom=fmPrenom.value;f.nom=fmNom.value;f.statut=fmStatut.value;
+    f.agrement=fmAgr.value;f.dateAgrement=fmDate.value;
+    if(!f.dateAgrement)f.echeance='';
+    else if(f.dateAgrement!==oldDate||!f.echeance){f.echeance=addYearsISO(f.dateAgrement,3);fmEche.value=f.echeance;}
+    else f.echeance=fmEche.value||f.echeance;
+    f.specialites=fmSpec.value;f.tel=fmTel.value;f.email=fmMail.value;
+  }catch(e){}
+  save();fmTitle.textContent=fmDisplayName(f)||'nouveau formateur';renderFormateurs();
+}
+function delFormateur(id){
+  if(!confirm('Supprimer ce formateur ? (son CV enregistré sera aussi supprimé)'))return;
+  db.formateurs=db.formateurs.filter(x=>x.id!==id);
+  if(fmCur===id)fmCur=null;
+  save();renderFormateurs();
+  if(!fmCur)document.getElementById('fmForm').style.display='none';
+  toast('Formateur supprimé');
+}
+function formateurCVFile(input){
+  const f=formateursCur();if(!f)return;
+  const file=input.files&&input.files[0];if(!file)return;
+  if(file.size>3000000){alert('CV trop volumineux (max 3 Mo) — compressez-le ou enregistrez-le en PDF léger.');input.value='';return;}
+  const rd=new FileReader();
+  rd.onload=function(){f.cvName=file.name;f.cvData=rd.result;save();openFormateur(f.id);toast('CV enregistré ✅');};
+  rd.readAsDataURL(file);
+}
+function formateurCVDel(){
+  const f=formateursCur();if(!f)return;
+  if(!confirm('Retirer le CV enregistré ?'))return;
+  f.cvName='';f.cvData='';save();openFormateur(f.id);toast('CV retiré');
+}
+function printFormateurs(){
+  formateursEnsure();
+  const list=db.formateurs.slice().sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+  let h='<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><b style="font-size:15px">'+esc(db.settings.name||'Organisme de formation')+'</b><br>'+esc(db.settings.addr||'')+'<br>'+esc(db.settings.siret||'')+'</div>';
+  h+='<h2 style="font-size:16px;margin:4px 0 10px">Répertoire des formateurs — agréments DTEFP (édition du '+fmtJ(todayISO())+')</h2>';
+  h+='<table><tr><th>Nom et prénom</th><th>N° agrément DTEFP</th><th>Date agrément</th><th>Échéance (3 ans)</th><th>Statut</th><th>Spécialités</th><th>CV</th></tr>';
+  list.forEach(f=>{
+    h+='<tr><td>'+esc(fmDisplayName(f))+'</td><td>'+esc(f.agrement||'')+'</td><td>'+fmtJ(f.dateAgrement||'')+'</td><td>'+fmtJ(formateurEcheance(f))+'</td><td>'+esc(f.statut||'')+'</td><td>'+esc(propLines(f.specialites).join(', '))+'</td><td>'+(f.cvName?'✔ '+esc(f.cvName):'—')+'</td></tr>';});
+  h+='</table><p style="font-size:11px;margin-top:10px">L\u2019agrément DTEFP se renouvelle tous les 3 ans. CV disponibles sur demande — ils sont enregistrés dans l\u2019outil (export ⬇️ .json pour les partager).</p>';
+  stgPrint(h);
+}
+
 /* ---- Annexe financière : modèle de calcul pour établir un devis ---- */
 let afCur=null;
 function afEnsure(){db.afs=db.afs||[];}
@@ -2450,6 +2629,8 @@ function afRefresh(){
 function afPedUpd(i,f,v){
   const af=afsCur();if(!af||!af.ped[i])return;
   af.ped[i][f]=(f==='h'||f==='salaire')?(Number(v)||0):v;
+  if(f==='form'){const ff=formateurFind(v);
+    if(ff){af.ped[i].form=fmDisplayName(ff);if(ff.statut)af.ped[i].statut=ff.statut;}}
   save();afRefresh();
 }
 function afPedAdd(){
@@ -2557,7 +2738,7 @@ function renderAfPed(){
     h+='<tr>'+
       '<td><select onchange="afPedUpd('+i+',\'type\',this.value)" style="width:auto"><option'+(l.type!=='HP'?' selected':'')+'>HE</option><option'+(l.type==='HP'?' selected':'')+'>HP</option></select></td>'+
       '<td><input value="'+esc(l.mod||'')+'" placeholder="Module" onchange="afPedUpd('+i+',\'mod\',this.value)"></td>'+
-      '<td><input value="'+esc(l.form||'')+'" placeholder="Nom du formateur" onchange="afPedUpd('+i+',\'form\',this.value)"></td>'+
+      '<td><input value="'+esc(l.form||'')+'" list="formAgrList" placeholder="Nom du formateur" onchange="afPedUpd('+i+',\'form\',this.value)"></td>'+
       '<td><select onchange="afPedUpd('+i+',\'statut\',this.value)" style="width:auto"><option'+(co===1?' selected':'')+'>Patenté</option><option'+(co===1.5?' selected':'')+'>Vacataire (enseignant)</option></select></td>'+
       '<td class="num" title="Charges patronales : ×1 patenté, ×1,5 enseignant vacataire">'+(co===1.5?'1,5':'1')+'</td>'+
       '<td><input type="number" value="'+hh+'" style="width:75px" onchange="afPedUpd('+i+',\'h\',this.value)"></td>'+
@@ -2572,6 +2753,8 @@ function renderAfPed(){
     '<tr><td>Total brut</td><td class="num">'+fmt(t.brut)+'</td></tr>'+
     '<tr><td>Charges patronales</td><td class="num">'+fmt(t.charges)+'</td></tr>'+
     '<tr class="grand"><td>Total frais pédagogiques</td><td class="num">'+fmt(t.total)+'</td></tr></table></div>';
+  const reconnus=(af.ped||[]).map(l=>formateurFind(l.form)).filter(Boolean);
+  if(reconnus.length)h+='<p class="hint">✅ Intervenants reconnus : '+reconnus.map(f=>esc(fmDisplayName(f))+' (agré. DTEFP n° '+esc(f.agrement||'?')+', échéance '+fmtJ(formateurEcheance(f))+')').join(' · ')+'</p>';
   afPed.innerHTML=h;
 }
 function renderAfDepl(){
@@ -2755,7 +2938,7 @@ function afFromProp(){
   af.title=p.title||af.title;af.cliId=p.cliId||af.cliId;af.cons=p.cons||af.cons;
   af.secr=((p.admins||[])[0])||af.secr;
   af.hAction=Math.round(t.hTot);
-  af.ped=(p.modules||[]).map(m=>({type:'HE',mod:m.titre||'Module',form:'',statut:'Patenté',h:parseH(m.heures),salaire:0}));
+  af.ped=(p.modules||[]).map(m=>({type:'HE',mod:m.titre||'Module',form:m.formateur||'',statut:'Patenté',h:parseH(m.heures),salaire:0}));
   openAf(af.id);
   toast('Lignes pédagogiques créées depuis la proposition ✅ — complétez formateur, statut et salaire horaire');
 }
@@ -3097,6 +3280,8 @@ function stgCsv(){
 /* démarrage */
 load();seedClients();seedCatalog();seedProps();seedAfs();db.stagiaires=db.stagiaires||[];showTab('docs');
 const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
+const _fmb=document.getElementById('navFmBtn');const _fn=formateursRappels().length;if(_fmb)_fmb.innerHTML=_fn?('🎓 Formateurs <span class="navb">'+_fn+'</span>'):('🎓 Formateurs');
+fillFormateursDatalist();
 document.getElementById('logoImg').src=LOGO_SRC;
 if(!db.docs.length){newDoc('devis');showTab('docs');}else{openDoc(db.docs[0].id);}
 /* ---- helpers graphiques SVG ---- */
