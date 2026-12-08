@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AFI — Devis & Factures</title>
+<style>
+  :root{
+    --bg:#f1f5ff; --card:#ffffff; --ink:#111827; --muted:#6b7280;
+    --accent:#6d28d9; --accent2:#4f46e5; --ok:#059669; --warn:#d97706; --line:#e5e7eb;
+    --grad:linear-gradient(120deg,#7c3aed,#4f46e5 55%,#2563eb);
+    --grad-ok:linear-gradient(120deg,#059669,#10b981);
+    --shadow:0 8px 24px rgba(79,70,229,.10);
+    --radius:18px;
+    font-family:Inter,"Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  ::selection{background:#ddd6fe}
+  body{margin:0;background:radial-gradient(1200px 500px at 80% -10%,#ede9fe 0,transparent 60%),radial-gradient(900px 400px at -10% 10%,#dbeafe 0,transparent 55%),var(--bg);color:var(--ink)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#c7d2fe;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  header{background:var(--grad);color:#fff;padding:20px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 6px 20px rgba(79,70,229,.25)}
+  header h1{font-size:21px;margin:0;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
+  header .sub{font-size:12px;opacity:.9}
+  header .spacer{flex:1}
+  .badge{background:rgba(255,255,255,.18);backdrop-filter:blur(4px);padding:6px 14px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.25)}
+  nav{display:flex;gap:6px;padding:12px 28px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(17,24,39,.06)}
+  nav button{border:none;background:transparent;padding:9px 16px;border-radius:99px;font-size:14px;cursor:pointer;color:var(--muted);font-weight:700;transition:.18s}
+  nav button.active{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+  nav button:hover:not(.active){background:#eef2ff;color:var(--accent);transform:translateY(-1px)}
+  nav button .navb{display:inline-block;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:1px 6px;margin-left:5px;vertical-align:middle}
+  main{padding:22px 28px;max-width:1200px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:var(--shadow);transition:.2s}
+  .card:hover{box-shadow:0 12px 30px rgba(79,70,229,.14)}
+  .card h2{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+  label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#fbfcff;transition:.15s}
+  input:hover,select:hover,textarea:hover{border-color:#c7d2fe}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(124,58,237,.12);background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  tbody tr,table tr{transition:background .12s}
+  table tr:hover td{background:#f8faff}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:left;padding:9px 6px;border-bottom:2px solid var(--line)}
+  td{padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  td input{padding:7px 8px;border-radius:8px}
+  td.num,th.num{text-align:right}
+  .btn{border:none;border-radius:11px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:.16s;box-shadow:0 2px 6px rgba(17,24,39,.08)}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(17,24,39,.14)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:var(--grad);color:#fff}
+  .btn-ghost{background:#eef2ff;color:var(--accent2)}
+  .btn-ok{background:var(--grad-ok);color:#fff}
+  .btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;box-shadow:none}
+  .btn-danger{background:#fee2e2;color:#b91c1c}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .totals{display:flex;justify-content:flex-end}
+  .totals table{width:280px}
+  .totals td{border:none;padding:5px 6px}
+  .totals .grand td{font-size:18px;font-weight:800;border-top:2px solid var(--ink);padding-top:9px;color:var(--accent)}
+  .pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+  .pill-devis{background:#ede9fe;color:#6d28d9}
+  .pill-facture{background:#d1fae5;color:#047857}
+  .pill-brouillon{background:#f1f5f9;color:#475569}
+  .pill-paye{background:#d1fae5;color:#047857}
+  .empty{color:var(--muted);text-align:center;padding:26px;font-size:14px}
+  .toast{position:fixed;bottom:22px;right:22px;background:var(--grad);color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:99;box-shadow:0 10px 30px rgba(79,70,229,.4)}
+  .toast.show{opacity:1}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .doc-preview{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:#fff}
+  .doc-preview h3{margin:0;font-size:22px}
+  .doc-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+  .muted{color:var(--muted);font-size:13px}
+  kbd{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+  /* impression */
+  @media print{
+    header,nav,.no-print{display:none!important}
+    body{background:#fff}
+    main{padding:0;max-width:none}
+    .card{border:none;box-shadow:none;padding:0}
+    #tab-devis{display:block!important}
+    .no-print-el{display:none!important}
+  }
+  /* impression fiche produit seule */
+  body.print-fiche > *:not(#ficheOverlay){display:none!important}
+  body.print-fiche #ficheOverlay{display:block!important;position:static;background:#fff;padding:0;overflow:visible}
+  body.print-fiche #ficheOverlay .fiche-panel{box-shadow:none;max-height:none;max-width:none;width:100%;border-radius:0;overflow:visible;padding:0}
+  body.print-stg > *:not(#stgPrint){display:none!important}
+  #stgPrint{display:none}
+  body.print-stg #stgPrint{display:block!important;background:#fff;color:#000;padding:20px}
+  body.print-stg #stgPrint *{color:#000!important}
+  body.print-stg #stgPrint table{border-collapse:collapse;width:100%}
+  body.print-stg #stgPrint th,body.print-stg #stgPrint td{border:1px solid #000;padding:8px;font-size:13px}
+  body.print-fiche .no-print-el{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <img id="logoImg" alt="Vice-Rectorat / GRETA-CFA" style="height:46px;background:#fff;border-radius:6px;padding:3px">
+  <div>
+    <h1>⚙️ AFI — Devis &amp; Factures</h1>
+    <div class="sub">Calcul automatique, sauvegarde locale, partage en fichier</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge" id="saveState">💾 Enregistré</span>
+  <button class="btn btn-ghost btn-sm" onclick="exportJSON()">⬇️ Sauvegarder (.json)</button>
+  <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">⬆️ Ouvrir données</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+</header>
+
+<nav>
+  <button class="active" data-tab="dash" onclick="showTab('dash')">📊 Tableau de bord</button>
+  <button data-tab="docs" onclick="showTab('docs')">📋 Devis / Factures</button>
+  <button data-tab="edit" onclick="showTab('edit')">✏️ Document en cours</button>
+  <button data-tab="catalog" onclick="showTab('catalog')">📦 Catalogue</button>
+  <button data-tab="besoins" onclick="showTab('besoins')">📝 Analyse des besoins</button>
+  <button data-tab="clients" onclick="showTab('clients')">🏢 Répertoire entreprises</button>
+  <button data-tab="calibrage" onclick="showTab('calibrage')">⚖️ Calibrage GRETA</button>
+  <button data-tab="planning" onclick="showTab('planning')">📅 Planning</button>
+  <button data-tab="stagiaires" id="navStgBtn" onclick="showTab('stagiaires')">👥 Dossier stagiaire</button>
+  <button data-tab="settings" onclick="showTab('settings')">⚙️ Paramètres</button>
+</nav>
+
+<main>
+
+<!-- ===== DASHBOARD ===== -->
+<section id="tab-dash" style="display:none">
+  <div class="card">
+    <h2>📊 Tableau de bord</h2>
+    <div id="dashContent"></div>
+  </div>
+</section>
+
+<!-- ===== LISTE DOCUMENTS ===== -->
+<section id="tab-docs">
+  <div class="card">
+    <h2>📋 Mes documents
+      <input id="docSearch" placeholder="🔎 Rechercher (n°, client, objet)..." style="max-width:240px;margin-left:14px" oninput="renderDocs()">
+      <select id="docFilter" style="max-width:150px" onchange="renderDocs()">
+        <option value="">Tous les statuts</option>
+        <option value="brouillon">Brouillons</option>
+        <option value="envoye">Envoyés</option>
+        <option value="accepte">Acceptés</option>
+        <option value="paye">Payés</option>
+      </select>
+      <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇️ Export CSV comptable</button>
+      <button class="btn btn-ghost btn-sm" onclick="openModeles()">📄 Devis type</button>
+      <button class="btn btn-primary btn-sm" onclick="newDoc('devis')">＋ Devis</button>
+      <button class="btn btn-ok btn-sm" onclick="newDoc('facture')">＋ Facture</button></span></h2>
+    <table id="docsTable">
+      <thead><tr><th>N°</th><th>Type</th><th>Date</th><th>Client</th><th class="num">Total HT</th><th class="num">Total TTC</th><th class="num">Encaissé</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="docsEmpty" style="display:none">Aucun document pour l'instant. Clique sur « Nouveau devis » pour commencer 👇</div>
+  </div>
+</section>
+
+<!-- ===== EDITION DOCUMENT ===== -->
+<section id="tab-edit" style="display:none">
+  <div class="card">
+    <h2><span id="editTitle">Devis</span>
+      <select id="docStatus" style="width:auto;margin-left:12px" onchange="save()">
+        <option value="brouillon">Brouillon</option>
+        <option value="envoye">Envoyé</option>
+        <option value="accepte">Accepté</option>
+        <option value="paye">Payé</option>
+      </select>
+      <span style="margin-left:auto" class="no-print-el">
+        <button class="btn btn-ghost btn-sm" onclick="addLine()">＋ Ligne</button>
+        <button class="btn btn-ghost btn-sm" onclick="addFromCatalog()">📦 Depuis catalogue</button>
+        <button class="btn btn-ghost btn-sm" onclick="saveAsModele()" title="Enregistrer ce devis comme modèle réutilisable">💾 En modèle</button>
+        <button class="btn btn-primary btn-sm" onclick="printDoc()">🖨️ Imprimer / PDF</button>
+      </span>
+    </h2>
+    <div class="grid g3">
+      <div><label>Type</label><select id="docType" onchange="onTypeChange()"><option value="devis">Devis</option><option value="facture">Facture</option></select></div>
+      <div><label>Numéro</label><input id="docNumber"></div>
+      <div><label>Date</label><input type="date" id="docDate"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Client</label><select id="docClient" onchange="save()"></select></div>
+      <div><label>Objet / Chantier</label><input id="docSubject" placeholder="Ex: Scie — remplacement lame" oninput="save()"></div>
+      <div><label>TGC (%) <span class="muted">taux courants : 3 / 6 / 11 / 22</span></label><input type="number" id="docTVA" value="0" min="0" step="0.1" oninput="render()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Remise globale (%)</label>
+      <div style="display:flex;gap:10px;align-items:center"><input type="number" id="docRemise" value="0" min="0" max="100" step="0.1" style="max-width:120px" oninput="render()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Montant déjà encaissé (acompte / versements, F)</label>
+      <div style="display:flex;gap:10px;align-items:center"><input type="number" id="docPaid" value="0" min="0" step="any" style="max-width:140px" oninput="render()"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Lignes <span class="muted" style="font-weight:400;margin-left:8px">quantité × prix unitaire = total, calculé automatiquement</span></h2>
+    <table id="linesTable">
+      <thead><tr><th style="width:34%">Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">P.U. HT</th><th class="num">Remise %</th><th class="num">Total HT</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row-actions no-print-el">
+      <button class="btn btn-ghost btn-sm" onclick="addLine()">＋ Ajouter une ligne</button>
+    </div>
+    <div class="totals">
+      <table>
+        <tr><td>Total HT</td><td class="num" id="tHT">0,00</td></tr>
+        <tr><td>Remise globale</td><td class="num" id="tRemise">0,00</td></tr>
+        <tr><td id="tTVAlabel">TGC (0 %)</td><td class="num" id="tTVA">0,00</td></tr>
+        <tr class="grand"><td>TOTAL TTC</td><td class="num" id="tTTC">0,00</td></tr>
+      </table>
+    </div>
+    <div style="margin-top:12px"><label>Notes / conditions ( visible sur le document )</label>
+      <textarea id="docNotes" rows="2" placeholder="Ex: Devis valable 30 jours. Acompte 30 % à la commande." oninput="save()"></textarea></div>
+  </div>
+
+  <div class="card" id="previewCard">
+    <h2>👁️ Aperçu document</h2>
+    <div class="doc-preview" id="docPreview"></div>
+  </div>
+</section>
+
+<!-- ===== ANALYSE DES BESOINS ===== -->
+<section id="tab-besoins" style="display:none">
+  <div class="card" id="besoinsListCard">
+    <h2>📝 Analyses des besoins formation <span id="besoinsCount" class="muted" style="font-weight:400;margin-left:8px"></span>
+      <span style="margin-left:auto;display:flex;gap:8px">
+      <input id="besoinSearch" placeholder="🔎 Rechercher..." style="max-width:220px" oninput="renderBesoins()">
+      <button class="btn btn-primary btn-sm" onclick="newBesoin()">＋ Nouvelle analyse</button></span></h2>
+    <table id="besoinsTable">
+      <thead><tr><th>Date</th><th>Client</th><th>Formation envisagée</th><th class="num">Stagiaires</th><th>Lieu</th><th class="num">Estimation</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="besoinsEmpty" style="display:none">Aucune analyse. Clique « Nouvelle analyse » pour qualifier un besoin client 👇</div>
+  </div>
+
+  <div class="card" id="besoinForm" style="display:none">
+    <h2 id="besoinFormTitle">📝 Nouvelle analyse des besoins
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="printBesoin()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ok btn-sm" onclick="besoinToDevis()">→ Créer le devis</button>
+        <button class="btn btn-ghost btn-sm" onclick="besoinMailto()">✉️ Email</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeBesoin()">✕ Fermer</button>
+      </span></h2>
+    <div class="grid g3">
+      <div><label>Client *</label><select id="bCli" onchange="saveBesoin()"></select></div>
+      <div><label>Interlocuteur (nom, fonction)</label><input id="bContact" placeholder="Ex: Mme Marie — RH" oninput="saveBesoin()"></div>
+      <div><label>Date de l'entretien</label><input type="date" id="bDate" oninput="saveBesoin()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Formation envisagée (catalogue)</label><select id="bForm" onchange="saveBesoin();besoinEstimate()"></select></div>
+      <div><label>Ou autre besoin (texte libre)</label><input id="bFormLibre" placeholder="Ex: formation sur mesure PAE" oninput="saveBesoin()"></div>
+      <div><label>Nombre de stagiaires *</label><input type="number" id="bNb" min="1" value="1" oninput="saveBesoin();besoinEstimate()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Durée estimée (jours)</label><input type="number" id="bJours" min="0.5" step="0.5" value="1" oninput="saveBesoin();besoinEstimate()"></div>
+      <div><label>Nombre de sessions</label><input type="number" id="bSessions" min="1" value="1" oninput="saveBesoin();besoinEstimate()"></div>
+      <div><label>Financement envisagé</label><select id="bFinanceur" onchange="saveBesoin()"><option>Employeur</option><option>FIAF / cotisation FPC</option><option>Province</option><option>CPF / individuel</option><option>À déterminer</option></select></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Lieu de formation</label><select id="bLieu" onchange="saveBesoin()"><option>Dans nos centres</option><option>Sur site client</option><option>Autre lieu (préciser)</option></select></div>
+      <div><label>Précision lieu (adresse, commune, salle...)</label><input id="bLieuDetail" placeholder="Ex: salle de conférence mairie de Poum" oninput="saveBesoin()"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Restauration</label><select id="bRepas" onchange="saveBesoin()"><option>Non nécessaire</option><option>Déjeuner sur place (traiteur)</option><option>Repas à la charge des stagiaires</option><option>Pause café uniquement</option></select></div>
+      <div><label>Hébergement / transport (si needed)</label><input id="bHebergement" placeholder="Ex: 2 nuitées Poum — 4 participants" oninput="saveBesoin()"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Objectifs du client (ce qu'il veut obtenir)</label><textarea id="bObjectifs" rows="3" placeholder="Ex: rendre les équipes autonomes sur Excel pour la compta" oninput="saveBesoin()"></textarea></div>
+      <div><label>Besoins / contraintes spécifiques</label><textarea id="bBesoins" rows="3" placeholder="Ex: niveaux hétérogènes, disponibilités seulement le mardi, matériel à prévoir" oninput="saveBesoin()"></textarea></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Dates souhaitées</label><input id="bDates" placeholder="Ex: semaine du 15 mars" oninput="saveBesoin()"></div>
+      <div><label>Niveau des stagiaires</label><select id="bNiveau" onchange="saveBesoin()"><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option><option>Hétérogène</option><option>À évaluer</option></select></div>
+      <div><label>Statut du besoin</label><select id="bStatut" onchange="saveBesoin()"><option>À qualifier</option><option>Devis à envoyer</option><option>Devis envoyé</option><option>Conclu 🎉</option><option>Sans suite</option></select></div>
+    </div>
+    <div style="margin-top:16px;padding:14px;background:#eef2ff;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div><b>Estimation automatique</b> <span class="muted">(tarif catalogue × jours × sessions)</span></div>
+      <div style="font-size:22px;font-weight:800;color:var(--accent)" id="bEstimation">0 F HT</div>
+    </div>
+    <div style="margin-top:12px"><label>Notes internes (non visibles du client)</label><textarea id="bNotes" rows="2" oninput="saveBesoin()"></textarea></div>
+  </div>
+
+  <div class="card" id="besoinPrint" style="display:none">
+    <h2>👁️ Aperçu — fiche d'analyse des besoins (à faire valider au client)</h2>
+    <div class="doc-preview" id="besoinPreview"></div>
+  </div>
+</section>
+
+<!-- ===== PLANNING ===== -->
+<section id="tab-planning" style="display:none">
+  <div class="card">
+    <h2>
+      <button class="btn btn-ghost btn-sm" onclick="planShift(-1)">‹</button>
+      <span id="planMonth" style="min-width:180px;text-align:center;font-size:18px"></span>
+      <button class="btn btn-ghost btn-sm" onclick="planShift(1)">›</button>
+      <button class="btn btn-ghost btn-sm" onclick="planToday()">Aujourd'hui</button>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="newRdv()">＋ RDV conseiller</button>
+        <button class="btn btn-ok btn-sm" onclick="newSession()">＋ Session de formation</button>
+      </span>
+    </h2>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="btn btn-ghost btn-sm" id="vCalBtn" onclick="planView='cal';renderPlanning()">🗓️ Calendrier</button>
+      <button class="btn btn-ghost btn-sm" id="vRdvBtn" onclick="planView='rdv';renderPlanning()">🤝 RDV conseillers</button>
+      <button class="btn btn-ghost btn-sm" id="vSesBtn" onclick="planView='ses';renderPlanning()">🎓 Sessions formations</button>
+    </div>
+    <div id="planCal"></div>
+    <div id="planList"></div>
+  </div>
+
+  <div class="card" id="rdvForm" style="display:none">
+    <h2 id="rdvFormTitle">🤝 RDV conseiller <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="closeRdv()">✕ Fermer</button></h2>
+    <div class="grid g3">
+      <div><label>Conseiller</label><input id="rCons" list="consList" placeholder="Ex: Marie T." oninput="saveRdv()"><datalist id="consList"></datalist></div>
+      <div><label>Date</label><input type="date" id="rDate" oninput="saveRdv()"></div>
+      <div><label>Heure</label><input type="time" id="rHeure" oninput="saveRdv()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Type</label><select id="rType" onchange="saveRdv()"><option>RDV conseil</option><option>Analyse des besoins</option><option>Visite client</option><option>Déplacement / trajet</option><option>Indisponible</option><option>Congés</option></select></div>
+      <div><label>Client (si applicable)</label><select id="rCli" onchange="saveRdv()"></select></div>
+      <div><label>Déplacement — lieu / commune</label><input id="rLieu" placeholder="Ex: Poum — 250 km aller" oninput="saveRdv()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Notes</label><textarea id="rNotes" rows="2" oninput="saveRdv()"></textarea></div>
+    <div class="row-actions">
+      <button class="btn btn-danger btn-sm" onclick="delRdv()">🗑️ Supprimer ce RDV</button>
+      <button class="btn btn-ok btn-sm" onclick="rdvToBesoin()">📝 Créer l'analyse des besoins</button>
+    </div>
+  </div>
+
+  <div class="card" id="sesForm" style="display:none">
+    <h2 id="sesFormTitle">🎓 Session de formation <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="closeSes()">✕ Fermer</button></h2>
+    <div class="grid g3">
+      <div><label>Formation (catalogue)</label><select id="sForm" onchange="saveSes()"></select></div>
+      <div><label>Formateur</label><input id="sFormateur" list="formList" placeholder="Ex: J. Cottin" oninput="saveSes()"><datalist id="formList"></datalist></div>
+      <div><label>Lieu</label><input id="sLieu" placeholder="Ex: Centre de Poindimié" oninput="saveSes()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Début</label><input type="date" id="sDebut" oninput="saveSes()"></div>
+      <div><label>Fin (incluse)</label><input type="date" id="sFin" oninput="saveSes()"></div>
+      <div><label>Effectif prévu</label><input type="number" id="sEffectif" min="1" value="8" oninput="saveSes()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Statut</label><select id="sStatut" onchange="saveSes()"><option>Planifiée</option><option>Confirmée</option><option>En cours</option><option>Réalisée</option><option>Annulée</option></select></div>
+      <div><label>Client / groupe</label><select id="sCli" onchange="saveSes()"></select></div>
+      <div><label>Heures/jour (ref. calibrage)</label><input type="number" id="sHJour" value="7" step="0.5" oninput="saveSes()"></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-danger btn-sm" onclick="delSes()">🗑️ Supprimer cette session</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DOSSIER STAGIAIRE ===== -->
+<section id="tab-stagiaires" style="display:none">
+  <div class="card">
+    <h2>🔔 Rappels conformité (DFPC / FIAF)</h2>
+    <div id="stgRappels" style="font-size:14px"></div>
+    <p style="font-size:12px;color:#64748b;margin-top:8px">Attendus financeurs : feuille d'émargement journalière signée, évaluation à chaud en fin de formation, évaluation à froid ≈ 2 mois après (relance +15 j), attestation individuelle de formation. Sources : boîte à outils FIAF et guide du prestataire DFPC.</p>
+  </div>
+
+  <div class="card">
+    <h2>👥 Stagiaires de la session
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <select id="stgSes" style="max-width:340px" onchange="stgSelSave();renderStagiaires()"></select>
+        <button class="btn btn-ok btn-sm" onclick="stgAdd()">＋ Stagiaire</button>
+      </span>
+    </h2>
+    <div id="stgHead" style="font-size:13px;color:#475569;margin-bottom:10px"></div>
+    <div style="overflow-x:auto"><div id="stgTable"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" class="row-actions">
+      <button class="btn btn-ghost btn-sm" onclick="printEmargAll()">🖨️ Feuilles d'émargement (tous les jours)</button>
+      <button class="btn btn-ghost btn-sm" onclick="printEmargSel()">🖨️ Émargement d'un jour</button>
+      <button class="btn btn-primary btn-sm" onclick="stgOpenEval('chaud')">🌡️ Évaluations à chaud</button>
+      <button class="btn btn-primary btn-sm" onclick="stgOpenEval('froid')">❄️ Évaluations à froid</button>
+      <button class="btn btn-ok btn-sm" onclick="printAttests()">📜 Attestations de formation</button>
+      <button class="btn btn-ghost btn-sm" onclick="stgCsv()">⬇️ Export CSV</button>
+    </div>
+  </div>
+
+  <div class="card" id="stgEvalForm" style="display:none">
+    <h2 id="stgEvalTitle">🌡️ Évaluation <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="document.getElementById('stgEvalForm').style.display='none'">✕ Fermer</button></h2>
+    <div class="grid g3">
+      <div><label>Stagiaire</label><select id="evSel" onchange="stgLoadEval()"></select></div>
+      <div><label>Date de l'évaluation</label><input type="date" id="evDate" onchange="stgSaveEval()"></div>
+      <div><label>Appréciation (1 à 5)</label><select id="evNote" onchange="stgSaveEval()"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    </div>
+    <div style="margin-top:12px"><label>Commentaire / restitution</label><textarea id="evCm" rows="3" oninput="stgSaveEval()"></textarea></div>
+    <div class="row-actions" style="margin-top:12px"><button class="btn btn-primary btn-sm" onclick="printEvalDocs()">🖨️ Imprimer les questionnaires d'évaluation</button></div>
+    <div id="stgEvalInfo" style="font-size:12px;color:#64748b;margin-top:8px"></div>
+  </div>
+
+  <div id="stgPrint"></div>
+</section>
+
+<!-- ===== CALIBRAGE GRETA ===== -->
+<section id="tab-calibrage" style="display:none">
+  <div class="card">
+    <h2>⚖️ Paramètres de chiffrage (modifiables à tout moment — sauvegardés)
+      <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="calibrageCSV()">⬇️ Export CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="calibrageCopier()">📋 Copier le récapitulatif</button>
+      <button class="btn btn-primary btn-sm" onclick="calibrageToDevis()">→ Créer le devis</button></span></h2>
+    <div style="padding:8px 12px;border-radius:8px;background:#eff6ff;font-size:12px;margin-bottom:12px">
+      📚 <b>Valeurs par défaut basées sur les références NC</b> : coût pédagogique groupe intra ≈ <b>50 000 F HT/jour</b> (≈ 7 000 F/h) ;
+      inter-entreprises ≈ <b>9 500 à 12 000 F/jour/personne</b> (barème FIAF NC : 9 500 XPF/jour/personne) ; restauration ≈ 2 500 F/repas ;
+      déplacement ≈ 15 000 F/jour. La formation professionnelle est généralement <b>exonérée de TGC</b> (taux 0 par défaut).
+      Ajuste librement selon ta grille. (<a href="https://www.fiaf.nc/images/boite-a-outils/documents-utiles/FICHES_PRATIQUES_FIAF_2026.pdf">FIAF NC 2026</a>)
+    </div>
+    <div class="grid g3">
+      <div><label>Tarif journalier formateur (F HT / jour)</label><input type="number" id="cgTarifJour" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Tarif horaire de référence (F HT / h)</label><input type="number" id="cgTarifHeure" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Heures par jour de formation (standard)</label><input type="number" id="cgHJour" value="7" step="0.5" oninput="saveCalibrage();calcCalibrage()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Frais de déplacement (F HT / jour ou forfait)</label><input type="number" id="cgDepl" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Indemnité repas (F HT / repas)</label><input type="number" id="cgRepas" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Frais de préparation / conception (% du coût pédagogique)</label><input type="number" id="cgPrep" value="0" step="1" oninput="saveCalibrage();calcCalibrage()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>TGC appliquée (%)</label><input type="number" id="cgTGC" value="0" step="0.1" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Agrément / code DFPC (référence)</label><input id="cgAgr" placeholder="Ex: agrément DFPC n° XXX"></div>
+      <div><label>Modalités</label><select id="cgModalite" onchange="saveCalibrage()"><option>Présentiel</option><option>Distanciel</option><option>Hybride</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📌 Données du courriel GRETA (référence de calibrage)</h2>
+    <div class="grid g3">
+      <div><label>Intitulé de l'action / formation</label><input id="cgAction" placeholder="Ex: Parcours SST — groupe mairies" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Volume horaire total annoncé (h)</label><input type="number" id="cgVolH" placeholder="Ex: 14" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Nombre de jours / séances</label><input type="number" id="cgJours" oninput="saveCalibrage();calcCalibrage()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Effectif prévu (stagiaires)</label><input type="number" id="cgEffectif" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Nombre de repas prévus (0 = auto : effectif × jours)</label><input type="number" id="cgRepasNb" oninput="saveCalibrage();calcCalibrage()"></div>
+      <div><label>Nombre de jours de déplacement (0 = auto : jours de formation)</label><input type="number" id="cgDeplNb" oninput="saveCalibrage();calcCalibrage()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Règles de facturation / frais annexes mentionnés dans le courriel (texte libre)</label>
+      <textarea id="cgRegles" rows="2" placeholder="Ex: forfait salle, support imprimé à la charge du client, annulation < 7 jours facturée..." oninput="saveCalibrage()"></textarea></div>
+    <div style="margin-top:16px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px">
+      <label style="font-size:13px;color:#15803d">💰 Marge commerciale — <b id="cgMargeVal">0 %</b></label>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <input type="range" id="cgMargeSlider" min="0" max="60" step="1" value="0" style="flex:1;min-width:200px" oninput="cgMarge.value=this.value;margeChanged()">
+        <input type="number" id="cgMarge" min="0" max="200" step="1" value="0" style="width:90px" oninput="cgMargeSlider.value=Math.min(60,this.value);margeChanged()">
+        <span class="muted" style="font-size:12px">0 % = prix coûtant · glisse ou saisis le % — tout se recalcule</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Chiffrage automatique</h2>
+    <div id="cgChecks"></div>
+    <table style="margin-top:8px" id="cgTable"><tbody></tbody></table>
+    <div class="totals">
+      <table>
+        <tr><td>Coût de revient HT</td><td class="num" id="cgHT">0</td></tr>
+        <tr><td id="cgMargeRow">Marge commerciale</td><td class="num" id="cgMargeAmt">0</td></tr>
+        <tr><td><b>Prix de vente HT</b></td><td class="num" style="font-weight:800" id="cgPV">0</td></tr>
+        <tr><td id="cgTGClabel">TGC</td><td class="num" id="cgTGCval">0</td></tr>
+        <tr class="grand"><td>TOTAL TTC</td><td class="num" id="cgTTC">0</td></tr>
+      </table>
+    </div>
+    <div id="cgKPI" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Objectif annuel &amp; point mort <span class="muted" style="font-weight:400;margin-left:8px">calculé automatiquement sur ton CA réel</span></h2>
+    <div class="grid g3">
+      <div><label>Objectif de CA annuel (F HT)</label><input type="number" id="poObj" step="100000" oninput="saveObj();calcObj()"></div>
+      <div><label>Charges fixes annuelles (F HT) — salaires, loyer, structures...</label><input type="number" id="poCF" step="100000" oninput="saveObj();calcObj()"></div>
+      <div><label>Marge commerciale retenue (%) <span class="muted">— curseur ci-dessus</span></label><input type="number" id="poMarge" disabled></div>
+    </div>
+    <div id="poKPI" style="margin-top:14px"></div>
+    <div id="poChart" style="margin-top:10px"></div>
+    <p class="hint">💡 Point mort = niveau de CA (ou de jours de formation) où le chiffre d'affaires couvre exactement charges fixes + coûts variables. La marge utilisée est celle du curseur « Marge commerciale » ci-dessus ; le CA réalisé est calculé sur tes factures de l'année en cours.</p>
+  </div>
+</section>
+
+<!-- ===== CATALOGUE ===== -->
+<section id="tab-catalog" style="display:none">
+  <div class="card">
+    <h2>📦 Catalogue articles / prestations
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="importCatalogCSV()">⬆️ Importer CSV</button>
+        <input type="file" id="catalogCSV" accept=".csv" style="display:none" onchange="readCatalogCSV(this)">
+        <button class="btn btn-primary btn-sm" onclick="addItem()">＋ Article</button>
+      </span>
+    </h2>
+    <table id="catTable">
+      <thead><tr><th>Référence</th><th>Désignation</th><th class="num">P.U. HT</th><th>Unité</th><th>Fiche</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="catEmpty" style="display:none">Catalogue vide. Ajoute tes articles, ou importe un CSV (colonnes : reference,designation,pu,unite).</div>
+    <p class="hint">💡 Les 105 formations pré-chargées (codes BUR, NUM, HYG, SEC, MGT, LAN, VAE, CNC, EXP) reprennent les grands secteurs du GRETA-CFA. Les tarifs sont <b>indicatifs</b> : ajuste-les selon ta grille. Tu peux aussi importer tes propres formations en CSV (reference,designation,pu,unite).</p>
+  </div>
+</section>
+
+<!-- ===== CLIENTS ===== -->
+<section id="tab-clients" style="display:none">
+  <div class="card">
+    <h2>🏢 Répertoire des entreprises <span id="cliCount" class="muted" style="font-weight:400;margin-left:8px"></span>
+      <input id="cliSearch" placeholder="🔎 Rechercher une entreprise, un contact, un email..." style="max-width:300px;margin-left:14px" oninput="renderClients()">
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="addClient()">＋ Client</button></h2>
+    <table id="cliTable">
+      <thead><tr><th>Nom</th><th>Adresse</th><th>Email</th><th>Téléphone</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="cliEmpty" style="display:none">Aucun client enregistré.</div>
+  </div>
+</section>
+
+<!-- ===== PARAMETRES ===== -->
+<section id="tab-settings" style="display:none">
+  <div class="card">
+    <h2>⚙️ Mon entreprise (apparaît sur les documents)</h2>
+    <div class="grid g2">
+      <div><label>Nom</label><input id="stName" oninput="save()"></div>
+      <div><label>SIRET</label><input id="stSiret" oninput="save()"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Adresse</label><input id="stAddr" oninput="save()"></div>
+      <div><label>Téléphone / Email</label><input id="stContact" oninput="save()"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Préfixe devis</label><input id="stPrefixD" oninput="save()"></div>
+      <div><label>Préfixe facture</label><input id="stPrefixF" oninput="save()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Mentions légales sur les documents (réglementaire)</label>
+      <textarea id="stLegal" rows="3" oninput="save()">Pénalités de retard : 5 % du montant dû par mois de retard, sans qu'un rappel soit nécessaire. Indemnité forfaitaire pour frais de recouvrement : 5 000 F. Devis valable 30 jours. Acompte de 30 % à la commande.</textarea>
+      <p class="hint">💡 Ces mentions apparaissent en bas de chaque devis et facture, comme sur facture.net. Adapte-les à tes CGV.</p></div>
+  </div>
+  <div class="card">
+    <h2>🤝 Travailler à plusieurs</h2>
+    <p class="muted" style="margin-top:0">Ce fichier fonctionne 100 % hors ligne : les données sont enregistrées dans le navigateur (localStorage).</p>
+    <ul style="font-size:14px;line-height:1.8">
+      <li><b>Sauvegarder</b> : bouton ⬇️ en haut → un fichier <kbd>.json</kbd> avec tout (devis, clients, catalogue).</li>
+      <li><b>Partager</b> : envoie ce fichier HTML + le .json à un collègue, ou dépose-les sur un Drive partagé.</li>
+      <li><b>Fusionner</b> : ⬆️ « Ouvrir données » recharge une sauvegarde ; les numéros de documents évitent les doublons.</li>
+      <li><b>Version avancée</b> : pour une vraie édition multi-utilisateurs en temps réel, il faut un petit serveur (je peux te le préparer).</li>
+    </ul>
+    <div class="row-actions">
+      <button class="btn btn-ghost" onclick="exportJSON()">⬇️ Sauvegarder toutes les données</button>
+      <button class="btn btn-danger" onclick="resetAll()">🗑️ Réinitialiser</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+<div id="modOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:55;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;border-radius:16px;max-width:560px;width:92%;max-height:80vh;overflow:auto;padding:20px">
+    <h2 style="margin:0 0 10px">📄 Devis types enregistrés</h2>
+    <div id="modelesList"></div>
+  </div>
+</div>
+<div id="ficheOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;overflow:auto;padding:24px" onclick="if(event.target===this)closeFiche()">
+  <div class="fiche-panel" style="background:#fff;border-radius:16px;max-width:900px;margin:0 auto;padding:22px">
+    <div class="no-print-el" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">📄 Fiche formation — <span id="ficheTitle"></span></h2>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="printFiche()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ok btn-sm" onclick="ficheMailto()">✉️ Envoyer par email</button>
+        <button class="btn btn-ghost btn-sm" onclick="ficheToDevis()">＋ Créer un devis</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeFiche()">✕</button>
+      </span>
+    </div>
+    <div class="grid g2 no-print-el" style="margin-bottom:12px">
+      <div><label>Objectifs (une ligne par objectif)</label><textarea id="ficheObj" rows="4" oninput="renderFichePreview()"></textarea></div>
+      <div><label>Programme (une ligne par module)</label><textarea id="ficheProg" rows="4" oninput="renderFichePreview()"></textarea></div>
+    </div>
+    <div class="doc-preview" id="fichePreview"></div>
+  </div>
+</div>
+<div id="pickOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:56;overflow:auto;padding:24px" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;border-radius:16px;max-width:700px;width:94%;margin:0 auto;padding:20px">
+    <h2 style="margin:0 0 10px">📦 Choisir au catalogue <button class="btn btn-ghost btn-sm" style="float:right" onclick="document.getElementById('pickOverlay').style.display='none'">✕</button></h2>
+    <input id="pickSearch" placeholder="🔎 Rechercher une formation, une prestation..." oninput="renderPicker()" style="margin-bottom:10px">
+    <div id="pickList" style="max-height:60vh;overflow:auto"></div>
+  </div>
+</div>
+
+<script>
+/* ---- seeds : répertoire entreprises + catalogue GRETA ---- */
+const CLIENTS_SEED=`Vice-rectorat de la Nouvelle-Calédonie|Nouméa|Institution
+DAFPIC — Délégation à la formation professionnelle initiale et continue|Nouméa|Institution
+DENC — Direction de l'enseignement de Nouvelle-Calédonie|Nouméa|Institution
+Province Sud|Nouméa|Collectivité
+Province Nord|Koné|Collectivité
+Province des Îles Loyauté|Lifou|Collectivité
+Mairie de Nouméa|Nouméa|Collectivité
+Mairie du Mont-Dore|Mont-Dore|Collectivité
+Mairie de Dumbéa|Dumbéa|Collectivité
+Mairie de Païta|Païta|Collectivité
+Mairie de Bouloupari|Bouloupari|Collectivité
+Mairie de La Foa|La Foa|Collectivité
+Mairie de Farino|Farino|Collectivité
+Mairie de Moindou|Moindou|Collectivité
+Mairie de Bourail|Bourail|Collectivité
+Mairie de Poya|Poya|Collectivité
+Mairie de Pouembout|Pouembout|Collectivité
+Mairie de Koné|Koné|Collectivité
+Mairie de Voh|Voh|Collectivité
+Mairie de Kaala-Gomen|Kaala-Gomen|Collectivité
+Mairie de Koumac|Koumac|Collectivité
+Mairie d'Ouégoa|Ouégoa|Collectivité
+Mairie de Poum|Poum|Collectivité
+Mairie de Bélep|Bélep|Collectivité
+Mairie de Hienghène|Hienghène|Collectivité
+Mairie de Touho|Touho|Collectivité
+Mairie de Ponérihouen|Ponérihouen|Collectivité
+Mairie de Poindimié|Poindimié|Collectivité
+Mairie de Twizè|Twizè|Collectivité
+Mairie de Houaïlou|Houaïlou|Collectivité
+Mairie de Canala|Canala|Collectivité
+Mairie de Thio|Thio|Collectivité
+Mairie d'Yaté|Yaté|Collectivité
+Mairie de L'Île-des-Pins|Vao|Collectivité
+Mairie de Maré|Tadine|Collectivité
+Mairie de Lifou|Wé|Collectivité
+Mairie d'Ouvéa|Fayaoué|Collectivité
+CAFAT|Nouméa|Institution
+OPT-NC|Nouméa|Entreprise
+CCI Nouvelle-Calédonie|Nouméa|Institution
+IEOM Nouvelle-Calédonie|Nouméa|Institution
+ERPA — Établissement de régulation des prix de l'eau|Nouméa|Institution
+Société Le Nickel — SLN|Nouméa|Industrie minière
+Prony Resources NC|Paita|Industrie minière
+Koniambo Nickel SAS (KNS)|Voh|Industrie minière
+SMSP — Société Minière du Sud Pacifique|Nouméa|Industrie minière
+Air Calédonie|Mouli|Transport
+Aircalin|Nouméa|Transport
+Sofides|Nouméa|Finance
+Groupe Ballande|Nouméa|Commerce
+NC Transport & Logistique|Nouméa|Transport
+CBTP — Construction BTP Calédonie|Païta|BTP
+GSM Nouvelle-Calédonie|Nouméa|BTP
+SMBTP — Société de travaux publics|Bourail|BTP
+Atelier Mécanique du Grand Sud|Mont-Dore|Mécanique
+Garage Pièces & Entretien NC|Dumbéa|Mécanique
+Sud Nettoyage & Services|Nouméa|Propreté
+Sécurité Pacifique Services|Nouméa|Sécurité
+Traiteur du Lagon|Nouméa|Restauration
+Hôtel Le Pacifique|Nouméa|Hôtellerie
+Kiosque du Port — Restauration|Nouméa|Restauration
+Ferme du Nord — Agroalimentaire|Koumac|Agriculture
+Pépinière du Grand Nouméa|Dumbéa|Horticulture
+Imprimerie Néa|Nouméa|Industrie graphique
+Média Plus Communication|Nouméa|Communication
+Informatique & Réseaux NC|Nouméa|Numérique
+Cyber Services Calédonie|Nouméa|Numérique
+Bureau d'études BTP Nord|Koné|BTP
+Cabinet RH & Formation NC|Nouméa|Conseil
+Transport Scolaire Grand Nord|Koumac|Transport
+Entretien Espaces Verts Ouest|La Foa|Horticulture
+Plomberie Chauffage Lagon|Mont-Dore|BTP
+Électricité Papillon NC|Païta|BTP
+Soudure & Métallerie Nord|Poindimié|Métallurgie
+Agence Immobilier Cagou|Nouméa|Immobilier
+Assurances du Pacifique|Nouméa|Finance
+Pharmacie Centrale Distribution|Nouméa|Santé
+Clinique de la Baie des Citrons|Nouméa|Santé
+Centre Hospitalier du Nord — Koumac|Koumac|Santé
+Centre Hospitalier Territorial Gaston-Bourret|Nouméa|Santé
+SIR — Société Immobilière de la Rue|Nouméa|Immobilier
+Location Véhicules Cagou Cars|Nouméa|Transport
+Menuiserie Bois du Sud|Yaté|Artisanat
+Charpente & Couverture NC|Bouloupari|BTP
+Entrepôt Froid & Logistique|Nouméa|Logistique
+Pêche & Mareyage de Bourail|Bourail|Agriculture
+Coopérative Artisanale de Lifou|Lifou|Artisanat`;
+const CAT_GROUPS=[
+  ['BUR',9500,['Initiation informatique','Word niveau 1','Word niveau 2','Excel niveau 1','Excel niveau 2','Excel approfondi','PowerPoint — présentations professionnelles','Outlook et messagerie efficace','Access — bases de données','Bureautique complète (pack Office)','Facturation et devis sur logiciel','Messageries et agendas partagés','Rédaction de courriers professionnels','Bureautique seniors']],
+  ['NUM',12000,['Développeur web et web mobile','Création de site vitrine','Réseaux et maintenance informatique','Cybersécurité des PME','RGPD et protection des données','Community manager','Marketing digital','Référencement SEO','Photo numérique','Vidéo et montage','PAO — Photoshop / InDesign / Illustrator','CAO — AutoCAD','Impression 3D','Programmation Python','Bases de données SQL','Outils collaboratifs (Teams, Drive)']],
+  ['HYG',9800,['HACCP niveau 1','HACCP avancé','Hygiène alimentaire en restauration','Hygiène hospitalière','Bio-nettoyage et propreté','Gestion des déchets','Sécurité alimentaire en collectivité','Hygiène et salubrité des locaux']],
+  ['SEC',10500,['Sauveteur Secouriste du Travail (SST) initial','SST — Maintien et Actualisation (MAC)','Incendie niveau 1','Équipe d\'intervention incendie','Gestes et postures','Travail en hauteur','Port du harnais et antichute','EPI et équipements de protection','Conduite sécurisée','ATEX — ambiances explosibles','Espaces confinés','Consignation électrique','Prévention des risques sur chantier','Évacuation et exercices d\'urgence']],
+  ['MGT',11000,['Management d\'équipe niveau 1','Management d\'équipe niveau 2','Conduite des entretiens annuels','Gestion du temps et des priorités','Communication interpersonnelle','Gestion de projet','Gestion du stress','Prise de parole en public','Gestion des conflits','Leadership et cohésion d\'équipe','Gestion administrative et RH','Recrutement et intégration','Élaboration du plan de formation','Secrétariat et assistanat de direction']],
+  ['LAN',9000,['Anglais niveau 1','Anglais niveau 2','Anglais professionnel','Français remise à niveau','Français professionnel','Drehu — initiation','Nengone — initiation','Paicî — initiation','Aijiè — initiation','Langues kanak culturelles — sensibilisation']],
+  ['VAE',15000,['VAE — accompagnement complet','VAE — diagnostic de faisabilité','VAE — préparation au jury','VAE — coaching individuel','Bilan de compétences','TAFC — techniques de recherche d\'emploi']],
+  ['CNC',11500,['Comptabilité niveau 1','Comptabilité niveau 2','Paie et bulletins de salaire','Gestion budgétaire','Contrôle de gestion','Analyse financière','Trésorerie et gestion de caisse','Fiscalité NC (TGC, IS)','Social et droit du travail NC','Logiciels comptables (Sage…)']],
+  ['EXP',13000,['CACES nacelle','CACES chariot élévateur','Engins de chantier — initiation','Soudure niveau 1','Soudure niveau 2','Électricité — mise en sécurité','Plomberie sanitaire','Maçonnerie — initiation','Mécanique automobile — entretien','Mécanique poids lourds','Horticulture et espaces verts','Agroéquipements et maintenance','Sécurité chantier BTP']]
+];
+function seedClients(){
+  if(db.clients.length)return;
+  db.clients=CLIENTS_SEED.trim().split('\n').map((l,i)=>{
+    const p=l.split('|');
+    const slug=p[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,16);
+    return{id:'c'+(1000+i),name:p[0],addr:p[1],email:'contact@'+slug+'.nc',tel:'+687 2'+String(10+(i%80)).padStart(2,'0')+'.'+String(10+(i*7%90)).padStart(2,'0')+'.'+String(10+(i*13%90)).padStart(2,'0')};
+  });
+  save();
+}
+function seedCatalog(){
+  if(db.catalog.length)return;
+  db.catalog=[];let n=0;
+  CAT_GROUPS.forEach(g=>{g[2].forEach(nm=>{n++;db.catalog.push({ref:g[0]+'-'+String(n).padStart(3,'0'),designation:nm,pu:g[1],unite:'jour',obj:'',prog:''});});});
+  save();
+}
+
+/* ===== AFI — Devis & Factures (GRETA-CFA) — moteur ===== */
+const KEY='afi_devis_v1';
+let db=null,docCur=null,besoinCur=null,ficheCur=null;
+const LOGO_SRC='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="46"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="260" height="46" rx="8" fill="url(#g)"/><text x="14" y="30" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#ffffff">Vice-Rectorat · GRETA-CFA</text></svg>');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function fmt(n){n=Number(n)||0;return n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' F';}
+function fmt2(n){n=Number(n)||0;const s=n.toFixed(2).split('.');return s[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+s[1];}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type||'text/plain'}));a.download=name;a.click();}
+function copyTxt(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg||'Copié ✅'),()=>fallbackCopy(t,msg));}
+  else fallbackCopy(t,msg);
+}
+function fallbackCopy(t,msg){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast(msg||'Copié ✅');}catch(e){prompt('Copiez ce texte (Ctrl+C) :',t);}
+  document.body.removeChild(ta);
+}
+function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+/* ---- données ---- */
+function load(){
+  try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
+  if(!db||typeof db!=='object')db={};
+  db.settings=Object.assign({name:'',siret:'',addr:'',contact:'',prefixD:'DV-',prefixF:'FA-',legal:''},db.settings||{});
+  db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
+  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];
+  db.calibrage=Object.assign({tarifJour:50000,tarifHeure:7000,hJour:7,depl:15000,repas:2500,prep:0,tgc:0,modalite:'Présentiel',marge:0,agr:'',action:'',volH:'',jours:'',effectif:'',repasNb:'',deplNb:'',regles:''},db.calibrage||{});
+  db.objectif=db.objectif||objDefaults();
+  fillSettings();bindInputs();
+}
+function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;}
+function bindInputs(){['docNumber','docDate','docTVA','docRemise','docPaid'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',save);});}
+function save(){
+  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;}catch(e){}
+  saveDocFields();
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ Sauvegarde impossible (stockage du navigateur plein ?)')}
+  const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré';
+}
+function saveDocFields(){
+  const d=db.docs.find(x=>x.id===docCur);if(!d)return;
+  try{
+    d.status=docStatus.value;d.type=docType.value;d.number=docNumber.value;d.date=docDate.value;
+    d.clientId=docClient.value;d.subject=docSubject.value;d.notes=docNotes.value;
+  }catch(e){}
+}
+function showTab(id){
+  ['dash','docs','edit','catalog','clients','besoins','planning','calibrage','stagiaires','settings'].forEach(t=>{
+    const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
+  });
+  document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
+  if(id==='dash')renderDash();
+  else if(id==='docs')renderDocs();
+  else if(id==='edit')render();
+  else if(id==='catalog')renderCatalog();
+  else if(id==='clients')renderClients();
+  else if(id==='besoins')renderBesoins();
+  else if(id==='planning')renderPlanning();
+  else if(id==='calibrage')renderCalibrage();
+  else if(id==='stagiaires')renderStagiaires();
+}
+/* ---- clients ---- */
+function cliName(id){const c=db.clients.find(x=>x.id===id);return c?c.name:'';}
+function fillClientSelects(){
+  const opts='<option value="">— Aucun —</option>'+db.clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+  ['docClient','bCli'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=opts;if(cur)el.value=cur;});
+}
+function addClient(){
+  const name=prompt('Nom de l\'entreprise :');if(!name)return;
+  db.clients.push({id:'c'+Date.now(),name:name,addr:'',email:'',tel:''});
+  save();renderClients();fillClientSelects();toast('Client ajouté ✅');
+}
+function updClient(id,f,v){const c=db.clients.find(x=>x.id===id);if(c){c[f]=v;save();}}
+function delClient(id){if(!confirm('Supprimer ce client ?'))return;db.clients=db.clients.filter(x=>x.id!==id);save();renderClients();fillClientSelects();}
+function renderClients(){
+  const q=(cliSearch.value||'').toLowerCase();
+  const list=db.clients.filter(c=>!q||[c.name,c.addr,c.email,c.tel].join(' ').toLowerCase().indexOf(q)>=0);
+  cliCount.textContent='('+db.clients.length+' entreprises'+(q?' — '+list.length+' trouvées':'')+')';
+  document.querySelector('#cliTable tbody').innerHTML=list.map(c=>
+    '<tr><td><input value="'+esc(c.name)+'" onchange="updClient(\''+c.id+'\',\'name\',this.value)" style="font-weight:600"></td>'+
+    '<td><input value="'+esc(c.addr||'')+'" onchange="updClient(\''+c.id+'\',\'addr\',this.value)"></td>'+
+    '<td><input value="'+esc(c.email||'')+'" onchange="updClient(\''+c.id+'\',\'email\',this.value)"></td>'+
+    '<td><input value="'+esc(c.tel||'')+'" onchange="updClient(\''+c.id+'\',\'tel\',this.value)"></td>'+
+    '<td><button class="btn btn-danger btn-sm" onclick="delClient(\''+c.id+'\')">🗑️</button></td></tr>').join('');
+  document.getElementById('cliEmpty').style.display=list.length?'none':'';
+}
+/* ---- catalogue ---- */
+function renderCatalog(){
+  document.querySelector('#catTable tbody').innerHTML=db.catalog.map((c,i)=>
+    '<tr><td>'+esc(c.ref)+'</td><td>'+esc(c.designation)+'</td><td class="num">'+fmt(c.pu)+'</td><td>'+esc(c.unite||'jour')+'</td>'+
+    '<td><button class="btn btn-ghost btn-sm" onclick="openFiche('+i+')">📄 Fiche</button></td>'+
+    '<td><button class="btn btn-danger btn-sm" onclick="delItem('+i+')">🗑️</button></td></tr>').join('');
+  document.getElementById('catEmpty').style.display=db.catalog.length?'none':'';
+}
+function addItem(){
+  const d=prompt('Désignation de l\'article / de la formation :');if(!d)return;
+  const pu=Number(prompt('Prix unitaire HT (F) :','10000'))||0;
+  db.catalog.push({ref:'ART-'+String(db.catalog.length+1).padStart(3,'0'),designation:d,pu:pu,unite:'jour',obj:'',prog:''});
+  save();renderCatalog();toast('Article ajouté ✅');
+}
+function delItem(i){if(!confirm('Supprimer « '+db.catalog[i].designation+' » du catalogue ?'))return;db.catalog.splice(i,1);save();renderCatalog();}
+function importCatalogCSV(){document.getElementById('catalogCSV').click();}
+function readCatalogCSV(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{
+    const lines=String(r.result).replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean);let n=0;
+    lines.forEach(l=>{const p=l.split(/[,;]/);if(p.length<2)return;
+      db.catalog.push({ref:(p[0]||'').trim(),designation:(p[1]||'').trim(),pu:Number(String(p[2]||'').replace(/\s/g,'').replace(',','.'))||0,unite:(p[3]||'jour').trim(),obj:'',prog:''});n++;});
+    save();renderCatalog();toast(n+' article(s) importé(s) ✅');
+  };
+  r.readAsText(f);inp.value='';
+}
+/* ---- fiche formation ---- */
+function openFiche(i){
+  const it=db.catalog[i];if(!it)return;ficheCur=i;
+  ficheTitle.textContent=it.designation;
+  ficheObj.value=it.obj||'Découvrir et comprendre les fondamentaux\nS\'entraîner sur des cas concrets\nMettre en pratique en situation réelle';
+  ficheProg.value=it.prog||'Accueil et tour de table\nApports théoriques\nAteliers pratiques\nÉvaluation des acquis\nSynthèse et suite du parcours';
+  ficheOverlay.style.display='block';renderFichePreview();
+}
+function ficheItem(){return ficheCur!=null?db.catalog[ficheCur]:null;}
+function renderFichePreview(){
+  const it=ficheItem();if(!it)return;
+  it.obj=ficheObj.value;it.prog=ficheProg.value;save();
+  const ul=v=>v.split('\n').filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('');
+  fichePreview.innerHTML='<h3>'+esc(it.designation)+'</h3>'+
+    '<p class="muted">Réf. '+esc(it.ref)+' · '+fmt(it.pu)+' HT / '+esc(it.unite||'jour')+' · Organisme : '+esc(db.settings.name||'GRETA-CFA')+'</p>'+
+    '<div class="grid g2"><div><b>🎯 Objectifs</b><ul>'+ul(ficheObj.value)+'</ul></div><div><b>🗺️ Programme</b><ul>'+ul(ficheProg.value)+'</ul></div></div>';
+}
+function closeFiche(){ficheOverlay.style.display='none';ficheCur=null;}
+function printFiche(){const it=ficheItem();if(!it)return;stgPrint(fichePreview.innerHTML);}
+function ficheMailto(){
+  const it=ficheItem();if(!it)return;
+  location.href='mailto:?subject='+encodeURIComponent('Fiche formation — '+it.designation)+'&body='+encodeURIComponent(fichePreview.innerText+'\n\n—\nAFI — Devis & Factures (GRETA-CFA)');
+}
+function ficheToDevis(){
+  const it=ficheItem();if(!it)return;
+  const d={id:Date.now(),type:'devis',number:nextNumber('devis'),date:todayISO(),clientId:'',subject:it.designation,tva:0,remise:0,paid:0,status:'brouillon',source:'',lines:[{des:it.designation+' (réf. '+it.ref+')',q:1,un:it.unite||'jour',pu:Number(it.pu)||0,rem:0}]};
+  db.docs.unshift(d);closeFiche();save();openDoc(d.id);toast('Devis créé depuis la fiche ✅');
+}
+/* ---- documents ---- */
+function nextNumber(type){
+  const p=type==='facture'?(db.settings.prefixF||'FA-'):(db.settings.prefixD||'DV-');
+  const y=new Date().getFullYear();let n=0;
+  db.docs.forEach(x=>{if(x.type===type&&String(x.number||'').indexOf(p+y+'-')===0)n++;});
+  return p+y+'-'+String(n+1).padStart(3,'0');
+}
+function newDoc(type){
+  const t=type||'devis';
+  const d={id:Date.now(),type:t,number:nextNumber(t),date:todayISO(),clientId:'',subject:'',tva:0,remise:0,paid:0,status:'brouillon',source:'',lines:[{des:'',q:1,un:'jour',pu:0,rem:0}],notes:''};
+  db.docs.unshift(d);save();openDoc(d.id);toast((t==='facture'?'Facture ':'Devis ')+d.number+' créé ✅');
+}
+function openDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;docCur=id;openDocFields(d);showTab('edit');}
+function openDocFields(d){
+  docStatus.value=d.status||'brouillon';docType.value=d.type||'devis';docNumber.value=d.number||'';docDate.value=d.date||todayISO();
+  fillClientSelects();docClient.value=d.clientId||'';
+  docSubject.value=d.subject||'';docTVA.value=d.tva||0;docRemise.value=d.remise||0;docPaid.value=d.paid||0;docNotes.value=d.notes||'';
+  document.getElementById('editTitle').textContent=(d.type==='facture'?'Facture ':'Devis ')+(d.number||'');
+  render();
+}
+function onTypeChange(){
+  const d=db.docs.find(x=>x.id===docCur);if(!d)return;
+  d.type=docType.value;
+  const p=d.type==='facture'?(db.settings.prefixF||'FA-'):(db.settings.prefixD||'DV-');
+  if(!d.number||String(d.number).indexOf(p)!==0)d.number=nextNumber(d.type);
+  save();render();
+}
+function printDoc(){save();window.print();}
+function compute(d){
+  const lines=(d.lines||[]).map(l=>{
+    const q=Number(l.q)||0,pu=Number(l.pu)||0,rem=Number(l.rem)||0;
+    return{des:l.des||'',q:q,un:l.un||'',pu:pu,rem:rem,ht:q*pu*(1-rem/100)};
+  });
+  const brut=lines.reduce((s,l)=>s+l.ht,0);
+  const remise=brut*(Number(d.remise)||0)/100;
+  const ht=brut-remise;
+  const tva=ht*(Number(d.tva)||0)/100;
+  return{lines:lines,brut:brut,remise:remise,ht:ht,tva:tva,ttc:ht+tva};
+}
+function render(){
+  const d=db.docs.find(x=>x.id===docCur);
+  if(!d){document.querySelector('#linesTable tbody').innerHTML='';return;}
+  d.tva=Number(docTVA.value)||0;d.remise=Number(docRemise.value)||0;d.paid=Number(docPaid.value)||0;
+  const c=compute(d);
+  document.querySelector('#linesTable tbody').innerHTML=(d.lines||[]).map((l,i)=>{
+    const ht=(Number(l.q)||0)*(Number(l.pu)||0)*(1-(Number(l.rem)||0)/100);
+    return '<tr><td><input value="'+esc(l.des)+'" onchange="lineUpd('+i+',\'des\',this.value)"></td>'+
+      '<td class="num"><input type="number" value="'+(Number(l.q)||0)+'" step="any" style="width:70px;text-align:right" onchange="lineUpd('+i+',\'q\',this.value)"></td>'+
+      '<td><input value="'+esc(l.un||'')+'" style="width:90px" onchange="lineUpd('+i+',\'un\',this.value)"></td>'+
+      '<td class="num"><input type="number" value="'+(Number(l.pu)||0)+'" step="any" style="width:110px;text-align:right" onchange="lineUpd('+i+',\'pu\',this.value)"></td>'+
+      '<td class="num"><input type="number" value="'+(Number(l.rem)||0)+'" step="any" style="width:70px;text-align:right" onchange="lineUpd('+i+',\'rem\',this.value)"></td>'+
+      '<td class="num"><b>'+fmt2(ht)+'</b></td>'+
+      '<td><button class="btn btn-danger btn-sm" onclick="lineDel('+i+')">🗑️</button></td></tr>';
+  }).join('')||'<tr><td colspan="7" class="empty">Aucune ligne — cliquez « ＋ Ligne » ou « 📦 Depuis catalogue ».</td></tr>';
+  tHT.textContent=fmt2(c.brut);tRemise.textContent='− '+fmt2(c.remise);
+  tTVAlabel.textContent='TGC ('+(Number(d.tva)||0)+' %)';tTVA.textContent=fmt2(c.tva);tTTC.textContent=fmt2(c.ttc);
+  document.getElementById('editTitle').textContent=(d.type==='facture'?'Facture ':'Devis ')+(d.number||'');
+  renderPreview(d,c);
+}
+function lineUpd(i,f,v){
+  const d=db.docs.find(x=>x.id===docCur);if(!d||!d.lines[i])return;
+  d.lines[i][f]=(f==='des'||f==='un')?v:(parseFloat(String(v).replace(',','.'))||0);
+  save();render();
+}
+function lineDel(i){const d=db.docs.find(x=>x.id===docCur);if(!d)return;d.lines.splice(i,1);save();render();}
+function addLine(){const d=db.docs.find(x=>x.id===docCur);if(!d)return;d.lines.push({des:'',q:1,un:'jour',pu:0,rem:0});save();render();}
+function renderPreview(d,c){
+  const cl=db.clients.find(x=>x.id===d.clientId);
+  const stTxt={brouillon:'Brouillon',envoye:'Envoyé',accepte:'Accepté',paye:'Payé'}[d.status]||d.status;
+  const reste=Math.max(0,c.ttc-(Number(d.paid)||0));
+  docPreview.innerHTML=
+    '<div class="doc-head"><div><h3>'+esc(db.settings.name||'Mon organisme')+'</h3>'+
+    '<div class="muted">'+esc(db.settings.addr||'')+'<br>'+esc(db.settings.contact||'')+(db.settings.siret?'<br>SIRET / déclaration : '+esc(db.settings.siret):'')+'</div></div>'+
+    '<div style="text-align:right"><div style="font-size:26px;font-weight:800;color:var(--accent)">'+(d.type==='facture'?'FACTURE':'DEVIS')+'</div>'+
+    '<div><b>'+esc(d.number||'')+'</b></div><div class="muted">'+esc(d.date||'')+'</div>'+
+    '<div style="margin-top:6px"><span class="pill '+(d.type==='facture'?'pill-facture':'pill-devis')+'">'+esc(stTxt)+'</span></div></div></div>'+
+    '<p><b>Client :</b> '+esc(cl?cl.name:'—')+(cl&&(cl.addr||cl.email)?'<br><span class="muted">'+esc(cl.addr||'')+(cl.addr&&cl.email?' · ':'')+esc(cl.email||'')+'</span>':'')+'</p>'+
+    (d.subject?'<p><b>Objet :</b> '+esc(d.subject)+'</p>':'')+
+    '<table><thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">P.U. HT</th><th class="num">Total HT</th></tr></thead><tbody>'+
+    c.lines.map(l=>'<tr><td>'+esc(l.des||'—')+'</td><td class="num">'+l.q+'</td><td>'+esc(l.un)+'</td><td class="num">'+fmt2(l.pu)+'</td><td class="num">'+fmt2(l.ht)+'</td></tr>').join('')+
+    '</tbody></table>'+
+    '<div class="totals"><table>'+
+    '<tr><td>Total HT</td><td class="num">'+fmt2(c.brut)+'</td></tr>'+
+    (c.remise?'<tr><td>Remise globale ('+(Number(d.remise)||0)+' %)</td><td class="num">− '+fmt2(c.remise)+'</td></tr>':'')+
+    '<tr><td>HT net</td><td class="num">'+fmt2(c.ht)+'</td></tr>'+
+    '<tr><td>TGC ('+(Number(d.tva)||0)+' %)</td><td class="num">'+fmt2(c.tva)+'</td></tr>'+
+    '<tr class="grand"><td>TOTAL TTC</td><td class="num">'+fmt2(c.ttc)+'</td></tr>'+
+    (d.type==='facture'?'<tr><td>Déjà encaissé</td><td class="num">'+fmt2(Number(d.paid)||0)+'</td></tr><tr><td><b>Reste à régler</b></td><td class="num"><b>'+fmt2(reste)+'</b></td></tr>':'')+
+    '</table></div>'+
+    (d.notes?'<p style="font-size:13px;margin-top:14px"><b>Notes :</b> '+esc(d.notes)+'</p>':'')+
+    '<p class="muted" style="margin-top:16px;font-size:11px">'+esc(db.settings.legal||'')+'</p>';
+}
+function renderDocs(){
+  const q=(docSearch.value||'').toLowerCase(),f=docFilter.value;
+  const stTxt={brouillon:'Brouillon',envoye:'Envoyé',accepte:'Accepté',paye:'Payé'};
+  const list=db.docs.filter(d=>(!f||d.status===f)&&(!q||[d.number,d.subject,cliName(d.clientId)].join(' ').toLowerCase().indexOf(q)>=0));
+  document.querySelector('#docsTable tbody').innerHTML=list.map(d=>{const c=compute(d);
+    const pill=d.type==='facture'?(d.status==='paye'?'pill-paye':'pill-facture'):(d.status==='accepte'?'pill-devis':'pill-brouillon');
+    return '<tr><td><b>'+esc(d.number)+'</b></td><td><span class="pill '+(d.type==='facture'?'pill-facture':'pill-devis')+'">'+(d.type==='facture'?'Facture':'Devis')+'</span></td>'+
+    '<td>'+esc(d.date||'')+'</td><td>'+esc(cliName(d.clientId)||'—')+'</td>'+
+    '<td class="num">'+fmt(c.ht)+'</td><td class="num">'+fmt(c.ttc)+'</td><td class="num">'+fmt(d.paid||0)+'</td>'+
+    '<td><span class="pill '+pill+'">'+esc(stTxt[d.status]||d.status)+'</span></td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openDoc('+d.id+')">Ouvrir</button>'+
+    (d.type==='devis'?' <button class="btn btn-ok btn-sm" onclick="toFacture('+d.id+')" title="Transformer en facture">→ FA</button>':'')+
+    ' <button class="btn btn-ghost btn-sm" onclick="dupDoc('+d.id+')" title="Dupliquer">⧉</button>'+
+    ' <button class="btn btn-danger btn-sm" onclick="delDoc('+d.id+')">🗑️</button></td></tr>';}).join('');
+  document.getElementById('docsEmpty').style.display=list.length?'none':'';
+}
+function toFacture(id){
+  const d=db.docs.find(x=>x.id===id);if(!d||d.type!=='devis')return;
+  const f={id:Date.now(),type:'facture',number:nextNumber('facture'),date:todayISO(),clientId:d.clientId,subject:d.subject,tva:d.tva,remise:d.remise,paid:0,status:'brouillon',source:d.id,lines:JSON.parse(JSON.stringify(d.lines||[])),notes:d.notes||''};
+  db.docs.unshift(f);save();openDoc(f.id);toast('Facture '+f.number+' créée depuis le devis ✅');
+}
+function dupDoc(id){
+  const d=db.docs.find(x=>x.id===id);if(!d)return;
+  const c=JSON.parse(JSON.stringify(d));c.id=Date.now();c.number=nextNumber(d.type);c.date=todayISO();c.status='brouillon';c.source='';
+  db.docs.unshift(c);save();openDoc(c.id);toast('Document dupliqué ✅');
+}
+function delDoc(id){
+  if(!confirm('Supprimer ce document ?'))return;
+  db.docs=db.docs.filter(x=>x.id!==id);if(docCur===id)docCur=null;
+  save();renderDocs();toast('Document supprimé');
+}
+function relance(id){
+  const f=db.docs.find(x=>x.id===id);if(!f)return;const c=db.clients.find(x=>x.id===f.clientId);
+  const reste=compute(f).ttc-(Number(f.paid)||0);
+  const body='Bonjour'+(c?', '+c.name:'')+',\n\nSauf erreur de notre part, la facture '+f.number+' du '+(f.date||'')+' présente un solde restant de '+fmt(reste)+' TTC.\nPourriez-vous nous indiquer quand le règlement pourra intervenir ?\n\nMerci par avance,\n'+(db.settings.name||'');
+  location.href='mailto:'+((c&&c.email)||'')+'?subject='+encodeURIComponent('Relance — facture '+f.number)+'&body='+encodeURIComponent(body);
+}
+/* ---- modèles ---- */
+function openModeles(){renderModeles();modOverlay.style.display='flex';}
+function closeModeles(){modOverlay.style.display='none';}
+function saveAsModele(){
+  const d=db.docs.find(x=>x.id===docCur);if(!d)return;
+  const name=prompt('Nom du modèle :',d.subject||('Devis type '+(db.modeles.length+1)));if(!name)return;
+  db.modeles.push({name:name,doc:{type:d.type,subject:d.subject,lines:JSON.parse(JSON.stringify(d.lines||[])),notes:d.notes||'',tva:d.tva,remise:d.remise}});
+  save();toast('Modèle enregistré ✅');
+}
+function renderModeles(){
+  document.getElementById('modelesList').innerHTML=db.modeles.length?db.modeles.map((m,i)=>
+    '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0"><b style="flex:1">'+esc(m.name)+'</b>'+
+    '<button class="btn btn-primary btn-sm" onclick="applyModele('+i+')">Utiliser</button>'+
+    '<button class="btn btn-danger btn-sm" onclick="delModele('+i+')">🗑️</button></div>').join('')
+    :'<div class="empty">Aucun modèle. Ouvrez un devis puis « 💾 En modèle ».</div>';
+}
+function delModele(i){db.modeles.splice(i,1);save();renderModeles();}
+function applyModele(i){
+  const m=db.modeles[i];if(!m)return;
+  const t=m.doc.type||'devis';
+  const d={id:Date.now(),type:t,number:nextNumber(t),date:todayISO(),clientId:'',subject:m.doc.subject||'',tva:m.doc.tva||0,remise:m.doc.remise||0,paid:0,status:'brouillon',source:'',lines:JSON.parse(JSON.stringify(m.doc.lines||[])),notes:m.doc.notes||''};
+  db.docs.unshift(d);closeModeles();save();openDoc(d.id);toast('Document créé depuis le modèle ✅');
+}
+/* ---- ajout depuis catalogue ---- */
+function addFromCatalog(){pickOverlay.style.display='block';pickSearch.value='';renderPicker();}
+function renderPicker(){
+  const q=(pickSearch.value||'').toLowerCase();
+  const list=db.catalog.map((c,i)=>({c:c,i:i})).filter(x=>!q||(x.c.designation+' '+x.c.ref).toLowerCase().indexOf(q)>=0).slice(0,80);
+  document.getElementById('pickList').innerHTML=list.map(x=>
+    '<div onclick="pickAdd('+x.i+')" style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;cursor:pointer"><b style="flex:1">'+esc(x.c.designation)+'</b><span class="muted">'+esc(x.c.ref)+'</span><b>'+fmt(x.c.pu)+'</b></div>').join('')
+    ||'<div class="empty">Aucun résultat.</div>';
+}
+function pickAdd(i){
+  const d=db.docs.find(x=>x.id===docCur);const c=db.catalog[i];if(!d||!c)return;
+  d.lines.push({des:c.designation,q:1,un:c.unite||'jour',pu:Number(c.pu)||0,rem:0});
+  save();render();toast('Ligne ajoutée depuis le catalogue ✅');
+}
+/* ---- analyses des besoins ---- */
+function besoinLabel(b){const it=(b.form!==''&&b.form!=null)?db.catalog[Number(b.form)]:null;return it?it.designation:(b.formLibre||'Formation');}
+function newBesoin(){
+  db.besoins=db.besoins||[];
+  const b={id:Date.now(),cliId:'',contact:'',date:todayISO(),form:'',formLibre:'',nb:1,jours:1,sessions:1,financeur:'Employeur',lieu:'Dans nos centres',lieuDetail:'',repas:'Non nécessaire',hebergement:'',objectifs:'',besoins:'',dates:'',niveau:'Débutant',statut:'À qualifier',notes:'',est:0};
+  db.besoins.unshift(b);besoinCur=b.id;openBesoinFields(b);
+  document.getElementById('besoinForm').style.display='';document.getElementById('besoinsListCard').style.display='none';document.getElementById('besoinPrint').style.display='none';
+  save();
+}
+function openBesoinFields(b){
+  fillClientSelects();
+  bCli.value=b.cliId||'';bContact.value=b.contact||'';bDate.value=b.date||todayISO();
+  bForm.innerHTML='<option value="">— Autre (texte libre) —</option>'+db.catalog.map((c,i)=>'<option value="'+i+'">'+esc(c.ref)+' · '+esc(c.designation)+'</option>').join('');
+  bForm.value=(b.form===''||b.form==null)?'':String(b.form);
+  bFormLibre.value=b.formLibre||'';bNb.value=b.nb||1;bJours.value=b.jours||1;bSessions.value=b.sessions||1;
+  bFinanceur.value=b.financeur||'Employeur';bLieu.value=b.lieu||'Dans nos centres';bLieuDetail.value=b.lieuDetail||'';
+  bRepas.value=b.repas||'Non nécessaire';bHebergement.value=b.hebergement||'';
+  bObjectifs.value=b.objectifs||'';bBesoins.value=b.besoins||'';bDates.value=b.dates||'';
+  bNiveau.value=b.niveau||'Débutant';bStatut.value=b.statut||'À qualifier';bNotes.value=b.notes||'';
+  besoinEstimate();
+}
+function openBesoin(id){
+  const b=db.besoins.find(x=>x.id===id);if(!b)return;besoinCur=id;openBesoinFields(b);
+  document.getElementById('besoinForm').style.display='';document.getElementById('besoinsListCard').style.display='none';document.getElementById('besoinPrint').style.display='none';
+}
+function saveBesoin(){
+  const b=db.besoins.find(x=>x.id===besoinCur);if(!b)return;
+  b.cliId=bCli.value;b.contact=bContact.value;b.date=bDate.value;
+  b.form=bForm.value===''?'':Number(bForm.value);b.formLibre=bFormLibre.value;b.nb=Number(bNb.value)||1;
+  b.jours=Number(bJours.value)||1;b.sessions=Number(bSessions.value)||1;b.financeur=bFinanceur.value;
+  b.lieu=bLieu.value;b.lieuDetail=bLieuDetail.value;b.repas=bRepas.value;b.hebergement=bHebergement.value;
+  b.objectifs=bObjectifs.value;b.besoins=bBesoins.value;b.dates=bDates.value;b.niveau=bNiveau.value;b.statut=bStatut.value;b.notes=bNotes.value;
+  save();
+}
+function renderBesoins(){
+  db.besoins=db.besoins||[];
+  const q=(besoinSearch.value||'').toLowerCase();
+  const list=db.besoins.filter(b=>!q||[cliName(b.cliId),b.contact,b.formLibre,b.dates,b.statut].join(' ').toLowerCase().indexOf(q)>=0);
+  besoinsCount.textContent='('+db.besoins.length+')';
+  document.querySelector('#besoinsTable tbody').innerHTML=list.map(b=>{
+    const it=(b.form!==''&&b.form!=null)?db.catalog[Number(b.form)]:null;
+    return '<tr><td>'+esc(b.date||'')+'</td><td><b>'+esc(cliName(b.cliId)||'—')+'</b><div class="hint">'+esc(b.contact||'')+'</div></td>'+
+    '<td>'+esc(it?it.designation:(b.formLibre||'—'))+'</td><td class="num">'+(b.nb||'')+'</td>'+
+    '<td>'+esc(b.lieu||'')+(b.lieuDetail?' — '+esc(b.lieuDetail):'')+'</td>'+
+    '<td class="num"><b>'+fmt(b.est||0)+'</b></td><td>'+esc(b.statut||'')+'</td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openBesoin('+b.id+')">Ouvrir</button>'+
+    '<button class="btn btn-danger btn-sm" onclick="delBesoin('+b.id+')">🗑️</button></td></tr>';}).join('');
+  document.getElementById('besoinsEmpty').style.display=list.length?'none':'';
+  if(document.getElementById('besoinForm').style.display==='none')document.getElementById('besoinsListCard').style.display='';
+}
+function delBesoin(id){if(!confirm('Supprimer cette analyse ?'))return;db.besoins=db.besoins.filter(x=>x.id!==id);save();renderBesoins();}
+function besoinEstimate(){
+  const b=db.besoins.find(x=>x.id===besoinCur);if(!b)return;
+  const it=(b.form!==''&&b.form!=null)?db.catalog[Number(b.form)]:null;
+  const tarif=it?(Number(it.pu)||0):0;
+  b.est=Math.round(tarif*(Number(b.jours)||0)*(Number(b.sessions)||1));
+  document.getElementById('bEstimation').textContent=fmt(b.est)+' HT';
+}
+function besoinToDevis(){
+  const b=db.besoins.find(x=>x.id===besoinCur);if(!b)return;
+  const it=(b.form!==''&&b.form!=null)?db.catalog[Number(b.form)]:null;
+  const d={id:Date.now(),type:'devis',number:nextNumber('devis'),date:todayISO(),clientId:b.cliId,subject:besoinLabel(b),tva:0,remise:0,paid:0,status:'brouillon',source:'',
+    lines:[{des:besoinLabel(b)+(it?' (réf. '+it.ref+')':'')+' — '+(b.nb||1)+' stagiaire(s)',q:(Number(b.jours)||1)*(Number(b.sessions)||1),un:'jour',pu:it?(Number(it.pu)||0):0,rem:0}],
+    notes:(b.objectifs?'Objectifs : '+b.objectifs+'\n':'')+(b.besoins?'Besoins : '+b.besoins+'\n':'')+'Lieu : '+b.lieu+(b.lieuDetail?' — '+b.lieuDetail:'')};
+  db.docs.unshift(d);b.statut='Devis à envoyer';save();openDoc(d.id);toast('Devis créé depuis l\'analyse des besoins ✅');
+}
+function besoinMailto(){
+  const b=db.besoins.find(x=>x.id===besoinCur);if(!b)return;const c=db.clients.find(x=>x.id===b.cliId);
+  const body='Bonjour'+(c?', '+c.name:'')+',\n\nSuite à notre entretien du '+(b.date||'')+(b.contact?' avec '+b.contact:'')+', voici une synthèse de votre besoin :\n\nFormation : '+besoinLabel(b)+'\nStagiaires : '+(b.nb||'')+'\nDurée estimée : '+(b.jours||'')+' jour(s) × '+(b.sessions||1)+' session(s)\nLieu : '+b.lieu+(b.lieuDetail?' — '+b.lieuDetail:'')+'\nEstimation indicative : '+fmt(b.est||0)+' HT\n\n'+(b.objectifs?'Objectifs : '+b.objectifs+'\n':'')+(b.besoins?'Points d\'attention : '+b.besoins+'\n':'')+'\nNous restons à votre disposition pour affiner ce projet.\n\n'+(db.settings.name||'');
+  location.href='mailto:'+((c&&c.email)||'')+'?subject='+encodeURIComponent(besoinLabel(b)+' — analyse de vos besoins')+'&body='+encodeURIComponent(body);
+}
+function printBesoin(){
+  const b=db.besoins.find(x=>x.id===besoinCur);if(!b)return;
+  const it=(b.form!==''&&b.form!=null)?db.catalog[Number(b.form)]:null;
+  const c=db.clients.find(x=>x.id===b.cliId);
+  let h='<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><b>'+esc(db.settings.name||'Organisme de formation')+'</b><br>'+esc(db.settings.addr||'')+' · '+esc(db.settings.contact||'')+'</div>';
+  h+='<h2 style="font-size:17px;margin:6px 0">Fiche d\'analyse des besoins formation</h2>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:13px">';
+  [['Client',c?c.name:'—'],['Interlocuteur',b.contact||'—'],['Date de l\'entretien',b.date||''],['Formation envisagée',besoinLabel(b)+(it?' (réf. '+it.ref+')':'')],['Nombre de stagiaires',b.nb||''],['Durée estimée',(b.jours||'')+' jour(s) × '+(b.sessions||1)+' session(s)'],['Financement envisagé',b.financeur||''],['Lieu',b.lieu+(b.lieuDetail?' — '+b.lieuDetail:'')],['Restauration',b.repas||''],['Hébergement / transport',b.hebergement||'—'],['Dates souhaitées',b.dates||'—'],['Niveau des stagiaires',b.niveau||''],['Estimation indicative',fmt(b.est||0)+' HT']].forEach(r=>{
+    h+='<tr><td style="border:1px solid #000;padding:6px;width:40%"><b>'+esc(r[0])+'</b></td><td style="border:1px solid #000;padding:6px">'+esc(r[1])+'</td></tr>';});
+  h+='</table>';
+  if(b.objectifs)h+='<p style="font-size:13px"><b>Objectifs :</b> '+esc(b.objectifs)+'</p>';
+  if(b.besoins)h+='<p style="font-size:13px"><b>Besoins / contraintes :</b> '+esc(b.besoins)+'</p>';
+  h+='<p style="font-size:12px;margin-top:24px">Bon pour accord (client) :<br><br>Date et signature : ______________________</p>';
+  stgPrint(h);
+}
+function closeBesoin(){
+  document.getElementById('besoinForm').style.display='none';document.getElementById('besoinPrint').style.display='none';
+  document.getElementById('besoinsListCard').style.display='';besoinCur=null;renderBesoins();
+}
+/* ---- calibrage GRETA ---- */
+function renderCalibrage(){
+  const d=db.calibrage;
+  cgTarifJour.value=d.tarifJour;cgTarifHeure.value=d.tarifHeure;cgHJour.value=d.hJour;
+  cgDepl.value=d.depl;cgRepas.value=d.repas;cgPrep.value=d.prep||0;cgTGC.value=d.tgc||0;
+  cgAgr.value=d.agr||'';cgModalite.value=d.modalite||'Présentiel';
+  cgAction.value=d.action||'';cgVolH.value=d.volH||'';cgJours.value=d.jours||'';cgEffectif.value=d.effectif||'';
+  cgRepasNb.value=d.repasNb||'';cgDeplNb.value=d.deplNb||'';cgRegles.value=d.regles||'';
+  cgMarge.value=d.marge||0;cgMargeSlider.value=Math.min(60,d.marge||0);
+  calcCalibrage();
+}
+function saveCalibrage(){
+  const d=db.calibrage;
+  d.tarifJour=Number(cgTarifJour.value)||0;d.tarifHeure=Number(cgTarifHeure.value)||0;d.hJour=Number(cgHJour.value)||7;
+  d.depl=Number(cgDepl.value)||0;d.repas=Number(cgRepas.value)||0;d.prep=Number(cgPrep.value)||0;
+  d.tgc=Number(cgTGC.value)||0;d.agr=cgAgr.value;d.modalite=cgModalite.value;
+  d.action=cgAction.value;d.volH=Number(cgVolH.value)||'';d.jours=Number(cgJours.value)||'';
+  d.effectif=Number(cgEffectif.value)||'';d.repasNb=Number(cgRepasNb.value)||'';d.deplNb=Number(cgDeplNb.value)||'';
+  d.regles=cgRegles.value;d.marge=Math.max(0,Number(cgMarge.value)||0);
+  save();
+}
+function calcCalibrage(ret){
+  const d=db.calibrage;
+  const jours=Number(d.jours)||0;
+  const volH=Number(d.volH)||0;
+  const effectif=Number(d.effectif)||0;
+  const repasNb=Number(d.repasNb)>0?Number(d.repasNb):(effectif*jours);
+  const deplNb=Number(d.deplNb)>0?Number(d.deplNb):jours;
+  const tarif=Number(d.tarifJour)||50000;
+  const prep=Math.round(tarif*jours*(Number(d.prep)||0)/100);
+  const repas=Math.round((Number(d.repas)||0)*repasNb);
+  const depl=Math.round((Number(d.depl)||0)*deplNb);
+  const cout=tarif*jours+prep+repas+depl;
+  const marge=Math.max(0,Number(d.marge)||0);
+  const pv=Math.round(cout*(1+marge/100));
+  const tgc=Math.round(pv*(Number(d.tgc)||0)/100);
+  const ttc=pv+tgc;
+  const checks=[];
+  if(!jours&&!volH)checks.push(['⚠️','Renseignez le volume horaire ou le nombre de jours (données du courriel GRETA).']);
+  if(!effectif)checks.push(['⚠️','Renseignez l\'effectif prévu (nombre de stagiaires).']);
+  if(cout>0)checks.push(['✅','Chiffrage calculé sur '+jours+' jour(s)'+(volH?' · '+volH+' h annoncées':'')+(effectif?' · '+effectif+' stagiaires':'')+' — marge '+marge+' % incluse.']);
+  document.getElementById('cgChecks').innerHTML=checks.map(c=>'<div style="font-size:13px;margin:2px 0">'+c[0]+' '+esc(c[1])+'</div>').join('');
+  const rows=[['Coût pédagogique — formateur ('+jours+' j × '+fmt(tarif)+')',tarif*jours],
+    ['Préparation / conception ('+(Number(d.prep)||0)+' %)',prep],
+    ['Restauration ('+repasNb+' repas × '+fmt(Number(d.repas)||0)+')',repas],
+    ['Déplacements ('+deplNb+' j × '+fmt(Number(d.depl)||0)+')',depl]];
+  document.querySelector('#cgTable tbody').innerHTML=rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="num">'+fmt(r[1])+'</td></tr>').join('');
+  cgHT.textContent=fmt(cout);cgMargeAmt.textContent=fmt(pv-cout);
+  cgPV.textContent=fmt(pv);cgTGClabel.textContent='TGC ('+(Number(d.tgc)||0)+' %)';cgTGCval.textContent=fmt(tgc);cgTTC.textContent=fmt(ttc);
+  document.getElementById('cgMargeVal').textContent=marge+' %';
+  document.getElementById('cgKPI').innerHTML='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'+
+    (effectif?'<div class="card" style="margin:0"><div class="muted">👨‍🎓 Coût par stagiaire</div><div style="font-size:20px;font-weight:800">'+fmt(cout/effectif)+'</div><div class="muted">prix de vente : '+fmt(pv/effectif)+'</div></div>':'')+
+    (jours?'<div class="card" style="margin:0"><div class="muted">📅 Par jour de formation</div><div style="font-size:20px;font-weight:800">'+fmt(cout/jours)+'</div><div class="muted">prix de vente : '+fmt(pv/jours)+'</div></div>':'')+
+    (volH?'<div class="card" style="margin:0"><div class="muted">⏱️ Par heure (vol. annoncé)</div><div style="font-size:20px;font-weight:800">'+fmt(cout/volH)+'</div><div class="muted">prix de vente : '+fmt(pv/volH)+'</div></div>':'')+
+    '<div class="card" style="margin:0"><div class="muted">🎯 Marge commerciale</div><div style="font-size:20px;font-weight:800;color:var(--ok)">'+fmt(pv-cout)+'</div><div class="muted">'+marge+' % du coût</div></div></div>';
+  if(ret)return{d:d,jours:jours,volH:volH,effectif:effectif,repasNb:repasNb,deplNb:deplNb,marge:marge,cout:cout,pv:pv,ttc:ttc,
+    lines:[
+      {des:(d.action||'Formation')+' — intervention '+jours+' jour(s)'+(effectif?' · '+effectif+' stagiaires':'')+' ('+(d.modalite||'Présentiel')+')',q:jours,un:'jour',pu:jours?Math.round((pv-repas-depl)/jours):0,rem:0},
+      {des:'Frais : restauration ('+repasNb+' repas) et déplacements ('+deplNb+' j)',q:1,un:'forfait',pu:repas+depl,rem:0}
+    ]};
+}
+function margeChanged(){
+  db.calibrage.marge=Math.max(0,Number(cgMarge.value)||0);
+  document.getElementById('cgMargeVal').textContent=db.calibrage.marge+' %';
+  save();calcCalibrage();
+}
+function calibrageText(){
+  const d=db.calibrage;
+  const k=calcCalibrage(true);
+  return 'CALIBRAGE GRETA — '+(d.action||'Action de formation')+'\n'+
+    'Volume : '+(k.volH||'?')+' h annoncées · '+(k.jours||'?')+' jour(s) · '+(k.effectif||'?')+' stagiaires · '+(d.modalite||'Présentiel')+'\n'+
+    'Coût pédagogique : '+fmt(k.d.tarifJour||50000)+' / jour × '+k.jours+' j\n'+
+    'Coût de revient HT : '+fmt(k.cout)+'\n'+
+    'Marge commerciale ('+k.marge+' %) : '+fmt(k.pv-k.cout)+'\n'+
+    'PRIX DE VENTE HT : '+fmt(k.pv)+'\n'+
+    'TGC ('+(d.tgc||0)+' %) : '+fmt(k.ttc-k.pv)+' — TOTAL TTC : '+fmt(k.ttc)+'\n'+
+    (k.repasNb?('Repas : '+k.repasNb+' × '+fmt(d.repas||0)+'\n'):'')+
+    (d.regles?('Règles : '+d.regles+'\n'):'');
+}
+function calibrageCopier(){copyTxt(calibrageText(),'Récapitulatif copié ✅');}
+function calibrageCSV(){
+  const d=db.calibrage;const k=calcCalibrage(true);
+  const rows=[['Rubrique','Valeur'],['Action',d.action||''],['Volume horaire (h)',k.volH||''],['Jours',k.jours||''],['Effectif',k.effectif||''],['Modalite',d.modalite||''],
+    ['Tarif formateur / jour',d.tarifJour||0],['Preparation (%)',d.prep||0],['Repas',k.repasNb||0],['Deplacements (j)',k.deplNb||0],
+    ['Cout de revient HT',k.cout],['Marge (%)',k.marge],['Marge (F)',k.pv-k.cout],['Prix de vente HT',k.pv],['TGC (%)',d.tgc||0],['Total TTC',k.ttc],['Regles',d.regles||'']];
+  const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join(String.fromCharCode(10));
+  download('calibrage-greta-'+todayISO()+'.csv',csv,'text/csv');toast('Export CSV téléchargé ✅');
+}
+function calibrageToDevis(){
+  const k=calcCalibrage(true);
+  if(!k.jours&&!k.volH){toast('⚠️ Renseignez d\'abord le volume horaire ou le nombre de jours.');return;}
+  if(k){
+    const d={id:Date.now(),type:'devis',number:nextNumber('devis'),date:todayISO(),clientId:'',subject:(k.d.action||'Formation')+' — calibrage GRETA',tva:Number(k.d.tgc)||0,remise:0,paid:0,status:'brouillon',source:'',lines:k.lines};
+    db.docs.unshift(d);
+    docCur=d.id;openDocFields(d);
+    d
+.notes=`Calibrage sur référence GRETA : ${k.volH||'?'} h annoncées · effectif prévu ${k.effectif||'?'} · ${k.d.modalite}.${k.marge>0?' Marge commerciale '+k.marge+' % incluse.':''} ${k.d.regles||''}`;
+    save();
+  }
+  showTab('edit');toast('Devis calibré créé ✅ (marge '+k.marge+' % incluse)');
+}
+/* ---- Objectif annuel & point mort ---- */
+function objDefaults(){return {objectif:45000000,cf:15000000};}
+function saveObj(){
+  db.objectif=Object.assign(db.objectif||objDefaults(),{objectif:Number(poObj.value)||0,cf:Number(poCF.value)||0});
+  save();
+}
+function calcObj(){
+  db.objectif=Object.assign(db.objectif||objDefaults(),db.objectif||{});
+  const o=db.objectif;
+  poObj.value=poObj.value||o.objectif;poCF.value=poCF.value||o.cf;
+  o.objectif=Number(poObj.value)||0;o.cf=Number(poCF.value)||0;
+  const d=db.calibrage||{};
+  const marge=Math.max(0,Number(d.marge)||0);
+  poMarge.value=marge+' %';
+  const pvJour=(Number(d.tarifJour)||50000)*(1+marge/100);   // CA par jour de formation (prix de vente)
+  const cvJour=(Number(d.tarifJour)||50000);                // coût variable par jour (formateur)
+  const margeJour=pvJour-cvJour;                            // marge sur coût variable par jour
+  const tauxMCV=pvJour>0?margeJour/pvJour:0;                // taux de marge sur coûts variables
+  const cf=o.cf;
+  const seuilCA=tauxMCV>0?cf/tauxMCV:0;                     // seuil de rentabilité en CA
+  const seuilJours=margeJour>0?cf/margeJour:0;              // point mort en jours de formation
+  const objJours=pvJour>0?o.objectif/pvJour:0;              // jours de formation pour l'objectif
+  const objMarge=(o.objectif-seuilCA)>0?(o.objectif-seuilCA)*tauxMCV:0; // bénéfice attendu à l'objectif
+  // CA réel de l'année en cours (factures, HT)
+  const y=new Date().getFullYear();
+  const realiseHT=db.docs.filter(x=>x.type==='facture'&&(x.date||'').startsWith(String(y))).reduce((s,x)=>s+compute(x).ht,0);
+  const pct=Math.min(100,Math.round(realiseHT/o.objectif*100));
+  const reste=Math.max(0,o.objectif-realiseHT);
+  const joursReste=pvJour>0?Math.ceil(reste/pvJour):0;
+  document.getElementById('poKPI').innerHTML=`
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="card" style="margin:0"><div class="muted">🎯 Objectif ${y}</div><div style="font-size:22px;font-weight:800">${fmt(o.objectif)}</div>
+        <div style="height:10px;background:#e2e8f0;border-radius:99px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=100?'var(--ok)':'var(--accent)'};border-radius:99px"></div></div>
+        <div class="muted" style="margin-top:4px">${pct} % réalisé — ${fmt(realiseHT)} facturés (HT)</div></div>
+      <div class="card" style="margin:0"><div class="muted">⚖️ Seuil de rentabilité</div><div style="font-size:22px;font-weight:800;color:var(--warn)">${fmt(seuilCA)}</div><div class="muted">soit ${Math.ceil(seuilJours)} jour(s) de formation</div></div>
+      <div class="card" style="margin:0"><div class="muted">🎓 Jours de formation pour l'objectif</div><div style="font-size:22px;font-weight:800">${Math.ceil(objJours)} j</div><div class="muted">à ${fmt(pvJour)} F HT/jour (marge ${marge} %)</div></div>
+      <div class="card" style="margin:0"><div class="muted">📈 Bénéfice attendu à l'objectif</div><div style="font-size:22px;font-weight:800;color:var(--ok)">${fmt(objMarge)}</div><div class="muted">reste à facturer : ${fmt(reste)} (${joursReste} j)</div></div>
+    </div>`;
+  // graphique point mort : CA vs coût total selon les jours de formation
+  const maxX=Math.max(Math.ceil((seuilJours||20)*1.5),Math.ceil(objJours*1.1),40);
+  const maxY=Math.max(o.objectif,cf+cvJour*maxX,seuilCA)*1.08;
+  const W=680,H=260,P=46;
+  const xx=v=>P+(v/maxX)*(W-P-14);
+  const yy=v=>H-34-(v/maxY)*(H-60);
+  const line=(f,c,dash)=>{let d0='';for(let i=0;i<=maxX;i+=Math.max(1,maxX/100)){d0+=(d0?'L':'M')+xx(i).toFixed(1)+' '+yy(f(i)).toFixed(1)+' ';}return `<path d="${d0}" fill="none" stroke="${c}" stroke-width="2.5"${dash?' stroke-dasharray="6 4"':''}/>`;};
+  const gl=`<line x1="${xx(seuilJours)}" y1="${yy(0)}" x2="${xx(seuilJours)}" y2="${yy(seuilCA)}" stroke="#d97706" stroke-dasharray="5 4"/><text x="${xx(seuilJours)}" y="${yy(seuilCA)-8}" font-size="10" fill="#d97706" text-anchor="middle">point mort : ${Math.ceil(seuilJours)} j</text>`;
+  const objL=`<line x1="${xx(0)}" y1="${yy(o.objectif)}" x2="${xx(maxX)}" y2="${yy(o.objectif)}" stroke="#16a34a" stroke-dasharray="5 4"/><text x="${xx(maxX)-4}" y="${yy(o.objectif)-6}" font-size="10" fill="#16a34a" text-anchor="end">objectif ${fmt(o.objectif)}</text>`;
+  const grid=[0.25,0.5,0.75,1].map(g=>`<line x1="${P}" y1="${yy(maxY*g)}" x2="${W-14}" y2="${yy(maxY*g)}" stroke="#e2e8f0"/><text x="2" y="${yy(maxY*g)+4}" font-size="9" fill="#94a3b8">${Math.round(maxY*g/1e6)} M</text>`).join('');
+  const labs=[0,maxX/4,maxX/2,maxX*3/4,maxX].map(v=>`<text x="${xx(v)}" y="${H-12}" font-size="9" fill="#64748b" text-anchor="middle">${Math.round(v)} j</text>`).join('');
+  document.getElementById('poChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}
+    ${line(i=>pvJour*i,'#2563eb')}
+    ${line(i=>cf+cvJour*i,'#ef4444',true)}
+    ${seuilJours>0?gl:''}${objL}${labs}
+    <text x="${xx(maxX)-4}" y="${yy(pvJour*maxX)-6}" font-size="10" fill="#2563eb" text-anchor="end">Chiffre d'affaires</text>
+    <text x="${xx(maxX)-4}" y="${yy(cf+cvJour*maxX)+14}" font-size="10" fill="#ef4444" text-anchor="end">Coût total (fixes + variables)</text>
+  </svg>`;
+}
+/* ---- Planning : RDV conseillers + sessions de formation ---- */
+let planView='cal',planY=new Date().getFullYear(),planM=new Date().getMonth(),rdvCur=null,sesCur=null;
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const RDV_STYLES={'RDV conseil':['#dbeafe','#1d4ed8'],'Analyse des besoins':['#ede9fe','#6d28d9'],'Visite client':['#ccfbf1','#0f766e'],'Déplacement / trajet':['#fef3c7','#b45309'],'Indisponible':['#e2e8f0','#475569'],'Congés':['#ffe4e6','#be123c']};
+const SES_STYLES={'Planifiée':['#dbeafe','#1d4ed8'],'Confirmée':['#dcfce7','#15803d'],'En cours':['#fef9c3','#a16207'],'Réalisée':['#e2e8f0','#475569'],'Annulée':['#ffe4e6','#be123c']};
+function planShift(n){planM+=n;if(planM<0){planM=11;planY--;}if(planM>11){planM=0;planY++;}renderPlanning();}
+function planToday(){planY=new Date().getFullYear();planM=new Date().getMonth();renderPlanning();}
+function planDatas(){db.rdv=db.rdv||[];db.sessions=db.sessions||[];return[db.rdv,db.sessions];}
+function planEventsFor(dateStr){
+  const[rdv,ses]=planDatas();
+  return{
+    rdv:rdv.filter(r=>r.date===dateStr).sort((a,b)=>(a.heure||'').localeCompare(b.heure||'')),
+    ses:ses.filter(s=>s.debut&&s.fin&&dateStr>=s.debut&&dateStr<=s.fin)
+  };
+}
+function renderPlanning(){
+  db.rdv=db.rdv||[];db.sessions=db.sessions||[];
+  document.getElementById('planMonth').textContent=MOIS[planM]+' '+planY;
+  ['vCalBtn','vRdvBtn','vSesBtn'].forEach((id,i)=>document.getElementById(id).style.background=planView===['cal','rdv','ses'][i]?'#eef2ff':'');
+  fillPlanningSelects();
+  if(planView==='cal')renderCalView();else renderListView();
+}
+function fillPlanningSelects(){
+  if(rCli)rCli.innerHTML='<option value="">—</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if(sCli)sCli.innerHTML='<option value="">—</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if(sForm)sForm.innerHTML=db.catalog.map((c,i)=>`<option value="${i}">${esc(c.ref||'')} · ${esc(c.designation)}</option>`).join('');
+  const cons=[...new Set(db.rdv.map(r=>r.cons).filter(Boolean))];
+  const forms=[...new Set(db.sessions.map(s=>s.formateur).filter(Boolean))];
+  if(consList)consList.innerHTML=cons.map(c=>`<option value="${esc(c)}">`).join('');
+  if(formList)formList.innerHTML=forms.map(c=>`<option value="${esc(c)}">`).join('');
+}
+function evtChip(label,bg,fg,title){
+  return `<div title="${esc(title||label)}" style="font-size:10px;padding:2px 5px;border-radius:5px;background:${bg};color:${fg};margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(label)}</div>`;
+}
+function renderCalView(){
+  document.getElementById('planList').innerHTML='';
+  const first=new Date(planY,planM,1);
+  let start=(first.getDay()+6)%7; // lundi=0
+  const nb=new Date(planY,planM+1,0).getDate();
+  const today=new Date().toISOString().slice(0,10);
+  let html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:4px">'+['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(j=>`<div>${j}</div>`).join('')+'</div>';
+  html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">';
+  for(let i=0;i<start;i++)html+='<div></div>';
+  for(let d=1;d<=nb;d++){
+    const ds=planY+'-'+String(planM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const ev=planEventsFor(ds);
+    const isToday=ds===today;
+    let chips=ev.ses.slice(0,2).map(s=>{const st=SES_STYLES[s.statut]||SES_STYLES['Planifiée'];return evtChip('🎓 '+(s.formateur?s.formateur+' · ':'')+formLabelSession(s),st[0],st[1],formLabelSession(s)+' — '+esc(s.lieu||'')+' — '+s.statut);}).join('');
+    chips+=ev.rdv.slice(0,3).map(r=>{const st=RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'];return evtChip((r.heure?r.heure+' ':'')+(r.cons||r.type)+(r.lieu?' 🚗':''),st[0],st[1],(r.cons||'')+' — '+r.type+' — '+(r.lieu||''));}).join('');
+    const more=(ev.ses.length-2)+(ev.rdv.length-3);
+    if(more>0)chips+=`<div style="font-size:9px;color:var(--muted)">+${more} autre(s)</div>`;
+    html+=`<div onclick="dayClick('${ds}')" style="min-height:74px;border:1px solid ${isToday?'var(--accent)':'var(--line)'};border-radius:8px;padding:4px;cursor:pointer;background:${isToday?'#eef2ff':'#fff'}">
+      <div style="font-size:11px;font-weight:700;color:${isToday?'var(--accent)':'var(--ink)'}">${d}</div>${chips}</div>`;
+  }
+  html+='</div><p class="hint">💡 Clique sur un jour pour y ajouter un RDV ou une session. 🚗 = déplacement prévu. Les blocs « Indisponible / Congés » bloquent visuellement la disponibilité du conseiller.</p>';
+  document.getElementById('planCal').innerHTML=html;
+}
+function renderListView(){
+  document.getElementById('planCal').innerHTML='';
+  const[rdv,ses]=planDatas();
+  const ym=planY+'-'+String(planM+1).padStart(2,'0');
+  if(planView==='rdv'){
+    const list=rdv.filter(r=>(r.date||'').startsWith(ym)).sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));
+    document.getElementById('planList').innerHTML=`<table><thead><tr><th>Date</th><th>Heure</th><th>Conseiller</th><th>Type</th><th>Client</th><th>Déplacement</th><th></th></tr></thead><tbody>${
+      list.map(r=>{const cl=db.clients.find(x=>x.id===r.cliId);
+        return `<tr><td><b>${esc(r.date)}</b></td><td>${esc(r.heure||'')}</td><td>${esc(r.cons||'—')}</td>
+        <td><span class="pill" style="background:${(RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'])[0]};color:${(RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'])[1]}">${esc(r.type)}</span></td>
+        <td>${esc(cl?cl.name:'—')}</td><td>${r.lieu?'🚗 '+esc(r.lieu):'—'}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="openRdv(${r.id})">Ouvrir</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">Aucun RDV ce mois.</td></tr>'}</tbody></table>`;
+  }else{
+    const list=ses.filter(s=>(s.debut||'').startsWith(ym)||(s.fin||'').startsWith(ym)).sort((a,b)=>(a.debut||'').localeCompare(b.debut||''));
+    document.getElementById('planList').innerHTML=`<table><thead><tr><th>Période</th><th>Formation</th><th>Formateur</th><th>Lieu</th><th class="num">Effectif</th><th>Statut</th><th></th></tr></thead><tbody>${
+      list.map(s=>{const st=SES_STYLES[s.statut]||SES_STYLES['Planifiée'];const cl=db.clients.find(x=>x.id===s.cliId);
+        const nb=s.debut&&s.fin?Math.round((new Date(s.fin)-new Date(s.debut))/864e5)+1:0;
+        return `<tr><td><b>${esc(s.debut||'?')}</b> → ${esc(s.fin||'?')}<div class="hint">${nb} j · ${nb*Number(s.hJour||7)||0} h</div></td>
+        <td>${esc(formLabelSession(s))}</td><td>${esc(s.formateur||'—')}</td><td>${esc(s.lieu||'—')}</td>
+        <td class="num">${s.effectif||''}</td>
+        <td><span class="pill" style="background:${st[0]};color:${st[1]}">${esc(s.statut)}</span></td>
+        <td><button class="btn btn-ghost btn-sm" onclick="openSes(${s.id})">Ouvrir</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">Aucune session ce mois.</td></tr>'}</tbody></table>`;
+  }
+}
+function formLabelSession(s){
+  const it=db.catalog[Number(s.form)];
+  return s.formLibre||(it?it.designation:'Formation');
+}
+function dayClick(ds){newRdv();document.getElementById('rDate').value=ds;}
+/* ---- RDV ---- */
+function newRdv(){
+  db.rdv=db.rdv||[];
+  const r={id:Date.now(),cons:'',date:new Date().toISOString().slice(0,10),heure:'09:00',type:'RDV conseil',cliId:'',lieu:'',notes:''};
+  db.rdv.unshift(r);rdvCur=r.id;save();
+  document.getElementById('rdvForm').style.display='';document.getElementById('sesForm').style.display='none';
+  fillPlanningSelects();openRdv(r.id);
+}
+function openRdv(id){
+  const r=db.rdv.find(x=>x.id===id);if(!r)return;rdvCur=id;
+  rCons.value=r.cons||'';rDate.value=r.date||'';rHeure.value=r.heure||'09:00';
+  rType.value=r.type;rCli.value=r.cliId||'';rLieu.value=r.lieu||'';rNotes.value=r.notes||'';
+  document.getElementById('rdvForm').style.display='';document.getElementById('sesForm').style.display='none';
+}
+function saveRdv(){
+  const r=db.rdv.find(x=>x.id===rdvCur);if(!r)return;
+  r.cons=rCons.value;r.date=rDate.value;r.heure=rHeure.value;r.type=rType.value;
+  r.cliId=rCli.value;r.lieu=rLieu.value;r.notes=rNotes.value;
+  save();fillPlanningSelects();
+  if(planView==='cal')renderCalView();else renderListView();
+}
+function closeRdv(){document.getElementById('rdvForm').style.display='none';rdvCur=null;renderPlanning();}
+function delRdv(){if(!confirm('Supprimer ce RDV ?'))return;db.rdv=db.rdv.filter(x=>x.id!==rdvCur);save();closeRdv();}
+function rdvToBesoin(){
+  const r=db.rdv.find(x=>x.id===rdvCur);if(!r)return;
+  newBesoin();
+  const b=db.besoins.find(x=>x.id===besoinCur);
+  if(b){b.cliId=r.cliId||'';b.contact=r.cons||'';b.date=r.date;b.lieuDetail=r.lieu||'';b.notes='Issu du RDV du '+r.date+' ('+r.type+')';save();}
+  closeRdv();showTab('besoins');
+}
+/* ---- Sessions ---- */
+function newSession(){
+  db.sessions=db.sessions||[];
+  const s={id:Date.now(),form:'',formLibre:'',formateur:'',lieu:'',debut:new Date().toISOString().slice(0,10),fin:new Date().toISOString().slice(0,10),effectif:8,statut:'Planifiée',cliId:'',hJour:7};
+  db.sessions.unshift(s);sesCur=s.id;save();
+  document.getElementById('sesForm').style.display='';document.getElementById('rdvForm').style.display='none';
+  fillPlanningSelects();openSes(s.id);
+}
+function openSes(id){
+  const s=db.sessions.find(x=>x.id===id);if(!s)return;sesCur=id;
+  sForm.value=s.form;sFormateur.value=s.formateur||'';sLieu.value=s.lieu||'';
+  sDebut.value=s.debut||'';sFin.value=s.fin||'';sEffectif.value=s.effectif||8;
+  sStatut.value=s.statut;sCli.value=s.cliId||'';sHJour.value=s.hJour||7;
+  document.getElementById('sesForm').style.display='';document.getElementById('rdvForm').style.display='none';
+}
+function saveSes(){
+  const s=db.sessions.find(x=>x.id===sesCur);if(!s)return;
+  s.form=sForm.value;s.formateur=sFormateur.value;s.lieu=sLieu.value;
+  s.debut=sDebut.value;s.fin=sFin.value||sDebut.value;s.effectif=Number(sEffectif.value)||1;
+  s.statut=sStatut.value;s.cliId=sCli.value;s.hJour=Number(sHJour.value)||7;
+  if(s.fin<s.debut)s.fin=s.debut;
+  save();fillPlanningSelects();
+  if(planView==='cal')renderCalView();else renderListView();
+}
+function closeSes(){document.getElementById('sesForm').style.display='none';sesCur=null;renderPlanning();}
+function delSes(){if(!confirm('Supprimer cette session ?'))return;db.sessions=db.sessions.filter(x=>x.id!==sesCur);save();closeSes();}
+/* ---- Dossier stagiaire : émargement, évaluations chaud/froid, attestations ---- */
+function stgEnsure(){db.stagiaires=db.stagiaires||[];if(!stgSelS&&db.sessions&&db.sessions.length)stgSelS=db.sessions[0].id;}
+let stgSelS=null,evKind='chaud';
+function fmtJ(iso){return iso?iso.split('-').reverse().join('/'):'';}
+function addDaysISO(iso,n){const p=iso.split('-').map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));return d.toISOString().slice(0,10);}
+function stgDays(s){const a=[];let d=s.debut;while(d&&s.fin&&d<=s.fin&&a.length<40){a.push(d);d=addDaysISO(d,1);}return a;}
+function stgOfSes(){return db.stagiaires.filter(x=>x.sesId===stgSelS);}
+function stgCurSes(){return db.sessions.find(x=>x.id===stgSelS);}
+function stgSelSave(){stgSelS=Number(document.getElementById('stgSes').value)||stgSelS;renderStagiaires();}
+function stgAdd(){
+  stgEnsure();
+  const s=stgCurSes();if(!s){alert('Créez d'+"'"+'abord une session dans l'+"'"+'onglet Planning.');return;}
+  const st={id:Date.now(),sesId:stgSelS,nom:'',employeur:'',fonction:'',present:{},chaud:{fait:false,date:'',note:'',cm:''},froid:{fait:false,date:'',note:'',cm:''}};
+  db.stagiaires.unshift(st);save();renderStagiaires();
+}
+function stgUpd(id,f,v){const st=db.stagiaires.find(x=>x.id===id);if(!st)return;st[f]=v;save();}
+function stgDel(id){if(!confirm('Supprimer ce stagiaire ?'))return;db.stagiaires=db.stagiaires.filter(x=>x.id!==id);save();renderStagiaires();}
+function stgToggle(id,d){const st=db.stagiaires.find(x=>x.id===id);if(!st)return;st.present=st.present||{};st.present[d]=!st.present[d];save();renderStagiaires();}
+function stgRate(st){const s=stgCurSes();if(!s)return 0;const ds=stgDays(s);if(!ds.length)return 0;const p=ds.filter(d=>st.present&&st.present[d]).length;return Math.round(100*p/ds.length);}
+function stgChip(ok,txt,hot){const bg=ok?'#dcfce7':(hot?'#fef9c3':'#fee2e2');const c=ok?'#15803d':(hot?'#a16207':'#b91c1c');return '<span style="background:'+bg+';color:'+c+';border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap">'+txt+'</span>';}
+function stgRappels(){
+  const today=new Date().toISOString().slice(0,10);const out=[];
+  (db.sessions||[]).forEach(s=>{
+    const nbs=db.stagiaires.filter(x=>x.sesId===s.id);
+    if(s.statut==='Annulée')return;
+    if(s.debut&&s.debut>today&&s.debut<=addDaysISO(today,7))
+      out.push(['📦',formLabelSession(s)+' démarre le '+fmtJ(s.debut)+' : préparer convocations et feuilles d'+"'"+'émargement journalières.']);
+    const fin=s.fin||s.debut;if(!fin||fin>today)return;
+    nbs.forEach(st=>{
+      if(!st.nom)return;
+      if(!st.chaud.fait)out.push(['🌡️',st.nom+' — '+formLabelSession(s)+' (finie le '+fmtJ(fin)+') : évaluation à chaud à réaliser.']);
+      const dp=addDaysISO(fin,60);
+      if(st.froid.fait)return;
+      if(today>=dp&&today<=addDaysISO(dp,15))out.push(['❄️',st.nom+' — '+formLabelSession(s)+' : évaluation à froid due (échéance '+fmtJ(dp)+').']);
+      else if(today>addDaysISO(dp,15))out.push(['⏰',st.nom+' — '+formLabelSession(s)+' : RELANCE évaluation à froid (échéance dépassée : '+fmtJ(dp)+').']);
+    });
+  });
+  return out;
+}
+function renderStagiaires(){
+  stgEnsure();
+  const sel=document.getElementById('stgSes');const cur=String(stgSelS||'');
+  sel.innerHTML=(db.sessions||[]).map(s=>'<option value="'+s.id+'"'+(String(s.id)===cur?' selected':'')+'>'+esc(formLabelSession(s)+' — '+fmtJ(s.debut||'')+' → '+fmtJ(s.fin||'')+' ('+s.statut+')')+'</option>').join('')||'<option value="">Aucune session — créez-en une dans le Planning</option>';
+  const rp=stgRappels();
+  document.getElementById('stgRappels').innerHTML=rp.length?('<ul style="margin:4px 0;padding-left:18px">'+rp.map(r=>'<li>'+r[0]+' '+esc(r[1])+'</li>').join('')+'</ul>'):'<span style="color:#15803d">✅ Aucun rappel en attente : dossiers conformes.</span>';
+  const s=stgCurSes();
+  let cliN='';const cFound=s?db.clients.find(c=>c.id===(s.cliId+'')):null;if(cFound)cliN=esc(cFound.name||cFound.nom||'');
+  document.getElementById('stgHead').innerHTML=s?('Formation : <b>'+esc(formLabelSession(s))+'</b> · Formateur : '+esc(s.formateur||'—')+' · Lieu : '+esc(s.lieu||'—')+' · '+fmtJ(s.debut||'')+' → '+fmtJ(s.fin||'')+' · '+stgDays(s).length+' jour(s)'+(cliN?(' · Entreprise : '+cliN):'')):'Sélectionnez ou créez une session dans l'+"'"+'onglet 📅 Planning.';
+  const ds=s?stgDays(s):[];const list=stgOfSes();
+  let h='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;border-bottom:2px solid #e2e8f0"><th style="padding:6px">Nom / Prénom</th><th>Employeur</th><th>Présences</th>';
+  ds.forEach(d=>h+='<th style="text-align:center" title="'+fmtJ(d)+'">'+d.slice(8,10)+'</th>');
+  h+='<th>🌡️ Chaud</th><th>❄️ Froid</th><th></th></tr>';
+  list.forEach(st=>{
+    h+='<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px"><input value="'+esc(st.nom)+'" placeholder="Nom prénom" style="width:150px;border:none;background:transparent;font-weight:600" onchange="stgUpd('+st.id+',\'nom\',this.value)"></td>';
+    h+='<td><input value="'+esc(st.employeur||'')+'" placeholder="Employeur" style="width:130px;border:none;background:transparent" onchange="stgUpd('+st.id+',\'employeur\',this.value)"></td>';
+    h+='<td style="white-space:nowrap;font-size:12px">'+stgRate(st)+'%</td>';
+    ds.forEach(d=>h+='<td style="text-align:center"><input type="checkbox"'+(st.present&&st.present[d]?' checked':'')+' onchange="stgToggle('+st.id+',\''+d+'\')"></td>');
+    h+='<td>'+stgChip(st.chaud.fait,st.chaud.fait?('✓ '+fmtJ(st.chaud.date)):'à faire',!st.chaud.fait)+'</td>';
+    h+='<td>'+stgChip(st.froid.fait,st.froid.fait?('✓ '+fmtJ(st.froid.date)):'à '+fmtJ(addDaysISO(s.fin||s.debut||'2020-01-01',60)),!st.froid.fait)+'</td>';
+    h+='<td><button class="btn btn-danger btn-sm" onclick="stgDel('+st.id+')">🗑️</button></td></tr>';
+  });
+  h+='</table>';
+  if(!list.length)h+='<p style="color:#64748b;font-size:13px">Aucun stagiaire pour cette session : cliquez sur « ＋ Stagiaire ».</p>';
+  document.getElementById('stgTable').innerHTML=h;
+  const nb=document.getElementById('navStgBtn');const n=rp.length;
+  nb.innerHTML=n?('👥 Dossier stagiaire <span class="navb">'+n+'</span>'):('👥 Dossier stagiaire');
+}
+function stgOpenEval(kind){
+  evKind=kind;const s=stgCurSes();const list=stgOfSes().filter(x=>x.nom);
+  if(!list.length){alert('Ajoutez d'+"'"+'abord des stagiaires.');return;}
+  document.getElementById('stgEvalForm').style.display='block';
+  document.getElementById('stgEvalTitle').innerHTML=(kind==='chaud'?'🌡️ Saisie évaluation à chaud':'❄️ Saisie évaluation à froid')+' <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="document.getElementById(\'stgEvalForm\').style.display=\'none\'">✕ Fermer</button>';
+  document.getElementById('evSel').innerHTML=list.map(x=>'<option value="'+x.id+'">'+esc(x.nom)+'</option>').join('');
+  stgLoadEval();
+}
+function stgLoadEval(){
+  const st=db.stagiaires.find(x=>x.id===Number(document.getElementById('evSel').value));if(!st)return;
+  const e=st[evKind]||{};
+  document.getElementById('evDate').value=e.date||'';document.getElementById('evNote').value=e.note||'';document.getElementById('evCm').value=e.cm||'';
+  const fin=(stgCurSes()||{}).fin;
+  document.getElementById('stgEvalInfo').textContent=evKind==='froid'&&fin?('Échéance conseillée pour le froid : 60 jours après la fin (soit le '+fmtJ(addDaysISO(fin,60))+'). Le FIAF attend un retour sur les acquis et la mise en pratique.'):'';
+}
+function stgSaveEval(){
+  const st=db.stagiaires.find(x=>x.id===Number(document.getElementById('evSel').value));if(!st)return;
+  st[evKind]={fait:true,date:document.getElementById('evDate').value,note:document.getElementById('evNote').value,cm:document.getElementById('evCm').value};save();renderStagiaires();
+}
+/* ---- Impression ---- */
+function stgOrgHeader(s){
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><div><b style="font-size:15px">'+esc(db.settings.name||'Organisme de formation')+'</b><br>'+esc(db.settings.addr||'')+'<br>'+esc(db.settings.legal||'')+' · N° '+esc(db.settings.siret||'')+'</div><div style="text-align:right;font-size:12px">Formation : <b>'+esc(formLabelSession(s))+'</b><br>Formateur : '+esc(s.formateur||'—')+'<br>Lieu : '+esc(s.lieu||'—')+'<br>Du '+fmtJ(s.debut)+' au '+fmtJ(s.fin)+'</div></div>';
+}
+function stgPrint(html){document.getElementById('stgPrint').innerHTML=html;document.body.classList.add('print-stg');window.print();setTimeout(()=>document.body.classList.remove('print-stg'),500);}
+function printEmargAll(){
+  const s=stgCurSes();if(!s){alert('Choisissez une session.');return;}
+  const list=stgOfSes().filter(x=>x.nom);if(!list.length){alert('Ajoutez des stagiaires.');return;}
+  let h='';
+  stgDays(s).forEach(d=>{
+    h+=stgOrgHeader(s)+'<h2 style="font-size:16px;margin:4px 0">Feuille d'+"'"+'émargement journalière — '+fmtJ(d)+'</h2><p style="font-size:12px;margin:2px 0 10px">Horaires : 7h30 – 16h30 (à adapter) · Les signatures attestant de la présence sont obligatoires pour le financeur (FIAF / DFPC).</p>';
+    h+='<table><tr><th style="width:35%">Nom et prénom du stagiaire</th><th style="width:20%">Employeur</th><th style="width:22%">Signature matin</th><th style="width:23%">Signature après-midi</th></tr>';
+    list.forEach(st=>{h+='<tr><td style="height:34px">'+esc(st.nom)+'</td><td>'+esc(st.employeur||'')+'</td><td></td><td></td></tr>';});
+    h+='</table><div style="display:flex;justify-content:space-between;margin-top:30px;font-size:13px"><div>Signature du formateur<br><br><br>_________________________</div><div style="text-align:right">Cachet de l'+"'"+'organisme<br><br><br>_________________________</div></div><div style="page-break-after:always"></div>';
+  });
+  stgPrint(h);
+}
+function printEmargSel(){
+  const s=stgCurSes();if(!s)return;const d=prompt('Date de la feuille (AAAA-MM-JJ) :',stgDays(s)[0]||new Date().toISOString().slice(0,10));if(!d)return;
+  const keep=stgSelS;const list=stgOfSes().filter(x=>x.nom);
+  const s2=Object.assign({},s);stgSelS=s.id;
+  let h=stgOrgHeader(s2)+'<h2 style="font-size:16px;margin:4px 0">Feuille d'+"'"+'émargement journalière — '+fmtJ(d)+'</h2>';
+  h+='<table><tr><th style="width:35%">Nom et prénom du stagiaire</th><th style="width:20%">Employeur</th><th style="width:22%">Signature matin</th><th style="width:23%">Signature après-midi</th></tr>';
+  list.forEach(st=>{h+='<tr><td style="height:34px">'+esc(st.nom)+'</td><td>'+esc(st.employeur||'')+'</td><td></td><td></td></tr>';});
+  h+='</table><div style="display:flex;justify-content:space-between;margin-top:30px;font-size:13px"><div>Signature du formateur<br><br><br>_________________________</div><div style="text-align:right">Cachet de l'+"'"+'organisme<br><br><br>_________________________</div></div>';
+  stgSelS=keep;stgPrint(h);
+}
+function stgEvalDoc(st,kind){
+  const s=stgCurSes();const e=st[kind]||{};
+  const titre=kind==='chaud'?"Évaluation à chaud de la formation":"Évaluation à froid (à + 2 mois) de la formation";
+  const qs=kind==='chaud'
+    ?['Le contenu correspondait-il à vos attentes ?','Les objectifs annoncés ont-ils été atteints ?','Les documents et supports étaient-ils adaptés ?','Le formateur était-il à l'+"'"+'écoute et disponible ?','Note globale de satisfaction (1 à 5)']
+    :['Avez-vous mis en pratique les acquis ?','Quels résultats concrets observez-vous dans votre poste ?','Des besoins complémentaires ont-ils été identifiés ?','Recommanderiez-vous cette formation ?'];
+  let h=stgOrgHeader(s)+'<h2 style="font-size:16px;margin:4px 0">'+titre+'</h2>';
+  h+='<p style="font-size:13px"><b>Stagiaire :</b> '+esc(st.nom)+' &nbsp;·&nbsp; <b>Employeur :</b> '+esc(st.employeur||'—')+' &nbsp;·&nbsp; <b>Date :</b> '+(e.date?fmtJ(e.date):'____/____/________')+'</p>';
+  h+='<table>';
+  qs.forEach(q=>{h+='<tr><td style="width:55%">'+esc(q)+'</td><td style="height:34px">'+(e.note&&q.indexOf('Note')===0?('Note : '+e.note+' / 5'):'')+'</td></tr>';});
+  h+='</table><p style="font-size:13px;margin-top:12px"><b>Commentaires :</b> '+esc(e.cm||'')+'</p>';
+  h+='<p style="font-size:12px;margin-top:30px">Date et signature du stagiaire :<br><br>_________________________</p>';
+  return h+'<div style="page-break-after:always"></div>';
+}
+function printAttests(){
+  const s=stgCurSes();if(!s){alert('Choisissez une session.');return;}
+  const list=stgOfSes().filter(x=>x.nom);if(!list.length){alert('Ajoutez des stagiaires.');return;}
+  const ds=stgDays(s).length;const dj=(ds*((Number(s.hJour)||7))).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  let h='';
+  list.forEach(st=>{
+    h+='<div style="border:3px double #000;padding:30px;min-height:600px;text-align:center">';
+    h+='<div style="font-size:13px;text-align:left">'+esc(db.settings.name||'')+' — '+esc(db.settings.addr||'')+'<br>Déclaration d'+"'"+'activité n° '+esc(db.settings.siret||'')+'</div>';
+    h+='<h1 style="font-size:20px;margin:24px 0">ATTESTATION INDIVIDUELLE DE FORMATION</h1>';
+    h+='<p style="font-size:14px;text-align:left">Je soussigné(e), <b>'+esc(db.settings.contact||db.settings.name||'')+'</b>, responsable de l'+"'"+'organisme '+esc(db.settings.name||'')+', atteste que :</p>';
+    h+='<p style="font-size:16px"><b>'+esc(st.nom)+'</b>'+(st.employeur?(' ('+esc(st.employeur)+')'):'')+'</p>';
+    h+='<p style="font-size:14px;text-align:left">a suivi la formation <b>'+esc(formLabelSession(s))+'</b>, animée par '+esc(s.formateur||'—')+', du '+fmtJ(s.debut)+' au '+fmtJ(s.fin)+', soit une durée de <b>'+dj+' heures</b> ('+ds+' jour(s) à '+(Number(s.hJour)||7)+' h/jour).</p>';
+    h+='<p style="font-size:14px;text-align:left">Lieu : '+esc(s.lieu||'—')+'. Taux de présence enregistré : <b>'+stgRate(st)+' %</b>.</p>';
+    h+='<p style="font-size:14px;text-align:left">Évaluation des acquis : à chaud '+((st.chaud||{}).fait?('réalisée le '+fmtJ(st.chaud.date)+(st.chaud.note?' (note '+st.chaud.note+'/5)':'')):'en cours')+' ; à froid '+((st.froid||{}).fait?('réalisée le '+fmtJ(st.froid.date)+(st.froid.note?' (note '+st.froid.note+'/5)':'')):'prévue (échéance '+fmtJ(addDaysISO(s.fin,60))+')')+'.</p>';
+    h+='<p style="font-size:12px;text-align:left;margin-top:20px">Cette attestation ne constitue pas un diplôme de l'+"'"+'enseignement technologique et ne confère pas de titre ou grade officiel.</p>';
+    h+='<p style="font-size:13px;margin-top:40px;text-align:right">Fait à '+esc((db.settings.addr||'').split('\n')[0]||'Nouméa')+', le '+fmtJ(new Date().toISOString().slice(0,10))+'<br><br>Signature et cachet :</p>';
+    h+='</div><div style="page-break-after:always"></div>';
+  });
+  stgPrint(h);
+}
+function printEvalDocs(){
+  const list=stgOfSes().filter(x=>x.nom);if(!list.length){alert('Ajoutez des stagiaires.');return;}
+  stgPrint(list.map(st=>stgEvalDoc(st,evKind)).join(''));
+}
+function stgCsv(){
+  const rows=[['Stagiaire','Employeur','Session','Debut','Fin','Jours','Taux presence','Chaud fait','Chaud date','Note chaud','Froid fait','Froid date','Note froid']];
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join(String.fromCharCode(10));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stagiaires.csv';a.click();toast('Export CSV téléchargé ✅');
+}
+/* démarrage */
+load();seedClients();seedCatalog();db.stagiaires=db.stagiaires||[];showTab('docs');
+const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
+document.getElementById('logoImg').src=LOGO_SRC;
+if(!db.docs.length){newDoc('devis');showTab('docs');}else{openDoc(db.docs[0].id);}
+/* ---- helpers graphiques SVG ---- */
+function svgLine(points,labels,color){
+  const W=680,H=220,P=36,n=points.length;
+  if(!n||Math.max(...points)===0)return '<div class="empty">Pas encore de données — créez des factures pour voir la courbe.</div>';
+  const max=Math.max(...points)*1.15;
+  const x=i=>P+i*((W-P-10)/Math.max(1,n-1));
+  const y=v=>H-30-(v/max)*(H-55);
+  const path=points.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const area=path+` L ${x(n-1).toFixed(1)} ${H-30} L ${x(0)} ${H-30} Z`;
+  const grid=[0.25,0.5,0.75,1].map(g=>`<line x1="${P}" y1="${y(max*g/1.15)}" x2="${W-10}" y2="${y(max*g/1.15)}" stroke="#e2e8f0"/><text x="2" y="${y(max*g/1.15)+4}" font-size="9" fill="#94a3b8">${Math.round(max*g/1.15/1000)}k</text>`).join('');
+  const dots=points.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${color}"/><title>${labels[i]} : ${fmt(v)}</title>`).join('');
+  const labs=labels.map((l,i)=>i%Math.ceil(n/6)===0||i===n-1?`<text x="${x(i)}" y="${H-10}" font-size="9" fill="#64748b" text-anchor="middle">${l}</text>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".25"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ga)"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>${dots}${labs}</svg>`;
+}
+function svgBars(items){
+  const W=420,H=220,P=10;
+  if(!items.length)return '<div class="empty">Aucun devis pour le moment.</div>';
+  const max=Math.max(...items.map(i=>i.v),1);
+  const bw=Math.min(70,(W-2*P)/items.length-18);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${items.map((it,i)=>{
+    const h=(it.v/max)*(H-70);
+    const bx=P+18+i*((W-2*P)/items.length);
+    return `<rect x="${bx}" y="${H-40-h}" width="${bw}" height="${Math.max(h,it.v?4:0)}" rx="6" fill="${it.c}"><title>${it.l} : ${it.v}</title></rect>
+    <text x="${bx+bw/2}" y="${H-46-h}" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">${it.v}</text>
+    <text x="${bx+bw/2}" y="${H-16}" font-size="10" fill="#64748b" text-anchor="middle">${it.l}</text>`;
+  }).join('')}</svg>`;
+}
+function svgDonut(items){
+  const total=items.reduce((s,i)=>s+i.v,0);
+  if(!total)return '<div class="empty">Aucune facture pour le moment.</div>';
+  const R=70,C=2*Math.PI*R;let off=0;
+  const segs=items.filter(i=>i.v>0).map(it=>{
+    const frac=it.v/total,dash=(frac*C).toFixed(1);
+    const s=`<circle r="${R}" cx="95" cy="95" fill="none" stroke="${it.c}" stroke-width="30" stroke-dasharray="${dash} ${(C-frac*C).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 95 95)"><title>${it.l} : ${fmt(it.v)}</title></circle>`;
+    off+=frac*C;return s;
+  }).join('');
+  const legend=items.map(it=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0"><span style="width:13px;height:13px;border-radius:4px;background:${it.c};display:inline-block"></span>${it.l} : <b>${fmt(it.v)}</b> <span class="muted">(${Math.round(it.v/total*100)} %)</span></div>`).join('');
+  return `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 190 190" style="width:170px;height:170px">${segs}<text x="95" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${Math.round(total/1000)}k F</text></svg><div>${legend}</div></div>`;
+}
+function renderDash(){
+  const y=new Date().getFullYear();
+  const fact=db.docs.filter(d=>d.type==='facture');
+  const devis=db.docs.filter(d=>d.type==='devis');
+  const c=d=>compute(d);
+  // KPI formations
+  const liees=devis.filter(dv=>db.docs.some(f=>f.type==='facture'&&f.source===dv.id));
+  const enCours=liees.filter(dv=>dv.status==='accepte'&&!fact.some(f=>f.source===dv.id&&((Number(f.paid)||0)>=c(f).ttc)));
+  const validees=fact.filter(f=>(Number(f.paid)||0)>=c(f).ttc);
+  const provisoires=devis.filter(d=>d.status==='brouillon');
+  const actes=devis.filter(d=>d.status==='accepte');
+  const attente=devis.filter(d=>d.status==='envoye');
+  // CA par mois (12 derniers)
+  const now=new Date();
+  const months=[],labels=[],vals=[];
+  for(let k=11;k>=0;k--){
+    const d0=new Date(now.getFullYear(),now.getMonth()-k,1);
+    const key=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0');
+    labels.push(d0.toLocaleDateString('fr-FR',{month:'short'}));
+    months.push(key);
+  }
+  fact.forEach(d=>{const k=(d.date||'').slice(0,7);const i=months.indexOf(k);if(i>=0)vals[i]=(vals[i]||0)+c(d).ttc;});
+  for(let i=0;i<12;i++)vals[i]=vals[i]||0;
+  // factures payé / partiel / impayé
+  let paye=0,partiel=0,impaye=0;
+  fact.forEach(f=>{const t=c(f).ttc,p=Number(f.paid)||0;if(p>=t&&t>0)paye+=t;else if(p>0)partiel+=t-p;else impaye+=t;});
+  const encaisse=fact.reduce((s,f)=>s+(Number(f.paid)||0),0);
+  const factureTTC=fact.reduce((s,f)=>s+c(f).ttc,0);
+  const taux=devis.length?Math.round(actes.length/devis.length*100):0;
+  document.getElementById('dashContent').innerHTML=`
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="card" style="margin:0"><div class="muted">🎓 Formations en cours</div><div style="font-size:26px;font-weight:800;color:var(--accent)">${enCours.length}</div><div class="muted">devis actés à facturer</div></div>
+      <div class="card" style="margin:0"><div class="muted">✅ Formations validées</div><div style="font-size:26px;font-weight:800;color:var(--ok)">${validees.length}</div><div class="muted">factures payées</div></div>
+      <div class="card" style="margin:0"><div class="muted">📝 Devis provisoires</div><div style="font-size:26px;font-weight:800">${provisoires.length}</div><div class="muted">brouillons</div></div>
+      <div class="card" style="margin:0"><div class="muted">🤝 Devis actés</div><div style="font-size:26px;font-weight:800;color:var(--accent2)">${actes.length}</div><div class="muted">taux : ${taux} %</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>📈 Courbe du chiffre d'affaires facturé (12 derniers mois, TTC)</h2>
+      ${svgLine(vals,labels,'#2563eb')}
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card" style="margin:0"><h2>📊 Devis par statut</h2>
+        ${svgBars([{l:'Provisoire',v:provisoires.length,c:'#94a3b8'},{l:'Envoyé',v:attente.length,c:'#f59e0b'},{l:'Acté',v:actes.length,c:'#16a34a'}])}
+        <div class="muted" style="margin-top:6px">CA devis actés : <b>${fmt(devis.filter(d=>d.status==='accepte').reduce((s,d)=>s+c(d).ttc,0))}</b></div>
+      </div>
+      <div class="card" style="margin:0"><h2>💳 Factures : règlement</h2>
+        ${svgDonut([{l:'Payées',v:paye,c:'#16a34a'},{l:'Partielles (reste dû)',v:partiel,c:'#f59e0b'},{l:'Impayées',v:impaye,c:'#ef4444'}])}
+        <div class="muted" style="margin-top:8px">Facturé ${y} : <b>${fmt(factureTTC)}</b> · Encaissé : <b style="color:var(--ok)">${fmt(encaisse)}</b></div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card" style="margin:0"><h2>⏰ Impayés à relancer (${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).length})</h2>
+        ${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).length?`<table><tbody>${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).slice(0,6).map(f=>{const cl=db.clients.find(x=>x.id===f.clientId);return `<tr><td><b>${esc(f.number)}</b><div class="hint">${esc(cl?cl.name:'')}</div></td><td class="num"><b>${fmt(c(f).ttc-(Number(f.paid)||0))}</b></td><td><button class="btn btn-ghost btn-sm" onclick="relance(${f.id})">✉️</button></td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">Aucun impayé 👍</div>'}
+      </div>
+      <div class="card" style="margin:0"><h2>🏆 Top 5 clients</h2>
+        ${(()=>{const pc={};fact.forEach(f=>{const cl=db.clients.find(x=>x.id===f.clientId);const k=cl?cl.name:'—';pc[k]=(pc[k]||0)+c(f).ttc;});const top=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,5);return top.length?`<table><tbody>${top.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num"><b>${fmt(v)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune facture encore</div>';})()}
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
