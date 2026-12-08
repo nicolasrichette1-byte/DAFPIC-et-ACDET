@@ -561,7 +561,14 @@ loadItem(function(res){
  var gate="";
  if(it){
   if(it.statut==="attente")gate='<div style="border-left:6px solid #e8a13a;background:#fdf6ec;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">⏳ Projet en cours de validation</h2><p style="margin:0">Le DAFPIC doit d’abord donner son feu vert à ce projet. Revenez ouvrir ce lien dans quelques jours.</p></div>';
-  else if(it.statut==="fixee"||it.statut==="validee")gate='<div style="border-left:6px solid #2e8b57;background:#eef7f0;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">✅ La date est déjà fixée</h2><p style="margin:0">Date retenue : <b>'+esc(it.dateRet||"")+(it.horairesRet?" · "+esc(it.horairesRet):"")+'</b>. Merci — vous pouvez fermer cette page.</p></div>';
+  else if(it.statut==="fixee"||it.statut==="validee"){
+   var L='<div style="border-left:6px solid #2e8b57;background:#eef7f0;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">✅ La date est fixée</h2><p style="margin:0">Date retenue : <b>'+fiso(it.dateRet||"")+(it.horairesRet?" · "+esc(it.horairesRet):"")+'</b>. Merci — l’intervention est inscrite dans l’agenda. Vous pouvez fermer cette page.</p></div>';
+   var oth="";
+   (it.reps||[]).forEach(function(r){var ds=String(r.dates||"").split(";").map(function(x){return x.trim()}).filter(Boolean);var lab=(r.etab||"Établissement")+(r.nom?" — "+r.nom:"")+(r.contact?" ("+r.contact+")":"");
+    if(!ds.length)oth+='<li>'+esc(lab)+' — pas de date proposée</li>';
+    else ds.forEach(function(x){oth+='<li>'+(x===it.dateRet?'<b style="color:#2e8b57">✅ RETENUE : </b>':'')+fiso(x)+' — '+esc(lab)+'</li>'})});
+   gate=L+(oth?'<div style="margin-top:12px"><p style="font-weight:600;margin:0 0 4px">📋 Toutes les propositions reçues (consultation seule — la date étant fixée, rien n’est plus modifiable ici) :</p><ul style="margin:4px 0 0;padding-left:20px">'+oth+'</ul><p class="muted" style="font-size:.9rem">💡 Si vraiment il faut changer la date : demandez au DAFPIC de cliquer « ↩ Rouvrir » sur la fiche.</p></div>':'');
+  }
  }
  if(gate){box.querySelector("#r-gate").innerHTML=gate;box.querySelector("#r-formwrap").style.display="none";box.querySelector("#r-fixwrap").style.display="none"}
  else if(!it){box.querySelector("#r-fixwrap").style.display="none"}
