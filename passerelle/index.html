@@ -362,6 +362,40 @@ function recapInterv(it){
    h("a",{class:"ghost",style:"text-decoration:none;display:inline-flex;align-items:center",href:"mailto:?subject="+encodeURIComponent("Récapitulatif — "+(it.titre||"Intervention"))+"&body="+encodeURIComponent(txt)},"✉️ Envoyer par courriel"),
    h("button",{class:"ghost",onclick:()=>$("#dlg").close()},"Fermer")));
 }
+function recapEtabsTxt(it){
+ if(!it.dateRet)return null;
+ const chosen=fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"");
+ return (it.reps||[]).map(function(r){
+  const who=(r.etab||"Établissement")+(r.nom?" ("+r.nom+")":"");
+  const ds=r.dates?String(r.dates).split(";").map(function(x){return x.trim()}).filter(Boolean):[];
+  const their=ds.map(function(x){return fmtIso(x)}).join(" ou ");
+  const mine=ds.indexOf(it.dateRet)>=0;
+  const txt="Bonjour,\n\nIntervention « "+(it.titre||"Intervention")+" » — proposée par "+(it.qui||"l’organisateur")+".\n\n📅 Date retenue : "+chosen+"\n\n"
+   +(mine?"🎉 Bonne nouvelle : c’est une des dates que vous proposiez — c’est retenu pour vous !"
+        :(their?"Vous aviez proposé : "+their+". La date ci-dessus a été choisie parmi les propositions reçues."
+              :"Vous ne nous aviez pas encore fait parvenir de date — n’hésitez pas à nous dire si celle-ci vous convient."))
+   +"\n\n"+(r.note?"Votre remarque : "+r.note+"\n\n":"")
+   +"L’organisateur ("+(it.contact||"contact")+"). vous précisera l’heure exacte et les formalités d’accueil.\n\nMerci et belle journée !";
+  return {who:who,contact:r.contact||"",txt:txt};
+ });
+}
+function recapsEtabs(it){
+ const rows=recapEtabsTxt(it);
+ if(!rows){open_("prop",h("h2",null,"📅 Dates choisies — par établissement"),h("p",{class:"muted"},"La date définitive n’est pas encore fixée — ce récapitulatif sera prêt dès qu’une date est retenue."));return}
+ if(!rows.length){open_("prop",h("h2",null,"📅 Dates choisies — par établissement"),h("p",{class:"muted"},"Aucune réponse d’établissement pour l’instant."));return}
+ const kids=[h("h2",null,"📅 Dates choisies — par établissement"),
+  h("p",{class:"muted"},"Un bloc par établissement : copiez-le ou envoyez-le directement par courriel — le message est déjà rédigé, la date retenue est dedans.")];
+ rows.forEach(function(rw){
+  kids.push(h("div",{style:"border:1px solid #ddd;border-left:6px solid #2e8b57;border-radius:10px;padding:10px 12px;display:grid;gap:6px"},
+   h("div",{style:"font-weight:700"},rw.who),
+   rw.contact?h("a",{href:"mailto:"+rw.contact,style:"font-weight:700"},"✉️ "+rw.contact):null,
+   h("pre",{style:"white-space:pre-wrap;background:#f6f8fa;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:.85rem;margin:0"},rw.txt),
+   h("div",{class:"row"},
+    h("button",{onclick:async()=>{const okMsg="Texte copié — collez-le dans votre courriel à "+rw.who;try{await navigator.clipboard.writeText(rw.txt);toast(okMsg)}catch(e){const t=document.createElement("textarea");t.value=rw.txt;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}t.remove();if(ok)toast(okMsg);else prompt("Copiez ce texte :",rw.txt)}}},"📋 Copier"),
+    rw.contact?h("a",{class:"ghost",style:"text-decoration:none;display:inline-flex;align-items:center",href:"mailto:"+rw.contact+"?subject="+encodeURIComponent("Date retenue — "+(it.titre||"Intervention"))+"&body="+encodeURIComponent(rw.txt)},"✉️ Envoyer par courriel"):null)));
+ });
+ open_("prop",...kids);
+}
 async function copyRepLink(it){
  // &r= marqueur de fraîcheur : chaque lien copié est une URL neuve pour le navigateur,
  // donc l'établissement reçoit toujours la dernière version du formulaire (jamais le cache).
@@ -404,6 +438,7 @@ function ivCard(it){
    it.statut==="dafpicok"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Copier le lien à envoyer (lycées + Pépite)"):null,
    it.statut==="dafpicok"?h("button",{onclick:()=>validateInterv(it)},"✅ Fixer la date moi-même (secours)"):null,
    h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
+   done?h("button",{class:"ghost",onclick:()=>recapsEtabs(it)},"📅 Dates choisies — par établissement"):null,
    done?h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans Événements"):null,
    done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider » et la page de réponse se verrouille à nouveau — rien n’est perdu : les réponses et la date retenue sont conservées."))return;it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l’événement dans l’agenda si besoin")}},"↩ Remettre en attente"):null,
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
