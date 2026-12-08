@@ -304,6 +304,21 @@ function ivRappels(){
   out.push({j:j,it:it,cts:cts})});
  out.sort(function(a,b){return a.j-b.j});return out}
 
+function ivSteps(){
+ const S=[
+  ["🏢","L’entreprise propose","Créez la fiche (« 🙋 Proposer une intervention »), puis cliquez « 🔗 Copier le lien à envoyer (lycées + Pépite) » et envoyez ce lien à l’entreprise : elle suivra toute l’avancée avec."],
+  ["✅","Vous validez au nom de la DAFPIC","Sur la fiche, un seul geste : « ✅ DAFPIC : OK pour ce projet — lancer la mise en relation ». Rien ne bouge avant votre feu vert."],
+  ["🏫","Vous transmettez aux établissements","Envoyez le même lien 🔗 aux établissements : chacun propose ses dates en ligne (points ⏳ provisoires dans le calendrier, visibles sur la fiche)."],
+  ["🤝","L’entreprise choisit","Elle rouvre son lien : toutes les propositions en cartes. Elle retient la bonne (« ✅ Retenir ») et peut encore corriger ✏️ ou annuler 🗑️ après. La date rejoint l’agenda toute seule."],
+  ["✉️","Vous confirmez aux établissements","Bouton « 📅 Dates choisies — par établissement » : un message déjà rédigé par établissement, avec la date retenue, prêt à copier ou à envoyer."]];
+ const C=["#0e9aa7","#2e8b57","#e8a13a","#9463c8","#2e8b57"];
+ return h("div",{style:"border:1px solid var(--l,#ddd);border-radius:12px;padding:12px;margin-top:12px;background:#fbfcfe"},
+  h("p",{style:"margin:0 0 8px;font-weight:800"},"🧭 Le circuit en 5 étapes — qui fait quoi, dans quel ordre"),
+  h("div",{style:"display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"},
+   ...S.map(function(s,i){return h("div",{style:"border:1px solid var(--l,#ddd);border-left:6px solid "+C[i]+";border-radius:10px;padding:8px 10px;background:#fff"},
+    h("div",{style:"font-weight:800"},(i+1)+". "+s[0]+" "+s[1]),
+    h("p",{class:"muted",style:"margin:3px 0 0;font-size:.88rem"},s[2]))})));
+}
 function intervMain(){
  const NB={prop:iv.items.filter(x=>x.sens==="proposition").length,rech:iv.items.filter(x=>x.sens==="recherche").length,
   attente:iv.items.filter(x=>x.statut==="attente").length,encours:iv.items.filter(x=>x.statut==="dafpicok").length,validee:iv.items.filter(x=>x.statut==="validee"||x.statut==="fixee").length};
@@ -317,7 +332,7 @@ function intervMain(){
  return [h("section",{},
   h("div",{class:"head"},h("div",null,
     h("h2",null,"Mise en relation — interventions en établissement"),
-    h("p",{class:"muted"},"Une entreprise propose un thème, un programme, des dates, des établissements visés. Circuit : ① le DAFPIC donne son feu vert au projet — ② les établissements proposent leurs dates en ligne (⏳ dans le calendrier) — ③ l'organisateur fixe la date définitive en ligne : tout s'inscrit automatiquement dans l'agenda Événements, sans paperasse. Un établissement peut aussi publier une recherche d'intervenant.")),
+    h("p",{class:"muted"},"Une entreprise propose un thème, un programme, des dates, des établissements visés. Le circuit complet est dessiné juste en dessous, en 5 étapes : qui fait quoi, dans quel ordre, avec quel lien.")),
    h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},
     h("button",{style:color("prop"),onclick:()=>openIntervForm("proposition")},"🙋 Proposer une intervention"),
     h("button",{style:color("rech"),onclick:()=>openIntervForm("recherche")},"🔎 Chercher un intervenant"))),
@@ -325,6 +340,7 @@ function intervMain(){
   (function(){var RP=ivRappels();return RP.length?h("div",{style:"border-left:6px solid #e8a13a;background:#fdf6ec;padding:12px;border-radius:8px;margin-top:12px"},
    h("p",{style:"margin:0 0 6px;font-weight:700"},"⏰ Rappels — date fixée à 15 jours ou moins : relancez chacun (heure précise, formalités d’accueil)"),
    ...RP.map(function(r){return h("p",{class:"muted",style:"margin:2px 0"},"• "+(r.j===0?"aujourd’hui":"dans "+r.j+" jour"+(r.j>1?"s":""))+" — "+fmtIso(r.it.dateRet)+" — "+(r.it.titre||"")+" — contacts : "+(r.cts.length?r.cts.join(" · "):"—"))})):null})(),
+  ivSteps(),
   h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
 }
 function recapText(it){
