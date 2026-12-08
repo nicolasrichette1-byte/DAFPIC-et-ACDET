@@ -115,7 +115,7 @@
   <img id="logoImg" alt="Vice-Rectorat / GRETA-CFA" style="height:46px;background:#fff;border-radius:6px;padding:3px">
   <div>
     <h1>⚙️ AFI — Devis &amp; Factures</h1>
-    <div class="sub">Calcul automatique, sauvegarde locale, partage en fichier</div>
+    <div class="sub">Calcul automatique, sauvegarde locale, synchronisation internet multi-postes</div>
   </div>
   <div class="spacer"></div>
   <span class="badge" id="saveState">💾 Enregistré</span>
@@ -928,16 +928,16 @@
   </div>
 
   <div class="card">
-    <h2>🤝 Travailler à plusieurs</h2>
-    <p class="muted" style="margin-top:0">Ce fichier fonctionne 100 % hors ligne : les données sont enregistrées dans le navigateur (localStorage).</p>
+    <h2>🤝 Travailler à plusieurs (plusieurs postes)</h2>
+    <p class="muted" style="margin-top:0">✅ Cet outil est désormais <b>synchronisé sur internet</b> (même base cloud que les autres outils DAFPIC / ACDET) : tout ce qui est enregistré part automatiquement vers le cloud, et chaque poste récupère les dernières données à l’ouverture de la page.</p>
     <ul style="font-size:14px;line-height:1.8">
-      <li><b>Sauvegarder</b> : bouton ⬇️ en haut → un fichier <kbd>.json</kbd> avec tout (devis, clients, catalogue).</li>
-      <li><b>Partager</b> : envoie ce fichier HTML + le .json à un collègue, ou dépose-les sur un Drive partagé.</li>
-      <li><b>Fusionner</b> : ⬆️ « Ouvrir données » recharge une sauvegarde ; les numéros de documents évitent les doublons.</li>
-      <li><b>Version avancée</b> : pour une vraie édition multi-utilisateurs en temps réel, il faut un petit serveur (je peux te le préparer).</li>
+      <li><b>Plusieurs postes</b> : ouvrez simplement la même adresse sur chaque poste — les données se retrouvent automatiquement.</li>
+      <li><b>Règle</b> : le dernier enregistrement gagne. Évitez de modifier exactement le même élément en même temps sur deux postes.</li>
+      <li><b>Indicateur</b> : le badge en haut à droite affiche ☁️ quand la synchronisation a eu lieu. Hors connexion, tout est quand même enregistré dans le navigateur et part dès le retour du réseau.</li>
+      <li><b>Copie de sécurité</b> : le bouton ⬇️ ci-dessous reste disponible pour garder une copie fichier (.json).</li>
     </ul>
     <div class="row-actions">
-      <button class="btn btn-ghost" onclick="exportJSON()">⬇️ Sauvegarder toutes les données</button>
+      <button class="btn btn-ghost" onclick="exportJSON()">⬇️ Sauvegarder une copie (.json)</button>
       <button class="btn btn-danger" onclick="resetAll()">🗑️ Réinitialiser</button>
     </div>
   </div>
@@ -981,7 +981,13 @@
   </div>
 </div>
 
+<script src="../cloud.js"></script>
 <script>
+/* ---- Cloud multi-postes (même base que les autres outils DAFPIC / ACDET) ----
+   La clé locale afi_devis_v1 est synchronisée automatiquement sur internet :
+   chaque enregistrement est poussé vers le cloud, chaque poste récupère les
+   dernières données à l'ouverture (dernier enregistrement gagne). */
+try{if(typeof DCLOUD!=='undefined')DCLOUD.sync({doc:"afi_greta_cloud_v1",keys:["afi_devis_v1"]})}catch(e){}
 /* ---- seeds : répertoire entreprises + catalogue GRETA ---- */
 const CLIENTS_SEED=`ATELIER  GATEFAIT  D.|Charpente métallique / Commerce · 54 rue AUER · NOUMEA|00 67 82 60 00|
 ATELIER 13 - LEROUX - TROUILLAT|Chaudronnerie / Commerce · 33, Promenade Roger laroque · 98847 NOUMEA CEDEX|06 87 23 14 02|atelier13@canl.nc
@@ -2188,7 +2194,7 @@ function save(){
   try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;s.bilanIntro=stBilanIntro.value;s.bilanMerci=stBilanMerci.value;s.attFonc=stAttFonc.value;s.attVille=stAttVille.value;}catch(e){}
   saveDocFields();
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ Sauvegarde impossible (stockage du navigateur plein ?)')}
-  const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré';
+  const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré — ☁️ envoi vers le cloud…';
 }
 function saveDocFields(){
   const d=db.docs.find(x=>x.id===docCur);if(!d)return;
@@ -4491,6 +4497,9 @@ const _fmb=document.getElementById('navFmBtn');const _fn=formateursRappels().len
 fillFormateursDatalist();
 document.getElementById('logoImg').src=LOGO_SRC;
 if(!db.docs.length){newDoc('devis');showTab('docs');}else{openDoc(db.docs[0].id);}
+/* indicateur de synchronisation cloud (badge en haut à droite) */
+function cloudState(ok){try{const b=document.getElementById('saveState');if(b)b.textContent=ok?'☁️ Synchronisé sur internet':'💾 Enregistré (hors ligne — partira à la reconnexion)';}catch(e){}}
+try{window.addEventListener('dcloud',function(ev){cloudState(ev&&ev.detail&&ev.detail.ok);});}catch(e){}
 /* ---- helpers graphiques SVG ---- */
 function svgLine(points,labels,color){
   const W=680,H=220,P=36,n=points.length;
