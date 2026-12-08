@@ -534,6 +534,11 @@
       <div><label>Heures/jour (ref. calibrage)</label><input type="number" id="sHJour" value="7" step="0.5" oninput="saveSes()"></div>
     </div>
     <div style="margin-top:12px"><label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:600;cursor:pointer"><input type="checkbox" id="sVeh" style="width:auto" onchange="saveSes()"> 🚐 Utilisation du véhicule GRETA <span class="muted" style="font-weight:400">(bloque le véhicule pendant toute la session)</span></label></div>
+    <div style="margin-top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:600;cursor:pointer;margin:0"><input type="checkbox" id="sBilanFait" style="width:auto" onchange="saveSes()"> 📋 Bilan de fin de formation transmis au client</label>
+      <input type="date" id="sBilanDate" style="width:auto" title="Date d’envoi du bilan au client" onchange="saveSes()">
+      <button class="btn btn-ghost btn-sm" onclick="openBilan()">✏️ Rédiger / paramétrer le bilan</button>
+    </div>
     <div class="row-actions">
       <button class="btn btn-danger btn-sm" onclick="delSes()">🗑️ Supprimer cette session</button>
     </div>
@@ -578,6 +583,37 @@
     <div class="row-actions" style="margin-top:12px"><button class="btn btn-primary btn-sm" onclick="printEvalDocs()">🖨️ Imprimer les questionnaires d'évaluation</button></div>
     <div id="stgEvalInfo" style="font-size:12px;color:#64748b;margin-top:8px"></div>
   </div>
+
+  <div class="card" id="stgBilanCard" style="display:none">
+    <h2>📋 Bilan de fin de formation <span id="bilanChip"></span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="bilanPrefill()" title="Reprendre le catalogue et les infos de la session">↩️ Pré-remplir</button>
+        <button class="btn btn-ghost btn-sm" onclick="bilanMailto()">✉️ Email</button>
+        <button class="btn btn-primary btn-sm" onclick="printBilan()">🖨️ Imprimer / PDF</button>
+      </span></h2>
+    <p class="hint">💡 Le bilan est pré-rempli depuis le catalogue (objectifs + programme) et les informations de la session. Les textes par défaut (introduction, remerciements) se règlent dans ⚙️ Paramètres — chaque bilan reste modifiable session par session.</p>
+    <div style="margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;margin:0"><input type="checkbox" id="bilanFaitCk" style="width:auto" onchange="bilanStatut()"> ✅ Bilan transmis au client</label>
+      <input type="date" id="bilanDateCk" style="width:auto" title="Date d’envoi au client" onchange="bilanStatut()">
+    </div>
+    <div class="grid g3">
+      <div><label>Référence du dossier</label><input id="bilanRef" placeholder="Ex : 2027-FOR-AFPC-E30-070" oninput="bilanUpd('ref',this.value)"></div>
+      <div><label>Client (reprise automatique)</label><input id="bilanClient" readonly></div>
+      <div><label>Intervenant-e (formateur)</label><input id="bilanFormateur" oninput="bilanUpd('formateur',this.value)"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Dates (texte affiché sur le bilan)</label><input id="bilanDates" oninput="bilanUpd('dates',this.value)"></div>
+      <div><label>Lieu (texte affiché sur le bilan)</label><input id="bilanLieu" oninput="bilanUpd('lieu',this.value)"></div>
+    </div>
+    <div style="margin-top:12px"><label>Intitulé de la formation (affiché entre guillemets)</label><input id="bilanIntitule" oninput="bilanUpd('intitule',this.value)"></div>
+    <div style="margin-top:12px"><label>Objectifs de la formation</label><textarea id="bilanObjectifs" rows="3" oninput="bilanUpd('objectifs',this.value)"></textarea></div>
+    <div style="margin-top:12px"><label>Contenu abordé (« le contenu a été axé sur »)</label><textarea id="bilanContenu" rows="3" oninput="bilanUpd('contenu',this.value)"></textarea></div>
+    <div style="margin-top:12px"><label>Conclusion (réalisation des apprenants)</label><textarea id="bilanConclusion" rows="3" oninput="bilanUpd('conclusion',this.value)"></textarea></div>
+    <div style="margin-top:12px"><label>Points d’amélioration potentiels (un point par ligne)</label><textarea id="bilanPoints" rows="3" placeholder="Une ligne = une puce du bilan" oninput="bilanUpd('points',this.value)"></textarea></div>
+    <div style="margin-top:12px"><label>Proposition de formation (une action par ligne : intitulé ; objectif ; durée estimée)</label><textarea id="bilanPropos" rows="3" placeholder="Ex :&#10;Formation complémentaire production orale ; Améliorer la précision de l’oral ; 20 h" oninput="bilanUpd('propos',this.value)"></textarea></div>
+    <div style="margin-top:12px"><label>Remerciements (texte par défaut réglable dans ⚙️ Paramètres)</label><textarea id="bilanMerci" rows="2" oninput="bilanUpd('merci',this.value)"></textarea></div>
+  </div>
+
 
   <div id="stgPrint"></div>
 </section>
@@ -782,6 +818,13 @@
     <textarea id="stTeam" rows="4" oninput="save()"></textarea>
     <p class="hint">💡 Une ligne par personne : <b>Nom | fonction | courriel · téléphone</b>. Dans chaque proposition, vous choisirez ensuite le conseiller / la conseillère en charge du dossier et les personnes qui en font le suivi administratif.</p>
   </div>
+  <div class="card">
+    <h2>📋 Bilan de fin de formation — textes par défaut</h2>
+    <p class="hint">💡 Ces textes pré-remplissent le bilan de chaque formation (onglet 👥 Dossier stagiaire → 📋 Bilan). Chaque bilan reste modifiable session par session.</p>
+    <div style="margin-top:4px"><label>Phrase d’introduction</label><textarea id="stBilanIntro" rows="2" oninput="save()"></textarea></div>
+    <div style="margin-top:12px"><label>Remerciements</label><textarea id="stBilanMerci" rows="3" oninput="save()"></textarea></div>
+  </div>
+
   <div class="card">
     <h2>🤝 Travailler à plusieurs</h2>
     <p class="muted" style="margin-top:0">Ce fichier fonctionne 100 % hors ligne : les données sont enregistrées dans le navigateur (localStorage).</p>
@@ -2022,6 +2065,8 @@ function load(){
     if(!db.settings.team)db.settings.team=TEAM_DEFAULT;
     db.teamVer=1;
   }
+  if(db.settings.bilanIntro===undefined)db.settings.bilanIntro='Ce bilan vise à résumer les principales réalisations et les acquis de cette formation.';
+  if(db.settings.bilanMerci===undefined)db.settings.bilanMerci='Nous tenons à remercier tous les participants pour leur engagement et leur participation active à cette formation. Nous sommes convaincus que les acquis de cette formation auront un impact positif sur leur travail au quotidien.';
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
   db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];
   /* nettoyage : RDV et sessions restés totalement vides (ouvertures de formulaire abandonnées) */
@@ -2031,10 +2076,10 @@ function load(){
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
 }
-function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;}
+function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;stBilanIntro.value=s.bilanIntro||'';stBilanMerci.value=s.bilanMerci||'';}
 function bindInputs(){['docNumber','docDate','docTVA','docRemise','docPaid'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',save);});}
 function save(){
-  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;}catch(e){}
+  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;s.bilanIntro=stBilanIntro.value;s.bilanMerci=stBilanMerci.value;}catch(e){}
   saveDocFields();
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ Sauvegarde impossible (stockage du navigateur plein ?)')}
   const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré';
@@ -3832,6 +3877,7 @@ function openSes(id){
   sForm.value=s.form;sFormateur.value=s.formateur||'';sLieu.value=s.lieu||'';
   sDebut.value=s.debut||'';sFin.value=s.fin||'';sEffectif.value=s.effectif||8;
   sStatut.value=s.statut;sCli.value=s.cliId||'';sHJour.value=s.hJour||7;sVeh.checked=!!s.veh;
+  sBilanFait.checked=!!s.bilanFait;sBilanDate.value=s.bilanDate||'';
   document.getElementById('sesForm').style.display='';document.getElementById('rdvForm').style.display='none';
   focusCard('sesForm');
 }
@@ -3851,6 +3897,7 @@ function saveSes(){
     }
   }
   s.veh=wantVeh;
+  s.bilanFait=sBilanFait.checked;s.bilanDate=s.bilanFait?(sBilanDate.value||todayISO()):'';sBilanDate.value=s.bilanDate||'';
   save();fillPlanningSelects();
   if(planView==='cal')renderCalView();else renderListView();
 }
@@ -3884,6 +3931,7 @@ function stgRappels(){
     if(s.debut&&s.debut>today&&s.debut<=addDaysISO(today,7))
       out.push(['📦',formLabelSession(s)+' démarre le '+fmtJ(s.debut)+' : préparer convocations et feuilles d'+"'"+'émargement journalières.']);
     const fin=s.fin||s.debut;if(!fin||fin>today)return;
+    if(!s.bilanFait)out.push(['📋',formLabelSession(s)+' (finie le '+fmtJ(fin)+') : bilan de fin de formation à transmettre au client.']);
     nbs.forEach(st=>{
       if(!st.nom)return;
       if(!st.chaud.fait)out.push(['🌡️',st.nom+' — '+formLabelSession(s)+' (finie le '+fmtJ(fin)+') : évaluation à chaud à réaliser.']);
@@ -3922,6 +3970,7 @@ function renderStagiaires(){
   document.getElementById('stgTable').innerHTML=h;
   const nb=document.getElementById('navStgBtn');const n=rp.length;
   nb.innerHTML=n?('👥 Dossier stagiaire <span class="navb">'+n+'</span>'):('👥 Dossier stagiaire');
+  renderBilan();
 }
 function stgOpenEval(kind){
   evKind=kind;const s=stgCurSes();const list=stgOfSes().filter(x=>x.nom);
@@ -4012,6 +4061,101 @@ function stgCsv(){
   const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join(String.fromCharCode(10));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stagiaires.csv';a.click();toast('Export CSV téléchargé ✅');
 }
+/* ---- Bilan de fin de formation (transmis au client) ---- */
+function bilanEnsure(s){
+  if(s.bilan)return;
+  const it=db.catalog[Number(s.form)];
+  s.bilan={ref:'',intitule:formLabelSession(s),
+    dates:((s.debut?('du '+fmtJ(s.debut)):'')+(s.fin?(' au '+fmtJ(s.fin)):'')),
+    lieu:s.lieu||'',objectifs:(it&&it.obj)||'',contenu:(it&&it.prog)||'',conclusion:'',points:'',propos:'',
+    merci:db.settings.bilanMerci||'',formateur:s.formateur||''};
+  save();
+}
+function bilanClientName(s){const cl=db.clients.find(x=>x.id===(s.cliId+''));return cl?(cl.name||cl.nom||''):'';}
+function renderBilan(){
+  const card=document.getElementById('stgBilanCard');if(!card)return;
+  const s=stgCurSes();
+  if(!s){card.style.display='none';return;}
+  card.style.display='';
+  bilanEnsure(s);
+  const b=s.bilan;
+  bilanRef.value=b.ref||'';bilanClient.value=bilanClientName(s);
+  bilanFormateur.value=b.formateur||s.formateur||'';
+  bilanDates.value=b.dates||'';bilanLieu.value=b.lieu||'';
+  bilanIntitule.value=b.intitule||'';bilanObjectifs.value=b.objectifs||'';
+  bilanContenu.value=b.contenu||'';bilanConclusion.value=b.conclusion||'';
+  bilanPoints.value=b.points||'';bilanPropos.value=b.propos||'';
+  bilanMerci.value=b.merci||db.settings.bilanMerci||'';
+  bilanFaitCk.checked=!!s.bilanFait;bilanDateCk.value=s.bilanDate||'';
+  bilanChip.innerHTML=s.bilanFait?(' <span class="pill" style="background:#d1fae5;color:#047857">Transmis le '+fmtJ(s.bilanDate)+'</span>'):(' <span class="pill" style="background:#fef3c7;color:#b45309">À transmettre</span>');
+}
+function bilanUpd(f,v){
+  const s=stgCurSes();if(!s)return;bilanEnsure(s);
+  s.bilan[f]=v;save();
+}
+function bilanStatut(){
+  const s=stgCurSes();if(!s)return;
+  s.bilanFait=bilanFaitCk.checked;
+  s.bilanDate=s.bilanFait?(bilanDateCk.value||todayISO()):'';
+  save();renderStagiaires();
+}
+function bilanPrefill(){
+  const s=stgCurSes();if(!s)return;
+  const it=db.catalog[Number(s.form)];const b=s.bilan||{};
+  s.bilan={ref:b.ref||'',intitule:formLabelSession(s),
+    dates:((s.debut?('du '+fmtJ(s.debut)):'')+(s.fin?(' au '+fmtJ(s.fin)):'')),lieu:s.lieu||'',
+    objectifs:(it&&it.obj)||b.objectifs||'',contenu:(it&&it.prog)||b.contenu||'',
+    conclusion:b.conclusion||'',points:b.points||'',propos:b.propos||'',
+    merci:b.merci||db.settings.bilanMerci||'',formateur:s.formateur||b.formateur||''};
+  save();renderStagiaires();toast('Bilan pré-rempli depuis le catalogue ✅ — ajustez librement');
+}
+function openBilan(){
+  const s=db.sessions.find(x=>x.id===sesCur);if(!s){alert('Ouvrez d’abord une session dans le Planning.');return;}
+  stgSelS=s.id;bilanEnsure(s);
+  showTab('stagiaires');focusCard('stgBilanCard');
+}
+function printBilan(){
+  const s=stgCurSes();if(!s){alert('Choisissez une session.');return;}
+  bilanEnsure(s);const b=s.bilan;
+  const intro=db.settings.bilanIntro||'Ce bilan vise à résumer les principales réalisations et les acquis de cette formation.';
+  let h=stgOrgHeader(s);
+  h+='<div style="text-align:center;margin:10px 0 4px"><span style="font-size:17px;font-weight:800;letter-spacing:1px">BILAN DE FIN DE FORMATION</span></div>';
+  h+='<p style="text-align:center;font-size:13px;margin:4px 0">'+esc(b.ref||'')+(b.ref&&bilanClientName(s)?' – ':'')+esc(bilanClientName(s))+(b.intitule?(' ; « '+esc(b.intitule)+' »'):'')+'</p>';
+  h+='<p style="text-align:center;font-size:12px;margin:2px 0 10px">'+(b.dates?('Dates : '+esc(b.dates)):'')+(b.dates&&b.lieu?' · ':'')+(b.lieu?('Lieu : '+esc(b.lieu)):'')+'</p>';
+  h+='<p style="font-size:12px;margin:6px 0">'+esc(intro)+'</p>';
+  if(b.objectifs)h+='<p style="font-size:12px;margin:6px 0"><b>Objectifs de la formation :</b> '+esc(b.objectifs)+'</p>';
+  if(b.contenu)h+='<p style="font-size:12px;margin:6px 0"><b>Le contenu a été axé sur :</b> '+esc(b.contenu)+'</p>';
+  if(b.conclusion)h+='<p style="font-size:12px;margin:6px 0"><b>Conclusion :</b> '+esc(b.conclusion)+'</p>';
+  const pts=propLines(b.points);
+  if(pts.length)h+='<p style="font-size:12px;margin:6px 0 2px"><b>Le formateur identifie quelques points d’amélioration potentiels :</b></p><ul style="font-size:12px;margin:2px 0 6px;padding-left:18px">'+pts.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>';
+  const prs=propLines(b.propos);
+  if(prs.length){
+    h+='<p style="font-size:12px;margin:8px 0 2px"><b>Proposition de formation :</b></p><ul style="font-size:12px;margin:2px 0 6px;padding-left:18px">';
+    prs.forEach(p=>{const parts=p.split(';').map(x=>x.trim());
+      h+='<li>'+esc(parts[0]||'');
+      if(parts[1])h+='<ul style="margin:1px 0;padding-left:16px"><li>Objectif : '+esc(parts[1])+'</li></ul>';
+      if(parts[2])h+='<ul style="margin:1px 0;padding-left:16px"><li>Durée estimée : '+esc(parts[2])+'</li></ul>';
+      h+='</li>';});
+    h+='</ul>';
+  }
+  if(b.merci)h+='<p style="font-size:12px;margin:10px 0">'+esc(b.merci)+'</p>';
+  h+='<div style="margin-top:40px;font-size:12px">Intervenant-e : <b>'+esc(b.formateur||s.formateur||'')+'</b><br><br>_________________________</div>';
+  stgPrint(h);
+}
+function bilanMailto(){
+  const s=stgCurSes();if(!s)return;bilanEnsure(s);const b=s.bilan;
+  const cl=db.clients.find(x=>x.id===(s.cliId+''));
+  const to=(cl&&(cl.email||cl.mail))||'';
+  const txt=['BILAN DE FIN DE FORMATION',b.ref||'',(b.intitule?('« '+b.intitule+' »'):''),
+    (b.dates?('Dates : '+b.dates):''),(b.lieu?('Lieu : '+b.lieu):''),
+    (b.objectifs?('Objectifs : '+b.objectifs):''),(b.contenu?('Contenu : '+b.contenu):''),
+    (b.conclusion?('Conclusion : '+b.conclusion):''),
+    (propLines(b.points).length?('Points d’amélioration : '+propLines(b.points).join(' / ')):''),
+    (propLines(b.propos).length?('Proposition de formation : '+propLines(b.propos).join(' / ')):''),
+    b.merci||''].filter(Boolean).join('\n');
+  location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('Bilan de fin de formation — '+(b.intitule||''))+'&body='+encodeURIComponent(txt);
+}
+
 /* démarrage */
 load();seedClients();seedCatalog();seedProps();seedAfs();seedFmCats();db.stagiaires=db.stagiaires||[];showTab('docs');
 const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
