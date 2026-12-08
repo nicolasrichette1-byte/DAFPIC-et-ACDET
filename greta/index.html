@@ -589,93 +589,679 @@
 
 <script>
 /* ---- seeds : répertoire entreprises + catalogue GRETA ---- */
-const CLIENTS_SEED=`Vice-rectorat de la Nouvelle-Calédonie|Nouméa|Institution
-DAFPIC — Délégation à la formation professionnelle initiale et continue|Nouméa|Institution
-DENC — Direction de l'enseignement de Nouvelle-Calédonie|Nouméa|Institution
-Province Sud|Nouméa|Collectivité
-Province Nord|Koné|Collectivité
-Province des Îles Loyauté|Lifou|Collectivité
-Mairie de Nouméa|Nouméa|Collectivité
-Mairie du Mont-Dore|Mont-Dore|Collectivité
-Mairie de Dumbéa|Dumbéa|Collectivité
-Mairie de Païta|Païta|Collectivité
-Mairie de Bouloupari|Bouloupari|Collectivité
-Mairie de La Foa|La Foa|Collectivité
-Mairie de Farino|Farino|Collectivité
-Mairie de Moindou|Moindou|Collectivité
-Mairie de Bourail|Bourail|Collectivité
-Mairie de Poya|Poya|Collectivité
-Mairie de Pouembout|Pouembout|Collectivité
-Mairie de Koné|Koné|Collectivité
-Mairie de Voh|Voh|Collectivité
-Mairie de Kaala-Gomen|Kaala-Gomen|Collectivité
-Mairie de Koumac|Koumac|Collectivité
-Mairie d'Ouégoa|Ouégoa|Collectivité
-Mairie de Poum|Poum|Collectivité
-Mairie de Bélep|Bélep|Collectivité
-Mairie de Hienghène|Hienghène|Collectivité
-Mairie de Touho|Touho|Collectivité
-Mairie de Ponérihouen|Ponérihouen|Collectivité
-Mairie de Poindimié|Poindimié|Collectivité
-Mairie de Twizè|Twizè|Collectivité
-Mairie de Houaïlou|Houaïlou|Collectivité
-Mairie de Canala|Canala|Collectivité
-Mairie de Thio|Thio|Collectivité
-Mairie d'Yaté|Yaté|Collectivité
-Mairie de L'Île-des-Pins|Vao|Collectivité
-Mairie de Maré|Tadine|Collectivité
-Mairie de Lifou|Wé|Collectivité
-Mairie d'Ouvéa|Fayaoué|Collectivité
-CAFAT|Nouméa|Institution
-OPT-NC|Nouméa|Entreprise
-CCI Nouvelle-Calédonie|Nouméa|Institution
-IEOM Nouvelle-Calédonie|Nouméa|Institution
-ERPA — Établissement de régulation des prix de l'eau|Nouméa|Institution
-Société Le Nickel — SLN|Nouméa|Industrie minière
-Prony Resources NC|Paita|Industrie minière
-Koniambo Nickel SAS (KNS)|Voh|Industrie minière
-SMSP — Société Minière du Sud Pacifique|Nouméa|Industrie minière
-Air Calédonie|Mouli|Transport
-Aircalin|Nouméa|Transport
-Sofides|Nouméa|Finance
-Groupe Ballande|Nouméa|Commerce
-NC Transport & Logistique|Nouméa|Transport
-CBTP — Construction BTP Calédonie|Païta|BTP
-GSM Nouvelle-Calédonie|Nouméa|BTP
-SMBTP — Société de travaux publics|Bourail|BTP
-Atelier Mécanique du Grand Sud|Mont-Dore|Mécanique
-Garage Pièces & Entretien NC|Dumbéa|Mécanique
-Sud Nettoyage & Services|Nouméa|Propreté
-Sécurité Pacifique Services|Nouméa|Sécurité
-Traiteur du Lagon|Nouméa|Restauration
-Hôtel Le Pacifique|Nouméa|Hôtellerie
-Kiosque du Port — Restauration|Nouméa|Restauration
-Ferme du Nord — Agroalimentaire|Koumac|Agriculture
-Pépinière du Grand Nouméa|Dumbéa|Horticulture
-Imprimerie Néa|Nouméa|Industrie graphique
-Média Plus Communication|Nouméa|Communication
-Informatique & Réseaux NC|Nouméa|Numérique
-Cyber Services Calédonie|Nouméa|Numérique
-Bureau d'études BTP Nord|Koné|BTP
-Cabinet RH & Formation NC|Nouméa|Conseil
-Transport Scolaire Grand Nord|Koumac|Transport
-Entretien Espaces Verts Ouest|La Foa|Horticulture
-Plomberie Chauffage Lagon|Mont-Dore|BTP
-Électricité Papillon NC|Païta|BTP
-Soudure & Métallerie Nord|Poindimié|Métallurgie
-Agence Immobilier Cagou|Nouméa|Immobilier
-Assurances du Pacifique|Nouméa|Finance
-Pharmacie Centrale Distribution|Nouméa|Santé
-Clinique de la Baie des Citrons|Nouméa|Santé
-Centre Hospitalier du Nord — Koumac|Koumac|Santé
-Centre Hospitalier Territorial Gaston-Bourret|Nouméa|Santé
-SIR — Société Immobilière de la Rue|Nouméa|Immobilier
-Location Véhicules Cagou Cars|Nouméa|Transport
-Menuiserie Bois du Sud|Yaté|Artisanat
-Charpente & Couverture NC|Bouloupari|BTP
-Entrepôt Froid & Logistique|Nouméa|Logistique
-Pêche & Mareyage de Bourail|Bourail|Agriculture
-Coopérative Artisanale de Lifou|Lifou|Artisanat`;
+const CLIENTS_SEED=`ATELIER  GATEFAIT  D.|Charpente métallique / Commerce · 54 rue AUER · NOUMEA|00 67 82 60 00|
+ATELIER 13 - LEROUX - TROUILLAT|Chaudronnerie / Commerce · 33, Promenade Roger laroque · 98847 NOUMEA CEDEX|06 87 23 14 02|atelier13@canl.nc
+ATELIER A. SONG|Chaudronnerie / Commerce · BP 7241 · 98801 NOUMEA CEDEX|06 87 28 38 32|
+ATELIER D'ENTRETIENT ET DE REPARATION|Chaudronnerie / Commerce · 37 rue Isaac Newton|06 87 41 31 93|
+ATELIER EIFFEL|Chaudronnerie / commerce matériaux batiment · 3 rue Eiffel · NOUMEA CEDEX|2 88 88|
+Atelier gourmand|Chaudronnerie / Construction batiments · DUCOS · 98800 NOUMEA|20 42 50|
+ATELIER GPA|Chaudronnerie / Construction batiments · 14 rue Alfred Adighoffer · NOUMEA|23 01 26|
+ATELIER Montagne Coupée|Chaudronnerie / Construction batiments · BP 438 · NOUMEA|23 02 43|
+ATELIER SIAP|CONSTRUCTION / Construction batiments · 12 Lavoisier Ducos · NOUMEA|23 10 42|
+ATF SARL Ducos|CONSTRUCTION / Construction batiments · 1 RUE NOBELDucos · 98846 NOUMEA|23 10 42|atf.hp@mls.nc
+ATM Atelier Technique Municipal|CONSTRUCTION / Construction batiments · Doniambo · NOUMEA|23 14 06|
+ATMC|CONSTRUCTION / Construction batiments · BP 451 · 98845 NOUMEA CEDEX|23 29 05|fisherking@offratel.nc
+ATTELAGE SERVICE|CONSTRUCTION / Construction batiments · Lot 26 Park Entreprise de la Yaouhé · 98895 NOUMEA|23 29 05|attelages@canl.nc
+AUDEMARD SA|CONSTRUCTION / Construction batiments · RT 2 Pont des Français · 98874 Pont des Français|23 50 00|rhnoumea@audemard.com
+AUDIO SOLUTIONS|CONSTRUCTION / Construction batiments · 11 RUE rOLLAND GARROS · NOUMEA|23 50 00|
+AUSTECH|CONSTRUCTION / Construction batiments · 22 RUE AUER · 98801 DUCOS|23 62 20|atelier@austech.nc
+Australe nuisible|CONSTRUCTION / Construction batiments · 11 route de le baie des dames · 98000 NOUMEA|23 63 70|
+AUTERIO SARL|CONSTRUCTION / Construction batiments · 40 rue Joule Ducos · 98845 NOUMEA CEDEX|23 66 55|sarlautiero@lagoon.nc
+AUTOVOLT SARL|Maintenance Automobile · 4, Rue Flemming · 98800 NOUMEA|24 14 97|direction@autovolt.nc
+AUTOWORKS|Informatique / Maintenance Automobile · 7, Rue Suffren · 98800 NOUMEA|24 15 05|romain.nicolet@mls.nc
+AUX BOIS DU KAORI - SCET - DUCOS|Informatique / Maintenance Automobile · 29 rue Descartes · NOUMEA CEDEX|24 15 08|
+AUX PORTES DU SUD|installation / Maintenance Automobile · 1871 Route du Sud · 98809 MONT DORE|24 16 17|portesdusud@lagoon.nc
+AW Roulage et Maintenance|MC MIOP / Maintenance Automobile · 130, Route des 2 Vallées · 98835 DUMBEA|24 16 37|aw.manuopuava@gmail.com
+AXIAL SERVICE MAGASIN|MC MIOP / Maintenance Automobile · 4 bis route de la baie des Dames · 98800 NOUMEA|24 19 44|axial@canl.nc
+AXIANS CEGELEC|MC MIOP / Maintenance Automobile · 250 route de la baie des Dames Numbo · 98849 NOUMEA CEDEX|24 20 60|winyfred.luc@axians.nc
+AXIOME|MC MIOP / Maintenance Automobile|24 23 00|
+AZUR PENELO|MC MIOP / Maintenance Automobile · Maré · MARE|24 23 22|
+AZUR PISCINE|MC MIOP / Maintenance Automobile · lot N° 3 · 98890 PAITA|24 24 00|respmag@azurpaita.nc
+AZURAL - ZI Ducos|MC MIOP / Maintenance Automobile · 3 rue Champollion|24 24 86|
+AZURE MAINTENANCE|MC SOUDURE / Maintenance Automobile · Dock N° 5, lot 133 ZICO Paita · PAITA|24 26 24|a.guinaliv@hotmail.fr
+Baie des Citrons Développement CASA DEL SOLE|MC SOUDURE / Maintenance Automobile · 10 route de l'Aquarium Baie des Citrons · 98800 NOUMEA|24 26 26|casa-delsole@gmail.com
+BARBEROUSSE MARINE|MC SOUDURE / Maintenance Automobile · 29 rue Auer · 98800 NOUMEA|24 27 00|barberoussemarine@gmail.com
+BARON Gérard    ARTISAN|MC SOUDURE / Maintenance Automobile · 1 RUE DU CAPITAINE BOIS · NOUMEA|24 28 00|
+BASE AERIENNE 186|MC SOUDURE / Maintenance Automobile · BP 58 · 98845 NOUMEA|24 32 90|ba186-tontouta@fanc.defense.gouv.fr
+BASE de Numbo|MC SOUDURE / Maintenance Automobile · BP B10 · 98845 NOUMEA CEDEX|24 32 90|
+BASE NAVALE de NOUMEA|MC SOUDURE / Maintenance Automobile · BP 38 NOUMEA · 98843 NOUMEA CEDEX|24 38 80|renaud.lecomte@intradef.gouv.fr
+BAT NC SARL|MC SOUDURE / Maintenance Automobile · 27, rue Laforte · 98839 DUMBEA|24 39 30|bat-nc@bat-nc.nc
+BATI CENTER|MC SOUDURE / Maintenance Automobile · 6 Rte Baie des Dames Ducos · 98800 NOUMEA|24 42 60|
+BATI JARDIN|MC SOUDURE / Maintenance Automobile · 1 rue Papin Ducos · 98863 NOUMEA|24 44 20|avenir.batinc@gmail.com
+Ese MORLET SARL|MPMI / Maintenance Automobile|24 46 00|
+ESMN2|MPMI / Maintenance Automobile · BP 70 · 98850 KOUMAC|24 48 00|esmn2@canl.nc
+ESN|MPMI / Maintenance Automobile · 341 rue Antoine Becquenel · 98830 DUMBEA|24 52 57|
+ESPACE  BUREAUTIQUE|MPMI / Maintenance Automobile · BP 3113 · 98846 NOUMEA CEDEX|24 52 57|
+ESPACE IMPORT DARTY CV|MPMI / Maintenance Automobile · 13 RUE JEAN JAURES · 98846 NOUMEA CEDEX|24 64 84|
+ESPACE IMPORT DARTY DUCOS|MPMI / Maintenance Automobile · 63 rue fernand Forest · 98846 NOUMEA CEDEX|24 64 87|bmoello@dartync.com
+ESSA|MPMI / Maintenance Automobile · 12 rue Ampère Ducos · 98800 NOUMEA|24 68 00|direction@essa.nc
+LES CHALETS DE PAITA|Patisserie / Maintenance Automobile · BP 30214 · 98895 NOUMEA|24 77 10|
+Mairie de Kaala Gomen|RIC / Maintenance Automobile · BP 134 · 98817 KAALA-GOMEN|24 90 07|mairie.kgmn@lagoon.nc
+Mairie de Koumac|RIC / Maintenance Automobile · BP 1 · 98850 KOUMAC|24 90 08|accueil@mairie-koumac.nc
+MAIRIE DE MARE|RIC / Maintenance Automobile · TRIBU DE TADINE · 98828 MARE|24 90 37|personnel@canl.nc
+MAIRIE DE MARE - ATELIERS MUNICIPAUX|RIC / Maintenance Automobile · BP 153 Tadine Maré · 98828 TADINE|24 95 77|mairie-mare@canl.nc
+MAIRIE de NOUMEA  Division Eau et Assainissement|RIC / Maintenance Automobile · 16 rue du Gal mangin · 98800 NOUMEA|24 97 98|
+MAIRIE de NOUMEA - Service des Moyens Généraux|RIC / Maintenance Automobile · Service des moyens généraux Doniambo · 98800 NOUMEA|24 97 98|desire.tardjo@ville-noumea.nc
+Mairie de Nouméa Subdivision Régie|RIC / Maintenance Automobile · 16 rue du général Mangin · 98800 NOUMEA CEDEX|24 97 98|ronan.juge@ville-noumea.nc
+MAIRIE DE PAITA - SERVICES TECHNIQUES|RIC / Maintenance Automobile · BP 7 · PAITA|24 99 45|
+MAIRIE de POINDIMIE|RIC / Maintenance Automobile · BP 9 · 98822 POINDIMIE|25 00 50|
+MAIRIE de POUEMBOUT ZAC Atelier municipaux|ROC SM / Maintenance Automobile|25 00 50|
+MAIRIE DE THIO|ROC SM / Maintenance Industrielle · CANALA|25 02 55|
+Mairie de Yate|ROC SM / Maintenance Industrielle · Mairie de Yaté · YATE|25 05 95|tarabertrand.yate@gmail.com
+MANUCAL|ROC SM / Maintenance Industrielle · 22 rue James Cook · 98847 NOUMEA|25 16 38|manucal@manucal.nc
+MANUTRANS SAS|ROC SM / Maintenance Industrielle,Maintenance Automobile · 23 COMMANDANT BABO · 98846 NOUMEA CEDEX|25 19 35|manucompta@tokanaky.com
+MARCONNET LOCATION SERVICES SNC|ROC SM / Maintenance Industrielle,Mines · 16 rue Eiffel DUCOS · 98847|25 19 35|
+MATERIAUX CENTER|ROC SM / Mines · 10 LOT ARTISANAL VU 17 · 98825 POUEMBOUT|25 23 47|ventenord@materiauxcenter.nc
+MATERIAUX CENTER DUCOS|ROC SM / Télécommunication · 46 rue Ampère ZI Ducos · 98846 NOUMEA|25 23 48|
+MATERIAUX CENTER PAITA|ROC SM / Transports · 51 RUE ZICO DE PAITA · 98890 PAITA|25 23 48|
+MATERIAUX CENTER POUEMBOUT|ROC SM / Transports · 10 LOT ARTISANAL VU 17 · 98825 POUEMBOUT|25 23 93|ventenord@materiauxcenter.nc
+MB ATOMOBILES|ROC SM · 7 rue rue Joule|25 26 25|mbauto@mls.nc
+MBB NC|ROC SM · BP 1987 · 98820 PAITA|25 26 25|garagembb@gmail.com
+MCM SOUDURE - CARRIERE DE KONE|ROC SM · LOT 625 SIQUIEROS · KOUMAC|25 29 12|
+MDPL EURL|ROC SM · BP 2272 · 98874 PONT DES FRANCAIS|25 29 66|tsaimoen@hotmail.com
+MEC4V SARL|ROC SM · LOT 26 ZI NEKOU · 98870 BOURAIL|25 31 15|mec4vgarage@gmail.com
+MECA CLAUDE|ROC SM · 12 rue Georges Claude Ducos · 98800 NOUMEA|25 31 81|
+MECA EXPRESS|ROC SM · 2 bis, rue SIMONIN · 98800 NOUMEA|25 35 53|
+MECA MOTO|ROC SM · Usine Centre -Rond Point Berthelot · 98805 NOUMEA CEDEX|25 36 35|admin@mecamoto.nc
+MECA MOTORS|ROC SM · Zone industrielle de Normandie · 98800 NOUMEA|25 36 65|
+MECA MOULI|ROC SM · TRIBU DE MOULI · OUVEA|25 36 68|
+MECA POIND|ROC SM · 98832 POINDIMIE|25 38 33|
+MECA TIME|ROC SM · Dock 1 · 98800 NOUMEA|25 38 33|
+MECABOX NC SARL|ROC SM · 4 rue fulton · 98800 NOUMEA|25 44 25|mecabox@mecabox.nc
+MECADRIVE SARL|ROC SM · 61 route du  Port Despointes · 98800 NOUMEA CEDEX|25 44 64|jeanrene.teissier@gmail.com
+MECAFON SERVICE|ROC SM · 10 rue Arago · 98874 NOUMEA|25 44 99|
+MECALOC|ROC SM · 18 Rue Limousin · 98809 Mont Dore|25 45 40|mecalocnc@gmail.com
+MECAMANIA|ROC SM · Dock 59 rue Réaumur Ducos · 98800 NOUMEA|25 47 63|mecamania.nc@gmail.com
+MECAMAT|ROC SM · 10 rue Champion ZI Ducos · 98806 NOUMEA CEDEX|25 50 00|
+MECANOCEAN|ROC SM · 9 rue Claude Bernard ZI Ducos · 98806 NOUMEA CEDEX|25 50 00|
+MECAPRO SARL|ROC SM · 14 rue des la lanterne · DUMBEA|25 52 60|
+MECARM SARL|ROC SM · BP 44 Farino · 98881 FARINO|25 53 30|mecarm78@gmail.com
+MECATOOLS  - MECATECH|ROC SM · 3, Rue Claude Bernard · 98800 NOUMEA|25 86 60|mecatech340@gmail.com
+MECATRONIC SARL|ROC SM · 2 Bis Rue Henri Simonin Ducos · NOUMEA|25 87 00|reception@mecatronic.nc;g.mecatronic@gmail.com
+MEDI SERVICES|ROC SM · 8, rue Reversé · 98800 NOUMEA CEDEX|26 00 00|medi@mediservices.nc
+MEGA JET|ROC SM · 11 port Nouville plaisance|26 00 80|locajet@lagoon.nc
+MELCHIOR SAS|ROC SM · 195 rue Georges LEQUES · 98848 NOUMEA|26 01 00|gratuit@legratuit.nc
+MEM|ROC SM · BP 30274 · 98895 NOUMEA CEDEX|26 13 55|
+MENAOUER - TRAVAUX PUBLICS|ROC SM · 4 rue Eiffel · NOUMEA CEDEX|26 16 46|
+MENUISERIE BARDOUX Alexandre|ROC SM · Lot 421 · 98000 KOUMAC|26 19 48|menuiserie.bdx@gmail.com
+MENUISERIE NLLE ALUMINIUM|ROC SM · BP 1184 · NOUMEA|26 22 62|
+MENUISERIE NOUVELLE|ROC SM · 17 rue Nobel Ducos · NOUMEA|26 26 05|
+MESROU SMC CLIM EXP AIR|ROC SM · 98862 NOUMEA CEDEX|26 26 13|secretariat@clim-expair.com
+METAL DESIGN|ROC SM · 18, Rue Réaumur · 98800 NOUMEA|26 26 13|metaldesign.ab@gmail.com
+METAL INDUSTRIES|ROC SM · 11 rue Auer Ducos · 98846 NOUMEA|26 26 17|celine@arbor.nc
+METAL nc|ROC SM · BP 2516 · 98845 NOUMEA|26 26 26|
+METAL TECH|ROC SM · BP 15844 · 98804 NOUMEA|26 29 47|
+METALLERIE DU MONT DORE|ROC SM · 276 rue des Amaarylles · 98801 NOUMEA|26 29 47 77 90 66|metaleriemtdore@mls.nc
+METCO INDUSTRIE|ROC SM · 4 avenue Baie de Koutio · 98863 NOUMEA|26 31 42|metco@canl.nc
+MGC SERVICES|ROC SM · 10 rue PELATAN - ZI Ducos · 98800 NOUMEA|26 31 82|mgpl@mgpl.nc
+MGT|ROC SM · 28 RUE AMPERE · 98800 NOUMEA|26 33 55|git@git.nc
+MIKONOS|ROC SM · 12 rue Saint Pierre bais de Numbo · 98845 NOUMEA CEDEX|26 33 55|a.stenfort@canl.nc
+MINES BALLANDE CAP BOCAGE|ROC SM|26 38 53|
+MINES TECH SARL|ROC SM · 9 rue du Capitaine BOIS Nouville · 98804 NOUMEA CEDEX|26 38 53|tech@minestech.nc
+MINOTERIE  SAINT-VINCENT|ROC SM · BP 62 La Tamoa · 98890 PAITA|26 38 53|
+MINOTERIE DE SAINT VINCENT|ROC SM · La Tamoa - BP 62 · 98890 PAITA|26 39 30|ebrams@saintvincent.nc
+MIP SARL|ROC SM · COMPLEXE LE dJEBEL · BOURAIL|26 41 74|mip.solaire@gmail.com
+MKM SUD|ROC SM · BP 1514 · 98845 NOUMEA|26 50 00|
+MLM|ROC SM · 1 rue Pelatan · 98800 NOUMEA|26 56 10|houseaccueil@gmail.com
+MMLUMINAIRES|ROC SM · 9,route du port despointes · 98800 NOUMEA|26 65 06|
+MMW Architecture|ROC SM · Tribu de Thuahaïck · 98820 WE|26 65 65|secretariat.mmw@mmw.nc
+MNSA Sarl|ROC SM · BP 1053 · 98850 KOUMAC|26 65 65|
+MODULIA|ROC SM · 21 Rue F. Forest · 98801 NOUMEA|26 67 00|sylvain.pascal@modulia.nc
+MOdupose|ROC SM · 16 Rue Oulles Logicoop · 98801 NOUMEA|26 71 90|modupose@lagoon.nc
+MONROC|ROC SM|26 72 00|
+MONTARELLO et CIE SARL|ROC SM · 6, rue Georgette MOURIN · 98806 NOUMEA CEDEX|26 81 72|sarl.montarello@lagoon.nc
+MORATTO|ROC SM · 15 rue E. Harbulot · 98803 Nouméa cédex|26 86 32|
+MOTO SCOOT NOUMEA SARL|ROC SM · 10, Route de la Baie des Dames · 98800 NOUMEA|26 90 89|
+MOTOKIT|ROC SM · 58 Rue Roger Gervolino Magenta · 98800 NOUMEA|26 91 19|
+MOTORCAR|ROC SM · 10 rue Lavoisier ZI Ducos · 98800 NOUMEA|26 92 92|garage.motorcar@lagoon.nc
+MOTORS CONCEPT|ROC SM · 2 bis Henri Simonin · Nouméa|27 02 70|
+MOULIN DE SAINT VINCENT SA|ROC SM · LA TAMOA BP 62 · PAITA|27 03 08|
+MOUSSELINE ROYALE SARL|ROC SM · 75, rue du Papeete · 98802 NOUMEA CEDEX|27 03 10|
+MP MAINPAC SARL|ROC SM · DUCOS · NOUMEA CEDEX|27 03 44|
+Mr BANNER Joseph|ROC SM · Lot 3 les Palaissandres Paita · PAITA|27 05 20|ezera1992@icloud.com
+MR BRICOLAGE - HYPERMAT S.A.S|ROC SM · Centre Commercial Kenu-In · 98805 NOUMEA CEDEX|27 07 61|contact@hypermat.nc
+MRP Industrie Moteur Réducteur Pompe|ROC SM · 29 rue Auer Ducos dock MRP · 98863 NOUMEA CEDEX|27 08 11|atelier@mrp.nc
+MRS SARL|ROC SM · 64 AVENUE BONAPARTE · 98806 NOUMEA|27 08 11|
+Municipalité de Poum|ROC SM · Lot municipal, village, BP5 · 98826 POUM|27 12 97|communepoum@lagoon.nc
+MUTO SARL|ROC SM · 13 RUE MARTIAL DANTON · 98895 NOUMEA CEDEX|27 13 38|mutosarl@canl.nc
+NAUTICALU SARL|ROC SM · 24 rue Saint Antoine · 98800 NOUMEA|27 20 00|nauticalu@nauticalu.com
+NAVIMON SAS|ROC SM · 46 Av James Cook quai des pêcheurs · 98846 NOUMEA|27 20 00|atelier@navimon.nc
+NC HYDRAULIQUE|ROC SM · 57 rue Auer DUCOS|27 20 02|
+N.C. MOTORS SARL KONE|ROC SM · 1285 Rue Camu NIXA · 98860 KONE|27 13 38|
+NC PREFA SAS|ROC SM · Lot n°57 - ZIZA de Paita · 98890 PAITA|27 22 05|maintenance@ncprefa.nc
+NC WELDING SARL|ROC SM · 36 rue Papin, dock N° 1 Ducos · 98800 NOUMEA CEDEX|27 22 27|direction.ncw@gmail.com
+NCK SOUDURE|ROC SM · BP 446 · VOH|27 22 44|
+NEABAT|ROC SM · BP 7309 · 98845 NOUMEA CEDEX|27 23 03|
+NEABAT SARL|ROC SM · 10 rue JP Lapous Doniambo · 98845 NOUMEA CEDEX|27 23 27|
+NEODEL ENGIE|ROC SM · 25 RUE AUER BP1085 · 98845 NOUMEA CEDEX|27 23 28|contact.neodel@engie.com
+NES Sarl|ROC SM · 14 Rue Georgette Mourin · 98866 NOUMEA CEDEX|27 24 61|secretariat@nes.nc
+NESTLE Nouvelle Calédonie|ROC SM · 6 Extension Morault Pentecost - · NOUMEA|27 24 61|
+NETTOYAGE SERVICES|ROC SM · BP 32 · 98830 DUMBEA|27 24 61|nettoyageservices@groupeaba.nc
+NEW  CAL STEEL|ROC SM · 256, Bis Rue des Papayers · 98 MONT DORE|27 25 73|newcalsteel@gmail.com
+NEWREST RESTAURATION FRANCAISE SAS|ROC SM · 10 rue Jean Charlier PK4 · 98802 NOUMEA CEDEX|27 27 44|nc.rh6@newrest.eu
+NEXUS AUTO MOTORPOOL|ROC SM · MOTORPOOL · 98800 NOUMEA CEDEX|27 27 69|romain@nexusauto.nc
+NEXUS AUTO NORMANDIE|ROC SM · 197, Rue Georges Lèques · 98800 NOUMEA|27 29 27|normandie@nexusauto.nc
+NICKEL MINING COMPANY Nakéty Canala|ROC SM · BP 66 · 98845 NOUMEA|27 31 15|vsalomon@nmc.nc
+NICKEL MINING COMPANY (NMC)|ROC SM · 24 avenue de Ducos - DUCOS INDUSTRIELLE · 98800 NOUMEA|27 31 11|
+Nickel Mining Company NMC Kouaoua|ROC SM · 24 Avenue Baie de Koutio · 98845 NOUMEA|27 31 15|kkarembeu@NMC.NC
+Nickel Mining Company NMC Ouaco|ROC SM · BP 13 village minier · 98883 OUACO|27 32 74|mineouaco@nmc.nc
+NICO CAR SERVICES SARL|ROC SM · 17, Rue Martial DANTON · 98800 NOUMEA|27 32 74|nicocarservices@gmail.com
+Nikel Mining Company Centre de Poya|ROC SM · BP 86 Poya · 98827 POYA|27 32 74|bnedia@nmc.nc
+NIONGUI Guy  FERRONNERIE - SOUDURE|ROCSM · Tribu de Tiari Ouégoa · 98821 OUEGOA|27 32 85|
+NMC|ROCSM · 19 rue Edmont HARBULOT · 98801 NOUMEA CEDEX|27 32 93|
+NMC   OUACO|ROCSM · BP 65 · 98817 KAALA GOMEN|27 32 95|
+NMC KOUAOUA|ROCSM · KOUAOUA · 98800 KOUAOUA|27 33 10|atiabe@nmc.nc
+NMC NAKETY - NICKEL MINIG CORPORATION|ROCSM · Immeuble CARCOPINO · 98800 NOUMEA|27 34 25|
+NONMOIRA Christian|SM · Thio Bota · 98829 THIO|27 35 23|
+NORD COMMUNICATION|SM · BP 1568 · 98860 KONE|27 36 40|nord-com@nautile.nc
+NORD INDUSTRIE SERVICES|SM · BP 7593 · 98801 NOUMEA CEDEX|27 37 00|
+NORD MOTORS SARL|SM · LOTISSEMENT LES CASSIS KONE · 98860 KONE|27 37 00|
+NORD SUD MAINTENANCE INDUSTRIE - NSMI|SM · LOT 18 · NOUMEA CEDEX|27 37 17|
+NORMETAL|SM · BP 648 · KONE|27 37 44|
+NOUMEA  FER|SM · 34 rue Isaac Newton DUCOS · 98890 PAITA|27 38 38|noumeafer@mls.nc
+NOUMEA ELECTRO DIESEL|SM · 51 RUE AUER · NOUMEA|27 38 41|
+NOUMEA MOTO CENTER|SM · 24 r. Réaumur BP6737|27 39 24|
+NOUMEA SURGELE SAS|SM · 20 rue Ampère Ducos · 98845 NOUMEA CEDEX|27 41 37|
+NOUMEA TECHNIC AUTO|SM · Complexe Ducos Factory BP 425 · 98845 NOUMEA|27 41 37|nta@lagoon.nc
+Nouméa Jantes Réparation|SM · 2 rue Joule Ducos Industriel · 98800 NOUMEA CEDEX|27 38 58|noumea-jante@hotmail.com
+Nouméa Rotative Le Gratuit|SM · 195 rue Georges Leques · 98807 NOUMEA|27 40 74|
+Nouvelle Calédonie 1ère|SM · 1 Rue du Maréchal Leclerc · 98848 NOUMEA|27 41 44|francoise.bigorgne@francetv.fr
+Nouvelle FONDACAL SAS|SM · 59 route territoriale 1 · 98863 Nouméa Cedex|27 41 44|info@fondacal.com
+NOVATA PARC HOTEL - GLP HOTELS|SM · 123 RUE R. LAROQUE · NOUMEA CEDEX|27 42 43|
+N.P.S|ROC SM · 51, Rue Auer · 98800 NOUMEA|27 15 50|atelier@nps.nc
+NPS NC SARL|SM · 51, rue Auer - Z.I. Ducos · 98895 NOUMEA CEDEX|27 42 43|nps@nps.nc
+NS CIMAC|SM · 121 Rue Jacques Iekawé · 98800 NOUMEA|27 43 19|ventecimac@lagoon.nc
+NS TERRASSEMENT ET ROULAGE SARL|SM · 6, Route du Sud · 98830 DUMBEA|27 43 19|nstr.sarl@lagoon.nc
+OCEANIC ELECTRIC SARL|SM · Lot 20 ZIZA Paita · 98890 PAITA|27 49 06|oceanic.electric@lagoon.nc
+OCEANIC ENERGY CONCEPT|SM · N° 27 ZIZA · 98890 PAITA|27 49 06|administatif@oec.nc
+OCEANIE CENTRE|SM · Tribu de Mediouen Waraï · 98830 HOUAILOU|27 49 14|
+OCEF|SM · 3, route des Baie des Dames · 98845 NOUMEA CEDEX|27 52 80|ocef@ocef.nc
+O.C.R|SM · 29 RUE ISAAC NEWTON|27 44 52|
+O.C.R     2|SM · 29 rue Isaac-Newton - DUCOS · 98801 Nouméa Cedex|27 44 52|enteprise.btp@ocr.nc
+OCR SARL|SM · 29 rue Isaac Newton · 98801 NOUMEA CEDEX|27 52 83|entreprise.btp@ocr.nc
+OCTR SARL|SM · 285 Zac Panda · 98890 PAITA|27 52 83 79 27 50|octrsarl@gmail.com
+OFFICE DES POSTES ET TELECOMMUNICATIONS|SM · 22 rue Galliéni · 98841 NOUMEA CEDEX|27 53 36|e.beurier@opt.nc
+OFFICE DES POSTES ET TELECOMMUNICATIONS NC|SM · CGIT · 98841 NOUMEA|27 55 79|julie.desaynoz@opt.nc
+OFFICE STORE|SM · 65 avenue du Maréchal Foch · 98800 NOUMEA CEDEX|27 55 99|foch@officestore.nc
+OLK BUILDING SARL|SM · Lot 358 Partage Charles Pouillet · PAITA|27 56 47|tech1@olkbuilding.nc
+OL-TRAV|SM · Tribu de KERE Ile des Pins · 98832 ILE-DES-PINS|27 55 99|oltravmine@gmail.com
+OMEXOM|SM · 250 route de la baie des dames|27 58 48|caroline.rouvier@omexom.com
+OMI|SM · 20 rue Claude Bernard Ducos BP 27811 · 98800 NOUMEA|27 62 27|
+OPEL SERVICES|TCI · BP 438 · 98845 NOUMEA CEDEX|27 65 13|
+OPT / CETL US LIFOU|TCI · Unité de service de Lifou|27 66 65 79 99 22|
+OPT - CPMC|TCI · 205 rue Jacques IEKAWE · 98800 NOUMEA CEDEX|27 66 24|
+OPT CACP|TCI · 2 rue Paul Monchovet · 98841 NOUMEA|27 67 08|
+OPT CERM|TCI · 205 rue Jacques IEKAWE · 98841 NOUMEA|27 68 35|sophie.demeyer@opt.nc
+OPT CETL / Unité Service MARE|TCI · TADINE Maré · 98828 MARE|27 69 61|edmond.goubairate@opt.nc
+OPT NC|TCI · Immeuble le Waruna · 98841 NOUMEA CEDEX|27 70 23|stagiaire.rh@opt.nc
+OPTIFLUIDS SARL|TCI · 24 rue Nicolas Ratzel ZAC Panda · 98835 DUMBEA|27 70 27|direction@optifluids.nc
+OPTIMUS|TCI · 27 rue LAFORTE Koutio · 98839 DUMBEA|27 70 69|optimus@optimus.nc
+OUANGHIK MONTAGE PNEU|TCI · Tribut de OUENGHIP · 98815 HIENGHENE|27 72 21|
+OURE LODGE|TCI · Baie de kanuméra · 98832 ILE-DES-PINS|27 72 26|direction@ourelodge.nc
+PACAUTO|TCI · BP 4204|27 73 83|
+PACIFIC AIRPORT ENGIE|TCI · TONTOUTA AEROPORT · 98 TOUHO|27 74 60|personnel.pae@engie.com
+PACIFIC ASCENCEURS|TCI · 5 rue Georgette Mourin Normandie · 98846 NOUMEA|27 74 77|pacificasc@canl.nc
+PACIFIC ETANCHEITE|TCI · 5 BIS RUE AUER · NOUMEA CEDEX|27 80 87|
+PACIFIC ETANCHEITE - PACIFIC CHARPENTE SARL|TCI · 48 LOT ZICO PAITA · 98862 NOUMEA CEDEX|27 83 93|
+PACIFIC FORKLIFT|TCI · 3 rue El Kantara Ouémo Magenta · 98802 NOUMEA|27 86 39|jonvauxp@mls.nc
+PACIFIC INDUSTRIES|TCI · BP 329 · 98800 NOUMEA|27 87 23|
+PACIFIC MANUTENTION|TCI · 3 rue El kantara, Ouméo Magenta · NOUMEA|27 93 00|pacificmanut@mls.nc
+PACIFIC MECANIQUE|TCI · 4 r. des frères Lumière Ducos|27 97 01|
+PACIFIC PRINT SARL|TCI · 41 rue de sébastopol|28 02 77|
+PACIFIC ULTRA LIGHT|TCI · Lot 8 · 98825 POUEMBOUT|28 02 77|pacific.ultralight@lagoon.nc
+PACIFIQUE ROTATIVE SARL|TCI · 41 43 rue de Sébastopol · 98848 NOUMEA CEDEX|28 04 04|
+PACOM|TCI · 7 rue Claude BORNARD · 98800 NOUMEA|28 04 04|pacom@canl.nc
+PADDOCK CREEK SARL|TCI · 280 route de la fontaine de Plum · 98807 NOUMEA CEDEX|28 08 93|mana.gilda@lagoon.nc
+PAGATEL Isala|TCI · Mont-Dore · 98800 MONT DORE|28 11 22|
+PAKI CONSTRUCTION|TCI · 11 rue Martial Danton|28 11 28|tamale.paki@hotmail.fr
+PAKIHIMAILAGI APALAHAMO|TCI · 11 rue Martial Danatan ZI Normandi · 98800 NOUMEA|28 11 42|
+pas d'entreprise|TCI|28 15 56|
+PASCUAL F.|TCI · 5 RUE PAPIN DUCOS NOUMEA · NOUMEA|28 15 56|
+PAT' PRESSING|TCI · 7 impasse du Bourrelier Dumbéa sur mer · 98895 DUMBEA|28 17 13|patpresspanda@gmail.com
+PAUSE CAFE|TCI · 1 rue Champollion ZI Ducos · 98800 NOUMEA|28 18 20|service-client@malongo.nc
+PC Charpente|TCI · 55 rue des cassis · 98860 KONE|28 20 08|pccharpente@lagoon.nc
+PCI  SAS  Poly Caledonie Industrie|TCI · 39 rue ISAAC NEWTON · 98863 NOUMEA|28 21 83|pci@pcisa.nc
+PCS|TCI · BP 15474 · 98804 NOUMEA CEDEX|28 22 44|
+PEFEC NORD SARL|TCI · 203 LOT pâturage · 98860 KONE|28 23 08|
+PERSPECTIVE|TCI · 16 Rue René Milliard · 98845 NOUMEA|28 25 21|perspective@lagoon.nc
+PESCANA SA|TCI · Port de pêche de Nouville · 98845 NOUMEA CEDEX|28 26 22|capitainearmement@pescana.com
+PEUGEOT CYCLES|TCI · 6 RUE TOURVILLE QUARTIER LATIN · NOUMEA|28 27 18|
+PFBT SARL|TCI|28 27 22|
+PHYTOCAL|199 rue georges lèques- normandie · 98800 NOUMEA|28 27 54|
+Pierre Brunet Entreprise Générale|BP 676 · 99514 PORT VILLA|28 28 30|phbrunet@pnt.vu
+PIREL NORD|Lot 40, Lotissement les Cassis · 98860 KONE|28 28 56|pirelnord@lagoon.nc
+Piscine du bout du monde SARL|22 rue du 24 septembre · 98857 NOUMEA|28 28 70|
+PLANETE 2 ROUES SERVICE|6 rue Fleming · NOUMEA|28 29 89|
+PLATINE SARL|34 rue Julien Belet-ZAC Panda|28 29 89|platine@lagoon.nc
+POINDIMIE SOUDURE|BP 201 · 98822 POINDIMIE|28 31 71|poindimiesoudure@lagoon.nc
+POINT VERT SERVICES|12 bis rue Réaumur Ducos · 98801 Dumbéa cedex|28 32 08|
+POLARIS AVENTURE NC|31 RUE CHAMPION|28 32 20|
+POLARIS AVENTURES|31 RUE CHAMPION · NOUMEA|28 32 82|
+POLY CALEDONIE INDUSTRIE|30, rue Isaac NEWTON · 98863 NOUMEA CEDEX|28 32 82|pci@pcisa.nc
+POLY-DIESEL NC|9 RUE PAPIN -DUCOS · NOUMEA CEDEX|28 32 82|
+PONTONI|11 rue des frères Guepy Ducos · 98807 Nouméa Cedex|28 32 83|
+PORT AUTONOME de la NLLE CALEDONIE|34 avenue James Cook Nouville · 98800 NOUMEA|28 35 22|panc@noumeaport.nc
+PORT AUTONOME de la NLLE CALEDONIE BP 14||28 35 22|
+PORTES AUTOMATIQUES SYSTEMES|21, rue Einstein · 98857 NOUMEA|28 35 56|
+Portes Automatiques Systèmes|21 rue Einstein Ducos · 98857 NOUMEA CEDEX|28 35 85|pas@lagoon.nc
+POURCELOT André Marie|24 rue CATIMOR col Barrau · 98810 MONT DORE|28 36 42|
+PR PACIFIC|Nouméa|28 36 98|pr.pacifique@gmx.fr
+PREPONT  ROBERT SOUDEUR|23 RUE CLAUDE -DUCOS · Mont Dore|28 37 48|
+PRESTIGE MOTORS|BP 30548 · 98895 NOUMEA CEDEX|28 38 43|
+PRIMAG VOH||28 38 58|
+PRO DIS SARL|15. rue Georgette MOURIN · 98846 NOUMEA CEDEX|28 38 82|admin@pro10.nc
+PROBAT NC|1 RUE DES FRERES CERRASSONS · 98862 NOUMEA|28 39 03|
+PRODIS|47 rue effel · 98800 NOUMEA|28 41 83|
+PROLOC|133 rue Jacques Iekawe 4° Km · 98895 NOUMEA|28 42 08|pro-loc@lagoon.nc
+PROMECA|Lot 48 Lotissement Paddon · 98890 PAITA|28 42 08|hydrautech.nc@gmail.com
+PROMETAL SARL|246 rte de la baie des dames · 98800 NOUMEA|28 42 22|prometalnc@hotmail.com
+PROMOTOP|7 Rue Joachim DU BELLAY · 98000 PAITA|28 42 22|
+PRONY ENERGIES|BP C1 - ORPHELINAT · 98848 NOUMEA|28 43 04|jean-luc.fauritte@prony-energie.nc
+Prony resources SAS|Immeuble Malawi 52 avenue Maréchal foch · 98845 Nouméa cédex|28 43 14|
+PRONY RESSOURCES SAS|Immeuble Malawi 52 avenue Maréchal foch · 98845 Nouméa cédex|28 43 63|
+PROVALU SARL|16 RUE NOBEL Ducos · 98800 NOUMEA CEDEX|28 43 76|section-chantier@provalu.nc
+PROVENDERIE DE SAINT VINCENT|La Tamoa Route territoriale N°1 · 98890 PAITA|28 43 97|groupesvt@saintvincent.nc
+PROVINCE DES ILES LOYAUTES|BP 50|28 44 84|sec-dpa@loyalty.nc
+PROVINCE NORD|KONE|28 44 84|
+PROVINCE NORD - D.A.F|Avenue Jimmy Wélépane · 98860 KONE|28 44 84|
+PROVINCE SUD|24 route de la Baie des Dames · 98849 NOUMEA|28 45 35|
+PUBLIC WORKS DEPARTMENT|PMB 9044 · PORT VILA|28 45 71|dmakaba@vanuatu.gov.vu
+PUJAPUJA SERVICES|Tribu de Hnaenedre La Roche|28 46 71|
+PWMCE Services|1 rue Emile Castex N'GEA · 98800 NOUMEA CEDEX|28 47 70|clotureservice@gmail.com
+QJL Ent|TONTOUTA|28 49 10|
+QUALITY Boats|Port de Boulari La Conception · 98810 MONT-DORE|28 49 17|qualityboats@mls.nc
+QUINCAILLERIE CALEDONIENNE|13 RUE AMPERE · NOUMEA|28 49 23|info@quincaillerie.nc
+RAPIDO|277, Rue Jacques LIKAWE|28 49 23|c.dumont@hgj.nc
+RDB SOUDURE|10 rue Jean Pierre LAPOUS · 98800 NOUMEA|28 50 41|romaindebarros1988@gmail.com
+S2C2I|25 Rue Mourin Georgette · 98803 NOUMEA|29 41 88|
+S2CM|Lieu dit "La ferme" · 98825 POUEMBOUT|29 41 88|
+SA AQUA NORD|Lot 20 ZI Vavouto Voh · 98833 KONE|29 87 88|secretariat@aquanord.nc
+SABLIERES DE NEPOUI - ATELIER NÉPOUI VILLAGE|POYA|29 88 20|
+SAEML CANALA|Mairie de CANALA · 98813 CANALA|30 00 10|saemlcanala@gmail.com
+SAFEBAT SARL|8 rue Jean Banuelos Ducos Dock A9 · 98800 NOUMEA CEDEX|30 04 73|contact@safebat.nc
+SAID Jean Rick Entreprise||30 12 35|
+SAKV Koulnoué Village|BP 63 · 98815 HIENGHENE|30 63 63|
+SALIGA PATELISIO|147 lot Bernard · 98890 PAITA|35 11 23|
+SALIGA Tevitafaagalo|Duplex A 17 A · 98835 DUMBEA|35 11 23|
+SALMON NC|Lot 1 ZIZA Paita · 98809 PAITA|35 11 23|info@salmon.nc
+SARL|rue fernand forest|35 15 06|
+sarl americancustom wf|98800 98800 NOUMEA|35 19 61|americaincustomwg@gmail.com
+S.A.R.L AMI|ZICO Païta · 98874 PONT DES FRANCAIS|28 67 67|technique@pfi.nc
+SARL AOW|117 rue Ernest DARNAUD|35 19 61|aow@lagoon.nc
+SARL AXALU|45 rue Saint Antoine|35 24 10|axalu@canl.nc
+SARL BG SOUDURE||35 26 05|
+SARL BLEU MARINE|10, Rue Jules Garnier · 98800 NOUMEA|35 26 17|bleumarine@lagoon.nc
+SARL C2PH|BP 59 · 98827 POYA|35 29 12|mercier-krist@hotmail.com
+SARL CF PRO NORD|Lot 93 Lotissement Siquieros Koumac · 98850 KOUMAC|35 35 86|boss@cfpn.nc
+SARL CINDY|LOT 38 Tamoa|41 31 30|cindysarl@lagoon.nc
+SARL Clôture NC|8? 10 rue des Frères Guépy ZI Ducos · 98800 NOUMEA CEDEX|41 38 00|cloturenc@mls.nc
+SARL COSTENTIN|Allée du Zing lot 57 ZIPAD Paita · 98846 NOUMEA|41 38 00|accueil@costentin.nc
+SARL CRVP|ZI 16 lot ZI Katavity · 98860 KONE|41 38 00|
+SARL DUBOIS Travaux Public|BP 199, Le Bac · 98821 OUEGOA|41 43 00|sarldubois@gmail.com
+SARL ECF|BP 1072, lot 1 Ravie de Ponrnie · KONE|41 44 20|sarlecf1@yahoo.fr
+SARL ECT|10, Rue JP LAPOUS · 98800 NOUMEA|41 44 30|laurent.ect@mls.nc
+SARL EGCO||41 45 00|
+SARL EL2T|Lot 62 · 98889 PAITA|41 45 80|el2t@el2t.nc
+SARL Entreprise 2 Rénovation Clôture|3 rue des frères Lumière ZI Ducos · 98800 NOUMEA CEDEX|41 51 51|entreprise2r@mls.nc
+SARL ETANCAL|7 rue Joule Ducos · 98800 NOUMEA|41 55 00|secretariat@etancal.nc
+SARL ETPS|Tribu de Tiéta BP 323 · 98860 KONE|41 55 00|etpsdeborah@hotmail.fr
+SARL ETTM CENTRE|4 RUE JP LAPOUS|41 56 44|
+SARL EVANNO|76 RUE JOSEPH TOURTE|41 56 44|
+SARL FBKB|289 rue Pierre Grangié Zac de Panda Paita · 98839 DUMBEA|41 57 00|fbkbsarl@gmail.com
+SARL FVR|56 rue Emely Pentecost · 98800 NOUMEA|41 58 26|contact@fvr-nc.com
+SARL GARAVIA|BP 11443 · 98802 NOUMEA|41 76 63|atelier@garavia.nc
+SARL GEO.RI.AN.SO|BP 7231 PLUM · 98876 PLUM|41 77 99|geori-aud@mls.nc
+SARL GRAPHOPRINT|1 rue Martial Danton · 98874 PONT DES FRANCAIS|41 79 15|allan@graphoprint.nc
+SARL GTDN|Lot 44 · 98850 KOUMAC|41 80 16|gtdn@mls.nc
+SARL IEC|7 avenue des géomètres pionners ZAC Panda · 98835 DUMBEA|41 84 12|iec@iec.nc
+SARL JMR TENE RENOVATION|BP 30190 · 98895 NOUMEA|41 84 81|imroquet@mls.nc
+SARL KAKEDJU|Tribu de WENA · 98818 KOUAOUA|41 92 97|nerho.ktya@hotmail.fr
+SARL La millavoise|24 rue Réaumur · NOUMEA|42 31 06|formula4d@formula4d.nc
+SARL LABEL EXPLO|Lot 7, Zico 2 Paita · 98839 DUMBEA|42 31 23|labelexplo@labelexplo.nc
+SARL Le Centre|30 route de la Baie des Dames · 98863 NOUMEA|42 31 81|lecentre@lecentre.nc
+SARL LE GARDENIA|25 lot GREUGNET · Mont Dore|42 31 81 28 13 53|
+SARL LMR Construction|3 rue des frères  TERRASON · 98800 NOUMEA|42 40 35|direction@lmrconstruction.com
+SARL LOOK HAIR|312 rue J Iékawé 7° Km · 98800 NOUMEA|42 40 97|lookhair@mls.nc
+SARL M2GT|Zone industriel de Koumac|42 43 43|
+SARL MAC BAT|BP 358 · 98816 HOUAILOU|42 44 85|em.macbat@canl.nc
+SARL MAINTCAR|51 rue Auer ZI Ducos · 98863 NOUMEA|42 45 30|jacem@canl.nc
+SARL MAINTELEC SERVICES|1 Rue de Papeete Ducos · 98895 NOUMEA|42 47 19|d.thouvenin@maintelec-services.nc
+SARL MBB NC|Lot 17 les haras de Leopold · 98890 PAITA|42 48 55|
+SARL MECA SF|220 rue des industries · 98806 NOUMEA CEDEX|42 49 69|meca.sf@lagoon.nc
+SARL MECACENTER|6, Rue PELATAN · 98800 NOUMEA|42 51 94|mecacenter@canl.nc
+SARL MECALOC|Nékou Bourail BP 85 · 98870 BOURAIL|42 52 84|secretariat@mecaloc.nc
+SARL MECANICAUTO MONART||42 60 10|
+SARL MECATECH|3, Rue Claude BERNARD · 98863 NOUMEA CEDEX|42 60 41|secretariat@mecatech.nc
+SARL MECATECHNIC|16 Rue Jean Chalier · 98800 NOUMEA|42 63 00|mecatechnic@canl.nc
+SARL MEDI - SERVICE|8 rue Louis Reverce Vallée Des Colons · 98847 NOUMEA CEDEX|42 63 00|medi@mediservice.nc
+SARL MEGA PAITA|7 RUE POILLET ONDIMIER|42 63 00|
+SARL MEGAJET|Nouville · 98800 NOUMEA CEDEX|42 71 79|locajet@lagoon.nc
+SARL MELA FUSION|893 rue des Gaïac · 98860 KONE|42 79 40|mela.fusion@gmail.com
+SARL Nacelle Express|Lot 1011secteur des Pétroglyphes · 98890 PAITA|42 81 05|nacellexpress@canl.nc
+SARL NASER|CR 15 Boghen Bourail · BOURAIL|42 81 66|ent.nasser@canl.nc
+SARL NASER JP|CR 15 Boghen Bourail · 98870 BOURAIL|42 82 20|ent.nasser@canl.nc
+SARL NONMOIRA Christian|THIO Mission Bota Méré · THIO|42 82 52|
+SARL NORDLAND|BP 25 La Foa · 98880 LA FOA|42 84 69|
+SARL NOVATEC|28 rue Nobel ZI Ducos · 98000 NOUMEA CEDEX|42 84 69|
+SARL NOVELLA|47 route de La taraudière · 98870 BOURAIL|42 87 28|s.novella@novella.nc
+SARL OCEANIENNE DE TOITURE|BP 962 · 98890 PAITA|42 88 48|oceanienne_de_toiture@lagoon.nc
+SARL PACIFIC CHARPENTE|BP 17133 Ducos · 98862 NOUMEA|42 89 67|
+SARL PASCAUD|8, Rue Jean-Pierre LAPONS · 98863 NOUMEA CEDEX|43 04 40|contact@pascaud.nc
+SARL PCM TEARI|21, Avenue de Foué · 98800 NOUMEA|43 05 50|autofastkone@pcmteari.nc
+SARL PHABECO|6 rue Palasete Sako · 98874 PONT DES FRANCAIS|43 11 80 78 23 90|
+SARL PHILIPPE ANE - GEOMETRE EXPERT|32 RUE GALLIENI · NOUMEA CEDEX|43 13 15|
+SARL PIERRE ET PATRIMOINE|RT1 · 98835 DUMBEA|43 15 32|pierreetpatrimoine@pierreetpatrimoine.nc
+SARL PONTONI|11 rue des frères Guepy-DUCOS · 98807 NOUMEA|43 26 69|
+SARL PRO-DIVE Entreprise de travaux sous marins|Port de Nouville Plaisance · 98847 NOUMEA CEDEX|43 26 79|prodive@lagoon.nc
+SARL SCABAT|BP 11842 Nouville plaisance · 98802 NOUMEA|43 30 28|scadem@mls.nc
+SARL SCADEM|Dock 3 et 4 Nouville plaisance · 98803 NOUMEA|43 30 28|scadem@mls.nc
+SARL SCM Soudure Chaudronnerie Montage|BP 231 Koné · 98860 KONE|43 30 28|rmoto@koohne.nc
+SARL SDN|pavillon 3127 · NEPOUI|43 30 36|lbolliet@sdn.nc
+SARL SECOM|10, rue Louis Peletan · 98800 NOUMEA|43 31 46|ventes@secom.nc
+SARL SECURICAL|4 rue Léon Bourgeois · 98835 DUMBEA|43 34 20|securical.nc@gmail.com
+SARL SEEM|BP34 · 98828 MARE|43 34 20|
+SARL SERAUCAL|LOT 35 Parc d'ent de yahoué · NOUMEA|43 40 84|
+SARL Service 22|95 Rte de l'Anse Vata|43 41 11|
+SARL Services Caledoniens|NOUMEA|43 42 60|contact.rh@servical.nc
+SARL SHUTTER NC|Forum le centre - Ducos - BO7399 · 98863 NOUMEA|43 42 60|shutter.nc@lagoon.nc
+SARL SNTP||43 42 60|sntp@lagoon.nc
+Sarl Société minière de Poro|11 rue du docteur Guégan|43 46 46|mai.smp@canl.nc
+SARL SOCLAMINES|10 rue du 24 septembre · 98000 NOUMEA|43 53 35|
+SARL SOCOMETAL.NC|4 rue des Frères Terrasson Numbo · 98801 NOUMEA|43 53 35|admin@socometalnc.com
+SARL SODEER|NAKALE THIO · THIO|43 54 64|sodeer@live.fr
+SARL SOFRICO|34 rue HINATEA · 98835 DUMBEA|43 55 10|sofrico@lagoon.nc
+SARL SOPI|BP 17112 · 98862 Nouméa Cedex|43 57 14|secretariat@sopi.nc
+SARL THAOP IAAI BTP|Tribu de OUDSSADJEU · FAYAOUE|43 65 38|
+SARL TOLEROIE DU SUD|996 avenue des deux baies Pont des Français · 98835 MONT DORE|43 67 20|tuisekamarije17@gmail.com
+SARL TPF|24 rue Réaumur Ducos · 98845 NOUMEA|43 67 66|tpf@lagoon.nc
+SARL TRAMETAL|788 rue des Cassis · 98860 KONE|43 67 66|sarltrametal@gmail.com
+SARL VAL CONSTRUCTION|RT1 NESSADIOU lot 141 complexe DJEBEL|43 70 00|ent-valconstruction@outlook.com
+SARL VIRA CHAUDRONNERIE|8 RUE ARAGO - ZI DUCOS · NOUMEA CEDEX|43 77 00|viramoutoussamy@gmail.com
+SARL WAYKIKI|BP 593 · 98000 WE|43 81 43|
+SARL YALTA CARDANS NC & TURBO SERVICES|RUE ARMAND OHLEN · 98800 NOUMEA|43 81 90|turboservices@canl.nc
+SARL YOLOPHIL|85 Ruev de l'Amiral Halsey Ophel · 98800 NOUMEA|43 82 22|
+SARL.LUNE STATION TOTAL|FAUBOURG BLACHOT|43 84 39|
+SAS ALIZES ENERGIE|308, rue Scholastique PIDJOT · 98810 MONT-DORE|43 84 39|infos.ae@engie.com
+SAS CONVIAL Sté Conserverie Périgourdine Pacifique|50 avenue James Cook · 98800 NOUMEA|43 88 00|direction@perigourdine.nc
+SAS LABEL EXPLO|Lot n° 07 Zico 2 Païta98839 · 98839 DUMBEA|43 89 44|
+S.A.S. PPK|BP 133 MEPOUI · 98877 NEPOUI|28 71 13|m.poadjare@groupeodp.nc
+SAS SAPO|Tribu de Wadrilla · 98814 OUVEA|43 91 71|huilerie.ouvea@gmail.com
+SAS SODEAN|Centre d'Affaires de Païamboué - 683 avenue de Téari- Lotissement Les Cassis · 98860 KOOHNÊ|43 94 94|drh@nord-avenir.nc
+SAT BATIMENT SARL|10 rue des frères Guépy Ducos · 98800 NOUMEA CEDEX|44 00 55|sat.batiment@yahoo.fr
+SAT SARL|20 RUE CDT BABO LOT ZONE PORTUAIRE · 98800 NOUMEA CEDEX|44 03 30|
+SATCAR -NORMANDIE|198 RUE GEORGES LEQUES · NOUMEA|44 15 77|
+SATO S.A.S|18 AV JAMES COOK Centre ville · 98845 NOUMEA|44 15 77|atelier@sato.nc
+SAUTOT MENAGER|BP 1686 · 98845 NOUMEA CEDEX|44 16 07|
+SAV - SGA|BP 554 · NOUMEA|44 17 67|
+SBK|10 rue Ampère ZI DUCOS|44 22 31|
+S.B.L.|BP 17052|28 74 50|
+SBT RENOVATION|18 rue higgison VDC · 98800 NOUMEA|44 23 36|sbt.renovation@hotmail.fr
+SC PIREL|38 avenue de la Baie de Koutio · 98800 NOUMEA|28 78 05|scpirel@lagoon.nc
+SC2M|BP 7593|44 29 29|
+SCA Le Jardin Calédonien|241 route de la Couvelée · 98825 DUMBEA|44 30 00|lejardin@lagoon.nc
+SCA Les Grains du Sud Coop GDS|ZI Boulouparis · 98812 BOULOUPARIS|44 37 13|lesgrainsdusud@lagoon.nc
+SCADEM SARL|3 et 4 rue du Capitaine Bois Sodémo · 98803 NOUMEA|44 46 08|scadem@mls.nc
+SCALAIR|12, bis rue Leonard de Vinci · 98800 NOUMEA|44 46 66|inof@scalair.nc
+SCARE SARL|88 rue Alfred EDIGOFER, dock 7 · 98846 NOUMEA CEDEX|44 52 75|scare@lagoon.nc
+SCEB|16 rue Jean Charlier PK4 · 98802 NOUMEA|44 53 71|
+SCET|RT 1 · 98820 WE|44 53 78|scet-lifou@scet.nc
+SCET DUCOS|6, Bis route de la Baie des Dames · 98800 NOUMEA|44 54 16|
+SCET PAITA|ZIZA PAITA|44 54 53|
+SCHNEIDER ELECTRIQUE NC|Immeuble Le Centre - 6ème étage · 98863 NOUMEA CEDEX|44 55 08|assistante.nc@schneider-electric.com
+SCOBUN - MER PASSION SARL|101, route de l'Anse Vata · 98800 NOUMEA|44 60 40|
+SCOOR-NC|85 rue Gervolino - Magenta · 98800 NOUMEA|44 69 23|scoot-nc@hotmail.com
+SDA SAS EXPRESSE OUEMO|97 rue Arnold Daly BP 7284 · 98801 NOUMEA|44 72 17|
+SDEL SARL|273, rue Jacques Ieakwé · 98805 NOUMEA CEDEX|28 86 80|contact@sdel.nc
+SE AQUAMER SARL|FORT TEREMBA lot 492 493 Moindou · 98848 NOUMEA CEDEX|44 84 00|ferme@sodacal.nc
+SE CFP|35 rue Auer · 98801 NOUMEA CEDEX|44 90 20|bsea@cfp.nc
+S.E. C.F.P. S.A.|35 rue Auer - Ducos - BP 7285 · 98801 NOUMEA CEDEX|28 87 72|bsea@cfp.nc279757
+SECOM|10, rue Louis Peletan Ducos · 98800 NOUMEA|44 91 19|gaelle.letaillante@secom.nc
+SEDB SARL|18 rue Fernand Forest · 98801 NOUMEA CEDEX|44 91 76|sav@sup.nc
+SEDEF S.A.S|Base de pêche de Nouville · 98846 NOUMEA|44 92 07|dir.sedef@sopac.nc
+SEEM|BP 34 Tribu de Nece · 98828 TADINE|44 92 22|seem@lagoon.nc
+S.E.E.T.|BP 889 · 98845 NOUMEA|28 93 00|s.e.e.t.sandrine@canl.nc
+SEM DE TINA||45 06 14|
+SEMEP|64, rue Gervolino Magenta · 98846 NOUMEA CEDEX|45 07 77|semep@semep.nc
+SEPAC - SERVICE ELECTRIQUE PACIFIQUE|8-10 rue Réaumur Ducos · 98863 NOUMEA CEDEX|45 07 77|sepac@sepac.nc
+SEPL PARDO||45 10 51|
+SEREI NO NENGONE SARL|BP 142 · 98828 TADINE|45 10 51|
+SERICAL SARL|9 Ter route de la Baie des Dames  Ducos · 98845 NOUMEA|45 10 60|comptabilite@serical.nc
+SERITEX|10 RUE SEGUIN · 98845 NOUMEA CEDEX|45 13 30|seritex@canl.nc
+SERRURERIE 2000|5 rue BATAILLE Vallée des Colons|45 14 12|
+SERVICE METEOROLOGIQUE|5 Rue Vincent Auriol · 98845 NOUMEA|45 14 50|
+SERVICE PLUS CALEDONIE|BP 12268|45 15 10|
+SERVICE POSTES ET TELECOMS ILES WALLIS ET FUTUNA|BP 00 · 98600 UVEA|45 17 17|manuele.taofifenua@spt.wf
+SERVICE TECHNIQUE de KOUMAC||45 17 17|
+Services et Prestations en Maintenance|BP 56 · 98840 TONTOUTA|45 19 66|spmaintenancenc@gmail.com
+SERVICES JR|30 RUE AUER|45 25 00|services.jr@outlook.com
+SEV|Complex ducos factory · NOUMEA|45 40 41|
+SF2i|112, Promenade Pierre Vernier · 98857 NOUMEA CEDEX|45 41 07|contact@sf2i.com
+SFAC SARL|27, rue Ampère · 98846 NOUMEA CEDEX|45 41 07|sfac@sfac.nc
+S.G.I.A.|71, rue E.Unger Montagne Coupée · 98845 NOUMEA|28 93 06|sgia@groupedang.nc
+SHN LE MERIDIEN|Pointe Magnin · 98846 NOUMEA CEDEX|45 42 35|samuel.hartmaier@lemeridienhotels.com
+SIA SAS|14 rue jean chalier · 98800 Nouméa|45 42 70|atelier.sia@hgj.nc
+SIAP SAS|BP 27885 · 98863 NOUMEA CEDEX|45 51 50|
+SIC|15, rue Guynemer · 98845 NOUMEA|45 70 45|lolita.bachero_loiseau@sic.nc
+SICA NC|Z I Boulouparis · 98812 BOULOUPARIS|45 71 22|abdallahi.diallo@sica.nc
+SIDAPS SAS|43-45, rue Fernand FOREST · 98863 NOUMEA CEDEX|46 01 13|sidaps@gbh.nc
+S.I.E.M|BP 732 · 98810 Mont Dore|28 94 55|siem@canl.nc
+SIEM Eau du Mont Dore|1797 route de la fontaine col de Plum · 98810 Mont Dore|46 02 44|siem@canl.nc
+SIEME ENTREPOSE|MONTALEV BP 1085 · 98845 NOUMEA|46 02 44|
+SIGNS||46 04 06|
+SILCAR NOUVELLE CALEDONIE SAS|RT1 Site de Vavouto · 98860 KONE|46 10 15|svouriot@koniambonickel.nc
+SIP SAS|61 rue Fernand Forest · 98845 NOUMEA|46 14 15|
+SIP SEDB|18 rue F.Forest Ducos · 98800 NOUMEA|46 21 06|sip@sip.nc
+SIPA|17 rue de Verdun · 98800 NOUMEA|46 27 05|directeur@sipa.nc
+SITEC|BP 2236 · 98846 NOUMEA|46 36 57|sitec@canl.nc
+SKY AUTO|30 route de la baie des Dames · 98800 NOUMEA|46 38 59|reception@skyauto.nc
+SLN - Centre Minier  de NEPOUI|Centre de Népoui · 98877 NEPOUI|46 42 13|
+SLN Centre MINIER de  KOUAOUA|BP 86 · 98818 KOUAOUA|46 44 57|mk@eramet-sln.nc
+SLN Centre minier de Thio|2 rue Desjardins · 98848 NOUMEA CEDEX|46 47 76|
+SLN KOUAOUA|BP 86 · 98818 KOUAOUA|46 48 40|mk@eramet-sln.nc
+S.M.D.I. SARL|District de Guahma · 98828 MARE|28 94 55|
+SMDI Sarl (Société de maintenance des îles)|Tribu de Lyo SARL · Maré|46 48 76|
+SMER Structure métallique et Rénovation SARL|46 rue Papin Ducos · 98800 NOUMEA CEDEX|46 49 47|smer.nc@gmail.com
+SMN (Société de Mines de Nakéty/Ballande)|BP C4 · 98848 NOUMEA CEDEX|46 50 00|smn@canl.nc
+SMP MARINE|1 lot Zone Technique Nouville plaisance|46 53 54|smpmarine@gmail.com
+SMPL|BP 7505 · 98801 NOUMEA CEDEX|46 55 57|
+SMPV|98 TONTOUTA|46 59 59|
+SMSP|85 avenue du Général de Gaulle · 98845 NOUMEA|46 60 90|
+S.M.S.P.  CHIPPER||28 95 15|
+SMSP  KONIAMBO|BP 659 · KONE|46 63 33|
+SMSP / NMC|BP 66 · NOUMEA|46 66 20|
+SNC AEI - E. DELAMAIRE|30 RUE AUGUSTE NOVIS · NOUMEA CEDEX|46 67 44|
+SNC Delrieu|30 rue Colnett · 98800 NOUMEA|46 73 60|motorpool@nexusauto.nc
+SOBECA|6 Rue Dolbeau · 98845 NOUMEA|46 73 60|
+SOCABELT|38 rue Denis Papin, dock 15, Ducos · 98863 NOUMEA CEDEX|46 78 10|secretariat.socabelt@gmail.com
+SOCADIME|220 RUE ARMAND OHLEN · 98800 NOUMEA|46 84 72|
+SOCADIS|3, rue Saint Antoine · 98862 NOUMEA CEDEX|46 92 10|socadis@socadis.nc
+SOCAFER|41 rue Fernand Forest Ducos · 98800 NOUMEA CEDEX|46 92 78|direction@socafer.nc
+SOCALAIT|12 rue Saint Pierre Baie de Numbo · 98845 NOUMEA CEDEX|46 99 30|direction.normandie@cdi.nc
+SOCALMO|20 rue Fernand FOREST - DUCOS · 98845 NOUMEA CEDEX|47 03 47|samantha.wiria@socalmo.nc
+SOCALOG|BP 4701 · 98839 DUMBEA|47 04 90|
+SOCANAIR SERVICE MAINTENANCE|19 RUE FERNAND FOREST · 98800 NOUMEA|47 10 95|c.brouns@soconair.nc
+SOCAPOR|34 Rue Eugène Porcheron · 98800 NOUMEA|47 13 44|mag.ville@socapor.nc
+SOCIETE ALUCAL EXPLOITATION - BAIE DE KOUTIO|7 av de la Baie de Koutio · NOUMEA|47 13 47|
+SOCIETE BRUNET|BP 676 · PORTT VILA|47 15 33|phbrunet55@gmail.com
+SOCIETE CALEDONIENNE DE BATIMENT|40 rue Auer - Ducos · 98845 NOUMEA CEDEX|47 29 98|scb@vinci-construction.com
+SOCIETE CATEAU|2 RUE FRERES DUHAMEL · NOUMEA CEDEX|47 32 58|
+SOCIETE DES MINES DE CAP BOCAGE|NOUMEA|47 51 84|
+SOCIETE LE NICKEL -  CENTRE MINIER DE THIO|Centre MInier de THIO Cité Coste · 98829 THIO|47 61 85|p.pout@eramet-sln.nc
+SOCIETE LE NICKEL - site de NEPOUI|BP 9 · 98877 POYA|47 67 15|
+SOCIETE LE NICKEL - SLN|2, rue DESJARDINS · 98848 NOUMEA CEDEX|47 72 00|natacha.chabaud@eramet-sln.com
+SOCIETE LE NICKEL Kouaoua|KOUAOUA · 98818 KOUAOUA|47 78 77|mk@eramet-sln.nc
+SOCIETE LE NICKEL -SLN Mine de Tiébaghi|Route de Paagoumene · 98850 KOUMAC|47 73 50|natacha.chabaud@eramet-sln.com
+SOCIETE NOUVELLE BOULANGERIE Saint Christophe|Lot 33 ZI Ducos · 98865 NOUMEA|47 88 33|scecommercial@saintvincent.nc
+Société Calédonienne d'Electricité SCE SARL|168 RT1 Auteuil Dumbéa · 98830 DUMBEA|47 25 61|scesarl@mls.nc
+Société de Conserverie  Périgourdine  du Pacifique|BP 4191 · NOUMEA|47 47 87|
+Société de Services Pétroliers SCP|1 Route de la Baie des Dames · 98849 Nouméa Cedex|47 50 96|elhoutellier@pacificpetrole.com
+Société d'Exploitation de l'Entreprise Thuillier|2 rue Franklin · 98845 NOUMEA CEDEX|47 37 85|s.e.e.thuillier@canl.nc
+Société EIM Nord Sarl|Lot 15, ZI Vavouto Voh · 98801 NOUMEA|47 55 75|accueil.eimnord@mld.nc
+Société GIMI|19 bis  rue Lavoisier · 98800 NOUMEA|47 61 08|ricaud.maintenance@live.fr
+Société MINIERE Georges Montagnat SARL|Tour le centre, route de la Baie des Dames · 98845 NOUMEA|47 82 08|smgm@smgm.nc
+Société Minière de Poro|BP 3 Poro · 98838 HOUAILOU|47 82 08|
+Société Océanienne de Recherche|Tour le Centre Baie des Dames Ducos · 98845 NOUMEA|47 91 77|
+Société SODAF SARL|BP 577 · 98890 PAITA|47 97 90|sodaf@lagoon.nc
+Société Sud Nord Mines|Mines camps des Sapins · 98829 THIO|6 87 27 38 38 38|moindujustinesnm@hotmail.fr
+Société TRANSWEBUIHOONE SAS|62 bis Avenue James Cook Nouville · 98847 PONT DES FRANCAIS|67 71 17|secretariat@transweb.nc
+SOCOMETAL NC|4 rue des frères Terrasson Baie de Numbo · 98801 NOUMEA CEDEX|67 82 21 05|info@socometalnc.com
+SOCOMETRA|3 rue Auer ZI Ducos · 98845 NOUMEA DEDEX|70 18 01|contact@socometra.engie.com
+SOCOMETRA ENGIE|3 bis rue Auer ZI DUCOS · 98845 NOUMEA CEDEX|70 96 64|contact.socometra@engie.com
+SOCOMETRA ENGIE LIFOU|Lotissement Artisanal de PIHNYIP · 98 WE|71 33 49|lifou.socometra@engie.com
+SODEER NAKALE TERRASSEMENT|NAKALE BP 17 · THIO|73 20 70|sodeer@canl.nc
+SODEER SARL|BP 17 THIO Nakalé · 98829 THIO|74 03 52|sodeer@live.fr
+SOFAMET  Zone 1|lot 18 G. CHAMPION · 98801 NOUMEA|74 14 49|
+SOFAPLAST|Lots 30-30-32 ZIZA Paita · 98845 NOUMEA CEDEX|74 27 43|bl@ncbl.nc
+SOFRANA  NC|14 AV JAMES COOK · 98845 NOUMEA CEDEX|74 52 10|atelier@sofrana.nc
+SOFRICO|8 avenue des géomètres pionniers · 98839 DUMBEA|74 74 06|sofrico@lagoon.nc
+SOGADO|BP 7250 · 98801 NOUMEA CEDEX|75 20 27|
+SOGADOC|288 route de la Baie des Dames DUCOS · 98801 NOUMEA CEDEX|75 20 27|stephane.kolodzici@total.com
+SOL SOUPLE NC|22 rue Réaumur -ZI DUCOS · 98908 NOUMEA|75 23 45|contact@solsouple.nc
+SOLARHART NC|Immeuble Cap Normandie · MONT-DORE|75 41 53|solarhartnc@gmail.com
+SOLARPROD|31 rue Georges Champion  BP 7375 · 98801 NOUMEA Cédex|75 45 75|adv988@solar-prod.com
+Solis Enercsol SARL|12 rue du docteur guegan · 98800 NOUMEA|75 92 12|accueil@solis.nc
+SOLJAHSOL sarl|Zone industrielle - Nékou · 98870 BOURAIL|76 03 24|soljahsol@lagoon.nc
+SOLLIGHT|98800 NOUMEA|76 35 73|sollight@outlook.fr
+SOMAINKO Société de Maintenance du Koniambo|36 Zone industrielle de Vavouto · 98833 VOH|76 39 83|yelena.nahiet@somainko.nc
+SOMIKAT SARL|BP 275 THIO VILLAGE|76 73 51|
+SOPAC SA|Bellevue 922 route de la Néa · 98860 KONE|76 76 51|seckone@sopac.nc
+S.O.P.I SARL|Lot 17-18 ZIPAD PAITA · 98862 NOUMEA CEDEX|29 10 00|secretariat@sopi.nc
+SOPRECAL SARL|3 rue Louis Pélatan · NOUMEA CEDEX|76 78 15|
+SORA SARL|62 bis avenue James Cook - Nouville · 98800 NOUMEA|77 11 64 35|sorasorecal@canl.nc
+s.o.s. garage|390, Avenue des 2 baies|29 12 29|
+SOTRATER|BP 7511 · 98801 NOUMEA CEDEX|77 43 14|
+SOTRELEC Sarl|BP 16258 · 98804 NOUMEA|77 67 96|
+Soudure, Entretien Général|20 rue Saint Antoine · 98800 NOUMEA|77 97 43|couli@lagoon.nc
+SOUDURE MONTAGE SARL|7 rue Georges Kabbar · 98800 NOUMEA|77 68 51|souduremontage@nautile.nc
+SOUTH WELDING|lot 32 lorcellement Paul Henin · 98800 DUMBEA|78 01 84|southwelding@lagoon.nc
+SP MétalWork SARL|336 rue des hêtres nois · 98817 Mont Dore|78 03 72|contact@spmetalwork.nc
+SP.DAF Canala Province Nord|Secteur DAF · 98 KONE|78 18 55|
+SPIRITECH|54 rue du Pont Blanc, lot Les Cassis · 98825 POUEMBOUT|78 34 44|solange.rey@cegelec.nc
+SPPMNC|Le pilotage-Baie de la Moselle · 98800 NOUMEA|78 35 17|pilotage-maritime@pilotage-maritime.nc
+SPS SECURITE EURL|3 RUE PAPEETE · NOUMEA CEDEX|78 35 17|
+SSCPP - CONSERVERIE PERIGOURDINE PACIFIQUE|AVENUE JAMES COOK · NOUMEA|78 46 62|
+STAGE SARL|373 rue des pluies d'or · 98809 MONT-DORE|78 49 42|stage@pfi.nc
+STE CALEDONIENNE DE BATIMENT|40 rue Auer Ducos · 98845 Nouméa Cedex|84 26 73|
+STE Vira Chaudronnerie|8 rue Arago Ducos · 98846 NOUMEA CEDEX|86 17 65|
+STEEL BAT|16 rue du Saint Pierre Numbo · 98895 NOUMEA|86 43 36|steelbat@mls.nc
+STEEL TECH|1 avenue baie de koutio · 98800 NOUMEA|86 61 88|
+STEMER|4 rue Simonin - ZI Ducos|86 90 68 42 70 94|
+STEMER SARL|4 rue Henri Simonin ZI Ducos · 98800 NOUMEA CEDEX|87 33 53|stemer@stemer.nc
+STEP IMPORT SNC|Boulouparis BP 271 · 98912 BOULOUPARIS|87 55 16|warren.paillandi@step-import.com
+STILES sarl|35 rue du Commandant Babo, quai des caboteurs · 98845 NOUMEA CEDEX|90 25 91|j-stiles@tokanaky.com
+STIV ZUCCATO||91 04 41|zuccato@zuccato.nc
+STMI|2 av Baie de Koutio - ZI Ducos|92 10 37|
+STOCK IMPORT SARL - HOUSE|7, rue Charles de Verrneilh · 98800 NOUMEA|93 46 21|houseaccueil@gmail.com
+S.T.O.L. SAS|PAITA LOT ZIPAD DOMAINE DE PADDON 1 ALL DU TITANE · 98845 NOUMEA CEDEX|29 12 72|contact@stol.nc
+STORISSIMO||93 46 21|
+Structure et Toiture SARL|BP 112010 · 98802 NOUMEA|95 34 11|structureettoiture@gmail.com
+STTR|22 Avenue James Cook route de Nouville · 98845 NOUMEA CEDEX|96 77 27|atelier.stt@sttr.nc
+Sté CHAUVE et Cie|Vallée du Tir La maison du pneu · 98800 NOUMEA|85 08 09|maisondupneu@mls.nc
+Sté CLIM-AUTO|12 r. H. SIMONIN  Ducos · NOUMEA|85 82 50 27 28 49|
+SUD METAL PACIFIQUE|3 rue Jean Banuelos Ducos · 98895 NOUMEA|98 76 96|sudmetal@mls.nc
+SUDILES SAS|1 Avenue James Cook gare maritime des iles · 98845 NOUMEA||direction@betico.nc
+SUKIMAN SUGIARTO|12 rue de Poitou · NOUMEA||
+Sundivision Provinciale de Koumac|Village de Koumac · 98850 KOUMAC||y.chevalier@province-nord.nc
+SUPERCAL EQUIPEMENT SARL|190 rue J IEKAWE PK4 · 98845 NOUMEA||secspc@hgj.nc
+S.V.CONSTRUCTION|BP 414 · 98825 POUEMBOUT|29 41 67|svconstruction.vkpp@yahoo.fr
+SW IMPORT|25 lot ZIZA · 98890 PAITA||sw.import@yahoo.com
+SZEMMELVEISZ SARL|3 rue Frenand Forest Ducos · 98845 NOUMEA CEDEX||szemmelveisz@mls.nc
+TAALO NIVALITO|65 AV DES SOURCES · Mont Dore||
+TACTICAL EQUIPMENT SARL|6 ROUTE DE LA BAIE DES DAMES · 98800 NOUMEA||contact@tactical.nc
+TAMAHUTA Sylvain|2 Av Baie de Koutio Dok n°4 · 98800 NOUMEA||
+TAMDA SARL|02 Rue Betholot · 98805 NOUMEA CEDEX||windownoumeanc@gmail.com
+T.A.S|||
+TB & CO Constructeur en Bâtiment|Zone Industrielle de Normandie · 98895 NOUMEA CEDEX||
+TCI - MARC DELANNE|9 RUE CLAUDE - LOT N° 15 BP 2359 · NOUMEA CEDEX||
+TD2M|Lot 1411 · 98890 PAITA||
+TDF SAS|3, rue du Maréchal LECLERC · 98845 NOUMEA CEDEX||yann.grosset-curtet@tdf.fr
+TDMaintenace|43 rue Terrasson Numbo-DUCOS||
+TEAM PACIFIC BOOSTER|18 rue Alfred Edighoffer · NOUMEA||
+TECBAT SARL|43 rue Joule Ducos · 98801 NOUMEA CEDEX||tecbat@tecbat.nc
+TECH ELEC SARL|57, rue du Clair Bois · 98810 Mont Dore||techelecsarl@lagoon.nc
+TECH SOUDURE|2 RUE DE L'EMEU - NUMBO · 98800 NOUMEA||techsoudure@mls.nc
+TECHAUTO|12rue Lavoisier · NOUMEA||
+TECHNALU|BP 7062 · 98801 NOUMEA||technalu@mls.nc
+TECHNAUTO|197 Rue Georges Lecques · 98802 NOUMEA||technauto@lagoon.nc
+TECHNIBAT|361, Route de Mouirange · 98809 MONT-DORE (988)||r.fasquel@lagoon.nc
+TECHNICAR|218 RUE ARMAND OHLEN · 98845 NOUMEA CEDEX||technicar@canl.nc
+TECHNICIEN MARINE|4 Rue Jean-Pierre Lapouz · 98802 NOUMEA CEDEX||
+TECHNICIEN ST Garage|40 rue JOULE - DUCOS||
+TECHNI-CONSEIL|BP 8256 · 98807 NOUMEA CEDEX||
+TEE PRINT|BP 2514 · 98846 NOUMEA||teeprint@offratel.nc
+T.E.F SARL|23 Rue Albert Blum 2° Secteur Ri · 98806 NOUMEA||
+TEGL Electricité Télécom Génie Civil|Wé Lifou · 98820 WE||teglenergie@gmail.com
+TELCOM SECURITE|Lot 320, Avenue des géomètres Pionniers · 98835 DUMBEA||admin.bt@lagoon.nc
+TEMANESS COMPOSITE|3 rue Isaac Newton||temaness@hotmail.com
+TENESOL|BP 7306 Ducos · 98801 Nouméa Cedex||
+TENNESSEE FARM LAITERIE|12, rue de Saint-Pierre · 98845 NOUMEA CEDEX||e.bourguignon@caff.nc
+TERRASSEMENT SALMON|710 RT1 L'hermitage Dumbéa · DUMBEA||terrassementsalmon@gmail.com
+TERRQUIPE|41 RUE NOBEL · NOUMEA CEDEX||
+TET Technique et Travaux|49 rue Auer DUCOS · 98804 NOUMEA CEDEX||
+TETRAL|BP 15008 · 98804 NOUMEA||
+THESEE INGENIERIE|121 rue Jacques IEKAWE PK4 · 98802 NOUMEA CEDEX||bfirmin@thesee-ingenierie.nc
+TMCP SARL|ZICO PAITA DOCK N°3 · 98874 Mont Dore||stage@pfi.nc
+TOIMOANA "Charpente Couverture"|BP 11659 · 98802 NOUMEA CEDEX||
+TOKUYAMA NOUVELLE CALEDONIE S.A|34 rue des Frères Terrasson · 98845 NOUMEA CEDEX||s-dillenseger@tokuyama.nc
+Tolerie du sud|996 avenue des deux baies · 98800 NOUMEA||tuisekamarije17@gmail.com
+TOL'SERVICE|24B, Impasse Balard · 98800 NOUMEA||sirra.mich@hotmail.com
+TOMO VALLEY SARL|RT1 · TONTOUTA||emf@mls.nc
+TONTOUTA AIR SERVICE|AEROPORT · TONTOUTA||
+TOP CHRONO|Rue Max Prouin Magenta · 98800 NOUMEA||toplabovoservice@canl.nc
+TOP SOUDURE|23 RUE CLAUDE DUCOS · 98800 NOUMEA||topsoudure@live.fr
+TOPO VRD|1, rue Jean François CHERRIER · 98800 NOUMEA||topo.vrd@lagoon.nc
+TOURNIER François CHARPENTE COUVERTURE SOUDEUR|18 rue Réaumur Ducos · 98800 NOUMEA||
+TOUT BUREAU EURL|18, rue Georges CHAMPION · 98863 NOUMEA||info@toutbureau.nc
+T.P. NC SARL|lot 30 ZIPAD Allée du Paladium · 98801 NOUMEA CEDEX||tpnc@lagoon.nc
+T-pac industrie NC|rue Simonin · 98000 NOUMEA||t-pac@t-pac.nc
+T.P.F. SARL|24 RUE REAUMUR · 98845 NOUMEA CEDEX||tpf@lagoon.nc
+T.P.F SARL Plomberie Couverture|24 rue Réaumur Ducos · 98845 NOUMEA||tpf@lagoon.nc
+TPNC SAS|Lot 30 ZIPAD PAITA · 98839 DUMBEA||jypietri@tpnc.nc
+TRAMETAL SARL|788, rue des Cassis · 98860 KONE||sarltrametal@gmail.com
+TRAN|326 Rue Géatan Brini · 98810 Mont Dore||
+TRANSWEBUIHOONE SAS|BP1471 · 98874 NOUMEA CEDEX||secretariat@transweb.nc
+TRECODEC SAS|1 bis, rue de Picardie · 98800 NOUMEA||trecodec@gmail.com
+TROPIC VILLAS|12, rue du Dr GUEGAN · 98807 NOUMEA CEDEX||aurélien.fournet@tropic.nc
+TUAHU Christophe|BP 14 · 98827 POYA||
+TURBO EURL YALTA|202 RUE Armand OHLEN PORTES DE F · 98803 NOUMEA||
+TURQUOISE CONCEPT|Avenue Antoine Becquerel · 98839 DUMBEA||desjoyauxnc@gmail.com
+TYBO SERVICE|BP 219 Yaté · 98388 YATE||
+UMA BET|33 rue Jean-Jaures BP 16 450 · 98804 NOUMEA CEDEX||umabet@canl.nc
+UNELCO ENGIE|Rue de Paris  Port Vila · PORT VILA||contact.unelco@engie.com
+UNELCO VANUATU LIMITED|BP 26 · PORT VILA||anatole.hymak@unelco.engie.com
+UNITRANS|Zone arrière portuaire · 98846 NOUMEA||y.fazilleau@unitrans.nc
+UNIVERS TOITURE M SARL|9 rue Jean Pierre LAPOUS · 98805 NOUMEA||entmanako@lagoon.nc
+UP CONSTRUCTION SARL|6 rue de LILLE · 98800 NOUMEA||
+UPDATE|Ronf point Berthelot · 98800 NOUMEA||compta@uptade.nc
+USINE DESALEMENT|FAYAOUE · OUVEA||
+USIPRO SARL|5 RUE PELATAN - DUCOS · 98862 NOUMEA||compta@usipro.nc
+VAKIE Raphael Mécanique Auto|BP 61 · 98800 VAO||
+VALE CONSTRUCTION Construction Métallique Bois|Lot 74 RT1 Nandai · 98870 BOURAIL||ent.valconstruction@outlook.com
+VALE IMMEUBLE MALAWI|52 av Maréchal Foch · 98845 NOUMEA CEDEX||maryse.dinne@vale.com
+VALE maintenance Usine|Usine du grand Sud - · 98810 MONT-DORE||laurent.gregorj@vale.com
+VALE NOUVELLE CALEDONIE SAS|Usine du Grand Sud · 98845 NOUMEA CEDEX||maryse.dinne@vale.com
+VALE Nouvelle Calédonie SAS|52 avenue du Maréchal Foch Immeuble MALAWI · 98845 Nouméa Cedex||maryse.dinne@vale.com
+VEGA|50, rue Forest Ducos · 98863 NOUMEA CEDEX||production@vega.nc
+VERGNET PACIFIC SARL|La Tour Le Centre 2° étage Ducos · 98800 NOUMEA||secretariat.nc@vergnet.fr
+VIBATECH|BP 830 · 98845 NOUMEA CEDEX||commercial@vibatech.nc
+VILLA BOIS|lot Zico 41 rue Zico boucle nord · 98890 PAITA||
+VILLAS DU PACIFIQUE|2 allée Henry Chatenay · 98846 NOUMEA CEDEX||villaspac@mls.nc
+VILLE DE NOUMEA|1 rue Philogène Lalande BPK1 · 98800 NOUMEA||ronan.juge@ville-noumea.nc
+VILLE DU MONT-DORE|BP 3 · 98810 MONT-DORE||
+VILLE DU MONT-DORE DSTP|249 rue Gaétan Brini · MONT-DORE (988)||dstp@ville-montdore.nc
+VIVA ENVIRONNEMENT SAS|41, rue NOBEL · 98801 NOUMEA CEDEX||m.michelon@viva.nc
+VK2P SARL|BP 283 · 98877 NEPOUI||meureureu@lagoon.nc
+VTNK SARL|689 rue de la colline · 98810 MONT DORE||
+WALLIS LABEL|102 route des Grottes · 988850 KOUMAC||n.picot@canl.nc
+WEHDEKING TRISTAN|LIFOU||
+WELDING Constructions SARL|Rue CHAMPOLLION - DUCOS · NOUMEA||
+WHEELTEC SARL|8 rue Faidherbe Faub Blanchot · 98800 NOUMEA||wheeltec@gmail.com
+WYDOQ SARL|45 rue du Port Despointe · 98800 NOUMEA||wydoq@lagoon.nc
+YAL-TA EURL|202, rue Armand OHLEN Portes de fer · 98803 NOUMEA CEDEX||cardansnc@canl.nc
+YC SERVICE|ZONE INDUSTRIELLE||
+YOLOPHIL|85 rue Amiral HALSEY Ophelinat · 98800 NOUMEA||
+YVANA CONDOYA SERVICE|||
+ZAVLOVA - V|Route Territoriale Luecilla · 98820 LIFOU||locav@lagoon.nc`;
 const CAT_GROUPS=[
   ['BUR',9500,['Initiation informatique','Word niveau 1','Word niveau 2','Excel niveau 1','Excel niveau 2','Excel approfondi','PowerPoint — présentations professionnelles','Outlook et messagerie efficace','Access — bases de données','Bureautique complète (pack Office)','Facturation et devis sur logiciel','Messageries et agendas partagés','Rédaction de courriers professionnels','Bureautique seniors']],
   ['NUM',12000,['Développeur web et web mobile','Création de site vitrine','Réseaux et maintenance informatique','Cybersécurité des PME','RGPD et protection des données','Community manager','Marketing digital','Référencement SEO','Photo numérique','Vidéo et montage','PAO — Photoshop / InDesign / Illustrator','CAO — AutoCAD','Impression 3D','Programmation Python','Bases de données SQL','Outils collaboratifs (Teams, Drive)']],
@@ -687,13 +1273,21 @@ const CAT_GROUPS=[
   ['CNC',11500,['Comptabilité niveau 1','Comptabilité niveau 2','Paie et bulletins de salaire','Gestion budgétaire','Contrôle de gestion','Analyse financière','Trésorerie et gestion de caisse','Fiscalité NC (TGC, IS)','Social et droit du travail NC','Logiciels comptables (Sage…)']],
   ['EXP',13000,['CACES nacelle','CACES chariot élévateur','Engins de chantier — initiation','Soudure niveau 1','Soudure niveau 2','Électricité — mise en sécurité','Plomberie sanitaire','Maçonnerie — initiation','Mécanique automobile — entretien','Mécanique poids lourds','Horticulture et espaces verts','Agroéquipements et maintenance','Sécurité chantier BTP']]
 ];
+const CLIENTS_VER=2;
 function seedClients(){
-  if(db.clients.length)return;
-  db.clients=CLIENTS_SEED.trim().split('\n').map((l,i)=>{
+  if(db.clientsVer===CLIENTS_VER)return;
+  const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'');
+  // v2 : la vraie liste d'entreprises remplace les anciennes fiches de démonstration (ids c1000…c10xx)
+  const seedNames=new Set(CLIENTS_SEED.trim().split('\n').map(l=>norm(l.split('|')[0])));
+  db.clients=db.clients.filter(c=>!(/^c\d{4}$/.test(String(c.id)))||seedNames.has(norm(c.name)));
+  const have=new Set(db.clients.map(c=>norm(c.name)));
+  CLIENTS_SEED.trim().split('\n').forEach((l,i)=>{
     const p=l.split('|');
-    const slug=p[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,16);
-    return{id:'c'+(1000+i),name:p[0],addr:p[1],email:'contact@'+slug+'.nc',tel:'+687 2'+String(10+(i%80)).padStart(2,'0')+'.'+String(10+(i*7%90)).padStart(2,'0')+'.'+String(10+(i*13%90)).padStart(2,'0')};
+    if(have.has(norm(p[0])))return;
+    db.clients.push({id:'cs'+CLIENTS_VER+'_'+i,name:p[0],addr:p[1]||'',tel:p[2]||'',email:p[3]||''});
   });
+  db.clients.sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr',{sensitivity:'base'}));
+  db.clientsVer=CLIENTS_VER;
   save();
 }
 function seedCatalog(){
