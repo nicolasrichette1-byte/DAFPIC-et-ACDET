@@ -707,6 +707,7 @@
       <button class="btn btn-danger btn-sm" onclick="delResa()">🗑️ Supprimer cette réservation</button>
     </div>
     <div id="resaInfo" style="font-size:12px;color:#b45309;margin-top:8px"></div>
+    <p class="hint">💡 <b>Corriger ou remplacer</b> : change la salle, la date ou les horaires puis ferme — le conflit est vérifié à chaque modification. <b>Annuler</b> : bouton 🗑️ ci-dessus.</p>
   </div>
   <div class="card">
     <h2>🏛️ Mes salles de formation (noms et capacité modifiables)</h2>
@@ -2173,7 +2174,7 @@ function load(){
   if(db.settings.attFonc===undefined)db.settings.attFonc='Chef d’établissement Support du GRETA-CFA de Nouvelle-Calédonie';
   if(db.settings.attVille===undefined)db.settings.attVille='Nouméa';
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
-  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];db.salles=db.salles||[];db.resa=db.resa||[];seedSalles();db.vae=db.vae||[];db.ufas=db.ufas||[];
+  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];db.salles=db.salles||[];db.resa=(db.resa||[]).filter(r=>r.motif||r.formateur||r.cliId||r.notes);seedSalles();db.vae=db.vae||[];db.ufas=db.ufas||[];
   /* nettoyage : RDV et sessions restés totalement vides (ouvertures de formulaire abandonnées) */
   db.rdv=db.rdv.filter(r=>r.type!=='RDV conseil'||r.cons||r.cliId||r.lieu||r.notes);
   db.sessions=db.sessions.filter(s=>s.statut!=='Planifiée'||s.form||s.formLibre||s.formateur||s.lieu||s.cliId);
@@ -4329,12 +4330,17 @@ function saveResa(){
   resaInfo.textContent='';
   save();fillSallesSelects();renderSalles();
 }
-function closeResa(){document.getElementById('resaForm').style.display='none';resaCur=null;renderSalles();}
+function closeResa(){
+  const r=db.resa.find(x=>x.id===resaCur);
+  if(resaVide(r)){db.resa=db.resa.filter(x=>x.id!==resaCur);save();}
+  document.getElementById('resaForm').style.display='none';resaCur=null;renderSalles();
+}
 function delResa(){if(!confirm('Supprimer cette réservation ?'))return;db.resa=db.resa.filter(x=>x.id!==resaCur);save();closeResa();}
-function resaChip(r){
+function resaVide(r){return r&&!r.motif&&!r.formateur&&!r.cliId&&!r.notes;}
+function resaChip(r,conf){
   const cl=db.clients.find(x=>x.id===r.cliId);
   const t=(r.debut||'')+(r.fin?'–'+r.fin:'');
-  return '<div title="'+esc((r.motif||'Réservation')+' — '+t+(r.formateur?' — '+r.formateur:'')+(cl?' — '+cl.name:''))+'" onclick="openResa('+r.id+')" style="cursor:pointer;font-size:10px;padding:2px 5px;border-radius:5px;background:#ede9fe;color:#5b21b6;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t+' '+(r.motif||'Réservation'))+'</div>';
+  return '<div title="'+esc((r.motif||'Réservation')+' — '+t+(r.formateur?' — '+r.formateur:'')+(cl?' — '+cl.name:'')+(conf?' — ⚠️ CONFLIT : clic pour corriger, décaler ou annuler':''))+'" onclick="event.stopPropagation();openResa('+r.id+')" style="cursor:pointer;font-size:10px;padding:2px 5px;border-radius:5px;background:'+(conf?'#fee2e2':'#ede9fe')+';color:'+(conf?'#b91c1c':'#5b21b6')+(conf?';outline:1px solid #fca5a5':'')+';margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(conf?'⚠️ ':'')+esc(t+' '+(r.motif||'Réservation'))+'</div>';
 }
 function renderSalles(){
   salEnsure();
@@ -4342,6 +4348,7 @@ function renderSalles(){
   fillSallesSelects();renderSalCfg();
   const nb=new Date(salY,salM+1,0).getDate();
   const today=new Date().toISOString().slice(0,10);
+  let confCount=0;
   let h='<div style="display:grid;grid-template-columns:44px repeat('+db.salles.length+',1fr);gap:4px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px"><div></div>'+db.salles.map(x=>'<div style="text-align:center">'+esc(x.nom)+(x.cap?' <span style="font-weight:400">('+esc(x.cap)+')</span>':'')+'</div>').join('')+'</div>';
   h+='<div style="display:grid;grid-template-columns:44px repeat('+db.salles.length+',1fr);gap:4px">';
   for(let d=1;d<=nb;d++){
@@ -4350,10 +4357,13 @@ function renderSalles(){
     h+='<div style="font-size:11px;font-weight:700;color:'+(isToday?'var(--accent)':'var(--ink)')+';padding-top:4px">'+d+'</div>';
     db.salles.forEach(x=>{
       const list=db.resa.filter(r=>r.salle===x.id&&r.date===ds);
-      h+='<div onclick="newResaAt(\''+x.id+'\',\''+ds+'\')" style="min-height:56px;border:1px solid '+(isToday?'var(--accent)':'var(--line)')+';border-radius:8px;padding:3px;cursor:pointer;background:'+(isToday?'#eef2ff':'#fff')+'">'+list.map(resaChip).join('')+'</div>';
+      const conf={};
+      list.forEach((a,i)=>list.forEach((b,j)=>{if(i<j&&a.debut<(b.fin||'23:59')&&(a.fin||'23:59')>b.debut){conf[a.id]=1;conf[b.id]=1;}}));
+      confCount+=Object.keys(conf).length;
+      h+='<div onclick="newResaAt(\''+x.id+'\',\''+ds+'\')" style="min-height:56px;border:1px solid '+(isToday?'var(--accent)':'var(--line)')+';border-radius:8px;padding:3px;cursor:pointer;background:'+(isToday?'#eef2ff':'#fff')+'">'+list.map(r=>resaChip(r,conf[r.id])).join('')+'</div>';
     });
   }
-  h+='</div><p class="hint">💡 Clique dans une case pour réserver la salle ce jour-là. Un créneau déjà pris est signalé : l\u2019outil bloque le doublon sur la même salle et te propose un autre créneau ou une autre salle.</p>';
+  h+='</div>'+(confCount?('<div style="margin-top:10px;padding:10px;background:#fee2e2;border-radius:8px;color:#b91c1c;font-size:13px">⚠️ '+confCount+' réservation(s) en conflit ce mois (même salle, mêmes horaires) — clique dessus pour corriger, décaler ou annuler.</div>'):'')+'<p class="hint">💡 Clique dans une case pour réserver la salle ce jour-là. Clique sur une réservation (violet) pour la corriger, la décaler ou l\u2019annuler. Les réservations en rouge ⚠️ sont en conflit.</p>';
   salGrid.innerHTML=h;
 }
 function newResaAt(salleId,ds){
