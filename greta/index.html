@@ -1556,6 +1556,12 @@ function fallbackCopy(t,msg){
   document.body.removeChild(ta);
 }
 function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+/* fait défiler jusqu'à une carte de formulaire et l'entoure brièvement (mobile : le formulaire s'ouvre souvent hors écran) */
+function focusCard(id){
+  const el=document.getElementById(id);if(!el)return;
+  try{if(typeof el.scrollIntoView==='function')el.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
+  try{el.style.boxShadow='0 0 0 4px rgba(124,58,237,.45)';setTimeout(()=>{try{el.style.boxShadow='';}catch(e2){}},1500);}catch(e){}
+}
 /* ---- données ---- */
 function load(){
   try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
@@ -1579,6 +1585,9 @@ function load(){
   }
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
   db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];
+  /* nettoyage : RDV et sessions restés totalement vides (ouvertures de formulaire abandonnées) */
+  db.rdv=db.rdv.filter(r=>r.type!=='RDV conseil'||r.cons||r.cliId||r.lieu||r.notes);
+  db.sessions=db.sessions.filter(s=>s.statut!=='Planifiée'||s.form||s.formLibre||s.formateur||s.lieu||s.cliId);
   db.calibrage=Object.assign({tarifJour:50000,tarifHeure:7000,hJour:7,depl:15000,repas:2500,prep:0,tgc:0,modalite:'Présentiel',marge:0,agr:'',action:'',volH:'',jours:'',effectif:'',repasNb:'',deplNb:'',regles:''},db.calibrage||{});
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
@@ -3072,12 +3081,14 @@ function newRdv(){
   db.rdv.unshift(r);rdvCur=r.id;save();
   document.getElementById('rdvForm').style.display='';document.getElementById('sesForm').style.display='none';
   fillPlanningSelects();openRdv(r.id);
+  toast('👇 Formulaire ouvert ci-dessous');focusCard('rdvForm');
 }
 function openRdv(id){
   const r=db.rdv.find(x=>x.id===id);if(!r)return;rdvCur=id;
   rCons.value=r.cons||'';rDate.value=r.date||'';rHeure.value=r.heure||'09:00';
   rType.value=r.type;rCli.value=r.cliId||'';rLieu.value=r.lieu||'';rNotes.value=r.notes||'';
   document.getElementById('rdvForm').style.display='';document.getElementById('sesForm').style.display='none';
+  focusCard('rdvForm');
 }
 function saveRdv(){
   const r=db.rdv.find(x=>x.id===rdvCur);if(!r)return;
@@ -3102,6 +3113,7 @@ function newSession(){
   db.sessions.unshift(s);sesCur=s.id;save();
   document.getElementById('sesForm').style.display='';document.getElementById('rdvForm').style.display='none';
   fillPlanningSelects();openSes(s.id);
+  toast('👇 Formulaire ouvert ci-dessous');focusCard('sesForm');
 }
 function openSes(id){
   const s=db.sessions.find(x=>x.id===id);if(!s)return;sesCur=id;
@@ -3109,6 +3121,7 @@ function openSes(id){
   sDebut.value=s.debut||'';sFin.value=s.fin||'';sEffectif.value=s.effectif||8;
   sStatut.value=s.statut;sCli.value=s.cliId||'';sHJour.value=s.hJour||7;
   document.getElementById('sesForm').style.display='';document.getElementById('rdvForm').style.display='none';
+  focusCard('sesForm');
 }
 function saveSes(){
   const s=db.sessions.find(x=>x.id===sesCur);if(!s)return;
