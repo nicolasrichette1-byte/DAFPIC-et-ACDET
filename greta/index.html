@@ -130,6 +130,7 @@
   <button data-tab="edit" onclick="showTab('edit')">✏️ Document en cours</button>
   <button data-tab="catalog" onclick="showTab('catalog')">📦 Catalogue</button>
   <button data-tab="besoins" onclick="showTab('besoins')">📝 Analyse des besoins</button>
+  <button data-tab="props" onclick="showTab('props')">🧭 Propositions</button>
   <button data-tab="clients" onclick="showTab('clients')">🏢 Répertoire entreprises</button>
   <button data-tab="calibrage" onclick="showTab('calibrage')">⚖️ Calibrage GRETA</button>
   <button data-tab="planning" onclick="showTab('planning')">📅 Planning</button>
@@ -298,6 +299,64 @@
   <div class="card" id="besoinPrint" style="display:none">
     <h2>👁️ Aperçu — fiche d'analyse des besoins (à faire valider au client)</h2>
     <div class="doc-preview" id="besoinPreview"></div>
+  </div>
+</section>
+
+<!-- ===== PROPOSITIONS DE PARCOURS ===== -->
+<section id="tab-props" style="display:none">
+  <div class="card">
+    <h2>🧭 Propositions de parcours de professionnalisation
+      <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="newProp()">＋ Nouvelle proposition</button></span></h2>
+    <p class="hint">💡 Construisez un parcours complet : contexte, modules avec objectifs / contenu / évaluation, points à valider, interlocuteurs — puis imprimez la proposition entière en PDF (comme une présentation) et créez le devis correspondant en un clic. Un exemple complet est fourni au premier lancement.</p>
+    <table id="propsTable">
+      <thead><tr><th>Proposition</th><th>Client</th><th class="num">Modules</th><th class="num">Durée totale</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="propsEmpty" style="display:none">Aucune proposition. Cliquez « ＋ Nouvelle proposition » pour commencer 👇</div>
+  </div>
+
+  <div class="card" id="propForm" style="display:none">
+    <h2 id="propFormTitle">🧭 Proposition
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="printProp()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ok btn-sm" onclick="propToDevis()">→ Créer le devis</button>
+        <button class="btn btn-ghost btn-sm" onclick="propMailto()">✉️ Email</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeProp()">✕ Fermer</button>
+      </span></h2>
+    <div class="grid g3">
+      <div><label>Intitulé du parcours *</label><input id="prTitle" placeholder="Ex : Parcours chefs de rayon" oninput="saveProp()"></div>
+      <div><label>Client</label><select id="prCli" onchange="saveProp()"></select></div>
+      <div><label>Période de déploiement</label><input id="prPeriode" placeholder="Ex : mars – oct. 2027" oninput="saveProp()"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Le public (une ligne par point)</label><textarea id="prPublic" rows="4" oninput="saveProp()"></textarea></div>
+      <div><label>Contexte / enjeux du client</label><textarea id="prContexte" rows="4" oninput="saveProp()"></textarea></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Conditions posées (une ligne par point)</label><textarea id="prConditions" rows="3" oninput="saveProp()"></textarea></div>
+      <div><label>Présentation du GRETA-CFA (page 2 du document)</label><textarea id="prPresentation" rows="3" oninput="saveProp()"></textarea></div>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">📚 Modules du parcours</h2>
+      <span id="prTotInfo" style="font-size:13px"></span>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="addModule()">＋ Module</button>
+    </div>
+    <div id="prModules" style="margin-top:10px"></div>
+    <p class="hint">💡 Chaque module : type (prérequis ou professionnalisant), durée (ex « 4 h 30 »), coût unitaire F HT/h (pour le devis), objectifs (un par ligne), contenu (une ligne par séquence : « Intitulé | 4 h 30 ») et évaluation.</p>
+    <div class="grid g2" style="margin-top:14px">
+      <div><label>Évaluations et conditions de validation (une ligne par point)</label><textarea id="prEvals" rows="3" oninput="saveProp()"></textarea></div>
+      <div><label>Calendrier indicatif / rythme</label><textarea id="prCalendrier" rows="3" oninput="saveProp()"></textarea></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Points à valider ensemble (une ligne par point)</label><textarea id="prPoints" rows="3" oninput="saveProp()"></textarea></div>
+      <div><label>Interlocuteurs (une ligne par personne : Nom | fonction | courriel · tél)</label><textarea id="prContacts" rows="3" oninput="saveProp()"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card" id="propPreviewCard" style="display:none">
+    <h2>👁️ Aperçu de la proposition (imprimable en PDF)</h2>
+    <div class="doc-preview" id="propPreview"></div>
   </div>
 </section>
 
@@ -1366,7 +1425,7 @@ function saveDocFields(){
   }catch(e){}
 }
 function showTab(id){
-  ['dash','docs','edit','catalog','clients','besoins','planning','calibrage','stagiaires','settings'].forEach(t=>{
+  ['dash','docs','edit','catalog','clients','besoins','props','planning','calibrage','stagiaires','settings'].forEach(t=>{
     const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
   });
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
@@ -1376,6 +1435,7 @@ function showTab(id){
   else if(id==='catalog')renderCatalog();
   else if(id==='clients')renderClients();
   else if(id==='besoins')renderBesoins();
+  else if(id==='props')renderProps();
   else if(id==='planning')renderPlanning();
   else if(id==='calibrage')renderCalibrage();
   else if(id==='stagiaires')renderStagiaires();
@@ -1384,7 +1444,7 @@ function showTab(id){
 function cliName(id){const c=db.clients.find(x=>x.id===id);return c?c.name:'';}
 function fillClientSelects(){
   const opts='<option value="">— Aucun —</option>'+db.clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
-  ['docClient','bCli'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=opts;if(cur)el.value=cur;});
+  ['docClient','bCli','prCli'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=opts;if(cur)el.value=cur;});
 }
 function addClient(){
   const name=prompt('Nom de l\'entreprise :');if(!name)return;
@@ -1900,6 +1960,247 @@ function calcObj(){
     <text x="${xx(maxX)-4}" y="${yy(cf+cvJour*maxX)+14}" font-size="10" fill="#ef4444" text-anchor="end">Coût total (fixes + variables)</text>
   </svg>`;
 }
+/* ---- Propositions de parcours de professionnalisation ---- */
+const PROP_PRESENTATION="Un réseau d'établissements publics au service de la professionnalisation\nRéseau : 42 établissements scolaires publics mutualisant compétences et ressources sur tout le territoire\nRattachement : ministère de l'Éducation nationale\nFormateurs : équipes enseignantes des établissements publics et formateurs privés\nÉquipement : salle climatisée de 12 postes informatiques (suite Office, internet) et classe mobile de 11 ordinateurs portables";
+function parseH(s){
+  s=String(s||'').toLowerCase().trim().replace(',','.');
+  const m=s.match(/^(\d+(?:\.\d+)?)\s*h(?:\s*(\d{1,2}))?$/);
+  if(m)return Number(m[1])+(m[2]?Number(m[2])/60:0);
+  const n=parseFloat(s);return isNaN(n)?0:n;
+}
+function fmtH(h){h=Math.round((Number(h)||0)*60);const i=Math.floor(h/60),m=h%60;return m?i+' h '+String(m).padStart(2,'0'):i+' h';}
+function propsEnsure(){db.props=db.props||[];}
+let propCur=null;
+function propsCur(){return db.props.find(x=>x.id===propCur);}
+function propTotals(p){
+  const mods=p.modules||[];
+  const hPre=mods.filter(m=>m.type==='Prérequis').reduce((s,m)=>s+parseH(m.heures),0);
+  const hPro=mods.filter(m=>m.type!=='Prérequis').reduce((s,m)=>s+parseH(m.heures),0);
+  return {hPre:hPre,hPro:hPro,hTot:hPre+hPro};
+}
+function propLines(s){return String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);}
+function propSeqs(m){
+  return propLines(m.seqs).map(l=>{const i=l.lastIndexOf('|');return i>0?{t:l.slice(0,i).trim(),h:l.slice(i+1).trim()}:{t:l,h:''};});
+}
+function labelLi(l){const i=l.indexOf(':');return '<li>'+(i>0&&i<45?'<b>'+esc(l.slice(0,i+1))+'</b>'+esc(l.slice(i+1)):esc(l))+'</li>';}
+function renderProps(){
+  propsEnsure();
+  const tb=document.querySelector('#propsTable tbody');
+  tb.innerHTML=db.props.map(p=>{const t=propTotals(p);const c=db.clients.find(x=>x.id===p.cliId);
+    return '<tr><td><b>'+esc(p.title||'(sans titre)')+'</b>'+(p.periode?'<div class="hint">'+esc(p.periode)+'</div>':'')+'</td>'+
+    '<td>'+esc(c?c.name:'—')+'</td><td class="num">'+(p.modules||[]).length+'</td><td class="num"><b>'+fmtH(t.hTot)+'</b></td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openProp('+p.id+')">Ouvrir</button>'+
+    ' <button class="btn btn-ghost btn-sm" onclick="dupProp('+p.id+')" title="Dupliquer">⧉</button>'+
+    ' <button class="btn btn-danger btn-sm" onclick="delProp('+p.id+')">🗑️</button></td></tr>';}).join('');
+  document.getElementById('propsEmpty').style.display=db.props.length?'none':'';
+}
+function newProp(){
+  propsEnsure();
+  const p={id:Date.now(),title:'',cliId:'',periode:'',public:'',presentation:PROP_PRESENTATION,contexte:'',conditions:'',modules:[],evals:'',calendrier:'',points:'',contacts:''};
+  db.props.unshift(p);save();openProp(p.id);
+}
+function openProp(id){
+  const p=db.props.find(x=>x.id===id);if(!p)return;propCur=id;
+  prTitle.value=p.title||'';prPeriode.value=p.periode||'';
+  fillClientSelects();prCli.value=p.cliId||'';
+  prPublic.value=p.public||'';prPresentation.value=p.presentation||'';prContexte.value=p.contexte||'';
+  prConditions.value=p.conditions||'';prEvals.value=p.evals||'';prCalendrier.value=p.calendrier||'';
+  prPoints.value=p.points||'';prContacts.value=p.contacts||'';
+  document.getElementById('propForm').style.display='';document.getElementById('propPreviewCard').style.display='';
+  document.getElementById('propFormTitle').textContent='🧭 Proposition — '+(p.title||'nouvelle proposition');
+  renderModules();prTotRefresh();renderPropPreview();
+}
+function closeProp(){document.getElementById('propForm').style.display='none';document.getElementById('propPreviewCard').style.display='none';propCur=null;renderProps();}
+function saveProp(){
+  const p=propsCur();if(!p)return;
+  p.title=prTitle.value;p.cliId=prCli.value;p.periode=prPeriode.value;
+  p.public=prPublic.value;p.presentation=prPresentation.value;p.contexte=prContexte.value;p.conditions=prConditions.value;
+  p.evals=prEvals.value;p.calendrier=prCalendrier.value;p.points=prPoints.value;p.contacts=prContacts.value;
+  save();
+  document.getElementById('propFormTitle').textContent='🧭 Proposition — '+(p.title||'nouvelle proposition');
+  renderPropPreview();
+}
+function delProp(id){
+  if(!confirm('Supprimer cette proposition ?'))return;
+  db.props=db.props.filter(x=>x.id!==id);if(propCur===id)propCur=null;save();renderProps();toast('Proposition supprimée');
+}
+function dupProp(id){
+  const p=db.props.find(x=>x.id===id);if(!p)return;
+  const c=JSON.parse(JSON.stringify(p));c.id=Date.now();c.title=(p.title||'Proposition')+' (copie)';
+  db.props.unshift(c);save();renderProps();toast('Proposition dupliquée ✅');
+}
+function propMod(i,f,v){
+  const p=propsCur();if(!p||!p.modules[i])return;
+  p.modules[i][f]=(f==='pu')?(Number(v)||0):v;
+  save();prTotRefresh();renderPropPreview();
+}
+function addModule(){
+  const p=propsCur();if(!p)return;
+  p.modules.push({titre:'',type:'Professionnalisant',heures:'',pu:Number(db.calibrage&&db.calibrage.tarifHeure)||7000,eval:'',objs:'',seqs:''});
+  save();renderModules();prTotRefresh();renderPropPreview();
+}
+function delModule(i){
+  const p=propsCur();if(!p)return;
+  if(!confirm('Supprimer ce module ?'))return;
+  p.modules.splice(i,1);save();renderModules();prTotRefresh();renderPropPreview();
+}
+function prTotRefresh(){
+  const p=propsCur();if(!p)return;const t=propTotals(p);
+  const el=document.getElementById('prTotInfo');if(!el)return;
+  el.innerHTML='Durée totale : <b>'+fmtH(t.hTot)+'</b>'+(t.hPre?(' — prérequis '+fmtH(t.hPre)+' + professionnalisant '+fmtH(t.hPro)):'');
+}
+function renderModules(){
+  const p=propsCur();if(!p)return;
+  document.getElementById('prModules').innerHTML=(p.modules||[]).map((m,i)=>
+    '<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfcff">'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
+      '<input value="'+esc(m.titre||'')+'" placeholder="Titre du module (ex : Module 1 — Bureautique)" style="flex:1;min-width:200px;font-weight:700" onchange="propMod('+i+',\'titre\',this.value)">'+
+      '<select onchange="propMod('+i+',\'type\',this.value)" style="width:auto"><option'+(m.type==='Prérequis'?' selected':'')+'>Prérequis</option><option'+(m.type!=='Prérequis'?' selected':'')+'>Professionnalisant</option></select>'+
+      '<input value="'+esc(m.heures||'')+'" placeholder="30 h" title="Durée du module" style="width:80px" onchange="propMod('+i+',\'heures\',this.value)">'+
+      '<input type="number" value="'+(Number(m.pu)||0)+'" title="Coût unitaire F HT par heure (pour le devis)" style="width:110px" onchange="propMod('+i+',\'pu\',this.value)">'+
+      '<button class="btn btn-danger btn-sm" onclick="delModule('+i+')">🗑️</button></div>'+
+    '<div class="grid g2">'+
+      '<div><label>Objectifs (un par ligne)</label><textarea rows="4" onchange="propMod('+i+',\'objs\',this.value)">'+esc(m.objs||'')+'</textarea></div>'+
+      '<div><label>Contenu (une ligne par séquence : Intitulé | 4 h 30)</label><textarea rows="4" onchange="propMod('+i+',\'seqs\',this.value)">'+esc(m.seqs||'')+'</textarea></div>'+
+    '</div>'+
+    '<div style="margin-top:8px"><label>Évaluation du module</label><textarea rows="2" onchange="propMod('+i+',\'eval\',this.value)">'+esc(m.eval||'')+'</textarea></div>'+
+    '</div>').join('')||'<p class="hint">Aucun module — cliquez « ＋ Module ».</p>';
+}
+function propPreviewHTML(p){
+  const c=db.clients.find(x=>x.id===p.cliId);
+  const t=propTotals(p);const mods=p.modules||[];
+  const PB='<div style="page-break-before:always"></div>';
+  const foot='<div style="margin-top:14px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+' — '+esc(p.title||'')+(p.periode?' — '+esc(p.periode):'')+'</div>';
+  let proN=0,h='';
+  /* page de garde */
+  h+='<div style="text-align:center;padding:26px 10px 8px">'+
+    '<img src="'+LOGO_SRC+'" alt="GRETA-CFA" style="height:64px">'+
+    '<div style="font-size:12px;letter-spacing:2px;font-weight:800;color:#E51828;margin-top:20px">PROPOSITION DE PARCOURS DE PROFESSIONNALISATION</div>'+
+    '<h1 style="font-size:25px;margin:10px 0 4px">'+esc(p.title||'Parcours de formation')+'</h1>'+
+    (c?'<div style="font-size:15px;font-weight:700;color:#333">'+esc(c.name)+'</div>':'')+
+    '<div style="display:flex;justify-content:center;gap:30px;flex-wrap:wrap;margin-top:24px">'+
+      '<div style="text-align:center"><div style="font-size:20px;font-weight:800">'+fmtH(t.hPre)+'</div><div style="font-size:11px;color:#666">parcours prérequis</div></div>'+
+      '<div style="text-align:center"><div style="font-size:20px;font-weight:800">'+fmtH(t.hPro)+'</div><div style="font-size:11px;color:#666">parcours professionnalisant</div></div>'+
+      (p.periode?'<div style="text-align:center"><div style="font-size:20px;font-weight:800">'+esc(p.periode)+'</div><div style="font-size:11px;color:#666">période de déploiement</div></div>':'')+
+    '</div>'+
+    '<div style="margin-top:26px;font-size:13px;font-weight:700">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+'</div>'+
+    '</div>'+foot+PB;
+  if(p.presentation)h+='<h2 style="font-size:17px;margin:0 0 10px">Le GRETA-CFA de Nouvelle-Calédonie</h2><ul style="font-size:13px;line-height:1.7;padding-left:18px">'+propLines(p.presentation).map(labelLi).join('')+'</ul>'+foot+PB;
+  if(p.contexte||p.public||p.conditions){
+    h+='<h2 style="font-size:17px;margin:0 0 10px">Contexte et enjeux</h2>';
+    if(c)h+='<p style="font-size:13px"><b>Le client :</b> '+esc(c.name)+'</p>';
+    if(p.contexte)h+='<p style="font-size:13px;white-space:pre-line">'+esc(p.contexte)+'</p>';
+    if(p.public)h+='<p style="font-size:13px;margin-bottom:4px"><b>Le public</b></p><ul style="font-size:13px;padding-left:18px">'+propLines(p.public).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
+    if(p.conditions)h+='<p style="font-size:13px;margin-bottom:4px"><b>Conditions posées</b></p><ul style="font-size:13px;padding-left:18px">'+propLines(p.conditions).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
+    h+=foot+PB;
+  }
+  /* architecture + tableau récapitulatif */
+  h+='<h2 style="font-size:17px;margin:0 0 10px">Architecture du parcours</h2>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="border:1px solid #999;padding:6px;text-align:left">Parcours</th><th style="border:1px solid #999;padding:6px;text-align:left">Module</th><th style="border:1px solid #999;padding:6px;text-align:right">Volume horaire</th></tr></thead><tbody>';
+  mods.forEach(m=>{
+    h+='<tr><td style="border:1px solid #999;padding:6px">'+esc(m.type||'')+'</td><td style="border:1px solid #999;padding:6px">'+esc(m.titre||'')+'</td><td style="border:1px solid #999;padding:6px;text-align:right">'+fmtH(parseH(m.heures))+'</td></tr>';
+  });
+  h+='<tr><td style="border:1px solid #999;padding:6px;font-weight:800" colspan="2">TOTAL — parcours complet</td><td style="border:1px solid #999;padding:6px;text-align:right;font-weight:800">'+fmtH(t.hTot)+'</td></tr></tbody></table>';
+  if(p.conditions)h+='<p style="font-size:12px;color:#555;margin-top:10px"><b>Condition d\u2019accès :</b> '+esc(propLines(p.conditions)[0]||'')+'</p>';
+  h+=foot+PB;
+  /* modules détaillés */
+  mods.forEach(m=>{
+    if(m.type!=='Prérequis')proN++;
+    const tag=(m.type==='Prérequis'?'PRÉREQUIS':'MODULE '+proN);
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:'+(m.type==='Prérequis'?'#fff7ed':'#fee2e2')+';border-radius:8px;padding:8px 14px;margin-bottom:10px">'+
+      '<span style="font-size:10px;font-weight:800;letter-spacing:1px;color:#991b1b">'+esc(tag)+'</span>'+
+      '<span style="font-size:14px;font-weight:800">'+esc(m.titre||'')+'</span>'+
+      '<span style="font-size:15px;font-weight:800">'+esc(m.heures||fmtH(parseH(m.heures)))+'</span></div>';
+    const sq=propSeqs(m);
+    if(m.objs)h+='<p style="font-size:13px;margin:8px 0 4px"><b>Objectifs</b></p><ul style="font-size:13px;padding-left:18px">'+propLines(m.objs).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
+    if(m.eval)h+='<p style="font-size:12px;margin:8px 0"><b>Évaluation :</b> '+esc(m.eval)+'</p>';
+    if(sq.length)h+='<p style="font-size:13px;margin:10px 0 4px"><b>Contenu</b></p><table style="width:100%;border-collapse:collapse;font-size:12px"><tbody>'+sq.map(s=>'<tr><td style="border:1px solid #bbb;padding:5px 8px">'+esc(s.t)+'</td><td style="border:1px solid #bbb;padding:5px 8px;text-align:right;white-space:nowrap;width:90px">'+esc(s.h||'')+'</td></tr>').join('')+'</tbody></table>';
+    h+=foot+PB;
+  });
+  if(p.evals)h+='<h2 style="font-size:17px;margin:0 0 10px">Évaluations et conditions de validation</h2><ul style="font-size:13px;padding-left:18px">'+propLines(p.evals).map(labelLi).join('')+'</ul>'+foot+PB;
+  if(p.calendrier)h+='<h2 style="font-size:17px;margin:0 0 10px">Calendrier indicatif</h2><p style="font-size:13px;white-space:pre-line">'+esc(p.calendrier)+'</p>'+foot+PB;
+  if(p.points)h+='<h2 style="font-size:17px;margin:0 0 10px">Points à valider ensemble</h2><ol style="font-size:13px;padding-left:20px">'+propLines(p.points).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>'+foot+PB;
+  if(p.contacts){
+    h+='<h2 style="font-size:17px;margin:0 0 10px">L\u2019équipe — vos interlocuteurs</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>';
+    propLines(p.contacts).forEach(l=>{const parts=l.split('|');
+      h+='<tr><td style="border:1px solid #bbb;padding:6px 8px;font-weight:700">'+esc((parts[0]||'').trim())+'</td><td style="border:1px solid #bbb;padding:6px 8px">'+esc((parts[1]||'').trim())+'</td><td style="border:1px solid #bbb;padding:6px 8px">'+esc((parts[2]||'').trim())+'</td></tr>';});
+    h+='</tbody></table>'+foot+PB;
+  }
+  h+='<h2 style="font-size:17px;margin:0 0 10px">Renseignements administratifs</h2>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>';
+  [['Organisme',db.settings.name||''],['Adresse',db.settings.addr||''],['Contact',db.settings.contact||''],['Enregistrement / RIDET',db.settings.siret||''],['RIB',db.settings.rib||'']].forEach(r=>{
+    if(r[1])h+='<tr><td style="border:1px solid #bbb;padding:6px 8px;width:35%"><b>'+esc(r[0])+'</b></td><td style="border:1px solid #bbb;padding:6px 8px">'+esc(r[1])+'</td></tr>';});
+  h+='</tbody></table>';
+  h+='<p class="muted" style="margin-top:12px;font-size:11px">'+esc(db.settings.legal||'')+'</p>';
+  return h;
+}
+function renderPropPreview(){const p=propsCur();if(!p)return;propPreview.innerHTML=propPreviewHTML(p);}
+function printProp(){
+  saveProp();
+  const pr=document.getElementById('docPrint');
+  if(!pr){window.print();return;}
+  pr.innerHTML=propPreview.innerHTML;document.body.classList.add('print-doc');window.print();
+  setTimeout(()=>document.body.classList.remove('print-doc'),500);
+}
+function propToDevis(){
+  const p=propsCur();if(!p)return;
+  const lines=(p.modules||[]).map(m=>({des:m.titre||'Module',q:parseH(m.heures),un:'heure',pu:Number(m.pu)||0,rem:0}));
+  const d={id:Date.now(),type:'devis',number:nextNumber('devis'),date:todayISO(),clientId:p.cliId||'',subject:p.title||'',tva:0,remise:0,paid:0,status:'brouillon',source:p.id,lines:lines,notes:''};
+  db.docs.unshift(d);save();showTab('edit');openDoc(d.id);
+  toast('Devis créé depuis la proposition ✅ — ajustez les prix unitaires si besoin');
+}
+function propMailto(){
+  const p=propsCur();if(!p)return;const c=db.clients.find(x=>x.id===p.cliId);
+  const t=propTotals(p);
+  const body='Bonjour'+(c?', '+c.name:'')+',\n\nVeuillez trouver ci-dessous notre proposition de parcours de professionnalisation :\n\n'+(p.title||'')+'\nDurée totale : '+fmtH(t.hTot)+(p.periode?'\nPériode de déploiement : '+p.periode:'')+'\n\nArchitecture :\n'+(p.modules||[]).map(m=>'- '+m.titre+' ('+fmtH(parseH(m.heures))+')').join('\n')+'\n\nLa proposition complète est jointe en PDF.\n\n'+(db.settings.contact||'')+'\n'+(db.settings.name||'');
+  location.href='mailto:'+((c&&c.email)||'')+'?subject='+encodeURIComponent('Proposition — '+(p.title||'parcours de formation'))+'&body='+encodeURIComponent(body);
+}
+function seedProps(){
+  db.props=db.props||[];
+  if(db.propsVer)return;
+  db.propsVer=1;
+  if(!db.props.length)db.props.push(PROP_EXEMPLE);
+  save();
+}
+const PROP_EXEMPLE={id:1,title:'Parcours chefs de rayon — SCIE Distribution',cliId:'',periode:'mars – oct. 2027',
+public:"10 agents sélectionnés, en hyper et supermarchés\nEmployés remplisseurs ou vendeurs, identifiés comme évolutifs\nÀ l'issue de la formation, poste d'employé principal (second du chef de rayon)\nRemplacement du chef de rayon pendant ses congés\nÉvolution possible, à terme, vers le poste de chef de rayon",
+contexte:"SCIE Distribution, filiale calédonienne du groupe GBH. Enseignes : Géant Casino, Casino, Leader Price. Agents issus principalement de Géant Dumbéa Mall.\nFormer en interne les futurs chefs de rayon et leurs remplaçants.",
+conditions:"Accès au parcours professionnalisant conditionné par l'obtention de la moyenne aux modules de français et de mathématiques\nÉvaluation sur table obligatoire pour chaque module\nVolumes des modules ajustables selon les contraintes d'exploitation des magasins",
+presentation:PROP_PRESENTATION,
+evals:"Prérequis : positionnement initial non noté, exercices formatifs en fin de séquence, puis évaluation finale sur table notée sur 20 en français et en mathématiques. Seuil proposé : 10/20 dans chaque matière\nProfessionnalisant : évaluation sur table notée pour chaque module (étude de cas écrite). Bureautique : mise en situation sur poste par bloc, à convertir en note si une note est exigée\nTraçabilité : fiche de résultats par module et par stagiaire, transmise au client. Barèmes validés avec le client avant le démarrage",
+calendrier:"Mars – octobre 2027 : parcours prérequis (9 jours – 60 h), décision d'accès, puis parcours professionnalisant (22 jours – 155 h)\nSoit environ 31 jours de 7 h sur 8 mois, de l'ordre d'une journée par semaine. Rythme à définir avec le client selon les contraintes d'exploitation des magasins.",
+points:"Le calendrier, à définir conjointement\nLe découpage des modules en demi-journées ou journées entières\nLe nombre exact de repas (un autre devis sera sans doute mis à jour en fonction du calendrier et du nombre de stagiaires)\nLa liste des participants pour les prérequis puis pour le parcours (avec adresses courriels)",
+contacts:"Julie Jeulin-Bachmann | Conseillère en formation | julie.jeulin-bachmann@greta.nc · 76 43 47\nJoy Eyrin | Conseillère en formation | joy.eyrin@greta.nc · 41 50 39\nRose-May Wanaxaeng et Nadia Cornaille | Secrétaires | contact@greta.nc · 41 50 39\nSite web | | https://greta.nc/",
+modules:[
+ {titre:'Français : remise à niveau',type:'Prérequis',heures:'30 h',pu:14500,
+  objs:"Comprendre et exploiter les documents écrits courants d'un magasin (consignes, notes de service, procédures, fiches produits)\nMaîtriser l'orthographe, la grammaire et la conjugaison d'usage professionnel\nRédiger des écrits professionnels courts, clairs et corrects (e-mail, note, compte rendu, consigne)\nTransmettre oralement une information ou une consigne à une équipe\nObtenir au moins 10/20 à l'évaluation finale, condition d'accès au parcours professionnalisant",
+  seqs:"Séquence 1 – Communication écrite : lecture, orthographe, rédaction | 19 h\nSéquence 2 – Communication orale | 9 h\nÉvaluation finale sur table | 2 h",
+  eval:"Exercices formatifs en fin de séquence ; évaluation finale sur table (2 h), notée sur 20. Seuil : 10/20, barème à valider avec le client."},
+ {titre:'Mathématiques : remise à niveau',type:'Prérequis',heures:'30 h',pu:14500,
+  objs:"Effectuer sans erreur les calculs courants du commerce (opérations, proportionnalité, pourcentages)\nCalculer un prix, une remise, une taxe, une marge et un coefficient multiplicateur\nUtiliser les unités de mesure et comparer des prix unitaires\nLire et interpréter un tableau de chiffres ou un graphique simple (évolution, moyenne)\nObtenir au moins 10/20 à l'évaluation finale, condition d'accès au parcours professionnalisant",
+  seqs:"Séquence 1 - Nombres, opérations et estimation | 5 h\nSéquence 2 - Proportionnalité et pourcentages | 6 h\nSéquence 3 - Prix, marge et coefficient | 6 h\nSéquence 4 - Grandeurs et mesures | 4 h 30\nSéquence 5 - Tableaux, graphiques et statistiques simples | 5 h\nExercices formatifs en fin de séquence | 1 h 30\nÉvaluation finale sur table | 2 h",
+  eval:"Exercices formatifs en fin de séquence (1 h 30) et évaluation finale sur table (2 h), notée sur 20, calculatrice autorisée (à confirmer avec le client). Barème à valider avant le démarrage."},
+ {titre:'Module 1 — Bureautique, sécurité numérique et IA',type:'Professionnalisant',heures:'30 h',pu:15000,
+  objs:"Appliquer les bonnes pratiques de sécurité numérique et de protection des données (clients, collaborateurs)\nConstruire et exploiter des tableaux Excel de suivi de rayon : calculs commerciaux, graphiques, mise en forme conditionnelle, tableaux croisés dynamiques\nOrganiser sa messagerie et son agenda Outlook ; produire des écrits Word et une présentation PowerPoint courte\nPartager et coéditer des documents, créer un formulaire simple\nUtiliser une IA générative comme appui, avec vérification des résultats et respect des données",
+  seqs:"Bloc 1 - Sécurisation des données et bonnes pratiques numériques | 4 h 30\nBloc 2 - Excel opérationnel : maîtriser ses chiffres | 8 h\nBloc 3 - Communication et organisation : Outlook, Word, PowerPoint | 8 h 30\nBloc 4 - Outils collaboratifs | 4 h\nBloc 5 - L'IA au service de ses activités | 5 h",
+  eval:"Mise en situation pratique sur poste en fin de chaque bloc (30 min, soit 2 h 30 intégrées aux 30 h), grille acquis / en cours d'acquisition / non acquis."},
+ {titre:"Module 2 — Management d'équipe",type:'Professionnalisant',heures:'35 h',pu:20670,
+  objs:"Adopter une posture de responsable et asseoir sa légitimité, notamment lors du remplacement d'un chef de rayon\nOrganiser le travail de l'équipe : plannings, répartition des tâches, priorités, délégation\nCommuniquer avec l'équipe : briefing, consignes, feedback, entretiens\nMotiver et accompagner les collaborateurs\nPrévenir et gérer les tensions, les conflits et les incivilités, dans un contexte pluriculturel",
+  seqs:"Séquence 1 - Du collaborateur au responsable | 7 h\nSéquence 2 - Organiser l'activité de l'équipe | 7 h\nSéquence 3 - Communiquer et motiver | 7 h\nSéquence 4 - Gérer les situations difficiles | 7 h\nSéquence 5 - Mises en situation et évaluation | 7 h",
+  eval:"Évaluation continue des mises en situation (grille d'observation) et évaluation sur table (2 h), notée sur 20 (étude de cas écrite). Barème et seuil à définir avec le client."},
+ {titre:'Module 3 — Calculs commerciaux appliqués au rayon',type:'Professionnalisant',heures:'30 h',pu:20670,
+  objs:"Calculer et interpréter les indicateurs commerciaux : chiffre d'affaires, marge, seuil de rentabilité et de résultat\nDéterminer un prix d'achat, un prix de vente et un coût d'achat ; passer du prix HT au prix TTC\nAppliquer remises, réductions de prix, réductions en cascade et majorations de prix\nCalculer la marge d'une affaire : coûts fixes/variables, prix de revient, marge brute et nette, taux de marge et taux de marque\nConstruire un tableau de bord commercial : choix des indicateurs, calcul des taux d'évolution",
+  seqs:"Séquence 1 - Indicateurs commerciaux : CA, marge, seuil de rentabilité | 8 h\nSéquence 2 - Prix d'achat, prix de vente, coût d'achat, prix HT et prix TTC | 7 h\nSéquence 3 - Remises, réductions de prix, réductions en cascade, majorations, commissions et primes | 6 h\nSéquence 4 - Marge d'une affaire : coûts, prix de revient, taux de marge et de marque | 6 h\nSéquence 5 - Construire un tableau de bord : choix des indicateurs, taux d'évolution | 3 h",
+  eval:"Cas pratiques individuels en fin de formation, évaluations formatives en cours de parcours."},
+ {titre:'Module 4 — Gestion des stocks en grande distribution',type:'Professionnalisant',heures:'30 h',pu:20670,
+  objs:"Distinguer les types de stocks et maîtriser le coût de stockage et les flux de marchandises\nPlanifier et organiser la réception des marchandises : dimensionnement des équipes, affectation du matériel, contrôle et notification\nMettre en stock, conserver les produits et assurer leur rotation\nPasser des commandes selon une gestion sur seuil ou RPE et déterminer les stocks minimum, maximum et de sécurité\nOrganiser, réaliser et analyser un inventaire",
+  seqs:"Séquence 1 - Types de stocks, coût de stockage et flux de marchandises | 5 h\nSéquence 2 - Réception des marchandises : planification, équipes, matériel, contrôle | 6 h\nSéquence 3 - Mise en stock, conservation et rotation des produits | 5 h\nSéquence 4 - Passation de commandes : gestion sur seuil/RPE, stocks min/max/sécurité | 8 h\nSéquence 5 - Les inventaires : préparation, réalisation et analyse des écarts | 6 h",
+  eval:"Cas pratiques individuels en fin de formation, évaluations formatives en cours de parcours."},
+ {titre:'Module 5 — Merchandising et implantation des rayons',type:'Professionnalisant',heures:'30 h',pu:20670,
+  objs:"Identifier les fondamentaux du merchandising et le comportement d'achat des clients\nAppliquer les règles de tenue et de présentation des linéaires et des rayons\nOrganiser l'implantation du magasin, des rayons et des produits\nChoisir une logique d'implantation verticale ou horizontale adaptée\nMettre en place le balisage, la signalétique et l'affichage des prix conformément aux obligations réglementaires",
+  seqs:"Séquence 1 - Introduction au merchandising et comportement d'achat des clients | 5 h\nSéquence 2 - Tenue et présentation des linéaires, règles de présentation des rayons | 6 h\nSéquence 3 - Implantation du magasin, des rayons et des produits | 7 h\nSéquence 4 - Logique d'implantation verticale et horizontale | 6 h\nSéquence 5 - Balisage, signalétique et affichage des prix et informations obligatoires | 6 h",
+  eval:"Cas pratiques individuels en fin de formation, évaluations formatives en cours de parcours."}
+]};
 /* ---- Planning : RDV conseillers + sessions de formation ---- */
 let planView='cal',planY=new Date().getFullYear(),planM=new Date().getMonth(),rdvCur=null,sesCur=null;
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -2199,7 +2500,7 @@ function stgCsv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stagiaires.csv';a.click();toast('Export CSV téléchargé ✅');
 }
 /* démarrage */
-load();seedClients();seedCatalog();db.stagiaires=db.stagiaires||[];showTab('docs');
+load();seedClients();seedCatalog();seedProps();db.stagiaires=db.stagiaires||[];showTab('docs');
 const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
 document.getElementById('logoImg').src=LOGO_SRC;
 if(!db.docs.length){newDoc('devis');showTab('docs');}else{openDoc(db.docs[0].id);}
