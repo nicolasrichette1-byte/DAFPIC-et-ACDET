@@ -615,7 +615,6 @@
   </div>
 
 
-  <div id="stgPrint"></div>
 </section>
 
 <!-- ===== FORMATEURS ===== -->
@@ -826,6 +825,15 @@
   </div>
 
   <div class="card">
+    <h2>📜 Attestations de formation — signataire</h2>
+    <p class="hint">💡 Ces informations apparaissent sur chaque attestation (onglet 👥 Dossier stagiaire → 📜 Attestations). Le nom du signataire est celui du champ « Signature » de la carte ⚙️ Mon entreprise ci-dessus.</p>
+    <div class="grid g2">
+      <div><label>Fonction du signataire</label><input id="stAttFonc" oninput="save()" placeholder="Ex : Chef d’établissement Support du GRETA"></div>
+      <div><label>Ville de signature</label><input id="stAttVille" oninput="save()" placeholder="Ex : Nouméa"></div>
+    </div>
+  </div>
+
+  <div class="card">
     <h2>🤝 Travailler à plusieurs</h2>
     <p class="muted" style="margin-top:0">Ce fichier fonctionne 100 % hors ligne : les données sont enregistrées dans le navigateur (localStorage).</p>
     <ul style="font-size:14px;line-height:1.8">
@@ -842,6 +850,8 @@
 </section>
 
 </main>
+<!-- zone d’impression : enfant direct de body, sinon le CSS print-stg la masque (page blanche) -->
+<div id="stgPrint"></div>
 <datalist id="formAgrList"></datalist>
 <div class="toast" id="toast"></div>
 <div id="docPrint"></div>
@@ -2067,6 +2077,8 @@ function load(){
   }
   if(db.settings.bilanIntro===undefined)db.settings.bilanIntro='Ce bilan vise à résumer les principales réalisations et les acquis de cette formation.';
   if(db.settings.bilanMerci===undefined)db.settings.bilanMerci='Nous tenons à remercier tous les participants pour leur engagement et leur participation active à cette formation. Nous sommes convaincus que les acquis de cette formation auront un impact positif sur leur travail au quotidien.';
+  if(db.settings.attFonc===undefined)db.settings.attFonc='Chef d’établissement Support du GRETA-CFA de Nouvelle-Calédonie';
+  if(db.settings.attVille===undefined)db.settings.attVille='Nouméa';
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
   db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];
   /* nettoyage : RDV et sessions restés totalement vides (ouvertures de formulaire abandonnées) */
@@ -2076,10 +2088,10 @@ function load(){
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
 }
-function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;stBilanIntro.value=s.bilanIntro||'';stBilanMerci.value=s.bilanMerci||'';}
+function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;stBilanIntro.value=s.bilanIntro||'';stBilanMerci.value=s.bilanMerci||'';stAttFonc.value=s.attFonc||'';stAttVille.value=s.attVille||'';}
 function bindInputs(){['docNumber','docDate','docTVA','docRemise','docPaid'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',save);});}
 function save(){
-  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;s.bilanIntro=stBilanIntro.value;s.bilanMerci=stBilanMerci.value;}catch(e){}
+  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;s.bilanIntro=stBilanIntro.value;s.bilanMerci=stBilanMerci.value;s.attFonc=stAttFonc.value;s.attVille=stAttVille.value;}catch(e){}
   saveDocFields();
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ Sauvegarde impossible (stockage du navigateur plein ?)')}
   const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré';
@@ -4032,26 +4044,46 @@ function stgEvalDoc(st,kind){
   h+='<p style="font-size:12px;margin-top:30px">Date et signature du stagiaire :<br><br>_________________________</p>';
   return h+'<div style="page-break-after:always"></div>';
 }
+function attObjectifs(s){
+  const it=db.catalog[Number(s.form)];
+  const o=(s.bilan&&s.bilan.objectifs)||(it&&it.obj)||'';
+  return propLines(o);
+}
 function printAttests(){
   const s=stgCurSes();if(!s){alert('Choisissez une session.');return;}
   const list=stgOfSes().filter(x=>x.nom);if(!list.length){alert('Ajoutez des stagiaires.');return;}
-  const ds=stgDays(s).length;const dj=(ds*((Number(s.hJour)||7))).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  const ds=stgDays(s);
+  const dj=ds.length*(Number(s.hJour)||7);
+  const heureTxt=dj+' heure'+(dj>1?'s':'');
+  const dates=ds.map(fmtJ);
+  const dTxt=dates.length<=1?(dates[0]||''):(dates.slice(0,-1).join(', ')+' et '+dates[dates.length-1]);
+  const objs=attObjectifs(s);
+  const sign=db.settings.sign||db.settings.name||'';
+  const fonc=db.settings.attFonc||'';
+  const ville=db.settings.attVille||'Nouméa';
+  const today=fmtJ(todayISO());
+  const foot=esc(db.settings.addr||'')+(db.settings.contact?(' — '+esc(db.settings.contact)):'');
   let h='';
   list.forEach(st=>{
-    h+='<div style="border:3px double #000;padding:30px;min-height:600px;text-align:center">';
-    h+='<div style="font-size:13px;text-align:left">'+esc(db.settings.name||'')+' — '+esc(db.settings.addr||'')+'<br>Déclaration d'+"'"+'activité n° '+esc(db.settings.siret||'')+'</div>';
-    h+='<h1 style="font-size:20px;margin:24px 0">ATTESTATION INDIVIDUELLE DE FORMATION</h1>';
-    h+='<p style="font-size:14px;text-align:left">Je soussigné(e), <b>'+esc(db.settings.contact||db.settings.name||'')+'</b>, responsable de l'+"'"+'organisme '+esc(db.settings.name||'')+', atteste que :</p>';
-    h+='<p style="font-size:16px"><b>'+esc(st.nom)+'</b>'+(st.employeur?(' ('+esc(st.employeur)+')'):'')+'</p>';
-    h+='<p style="font-size:14px;text-align:left">a suivi la formation <b>'+esc(formLabelSession(s))+'</b>, animée par '+esc(s.formateur||'—')+', du '+fmtJ(s.debut)+' au '+fmtJ(s.fin)+', soit une durée de <b>'+dj+' heures</b> ('+ds+' jour(s) à '+(Number(s.hJour)||7)+' h/jour).</p>';
-    h+='<p style="font-size:14px;text-align:left">Lieu : '+esc(s.lieu||'—')+'. Taux de présence enregistré : <b>'+stgRate(st)+' %</b>.</p>';
-    h+='<p style="font-size:14px;text-align:left">Évaluation des acquis : à chaud '+((st.chaud||{}).fait?('réalisée le '+fmtJ(st.chaud.date)+(st.chaud.note?' (note '+st.chaud.note+'/5)':'')):'en cours')+' ; à froid '+((st.froid||{}).fait?('réalisée le '+fmtJ(st.froid.date)+(st.froid.note?' (note '+st.froid.note+'/5)':'')):'prévue (échéance '+fmtJ(addDaysISO(s.fin,60))+')')+'.</p>';
-    h+='<p style="font-size:12px;text-align:left;margin-top:20px">Cette attestation ne constitue pas un diplôme de l'+"'"+'enseignement technologique et ne confère pas de titre ou grade officiel.</p>';
-    h+='<p style="font-size:13px;margin-top:40px;text-align:right">Fait à '+esc((db.settings.addr||'').split('\n')[0]||'Nouméa')+', le '+fmtJ(new Date().toISOString().slice(0,10))+'<br><br>Signature et cachet :</p>';
-    h+='</div><div style="page-break-after:always"></div>';
+    h+='<div style="page-break-after:always;font-family:Arial,Helvetica,sans-serif;min-height:900px;position:relative">';
+    h+='<div style="text-align:center;margin-bottom:10px"><img src="'+LOGO_SRC+'" style="height:70px" alt=""></div>';
+    h+='<h1 style="font-size:22px;text-align:center;margin:12px 0 30px;letter-spacing:1px">ATTESTATION DE FORMATION</h1>';
+    h+='<p style="font-size:14px">Je soussigné, <b>'+esc(sign)+'</b>'+(fonc?(', '+esc(fonc)):'')+', atteste que</p>';
+    h+='<p style="font-size:19px;font-weight:800;margin:18px 0">'+esc(st.nom)+'</p>';
+    h+='<p style="font-size:14px;margin:18px 0 4px">A participé à l\u2019action de formation intitulée :</p>';
+    h+='<p style="font-size:17px;font-weight:700;text-align:center;margin:6px 0 18px">« '+esc(formLabelSession(s))+' »</p>';
+    if(objs.length)h+='<ul style="font-size:13px;margin:6px 0 18px;padding-left:22px">'+objs.map(o=>'<li style="margin:4px 0">'+esc(o)+'</li>').join('')+'</ul>';
+    h+='<p style="font-size:14px;margin:6px 0"><b>Durée de la formation :</b> '+heureTxt+'</p>';
+    h+='<p style="font-size:14px;margin:6px 0"><b>Dates :</b> '+esc(dTxt)+'</p>';
+    h+='<p style="font-size:14px;margin:6px 0"><b>Lieu de formation :</b> '+esc(s.lieu||'—')+'</p>';
+    h+='<p style="font-size:13px;margin:26px 0 6px">Fait ce jour pour servir et valoir ce que de droit.</p>';
+    h+='<div style="margin-top:26px;font-size:14px">'+esc(ville)+', le '+today+'<br><br><div style="text-align:right;margin-right:40px">'+esc(sign)+'</div></div>';
+    h+='<div style="clear:both;margin-top:60px;text-align:center;font-size:10.5px">'+foot+'</div>';
+    h+='</div>';
   });
   stgPrint(h);
 }
+
 function printEvalDocs(){
   const list=stgOfSes().filter(x=>x.nom);if(!list.length){alert('Ajoutez des stagiaires.');return;}
   stgPrint(list.map(st=>stgEvalDoc(st,evKind)).join(''));
