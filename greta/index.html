@@ -2433,6 +2433,7 @@ function renderDocs(){
     '<td><span class="pill '+pill+'">'+esc(stTxt[d.status]||d.status)+'</span></td>'+
     '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openDoc('+d.id+')">Ouvrir</button>'+
     (d.type==='devis'?' <button class="btn btn-ok btn-sm" onclick="toFacture('+d.id+')" title="Transformer en facture">→ FA</button>':'')+
+    (d.type==='devis'&&d.status==='accepte'?' <button class="btn btn-ghost btn-sm" onclick="devisToSession('+d.id+')" title="'+(sesOfDevis(d.id)?'Voir la session de formation liée':'Créer la session de formation dans le Planning')+'">🎓</button>':'')+
     ' <button class="btn btn-ghost btn-sm" onclick="dupDoc('+d.id+')" title="Dupliquer">⧉</button>'+
     ' <button class="btn btn-danger btn-sm" onclick="delDoc('+d.id+')">🗑️</button></td></tr>';}).join('');
   document.getElementById('docsEmpty').style.display=list.length?'none':'';
@@ -2441,6 +2442,24 @@ function toFacture(id){
   const d=db.docs.find(x=>x.id===id);if(!d||d.type!=='devis')return;
   const f={id:Date.now(),type:'facture',number:nextNumber('facture'),date:todayISO(),clientId:d.clientId,subject:d.subject,tva:d.tva,remise:d.remise,paid:0,status:'brouillon',source:d.id,lines:JSON.parse(JSON.stringify(d.lines||[])),notes:d.notes||''};
   db.docs.unshift(f);save();openDoc(f.id);toast('Facture '+f.number+' créée depuis le devis ✅');
+}
+/* session de formation créée depuis un devis accepté (chaînon devis → planning) */
+function sesOfDevis(id){return (db.sessions||[]).find(x=>x.srcDoc===id);}
+function devisToSession(id){
+  const d=db.docs.find(x=>x.id===id);if(!d||d.type!=='devis')return;
+  db.sessions=db.sessions||[];
+  const ex=sesOfDevis(id);
+  if(ex){showTab('planning');openSes(ex.id);toast('🎓 La session existe déjà pour ce devis — ouverte ci-dessous');return;}
+  // durée estimée : somme des quantités exprimées en jours dans les lignes du devis
+  const qj=(d.lines||[]).filter(l=>String(l.un||'').toLowerCase().indexOf('jour')>=0).reduce((t,l)=>t+(Number(l.q)||0),0);
+  const deb=d.date||todayISO();
+  const s={id:Date.now(),form:'',formLibre:d.subject||'',formateur:'',lieu:'',debut:deb,
+    fin:qj>0?addDaysISO(deb,Math.max(0,Math.round(qj))-1):deb,effectif:8,statut:'Planifiée',
+    cliId:d.clientId||'',hJour:7,srcDoc:id};
+  if(s.fin<s.debut)s.fin=s.debut;
+  db.sessions.unshift(s);save();
+  showTab('planning');openSes(s.id);
+  toast('🎓 Session créée depuis le devis '+d.number+' — complète formateur, lieu et horaires');
 }
 function dupDoc(id){
   const d=db.docs.find(x=>x.id===id);if(!d)return;
