@@ -348,9 +348,13 @@
       <div><label>Évaluations et conditions de validation (une ligne par point)</label><textarea id="prEvals" rows="3" oninput="saveProp()"></textarea></div>
       <div><label>Calendrier indicatif / rythme</label><textarea id="prCalendrier" rows="3" oninput="saveProp()"></textarea></div>
     </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div><label>Conseiller(ère) en formation en charge du dossier</label><select id="prCons" onchange="saveProp()"></select></div>
+      <div><label>Personnes en charge administrative du dossier (cochez — plusieurs possibles)</label><div id="prAdmins" style="font-size:14px;line-height:2"></div></div>
+    </div>
     <div class="grid g2" style="margin-top:12px">
       <div><label>Points à valider ensemble (une ligne par point)</label><textarea id="prPoints" rows="3" oninput="saveProp()"></textarea></div>
-      <div><label>Interlocuteurs (une ligne par personne : Nom | fonction | courriel · tél)</label><textarea id="prContacts" rows="3" oninput="saveProp()"></textarea></div>
+      <div><label>Autres interlocuteurs (une ligne : Nom | fonction | courriel · tél)</label><textarea id="prContacts" rows="3" oninput="saveProp()"></textarea></div>
     </div>
   </div>
 
@@ -605,6 +609,11 @@
     <div style="margin-top:12px"><label>Mentions légales sur les documents (réglementaire)</label>
       <textarea id="stLegal" rows="3" oninput="save()">Pénalités de retard : 5 % du montant dû par mois de retard, sans qu'un rappel soit nécessaire. Indemnité forfaitaire pour frais de recouvrement : 5 000 F. Devis valable 30 jours. Acompte de 30 % à la commande.</textarea>
       <p class="hint">💡 Ces mentions apparaissent en bas de chaque devis et facture, comme sur facture.net. Adapte-les à tes CGV.</p></div>
+  </div>
+  <div class="card">
+    <h2>👥 L'équipe (pour les propositions de parcours)</h2>
+    <textarea id="stTeam" rows="4" oninput="save()"></textarea>
+    <p class="hint">💡 Une ligne par personne : <b>Nom | fonction | courriel · téléphone</b>. Dans chaque proposition, vous choisirez ensuite le conseiller / la conseillère en charge du dossier et les personnes qui en font le suivi administratif.</p>
   </div>
   <div class="card">
     <h2>🤝 Travailler à plusieurs</h2>
@@ -1403,16 +1412,20 @@ function load(){
     }
     db.settingsVer=2;
   }
+  if(db.teamVer!==1){
+    if(!db.settings.team)db.settings.team=TEAM_DEFAULT;
+    db.teamVer=1;
+  }
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
   db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];
   db.calibrage=Object.assign({tarifJour:50000,tarifHeure:7000,hJour:7,depl:15000,repas:2500,prep:0,tgc:0,modalite:'Présentiel',marge:0,agr:'',action:'',volH:'',jours:'',effectif:'',repasNb:'',deplNb:'',regles:''},db.calibrage||{});
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
 }
-function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;}
+function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;}
 function bindInputs(){['docNumber','docDate','docTVA','docRemise','docPaid'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',save);});}
 function save(){
-  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;}catch(e){}
+  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;}catch(e){}
   saveDocFields();
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ Sauvegarde impossible (stockage du navigateur plein ?)')}
   const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré';
@@ -1982,6 +1995,22 @@ function propLines(s){return String(s||'').split('\n').map(x=>x.trim()).filter(B
 function propSeqs(m){
   return propLines(m.seqs).map(l=>{const i=l.lastIndexOf('|');return i>0?{t:l.slice(0,i).trim(),h:l.slice(i+1).trim()}:{t:l,h:''};});
 }
+const TEAM_DEFAULT="Julie Jeulin-Bachmann | Conseillère en formation | julie.jeulin-bachmann@greta.nc · 76 43 47\nJoy Eyrin | Conseillère en formation | joy.eyrin@greta.nc · 41 50 39\nRose-May Wanaxaeng et Nadia Cornaille | Secrétaires | contact@greta.nc · 41 50 39";
+function teamLines(){return propLines((db.settings||{}).team);}
+function teamFind(name){const n=String(name||'').trim().toLowerCase();return teamLines().find(l=>l.split('|')[0].trim().toLowerCase()===n)||'';}
+function renderTeamPickers(p){
+  if(prCons){const cur=prCons.value;prCons.innerHTML='<option value="">— Aucun —</option>'+teamLines().map(l=>{const nm=l.split('|')[0].trim();return '<option'+(nm===p.cons?' selected':'')+' value="'+esc(nm)+'">'+esc(nm)+'</option>';}).join('');if(cur&&!teamFind(cur))prCons.value=cur;}
+  if(prAdmins){prAdmins.innerHTML=teamLines().map(l=>{const nm=l.split('|')[0].trim();const on=(p.admins||[]).indexOf(nm)>=0;
+    return '<label style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><input type="checkbox"'+(on?' checked':'')+' onchange="adminToggle(\''+esc(nm)+'\',this.checked)"> '+esc(nm)+'</label>';}).join('')||'<span class="muted">Aucun membre d\'équipe — ajoutez des personnes dans ⚙️ Paramètres → « L’équipe ».</span>';}
+}
+function adminToggle(name,on){
+  const p=propsCur();if(!p)return;
+  p.admins=p.admins||[];
+  const i=p.admins.indexOf(name);
+  if(on&&i<0)p.admins.push(name);
+  if(!on&&i>=0)p.admins.splice(i,1);
+  save();renderPropPreview();
+}
 function labelLi(l){const i=l.indexOf(':');return '<li>'+(i>0&&i<45?'<b>'+esc(l.slice(0,i+1))+'</b>'+esc(l.slice(i+1)):esc(l))+'</li>';}
 function renderProps(){
   propsEnsure();
@@ -1996,7 +2025,7 @@ function renderProps(){
 }
 function newProp(){
   propsEnsure();
-  const p={id:Date.now(),title:'',cliId:'',periode:'',public:'',presentation:PROP_PRESENTATION,contexte:'',conditions:'',modules:[],evals:'',calendrier:'',points:'',contacts:''};
+  const p={id:Date.now(),title:'',cliId:'',periode:'',cons:'',admins:[],public:'',presentation:PROP_PRESENTATION,contexte:'',conditions:'',modules:[],evals:'',calendrier:'',points:'',contacts:''};
   db.props.unshift(p);save();openProp(p.id);
 }
 function openProp(id){
@@ -2006,6 +2035,7 @@ function openProp(id){
   prPublic.value=p.public||'';prPresentation.value=p.presentation||'';prContexte.value=p.contexte||'';
   prConditions.value=p.conditions||'';prEvals.value=p.evals||'';prCalendrier.value=p.calendrier||'';
   prPoints.value=p.points||'';prContacts.value=p.contacts||'';
+  renderTeamPickers(p);prCons.value=p.cons||'';
   document.getElementById('propForm').style.display='';document.getElementById('propPreviewCard').style.display='';
   document.getElementById('propFormTitle').textContent='🧭 Proposition — '+(p.title||'nouvelle proposition');
   renderModules();prTotRefresh();renderPropPreview();
@@ -2016,6 +2046,7 @@ function saveProp(){
   p.title=prTitle.value;p.cliId=prCli.value;p.periode=prPeriode.value;
   p.public=prPublic.value;p.presentation=prPresentation.value;p.contexte=prContexte.value;p.conditions=prConditions.value;
   p.evals=prEvals.value;p.calendrier=prCalendrier.value;p.points=prPoints.value;p.contacts=prContacts.value;
+  p.cons=prCons.value;
   save();
   document.getElementById('propFormTitle').textContent='🧭 Proposition — '+(p.title||'nouvelle proposition');
   renderPropPreview();
@@ -2120,11 +2151,19 @@ function propPreviewHTML(p){
   if(p.evals)h+='<h2 style="font-size:17px;margin:0 0 10px">Évaluations et conditions de validation</h2><ul style="font-size:13px;padding-left:18px">'+propLines(p.evals).map(labelLi).join('')+'</ul>'+foot+PB;
   if(p.calendrier)h+='<h2 style="font-size:17px;margin:0 0 10px">Calendrier indicatif</h2><p style="font-size:13px;white-space:pre-line">'+esc(p.calendrier)+'</p>'+foot+PB;
   if(p.points)h+='<h2 style="font-size:17px;margin:0 0 10px">Points à valider ensemble</h2><ol style="font-size:13px;padding-left:20px">'+propLines(p.points).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>'+foot+PB;
-  if(p.contacts){
-    h+='<h2 style="font-size:17px;margin:0 0 10px">L\u2019équipe — vos interlocuteurs</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>';
-    propLines(p.contacts).forEach(l=>{const parts=l.split('|');
-      h+='<tr><td style="border:1px solid #bbb;padding:6px 8px;font-weight:700">'+esc((parts[0]||'').trim())+'</td><td style="border:1px solid #bbb;padding:6px 8px">'+esc((parts[1]||'').trim())+'</td><td style="border:1px solid #bbb;padding:6px 8px">'+esc((parts[2]||'').trim())+'</td></tr>';});
-    h+='</tbody></table>'+foot+PB;
+  if(p.cons||((p.admins||[]).length)||p.contacts){
+    h+='<h2 style="font-size:17px;margin:0 0 10px">L\u2019équipe — vos interlocuteurs</h2>';
+    if(p.cons){const cl2=teamFind(p.cons);
+      h+='<p style="font-size:13px;margin:8px 0"><b>Conseiller(ère) en formation — en charge du dossier :</b> '+esc(p.cons)+(cl2?'<br><span style="color:#555">'+esc(cl2.slice(cl2.indexOf('|')+1).trim())+'</span>':'')+'</p>';}
+    if((p.admins||[]).length){
+      h+='<p style="font-size:13px;margin:8px 0 4px"><b>Suivi administratif du dossier</b></p><ul style="font-size:13px;padding-left:18px">'+
+        p.admins.map(a=>{const al=teamFind(a);return '<li>'+esc(a)+(al?' <span style="color:#555">'+esc(al.slice(al.indexOf('|')+1).trim())+'</span>':'')+'</li>';}).join('')+'</ul>';}
+    if(p.contacts){
+      h+='<p style="font-size:13px;margin:10px 0 4px"><b>Autres interlocuteurs</b></p><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>';
+      propLines(p.contacts).forEach(l=>{const parts=l.split('|');
+        h+='<tr><td style="border:1px solid #bbb;padding:6px 8px;font-weight:700">'+esc((parts[0]||'').trim())+'</td><td style="border:1px solid #bbb;padding:6px 8px">'+esc((parts[1]||'').trim())+'</td><td style="border:1px solid #bbb;padding:6px 8px">'+esc((parts[2]||'').trim())+'</td></tr>';});
+      h+='</tbody></table>';}
+    h+=foot+PB;
   }
   h+='<h2 style="font-size:17px;margin:0 0 10px">Renseignements administratifs</h2>';
   h+='<table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>';
@@ -2162,7 +2201,7 @@ function seedProps(){
   if(!db.props.length)db.props.push(PROP_EXEMPLE);
   save();
 }
-const PROP_EXEMPLE={id:1,title:'Parcours chefs de rayon — SCIE Distribution',cliId:'',periode:'mars – oct. 2027',
+const PROP_EXEMPLE={id:1,title:'Parcours chefs de rayon — SCIE Distribution',cliId:'',periode:'mars – oct. 2027',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
 public:"10 agents sélectionnés, en hyper et supermarchés\nEmployés remplisseurs ou vendeurs, identifiés comme évolutifs\nÀ l'issue de la formation, poste d'employé principal (second du chef de rayon)\nRemplacement du chef de rayon pendant ses congés\nÉvolution possible, à terme, vers le poste de chef de rayon",
 contexte:"SCIE Distribution, filiale calédonienne du groupe GBH. Enseignes : Géant Casino, Casino, Leader Price. Agents issus principalement de Géant Dumbéa Mall.\nFormer en interne les futurs chefs de rayon et leurs remplaçants.",
 conditions:"Accès au parcours professionnalisant conditionné par l'obtention de la moyenne aux modules de français et de mathématiques\nÉvaluation sur table obligatoire pour chaque module\nVolumes des modules ajustables selon les contraintes d'exploitation des magasins",
