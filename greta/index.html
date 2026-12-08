@@ -131,6 +131,7 @@
   <button data-tab="catalog" onclick="showTab('catalog')">📦 Catalogue</button>
   <button data-tab="besoins" onclick="showTab('besoins')">📝 Analyse des besoins</button>
   <button data-tab="props" onclick="showTab('props')">🧭 Propositions</button>
+  <button data-tab="af" onclick="showTab('af')">💰 Annexe financière</button>
   <button data-tab="clients" onclick="showTab('clients')">🏢 Répertoire entreprises</button>
   <button data-tab="calibrage" onclick="showTab('calibrage')">⚖️ Calibrage GRETA</button>
   <button data-tab="planning" onclick="showTab('planning')">📅 Planning</button>
@@ -317,7 +318,7 @@
   </div>
 
   <div class="card" id="propForm" style="display:none">
-    <h2 id="propFormTitle">🧭 Proposition
+    <h2>🧭 Proposition — <span id="propFormTitle"></span>
       <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary btn-sm" onclick="printProp()">🖨️ Imprimer / PDF</button>
         <button class="btn btn-ok btn-sm" onclick="propToDevis()">→ Créer le devis</button>
@@ -361,6 +362,98 @@
   <div class="card" id="propPreviewCard" style="display:none">
     <h2>👁️ Aperçu de la proposition (imprimable en PDF)</h2>
     <div class="doc-preview" id="propPreview"></div>
+  </div>
+</section>
+
+<!-- ===== ANNEXE FINANCIERE ===== -->
+<section id="tab-af" style="display:none">
+  <div class="card">
+    <h2>💰 Annexes financières
+      <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="newAf()">＋ Nouvelle annexe</button></span></h2>
+    <p class="hint">💡 Le modèle de calcul de l’annexe financière pour établir un devis : frais pédagogiques (charges patronales ×1 formateur patenté, ×1,5 enseignant vacataire — salaire horaire modulable), déplacements, logistique, protocole, puis couverture des charges GRETA-CFA et devis TTC. Un exemple complet (SCIE) est fourni au premier lancement.</p>
+    <table id="afTable">
+      <thead><tr><th>Annexe financière</th><th>Client</th><th class="num">Total AFI</th><th class="num">Devis TTC</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="afEmpty" style="display:none">Aucune annexe. Cliquez « ＋ Nouvelle annexe » pour commencer 👇</div>
+  </div>
+
+  <div class="card" id="afForm" style="display:none">
+    <h2>💰 Annexe financière — <span id="afFormTitle"></span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="printAf()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ok btn-sm" onclick="afToDevis()">→ Créer le devis</button>
+        <button class="btn btn-ghost btn-sm" onclick="afFromProp()" title="Reprendre les modules d’une proposition comme lignes de frais pédagogiques">🧭 Depuis une proposition</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeAf()">✕ Fermer</button>
+      </span></h2>
+    <div class="grid g3">
+      <div><label>Client</label><select id="afCli" onchange="saveAf()"></select></div>
+      <div><label>Intitulé de l’action de formation</label><input id="afTitle" placeholder="Ex : Parcours chefs de rayon — SCIE" oninput="saveAf()"></div>
+      <div><label>Lieu de formation</label><input id="afLieu" placeholder="Ex : Magasins SCIE / centre GRETA-CFA" oninput="saveAf()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Nombre de stagiaires</label><input type="number" id="afNb" min="0" oninput="saveAf();afRefresh();"></div>
+      <div><label>Nombre d’heures par action (HE + HP)</label><input type="number" id="afH" min="0" oninput="saveAf();afRefresh();"></div>
+      <div><label>Nombre d’heures stagiaires (calculé)</label><input id="afHStag" disabled></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Début</label><input type="date" id="afDebut" oninput="saveAf()"></div>
+      <div><label>Fin</label><input type="date" id="afFin" oninput="saveAf()"></div>
+      <div><label>Type de prestation</label><select id="afTypePrest" onchange="saveAf()"><option>FOR-AFPC</option><option>VAE</option><option>PRE</option></select></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Origine du financement</label><select id="afFinancement" onchange="saveAf()"><option>Privé</option><option>FIAF / cotisation FPC</option><option>Province</option><option>CPF / individuel</option><option>À déterminer</option></select></div>
+      <div><label>Statut du financeur</label><select id="afStatutFin" onchange="saveAf()"><option>Employeur privé</option><option>Employeur public</option><option>Particulier</option><option>OPCO / FIAF</option></select></div>
+      <div><label>Type d’action FPC</label><select id="afActionFPC" onchange="saveAf()"><option>PROM</option><option>AFP</option><option>BC</option></select></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Conseiller(ère) en formation (CFC)</label><select id="afCons" onchange="saveAf()"></select></div>
+      <div><label>Secrétariat (SECR)</label><select id="afSecr" onchange="saveAf()"></select></div>
+    </div>
+  </div>
+
+  <div class="card" id="afPedCard" style="display:none">
+    <h2>🧑‍🏫 Frais pédagogiques
+      <span class="muted" style="font-weight:400;margin-left:8px">charges patronales : ×1 formateur patenté · ×1,5 enseignant vacataire — salaire horaire modulable</span>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="afPedAdd()">＋ Ligne</button></h2>
+    <div id="afPed"></div>
+  </div>
+
+  <div class="card" id="afDeplCard" style="display:none">
+    <h2>🚗 Frais de déplacements
+      <span class="muted" style="font-weight:400;margin-left:8px">barème : Dîner 3 150 · Déjeuner 2 100 · Nuitée + 1 petit dej 15 000 · KM 55</span>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="afDeplAdd()">＋ Ligne</button></h2>
+    <div id="afDepl"></div>
+  </div>
+
+  <div class="card" id="afLogiCard" style="display:none">
+    <h2>📦 Frais logistiques
+      <span class="muted" style="font-weight:400;margin-left:8px">unités souvent = nombre d’heures stagiaires</span>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="afLogiAdd()">＋ Ligne</button></h2>
+    <div id="afLogi"></div>
+  </div>
+
+  <div class="card" id="afProtoCard" style="display:none">
+    <h2>🏫 Frais de protocole (redevance établissement)
+      <span class="muted" style="font-weight:400;margin-left:8px">cochez « Charges ? » pour les lignes prises en compte</span>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="afProtoAdd()">＋ Ligne</button></h2>
+    <div id="afProto"></div>
+  </div>
+
+  <div class="card" id="afSynCard" style="display:none">
+    <h2>🧮 Synthèse — établir le devis</h2>
+    <div id="afSynthese"></div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Couverture des charges GRETA-CFA (%)</label><input type="number" id="afCouv" step="0.5" min="0" oninput="saveAf();afRefresh();"></div>
+      <div><label>TGC appliquée (%) <span class="muted">taux courants : 3 / 6 / 11 / 22</span></label><input type="number" id="afTgc" step="0.1" min="0" oninput="saveAf();afRefresh();"></div>
+      <div><label>DEVIS TOTAL TTC proposé (modifiable)</label><input type="number" id="afDevis" min="0" step="any" oninput="saveAf();afRefresh();"></div>
+    </div>
+  </div>
+
+  <div class="card" id="afPreviewCard" style="display:none">
+    <h2>👁️ Aperçu de l’annexe financière (imprimable en PDF)</h2>
+    <div class="doc-preview" id="afPreview"></div>
   </div>
 </section>
 
@@ -1417,7 +1510,7 @@ function load(){
     db.teamVer=1;
   }
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
-  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];
+  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];
   db.calibrage=Object.assign({tarifJour:50000,tarifHeure:7000,hJour:7,depl:15000,repas:2500,prep:0,tgc:0,modalite:'Présentiel',marge:0,agr:'',action:'',volH:'',jours:'',effectif:'',repasNb:'',deplNb:'',regles:''},db.calibrage||{});
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
@@ -1438,7 +1531,7 @@ function saveDocFields(){
   }catch(e){}
 }
 function showTab(id){
-  ['dash','docs','edit','catalog','clients','besoins','props','planning','calibrage','stagiaires','settings'].forEach(t=>{
+  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','calibrage','stagiaires','settings'].forEach(t=>{
     const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
   });
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
@@ -1449,6 +1542,7 @@ function showTab(id){
   else if(id==='clients')renderClients();
   else if(id==='besoins')renderBesoins();
   else if(id==='props')renderProps();
+  else if(id==='af')renderAfs();
   else if(id==='planning')renderPlanning();
   else if(id==='calibrage')renderCalibrage();
   else if(id==='stagiaires')renderStagiaires();
@@ -1457,7 +1551,7 @@ function showTab(id){
 function cliName(id){const c=db.clients.find(x=>x.id===id);return c?c.name:'';}
 function fillClientSelects(){
   const opts='<option value="">— Aucun —</option>'+db.clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
-  ['docClient','bCli','prCli'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=opts;if(cur)el.value=cur;});
+  ['docClient','bCli','prCli','afCli'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=opts;if(cur)el.value=cur;});
 }
 function addClient(){
   const name=prompt('Nom de l\'entreprise :');if(!name)return;
@@ -2037,7 +2131,7 @@ function openProp(id){
   prPoints.value=p.points||'';prContacts.value=p.contacts||'';
   renderTeamPickers(p);prCons.value=p.cons||'';
   document.getElementById('propForm').style.display='';document.getElementById('propPreviewCard').style.display='';
-  document.getElementById('propFormTitle').textContent='🧭 Proposition — '+(p.title||'nouvelle proposition');
+  document.getElementById('propFormTitle').textContent=(p.title||'nouvelle proposition');
   renderModules();prTotRefresh();renderPropPreview();
 }
 function closeProp(){document.getElementById('propForm').style.display='none';document.getElementById('propPreviewCard').style.display='none';propCur=null;renderProps();}
@@ -2048,7 +2142,7 @@ function saveProp(){
   p.evals=prEvals.value;p.calendrier=prCalendrier.value;p.points=prPoints.value;p.contacts=prContacts.value;
   p.cons=prCons.value;
   save();
-  document.getElementById('propFormTitle').textContent='🧭 Proposition — '+(p.title||'nouvelle proposition');
+  document.getElementById('propFormTitle').textContent=(p.title||'nouvelle proposition');
   renderPropPreview();
 }
 function delProp(id){
@@ -2240,6 +2334,376 @@ modules:[
   seqs:"Séquence 1 - Introduction au merchandising et comportement d'achat des clients | 5 h\nSéquence 2 - Tenue et présentation des linéaires, règles de présentation des rayons | 6 h\nSéquence 3 - Implantation du magasin, des rayons et des produits | 7 h\nSéquence 4 - Logique d'implantation verticale et horizontale | 6 h\nSéquence 5 - Balisage, signalétique et affichage des prix et informations obligatoires | 6 h",
   eval:"Cas pratiques individuels en fin de formation, évaluations formatives en cours de parcours."}
 ]};
+/* ---- Annexe financière : modèle de calcul pour établir un devis ---- */
+let afCur=null;
+function afEnsure(){db.afs=db.afs||[];}
+function afsCur(){return db.afs.find(x=>x.id===afCur);}
+const AF_DEPL_TYPES={'Dîner':3150,'Déjeuner':2100,'Nuitée + 1 petit dej':15000,'KM':55};
+function afCoef(st){return String(st||'').indexOf('Vacataire')===0?1.5:1;}
+function afPedTotals(af){
+  const t={he:0,hp:0,brut:0,charges:0,total:0,brutPatente:0,brutVac:0};
+  (af.ped||[]).forEach(l=>{
+    const h=Number(l.h)||0,sal=Number(l.salaire)||0;
+    const brut=h*sal;const ch=brut*(afCoef(l.statut)-1);
+    if(l.type==='HP')t.hp+=h;else t.he+=h;
+    t.brut+=brut;t.charges+=ch;t.total+=brut+ch;
+    if(afCoef(l.statut)===1.5)t.brutVac+=brut;else t.brutPatente+=brut;
+  });
+  return t;
+}
+function afSectionTot(lines){return (lines||[]).reduce((s,l)=>s+((l.on===false)?0:((Number(l.pu)||0)*(Number(l.q)||0))),0);}
+function afTotals(af){
+  const ped=afPedTotals(af);
+  const depl=afSectionTot(af.depl),logi=afSectionTot(af.logi),proto=afSectionTot(af.proto);
+  const st=ped.total+depl+logi+proto;
+  const couv=st*((Number(af.couv)||0)/100);
+  const totAFI=st+couv;
+  const tgcAmt=totAFI*((Number(af.tgc)||0)/100);
+  const hStag=(Number(af.nbStag)||0)*(Number(af.hAction)||0);
+  const ttc=Number(af.devisTtc)||Math.round(totAFI+tgcAmt);
+  return {ped:ped,depl:depl,logi:logi,proto:proto,st:st,couv:couv,totAFI:totAFI,tgcAmt:tgcAmt,hStag:hStag,ttc:ttc};
+}
+function fillAfTeam(){
+  const opts='<option value="">— Aucun —</option>'+teamLines().map(l=>{const nm=l.split('|')[0].trim();return '<option value="'+esc(nm)+'">'+esc(nm)+'</option>';}).join('');
+  afCons.innerHTML=opts;afSecr.innerHTML=opts;
+}
+function renderAfs(){
+  afEnsure();
+  const tb=document.querySelector('#afTable tbody');
+  tb.innerHTML=db.afs.map(af=>{const t=afTotals(af);const c=db.clients.find(x=>x.id===af.cliId);
+    return '<tr><td><b>'+esc(af.title||'(sans titre)')+'</b>'+(af.nbStag?'<div class="hint">'+esc(af.nbStag)+' stagiaires × '+esc(af.hAction)+' h</div>':'')+'</td>'+
+    '<td>'+esc(c?c.name:'—')+'</td><td class="num">'+fmt(t.totAFI)+'</td><td class="num"><b>'+(af.devisTtc?fmt(af.devisTtc):'—')+'</b></td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openAf('+af.id+')">Ouvrir</button>'+
+    ' <button class="btn btn-ghost btn-sm" onclick="dupAf('+af.id+')" title="Dupliquer">⧉</button>'+
+    ' <button class="btn btn-danger btn-sm" onclick="delAf('+af.id+')">🗑️</button></td></tr>';}).join('');
+  const em=document.getElementById('afEmpty');if(em)em.style.display=db.afs.length?'none':'';
+}
+function newAf(){
+  afEnsure();
+  const af={id:Date.now(),title:'',cliId:'',lieu:'',debut:'',fin:'',typePrest:'FOR-AFPC',financement:'Privé',statutFin:'Employeur privé',actionFPC:'PROM',nbStag:0,hAction:0,cons:'',secr:'',couv:50,tgc:0,devisTtc:0,ped:[],depl:[],logi:[],proto:[]};
+  db.afs.unshift(af);save();openAf(af.id);
+}
+function openAf(id){
+  const af=db.afs.find(x=>x.id===id);if(!af)return;afCur=id;
+  fillClientSelects();fillAfTeam();
+  afTitle.value=af.title||'';afCli.value=af.cliId||'';afLieu.value=af.lieu||'';
+  afNb.value=af.nbStag||'';afH.value=af.hAction||'';
+  afDebut.value=af.debut||'';afFin.value=af.fin||'';
+  afTypePrest.value=af.typePrest||'FOR-AFPC';afFinancement.value=af.financement||'Privé';afStatutFin.value=af.statutFin||'Employeur privé';afActionFPC.value=af.actionFPC||'PROM';
+  afCons.value=af.cons||'';afSecr.value=af.secr||'';
+  afCouv.value=(af.couv!=null&&af.couv!=='')?af.couv:50;afTgc.value=af.tgc||0;afDevis.value=af.devisTtc||'';
+  ['afForm','afPedCard','afDeplCard','afLogiCard','afProtoCard','afSynCard','afPreviewCard'].forEach(i=>{const el=document.getElementById(i);if(el)el.style.display='';});
+  afFormTitle.textContent=af.title||'nouvelle annexe';
+  afRefresh();
+}
+function closeAf(){
+  ['afForm','afPedCard','afDeplCard','afLogiCard','afProtoCard','afSynCard','afPreviewCard'].forEach(i=>{const el=document.getElementById(i);if(el)el.style.display='none';});
+  afCur=null;renderAfs();
+}
+function saveAf(){
+  const af=afsCur();if(!af)return;
+  try{
+    af.title=afTitle.value;af.cliId=afCli.value;af.lieu=afLieu.value;
+    af.nbStag=Number(afNb.value)||0;af.hAction=Number(afH.value)||0;
+    af.debut=afDebut.value;af.fin=afFin.value;
+    af.typePrest=afTypePrest.value;af.financement=afFinancement.value;af.statutFin=afStatutFin.value;af.actionFPC=afActionFPC.value;
+    af.cons=afCons.value;af.secr=afSecr.value;
+    af.couv=Number(afCouv.value)||0;af.tgc=Number(afTgc.value)||0;af.devisTtc=Number(afDevis.value)||0;
+  }catch(e){}
+  save();afFormTitle.textContent=af.title||'nouvelle annexe';renderAfPreview();
+}
+function delAf(id){
+  if(!confirm('Supprimer cette annexe financière ?'))return;
+  db.afs=db.afs.filter(x=>x.id!==id);if(afCur===id)afCur=null;save();renderAfs();toast('Annexe supprimée');
+}
+function dupAf(id){
+  const af=db.afs.find(x=>x.id===id);if(!af)return;
+  const c=JSON.parse(JSON.stringify(af));c.id=Date.now();c.title=(af.title||'Annexe')+' (copie)';
+  db.afs.unshift(c);save();renderAfs();toast('Annexe dupliquée ✅');
+}
+function afRefresh(){
+  const af=afsCur();if(!af)return;
+  const t=afTotals(af);
+  afHStag.value=t.hStag||'';
+  renderAfPed();renderAfDepl();renderAfLogi();renderAfProto();renderAfSyn();renderAfPreview();
+}
+function afPedUpd(i,f,v){
+  const af=afsCur();if(!af||!af.ped[i])return;
+  af.ped[i][f]=(f==='h'||f==='salaire')?(Number(v)||0):v;
+  save();afRefresh();
+}
+function afPedAdd(){
+  const af=afsCur();if(!af)return;
+  af.ped.push({type:'HE',mod:'',form:'',statut:'Patenté',h:0,salaire:0});
+  save();afRefresh();
+}
+function afPedDel(i){
+  const af=afsCur();if(!af)return;
+  if(!confirm('Supprimer cette ligne ?'))return;
+  af.ped.splice(i,1);save();afRefresh();
+}
+function afDeplUpd(i,f,v){
+  const af=afsCur();if(!af||!af.depl[i])return;
+  af.depl[i][f]=(f==='pu'||f==='q')?(Number(v)||0):v;
+  if(f==='type'&&AF_DEPL_TYPES[v]!=null)af.depl[i].pu=AF_DEPL_TYPES[v];
+  save();afRefresh();
+}
+function afDeplAdd(){const af=afsCur();if(!af)return;af.depl.push({pers:'',type:'Dîner',pu:3150,q:0});save();afRefresh();}
+function afDeplDel(i){const af=afsCur();if(!af)return;if(!confirm('Supprimer cette ligne ?'))return;af.depl.splice(i,1);save();afRefresh();}
+function afLogiUpd(i,f,v){const af=afsCur();if(!af||!af.logi[i])return;af.logi[i][f]=(f==='pu'||f==='q')?(Number(v)||0):v;save();afRefresh();}
+function afLogiAdd(){const af=afsCur();if(!af)return;const t=afTotals(af);af.logi.push({fourn:'',type:'',pu:0,q:t.hStag||0});save();afRefresh();}
+function afLogiDel(i){const af=afsCur();if(!af)return;if(!confirm('Supprimer cette ligne ?'))return;af.logi.splice(i,1);save();afRefresh();}
+function afProtoUpd(i,f,v){
+  const af=afsCur();if(!af||!af.proto[i])return;
+  if(f==='on')af.proto[i].on=!!v;else if(f==='pu'||f==='q')af.proto[i][f]=Number(v)||0;else af.proto[i][f]=v;
+  save();afRefresh();
+}
+function afProtoAdd(){const af=afsCur();if(!af)return;af.proto.push({lib:'',pu:0,on:true,q:0});save();afRefresh();}
+function afProtoDel(i){const af=afsCur();if(!af)return;if(!confirm('Supprimer cette ligne ?'))return;af.proto.splice(i,1);save();afRefresh();}
+function renderAfPed(){
+  const af=afsCur();if(!af)return;
+  const t=afPedTotals(af);
+  if(!(af.ped||[]).length){afPed.innerHTML='<p class="hint">Aucune ligne — cliquez « ＋ Ligne », ou « 🧭 Depuis une proposition » pour reprendre les modules du parcours.</p>';return;}
+  let h='<table><thead><tr><th>Type</th><th style="min-width:140px">Module</th><th>Formateur</th><th>Statut</th><th class="num">Charges</th><th class="num">Heures</th><th class="num">Salaire horaire brut</th><th class="num">Total brut</th><th class="num">Charges patronales</th><th class="num">Total</th><th></th></tr></thead><tbody>';
+  (af.ped||[]).forEach((l,i)=>{
+    const hh=Number(l.h)||0,sal=Number(l.salaire)||0;const brut=hh*sal;const co=afCoef(l.statut);const ch=brut*(co-1);
+    h+='<tr>'+
+      '<td><select onchange="afPedUpd('+i+',\'type\',this.value)" style="width:auto"><option'+(l.type!=='HP'?' selected':'')+'>HE</option><option'+(l.type==='HP'?' selected':'')+'>HP</option></select></td>'+
+      '<td><input value="'+esc(l.mod||'')+'" placeholder="Module" onchange="afPedUpd('+i+',\'mod\',this.value)"></td>'+
+      '<td><input value="'+esc(l.form||'')+'" placeholder="Nom du formateur" onchange="afPedUpd('+i+',\'form\',this.value)"></td>'+
+      '<td><select onchange="afPedUpd('+i+',\'statut\',this.value)" style="width:auto"><option'+(co===1?' selected':'')+'>Patenté</option><option'+(co===1.5?' selected':'')+'>Vacataire (enseignant)</option></select></td>'+
+      '<td class="num" title="Charges patronales : ×1 patenté, ×1,5 enseignant vacataire">'+(co===1.5?'1,5':'1')+'</td>'+
+      '<td><input type="number" value="'+hh+'" style="width:75px" onchange="afPedUpd('+i+',\'h\',this.value)"></td>'+
+      '<td><input type="number" value="'+sal+'" style="width:105px" onchange="afPedUpd('+i+',\'salaire\',this.value)"></td>'+
+      '<td class="num">'+fmt(brut)+'</td><td class="num">'+fmt(ch)+'</td><td class="num"><b>'+fmt(brut+ch)+'</b></td>'+
+      '<td><button class="btn btn-danger btn-sm" onclick="afPedDel('+i+')">🗑️</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<div class="totals"><table style="width:340px">'+
+    '<tr><td>Total heures enseignement (HE)</td><td class="num">'+fmt(t.he)+' h</td></tr>'+
+    '<tr><td>Total heures préparation (HP)</td><td class="num">'+fmt(t.hp)+' h</td></tr>'+
+    '<tr><td>Total brut</td><td class="num">'+fmt(t.brut)+'</td></tr>'+
+    '<tr><td>Charges patronales</td><td class="num">'+fmt(t.charges)+'</td></tr>'+
+    '<tr class="grand"><td>Total frais pédagogiques</td><td class="num">'+fmt(t.total)+'</td></tr></table></div>';
+  afPed.innerHTML=h;
+}
+function renderAfDepl(){
+  const af=afsCur();if(!af)return;
+  if(!(af.depl||[]).length){afDepl.innerHTML='<p class="hint">Aucun déplacement — cliquez « ＋ Ligne ». Barème : Dîner 3 150 · Déjeuner 2 100 · Nuitée + 1 petit dej 15 000 · KM 55.</p>';return;}
+  const keys=Object.keys(AF_DEPL_TYPES);
+  let h='<table><thead><tr><th>Personne</th><th>Type</th><th class="num">Coût unitaire</th><th class="num">Unités</th><th class="num">Total</th><th></th></tr></thead><tbody>';
+  (af.depl||[]).forEach((l,i)=>{
+    const opt=keys.map(k=>'<option'+(l.type===k?' selected':'')+'>'+esc(k)+'</option>').join('')+'<option'+(keys.indexOf(l.type)<0?' selected':'')+'>Autre</option>';
+    h+='<tr><td><input value="'+esc(l.pers||'')+'" placeholder="Nom" onchange="afDeplUpd('+i+',\'pers\',this.value)"></td>'+
+      '<td><select onchange="afDeplUpd('+i+',\'type\',this.value)" style="width:auto">'+opt+'</select></td>'+
+      '<td><input type="number" value="'+(Number(l.pu)||0)+'" style="width:95px" onchange="afDeplUpd('+i+',\'pu\',this.value)"></td>'+
+      '<td><input type="number" value="'+(Number(l.q)||0)+'" style="width:75px" onchange="afDeplUpd('+i+',\'q\',this.value)"></td>'+
+      '<td class="num"><b>'+fmt((Number(l.pu)||0)*(Number(l.q)||0))+'</b></td>'+
+      '<td><button class="btn btn-danger btn-sm" onclick="afDeplDel('+i+')">🗑️</button></td></tr>';
+  });
+  h+='</tbody></table><div class="totals"><table style="width:260px"><tr class="grand"><td>Total déplacements</td><td class="num">'+fmt(afSectionTot(af.depl))+'</td></tr></table></div>';
+  afDepl.innerHTML=h;
+}
+function renderAfLogi(){
+  const af=afsCur();if(!af)return;
+  if(!(af.logi||[]).length){afLogi.innerHTML='<p class="hint">Aucune ligne — cliquez « ＋ Ligne ». Les unités sont souvent le nombre d\u2019heures stagiaires (pré-rempli automatiquement).</p>';return;}
+  let h='<table><thead><tr><th>Fournisseur</th><th>Prestation</th><th class="num">P.U.</th><th class="num">Unités</th><th class="num">Total</th><th></th></tr></thead><tbody>';
+  (af.logi||[]).forEach((l,i)=>{
+    h+='<tr><td><input value="'+esc(l.fourn||'')+'" placeholder="Fournisseur" onchange="afLogiUpd('+i+',\'fourn\',this.value)"></td>'+
+      '<td><input value="'+esc(l.type||'')+'" placeholder="Ex : Café/thé, Photocopie, Repas..." onchange="afLogiUpd('+i+',\'type\',this.value)"></td>'+
+      '<td><input type="number" step="0.1" value="'+(Number(l.pu)||0)+'" style="width:95px" onchange="afLogiUpd('+i+',\'pu\',this.value)"></td>'+
+      '<td><input type="number" value="'+(Number(l.q)||0)+'" style="width:90px" onchange="afLogiUpd('+i+',\'q\',this.value)"></td>'+
+      '<td class="num"><b>'+fmt((Number(l.pu)||0)*(Number(l.q)||0))+'</b></td>'+
+      '<td><button class="btn btn-danger btn-sm" onclick="afLogiDel('+i+')">🗑️</button></td></tr>';
+  });
+  h+='</tbody></table><div class="totals"><table style="width:260px"><tr class="grand"><td>Total logistique</td><td class="num">'+fmt(afSectionTot(af.logi))+'</td></tr></table></div>';
+  afLogi.innerHTML=h;
+}
+function renderAfProto(){
+  const af=afsCur();if(!af)return;
+  if(!(af.proto||[]).length){afProto.innerHTML='<p class="hint">Aucune ligne — cliquez « ＋ Ligne ». Cochez « Charges ? » pour les redevances prises en charge.</p>';return;}
+  let h='<table><thead><tr><th>Redevance établissement</th><th style="text-align:center">Charges ?</th><th class="num">Prix</th><th class="num">Nombre</th><th class="num">Total</th><th></th></tr></thead><tbody>';
+  (af.proto||[]).forEach((l,i)=>{
+    h+='<tr><td><input value="'+esc(l.lib||'')+'" placeholder="Ex : Salle banalisée, Atelier..." onchange="afProtoUpd('+i+',\'lib\',this.value)"></td>'+
+      '<td style="text-align:center"><input type="checkbox"'+(l.on?' checked':'')+' onchange="afProtoUpd('+i+',\'on\',this.checked)"></td>'+
+      '<td><input type="number" value="'+(Number(l.pu)||0)+'" style="width:90px" onchange="afProtoUpd('+i+',\'pu\',this.value)"></td>'+
+      '<td><input type="number" value="'+(Number(l.q)||0)+'" style="width:80px" onchange="afProtoUpd('+i+',\'q\',this.value)"></td>'+
+      '<td class="num"><b>'+fmt(l.on?((Number(l.pu)||0)*(Number(l.q)||0)):0)+'</b></td>'+
+      '<td><button class="btn btn-danger btn-sm" onclick="afProtoDel('+i+')">🗑️</button></td></tr>';
+  });
+  h+='</tbody></table><div class="totals"><table style="width:260px"><tr class="grand"><td>Total protocole</td><td class="num">'+fmt(afSectionTot(af.proto))+'</td></tr></table></div>';
+  afProto.innerHTML=h;
+}
+function renderAfSyn(){
+  const af=afsCur();if(!af)return;
+  const t=afTotals(af);
+  const sugg=Math.ceil(t.totAFI/100000)*100000;
+  let h='<div class="totals"><table style="width:440px">'+
+    '<tr><td>Frais pédagogiques</td><td class="num">'+fmt(t.ped.total)+'</td></tr>'+
+    '<tr><td>Frais de déplacements</td><td class="num">'+fmt(t.depl)+'</td></tr>'+
+    '<tr><td>Frais logistiques</td><td class="num">'+fmt(t.logi)+'</td></tr>'+
+    '<tr><td>Frais de protocole</td><td class="num">'+fmt(t.proto)+'</td></tr>'+
+    '<tr><td><b>SOUS TOTAL</b></td><td class="num"><b>'+fmt(t.st)+'</b></td></tr>'+
+    '<tr><td>Couverture des charges GRETA-CFA ('+(Number(af.couv)||0)+' %)</td><td class="num">'+fmt(t.couv)+'</td></tr>'+
+    '<tr><td><b>TOTAL AFI</b> (coût de revient)</td><td class="num"><b>'+fmt(t.totAFI)+'</b></td></tr>'+
+    '<tr><td>TGC ('+(Number(af.tgc)||0)+' %)</td><td class="num">'+fmt(t.tgcAmt)+'</td></tr>'+
+    ((Math.abs(t.ttc-t.totAFI-t.tgcAmt)>0.5)?'<tr><td>Arrondi commercial</td><td class="num">'+fmt(t.ttc-t.totAFI-t.tgcAmt)+'</td></tr>':'')+
+    '<tr class="grand"><td>DEVIS TOTAL TTC</td><td class="num">'+fmt(t.ttc)+'</td></tr></table></div>';
+  h+='<p class="hint">💡 Arrondi commercial suggéré : <b>'+fmt(sugg)+'</b> — saisis-le dans « DEVIS TOTAL TTC proposé » si tu veux l\u2019appliquer. Le TTC peut rester vide : le total AFI + TGC est alors utilisé.</p>';
+  h+='<div class="grid g3" style="margin-top:8px">'+
+    '<div class="card" style="margin:0"><div class="muted">👤 Coût de revient par stagiaire</div><div style="font-size:20px;font-weight:800">'+(af.nbStag?fmt(t.totAFI/af.nbStag):'—')+'</div></div>'+
+    '<div class="card" style="margin:0"><div class="muted">👤 Coût TTC par stagiaire (devis proposé)</div><div style="font-size:20px;font-weight:800">'+(af.nbStag&&t.ttc?fmt(t.ttc/af.nbStag):'—')+'</div></div>'+
+    '<div class="card" style="margin:0"><div class="muted">⏱️ Coût heure stagiaire TTC</div><div style="font-size:20px;font-weight:800">'+(t.hStag&&t.ttc?fmt(t.ttc/t.hStag):'—')+'</div></div></div>';
+  afSynthese.innerHTML=h;
+}
+function afPreviewHTML(af){
+  const c=db.clients.find(x=>x.id===af.cliId);
+  const t=afTotals(af);
+  const PB='<div style="page-break-before:always"></div>';
+  const foot='<div style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+' — Annexe financière — '+esc(af.title||'')+'</div>';
+  const TH='border:1px solid #999;padding:5px 7px;font-size:10px;background:#f3f4f6;text-align:left';
+  const TD='border:1px solid #bbb;padding:5px 7px;font-size:12px';
+  const TDR='border:1px solid #bbb;padding:5px 7px;font-size:12px;text-align:right';
+  let h='<div style="text-align:center;padding:8px 0 2px"><img src="'+LOGO_SRC+'" alt="GRETA-CFA" style="height:52px">'+
+    '<div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#E51828;margin-top:12px">ANNEXE FINANCIÈRE — MODÈLE DE CALCUL</div>'+
+    '<h1 style="font-size:21px;margin:8px 0 2px">'+esc(af.title||'Action de formation')+'</h1>'+
+    (c?'<div style="font-size:14px;font-weight:700;color:#333">'+esc(c.name)+'</div>':'')+'</div>';
+  const per=(af.debut?('du '+fmtJ(af.debut)):'')+(af.fin?(' au '+fmtJ(af.fin)):'');
+  h+='<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:10px"><tbody>';
+  [['Lieu de formation',af.lieu],['Période',per],['Nombre de stagiaires',af.nbStag],['Nombre d\u2019heures par action',af.hAction],
+   ['Nombre d\u2019heures stagiaires',t.hStag],['Type de prestation',af.typePrest],['Origine du financement',af.financement],
+   ['Statut du financeur',af.statutFin],['Type d\u2019action FPC',af.actionFPC],['Conseiller(ère) en formation',af.cons],['Suivi administratif',af.secr]].forEach(r=>{
+    if(r[1]===''||r[1]==null||r[1]===0)return;
+    h+='<tr><td style="'+TD+';width:34%"><b>'+esc(r[0])+'</b></td><td style="'+TD+'">'+esc(String(r[1]))+'</td></tr>';});
+  h+='</tbody></table>'+foot+PB;
+  h+='<h2 style="font-size:16px;margin:0 0 6px">1. Frais pédagogiques</h2>';
+  h+='<p style="font-size:11px;color:#555;margin:0 0 6px">Charges patronales : × 1 pour un formateur patenté, × 1,5 pour un enseignant vacataire. Salaire horaire brut modulable.</p>';
+  h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Type</th><th style="'+TH+'">Module</th><th style="'+TH+'">Formateur</th><th style="'+TH+'">Statut</th><th style="'+TH+'">Coef.</th><th style="'+TH+'">Heures</th><th style="'+TH+'">Salaire horaire brut</th><th style="'+TH+'">Total brut</th><th style="'+TH+'">Charges patronales</th><th style="'+TH+'">Total</th></tr></thead><tbody>';
+  (af.ped||[]).forEach(l=>{
+    const hh=Number(l.h)||0,sal=Number(l.salaire)||0;const brut=hh*sal;const co=afCoef(l.statut);const ch=brut*(co-1);
+    h+='<tr><td style="'+TD+'">'+esc(l.type||'')+'</td><td style="'+TD+'">'+esc(l.mod||'')+'</td><td style="'+TD+'">'+esc(l.form||'')+'</td>'+
+      '<td style="'+TD+'">'+esc(l.statut||'')+'</td><td style="'+TDR+'">'+(co===1.5?'1,5':'1')+'</td><td style="'+TDR+'">'+hh+'</td>'+
+      '<td style="'+TDR+'">'+fmt(sal)+'</td><td style="'+TDR+'">'+fmt(brut)+'</td><td style="'+TDR+'">'+fmt(ch)+'</td><td style="'+TDR+'"><b>'+fmt(brut+ch)+'</b></td></tr>';});
+  h+='<tr><td style="'+TDR+'" colspan="7"><b>Totaux — HE : '+fmt(t.ped.he)+' h · HP : '+fmt(t.ped.hp)+' h</b></td>'+
+    '<td style="'+TDR+'"><b>'+fmt(t.ped.brut)+'</b></td><td style="'+TDR+'"><b>'+fmt(t.ped.charges)+'</b></td><td style="'+TDR+'"><b>'+fmt(t.ped.total)+'</b></td></tr>';
+  h+='</tbody></table>'+foot+PB;
+  h+='<h2 style="font-size:16px;margin:0 0 8px">2. Frais de déplacements</h2>';
+  h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Personne</th><th style="'+TH+'">Type</th><th style="'+TH+'">Coût unitaire</th><th style="'+TH+'">Unités</th><th style="'+TH+'">Total</th></tr></thead><tbody>';
+  (af.depl||[]).forEach(l=>{
+    h+='<tr><td style="'+TD+'">'+esc(l.pers||'')+'</td><td style="'+TD+'">'+esc(l.type||'')+'</td><td style="'+TDR+'">'+fmt(Number(l.pu)||0)+'</td><td style="'+TDR+'">'+(Number(l.q)||0)+'</td><td style="'+TDR+'"><b>'+fmt((Number(l.pu)||0)*(Number(l.q)||0))+'</b></td></tr>';});
+  if(!(af.depl||[]).length)h+='<tr><td style="'+TD+'" colspan="5">Aucun déplacement.</td></tr>';
+  else h+='<tr><td style="'+TDR+'" colspan="4"><b>Total déplacements</b></td><td style="'+TDR+'"><b>'+fmt(t.depl)+'</b></td></tr>';
+  h+='</tbody></table>'+foot+PB;
+  h+='<h2 style="font-size:16px;margin:0 0 6px">3. Frais logistiques</h2>';
+  h+='<p style="font-size:11px;color:#555;margin:0 0 6px">Les unités sont le plus souvent le nombre d\u2019heures stagiaires (ici '+fmt(t.hStag)+').</p>';
+  h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Fournisseur</th><th style="'+TH+'">Prestation</th><th style="'+TH+'">P.U.</th><th style="'+TH+'">Unités</th><th style="'+TH+'">Total</th></tr></thead><tbody>';
+  (af.logi||[]).forEach(l=>{
+    h+='<tr><td style="'+TD+'">'+esc(l.fourn||'')+'</td><td style="'+TD+'">'+esc(l.type||'')+'</td><td style="'+TDR+'">'+fmt(Number(l.pu)||0)+'</td><td style="'+TDR+'">'+(Number(l.q)||0)+'</td><td style="'+TDR+'"><b>'+fmt((Number(l.pu)||0)*(Number(l.q)||0))+'</b></td></tr>';});
+  if(!(af.logi||[]).length)h+='<tr><td style="'+TD+'" colspan="5">Aucune ligne.</td></tr>';
+  else h+='<tr><td style="'+TDR+'" colspan="4"><b>Total logistique</b></td><td style="'+TDR+'"><b>'+fmt(t.logi)+'</b></td></tr>';
+  h+='</tbody></table>'+foot+PB;
+  h+='<h2 style="font-size:16px;margin:0 0 8px">4. Frais de protocole (redevance établissement)</h2>';
+  h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Redevance</th><th style="'+TH+'">Charges ?</th><th style="'+TH+'">Prix</th><th style="'+TH+'">Nombre</th><th style="'+TH+'">Total</th></tr></thead><tbody>';
+  (af.proto||[]).forEach(l=>{
+    h+='<tr><td style="'+TD+'">'+esc(l.lib||'')+'</td><td style="'+TD+'">'+(l.on?'Oui':'Non')+'</td><td style="'+TDR+'">'+fmt(Number(l.pu)||0)+'</td><td style="'+TDR+'">'+(Number(l.q)||0)+'</td><td style="'+TDR+'"><b>'+fmt(l.on?((Number(l.pu)||0)*(Number(l.q)||0)):0)+'</b></td></tr>';});
+  if(!(af.proto||[]).length)h+='<tr><td style="'+TD+'" colspan="5">Aucune ligne.</td></tr>';
+  else h+='<tr><td style="'+TDR+'" colspan="4"><b>Total protocole</b></td><td style="'+TDR+'"><b>'+fmt(t.proto)+'</b></td></tr>';
+  h+='</tbody></table>'+foot+PB;
+  h+='<h2 style="font-size:16px;margin:0 0 8px">5. Synthèse — établir le devis</h2>';
+  h+='<table style="width:72%;border-collapse:collapse"><tbody>'+
+    '<tr><td style="'+TD+'">Sous-total (pédagogique + déplacements + logistique + protocole)</td><td style="'+TDR+'"><b>'+fmt(t.st)+'</b></td></tr>'+
+    '<tr><td style="'+TD+'">Couverture des charges GRETA-CFA ('+esc(Number(af.couv)||0)+' %)</td><td style="'+TDR+'">'+fmt(t.couv)+'</td></tr>'+
+    '<tr><td style="'+TD+'"><b>TOTAL AFI</b> (coût de revient)</td><td style="'+TDR+'"><b>'+fmt(t.totAFI)+'</b></td></tr>'+
+    '<tr><td style="'+TD+'">TGC ('+esc(Number(af.tgc)||0)+' %)</td><td style="'+TDR+'">'+fmt(t.tgcAmt)+'</td></tr>'+
+    ((Math.abs(t.ttc-t.totAFI-t.tgcAmt)>0.5)?'<tr><td style="'+TD+'">Arrondi commercial</td><td style="'+TDR+'">'+fmt(t.ttc-t.totAFI-t.tgcAmt)+'</td></tr>':'')+
+    '<tr><td style="'+TD+'"><b>DEVIS TOTAL TTC</b></td><td style="'+TDR+';font-weight:800;font-size:14px">'+fmt(t.ttc)+'</td></tr></tbody></table>';
+  h+='<table style="width:100%;border-collapse:collapse;margin-top:12px"><tbody><tr>'+
+    '<td style="'+TD+';width:33%">Coût de revient par stagiaire<br><b style="font-size:15px">'+(af.nbStag?fmt(t.totAFI/af.nbStag):'—')+'</b></td>'+
+    '<td style="'+TD+';width:33%">Coût TTC par stagiaire (devis proposé)<br><b style="font-size:15px">'+(af.nbStag&&t.ttc?fmt(t.ttc/af.nbStag):'—')+'</b></td>'+
+    '<td style="'+TD+'">Coût heure stagiaire TTC<br><b style="font-size:15px">'+(t.hStag&&t.ttc?fmt(t.ttc/t.hStag):'—')+'</b></td></tr></tbody></table>';
+  h+='<p style="font-size:11px;color:#555;margin-top:10px">Le bouton « → Créer le devis » reprend ces montants dans l\u2019onglet ✏️ Document en cours : une ligne par intervenant pédagogique (coût horaire chargé), les frais de déplacements, logistiques et de protocole, puis la couverture des charges GRETA-CFA ; le TTC proposé est celui indiqué ci-dessus (arrondi commercial).</p>';
+  h+=foot;
+  return h;
+}
+function renderAfPreview(){const af=afsCur();if(!af)return;afPreview.innerHTML=afPreviewHTML(af);}
+function printAf(){
+  saveAf();
+  const pr=document.getElementById('docPrint');
+  if(!pr){window.print();return;}
+  pr.innerHTML=afPreview.innerHTML;document.body.classList.add('print-doc');window.print();
+  setTimeout(()=>document.body.classList.remove('print-doc'),500);
+}
+function afToDevis(){
+  const af=afsCur();if(!af)return;
+  const t=afTotals(af);
+  const lines=(af.ped||[]).filter(l=>(Number(l.h)||0)>0).map(l=>{
+    const h=Number(l.h);const tot=h*(Number(l.salaire)||0)*afCoef(l.statut);
+    return {des:(l.mod||'Module')+(l.form?' — '+l.form:''),q:h,un:'heure',pu:tot?Math.round(tot/h):0,rem:0};});
+  if(t.depl)lines.push({des:'Frais de déplacements',q:1,un:'forfait',pu:Math.round(t.depl),rem:0});
+  if(t.logi)lines.push({des:'Frais logistiques',q:1,un:'forfait',pu:Math.round(t.logi),rem:0});
+  if(t.proto)lines.push({des:'Frais de protocole (redevance établissement)',q:1,un:'forfait',pu:Math.round(t.proto),rem:0});
+  if(t.couv)lines.push({des:'Couverture des charges GRETA-CFA ('+(Number(af.couv)||0)+' %)',q:1,un:'forfait',pu:Math.round(t.couv),rem:0});
+  const d={id:Date.now(),type:'devis',number:nextNumber('devis'),date:todayISO(),clientId:af.cliId||'',subject:af.title||'',tva:Number(af.tgc)||0,remise:0,paid:0,status:'brouillon',source:af.id,lines:lines,
+    notes:'Chiffrage établi depuis l\u2019annexe financière : sous-total '+fmt(t.st)+' + couverture des charges GRETA-CFA '+(Number(af.couv)||0)+' % ('+fmt(t.couv)+') = '+fmt(t.totAFI)+' HT. Devis TTC proposé : '+fmt(t.ttc)+'.'};
+  db.docs.unshift(d);save();showTab('edit');openDoc(d.id);
+  toast('Devis créé depuis l\u2019annexe financière ✅ — ajustez les prix de vente dans les lignes si besoin');
+}
+function afFromProp(){
+  afEnsure();
+  if(!db.props||!db.props.length){alert('Aucune proposition — créez-en une dans l\u2019onglet 🧭 Propositions.');return;}
+  let p=db.props[0];
+  if(db.props.length>1){
+    const n=Number(prompt('Quelle proposition utiliser ?\n'+db.props.map((x,i)=>(i+1)+'. '+(x.title||'(sans titre)')).join('\n'),'1'));
+    if(!n||!db.props[n-1])return;
+    p=db.props[n-1];
+  }
+  if(!afCur)newAf();
+  const af=afsCur();if(!af)return;
+  const t=propTotals(p);
+  af.title=p.title||af.title;af.cliId=p.cliId||af.cliId;af.cons=p.cons||af.cons;
+  af.secr=((p.admins||[])[0])||af.secr;
+  af.hAction=Math.round(t.hTot);
+  af.ped=(p.modules||[]).map(m=>({type:'HE',mod:m.titre||'Module',form:'',statut:'Patenté',h:parseH(m.heures),salaire:0}));
+  openAf(af.id);
+  toast('Lignes pédagogiques créées depuis la proposition ✅ — complétez formateur, statut et salaire horaire');
+}
+function seedAfs(){
+  db.afs=db.afs||[];
+  if(db.afVer)return;
+  db.afVer=1;
+  if(!db.afs.length)db.afs.push(AF_EXEMPLE);
+  save();
+}
+const AF_EXEMPLE={id:1,title:'Parcours chefs de rayon — SCIE Distribution',cliId:'',lieu:'Magasins SCIE / centre GRETA-CFA',debut:'',fin:'',
+typePrest:'FOR-AFPC',financement:'Privé',statutFin:'Employeur privé',actionFPC:'PROM',
+nbStag:10,hAction:215,cons:'Joy Eyrin',secr:'Rose-May Wanaxaeng et Nadia Cornaille',couv:50,tgc:0,devisTtc:4900000,
+ped:[
+ {type:'HE',mod:'Français : remise à niveau',form:'Claudia Donardin',statut:'Vacataire (enseignant)',h:30,salaire:5500},
+ {type:'HE',mod:'Mathématiques : remise à niveau',form:'Adrien Strzyzewski',statut:'Vacataire (enseignant)',h:30,salaire:5500},
+ {type:'HE',mod:'Bureautique, sécurité numérique et IA',form:'Guéno Bouvet',statut:'Patenté',h:30,salaire:10000},
+ {type:'HE',mod:'Management d\u2019équipe',form:'Sofiane Lounes',statut:'Patenté',h:35,salaire:13780},
+ {type:'HE',mod:'Calculs commerciaux appliqués au rayon',form:'',statut:'Patenté',h:30,salaire:13780},
+ {type:'HE',mod:'Gestion des stocks en grande distribution',form:'',statut:'Patenté',h:30,salaire:13780},
+ {type:'HE',mod:'Merchandising et implantation des rayons',form:'',statut:'Patenté',h:30,salaire:13780},
+ {type:'HP',mod:'Ingénierie pédagogique — conception',form:'',statut:'Vacataire (enseignant)',h:10,salaire:2750},
+ {type:'HP',mod:'Ingénierie pédagogique — coordination',form:'',statut:'Vacataire (enseignant)',h:10,salaire:2750}],
+depl:[
+ {pers:'Françoise Follenfant',type:'Dîner',pu:3150,q:0},
+ {pers:'Adrien Strzyzewski',type:'Déjeuner',pu:2100,q:0},
+ {pers:'Françoise Follenfant',type:'Nuitée + 1 petit dej',pu:15000,q:0}],
+logi:[
+ {fourn:'GRETA',type:'Café/thé',pu:15,q:2150},
+ {fourn:'GRETA',type:'Photocopie',pu:20,q:2150},
+ {fourn:'GRETA',type:'Gobelets / PQ',pu:15,q:2150},
+ {fourn:'Repas',type:'Super Ya',pu:1627.4,q:310}],
+proto:[
+ {lib:'Photocopie',pu:10,on:false,q:0},
+ {lib:'Matières premières',pu:0,on:false,q:0},
+ {lib:'Salle banalisée',pu:150,on:true,q:185},
+ {lib:'Atelier',pu:300,on:true,q:0},
+ {lib:'Salle informatique',pu:500,on:true,q:30},
+ {lib:'Plateau technique à haute valeur ajoutée',pu:1000,on:false,q:0}]};
+
 /* ---- Planning : RDV conseillers + sessions de formation ---- */
 let planView='cal',planY=new Date().getFullYear(),planM=new Date().getMonth(),rdvCur=null,sesCur=null;
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -2539,7 +3003,7 @@ function stgCsv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stagiaires.csv';a.click();toast('Export CSV téléchargé ✅');
 }
 /* démarrage */
-load();seedClients();seedCatalog();seedProps();db.stagiaires=db.stagiaires||[];showTab('docs');
+load();seedClients();seedCatalog();seedProps();seedAfs();db.stagiaires=db.stagiaires||[];showTab('docs');
 const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
 document.getElementById('logoImg').src=LOGO_SRC;
 if(!db.docs.length){newDoc('devis');showTab('docs');}else{openDoc(db.docs[0].id);}
