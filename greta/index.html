@@ -136,6 +136,7 @@
   <button data-tab="calibrage" onclick="showTab('calibrage')">⚖️ Calibrage GRETA</button>
   <button data-tab="planning" onclick="showTab('planning')">📅 Planning</button>
   <button data-tab="salles" onclick="showTab('salles')">🏫 Salles</button>
+  <button data-tab="vae" onclick="showTab('vae')">🎓 VAE</button>
   <button data-tab="stagiaires" id="navStgBtn" onclick="showTab('stagiaires')">👥 Dossier stagiaire</button>
   <button data-tab="formateurs" id="navFmBtn" onclick="showTab('formateurs')">🎓 Formateurs</button>
   <button data-tab="settings" onclick="showTab('settings')">⚙️ Paramètres</button>
@@ -714,6 +715,49 @@
   </div>
 </section>
 
+<!-- ===== VAE ===== -->
+<section id="tab-vae" style="display:none">
+  <div class="card">
+    <h2>🎓 VAE — accompagnement livret 2
+      <input id="vaeSearch" placeholder="🔎 Rechercher..." style="max-width:200px;margin-left:14px" oninput="renderVae()">
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="vaeCsv()">⬇️ Export CSV</button>
+        <button class="btn btn-ok btn-sm" onclick="vaeAdd()">＋ Candidat</button>
+      </span></h2>
+    <div id="vaeKpi" style="font-size:13px;color:#475569;margin-bottom:8px"></div>
+    <table id="vaeTable">
+      <thead><tr><th>Candidat</th><th>Titre / diplôme visé</th><th>Accompagnateur</th><th>Étape</th><th class="num">H. vendues</th><th class="num">H. réalisées</th><th>Jury</th><th></th><th></th></tr></thead>
+      <tbody id="vaeTbody"></tbody>
+    </table>
+    <div class="empty" id="vaeEmpty" style="display:none">Aucun candidat VAE. Clique « ＋ Candidat » pour démarrer un accompagnement 👇</div>
+    <p class="hint">💡 Le livret 2 est le dossier de preuves de l’expérience. Les étapes suivent le parcours VAE : information → recevabilité → accompagnement à la rédaction → dépôt → jury → résultat.</p>
+  </div>
+  <div class="card" id="vaeForm" style="display:none">
+    <h2 id="vaeFormTitle">🎓 Suivi VAE <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="closeVae()">✕ Fermer</button></h2>
+    <div class="grid g3">
+      <div><label>Nom du candidat</label><input id="vNom" oninput="saveVae()"></div>
+      <div><label>Titre / diplôme visé</label><input id="vTitre" placeholder="Ex : Titre professionnel cuisinier (niveau 3)" oninput="saveVae()"></div>
+      <div><label>Accompagnateur</label><input id="vAcc" list="formList" placeholder="Ex : J. Cottin" oninput="saveVae()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Étape actuelle</label><select id="vEtape" onchange="saveVae()"><option>Information</option><option>Recevabilité en cours</option><option>Accompagnement livret 2</option><option>Livret 2 déposé</option><option>Convocation jury</option><option>Résultat obtenu 🎉</option><option>Résultat partiel</option><option>Ajourné</option><option>Abandon</option></select></div>
+      <div><label>Heures d’accompagnement vendues</label><input type="number" id="vHV" min="0" step="0.5" oninput="saveVae()"></div>
+      <div><label>Heures réalisées</label><input type="number" id="vHR" min="0" step="0.5" oninput="saveVae()"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div><label>Date de recevabilité</label><input type="date" id="vRecev" oninput="saveVae()"></div>
+      <div><label>Date de dépôt du livret 2</label><input type="date" id="vDepot" oninput="saveVae()"></div>
+      <div><label>Date du jury</label><input type="date" id="vJury" oninput="saveVae()"></div>
+    </div>
+    <div style="margin-top:12px"><label>Notes (acquis, points à travailler, correspondances...)</label><textarea id="vNotes" rows="2" oninput="saveVae()"></textarea></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost btn-sm" onclick="printVae()">🖨️ Fiche de suivi</button>
+      <button class="btn btn-danger btn-sm" onclick="delVae(vaeCur)">🗑️ Supprimer ce suivi</button>
+    </div>
+    <div id="vaeInfo" style="font-size:12px;color:#b45309;margin-top:8px"></div>
+  </div>
+</section>
+
 <!-- ===== CALIBRAGE GRETA ===== -->
 <section id="tab-calibrage" style="display:none">
   <div class="card">
@@ -783,6 +827,13 @@
       </table>
     </div>
     <div id="cgKPI" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏫 CFA — UFA et subventions DTEFP NC <span style="margin-left:auto;display:flex;gap:8px"><button class="btn btn-ok btn-sm" onclick="ufaAdd()">＋ UFA</button></span></h2>
+    <p class="hint">💡 Une ligne par UFA (Unité de Formation par Apprentissage = une classe du CFA). Les subventions annuelles de la DTEFP NC s’ajoutent automatiquement au CA réalisé dans le calcul de l’objectif et du point mort ci-dessous.</p>
+    <table id="ufaTable"><thead><tr><th>UFA / Classe</th><th>Filière — spécialité</th><th class="num">Apprentis</th><th class="num">Subvention DTEFP annuelle (F)</th><th></th></tr></thead><tbody id="ufaTbody"></tbody></table>
+    <div id="ufaTotal" style="margin-top:8px;font-size:14px;font-weight:700"></div>
   </div>
 
   <div class="card">
@@ -2122,7 +2173,7 @@ function load(){
   if(db.settings.attFonc===undefined)db.settings.attFonc='Chef d’établissement Support du GRETA-CFA de Nouvelle-Calédonie';
   if(db.settings.attVille===undefined)db.settings.attVille='Nouméa';
   db.clients=db.clients||[];db.catalog=db.catalog||[];db.docs=db.docs||[];db.besoins=db.besoins||[];
-  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];db.salles=db.salles||[];db.resa=db.resa||[];seedSalles();
+  db.modeles=db.modeles||[];db.rdv=db.rdv||[];db.sessions=db.sessions||[];db.stagiaires=db.stagiaires||[];db.afs=db.afs||[];db.formateurs=db.formateurs||[];db.salles=db.salles||[];db.resa=db.resa||[];seedSalles();db.vae=db.vae||[];db.ufas=db.ufas||[];
   /* nettoyage : RDV et sessions restés totalement vides (ouvertures de formulaire abandonnées) */
   db.rdv=db.rdv.filter(r=>r.type!=='RDV conseil'||r.cons||r.cliId||r.lieu||r.notes);
   db.sessions=db.sessions.filter(s=>s.statut!=='Planifiée'||s.form||s.formLibre||s.formateur||s.lieu||s.cliId);
@@ -2146,7 +2197,7 @@ function saveDocFields(){
   }catch(e){}
 }
 function showTab(id){
-  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','salles','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
+  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','salles','vae','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
     const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
   });
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
@@ -2160,7 +2211,8 @@ function showTab(id){
   else if(id==='af')renderAfs();
   else if(id==='planning')renderPlanning();
   else if(id==='salles')renderSalles();
-  else if(id==='calibrage')renderCalibrage();
+  else if(id==='calibrage'){renderCalibrage();renderUfas();}
+  else if(id==='vae')renderVae();
   else if(id==='stagiaires')renderStagiaires();
   else if(id==='formateurs')renderFormateurs();
 }
@@ -2652,15 +2704,16 @@ function calcObj(){
   const objMarge=(o.objectif-seuilCA)>0?(o.objectif-seuilCA)*tauxMCV:0; // bénéfice attendu à l'objectif
   // CA réel de l'année en cours (factures, HT)
   const y=new Date().getFullYear();
-  const realiseHT=db.docs.filter(x=>x.type==='facture'&&(x.date||'').startsWith(String(y))).reduce((s,x)=>s+compute(x).ht,0);
+  const subTot=(db.ufas||[]).reduce((su,u)=>su+(Number(u.sub)||0),0);   // subventions DTEFP NC (UFA)
+  const realiseHT=db.docs.filter(x=>x.type==='facture'&&(x.date||'').startsWith(String(y))).reduce((s,x)=>s+compute(x).ht,0)+subTot;
   const pct=Math.min(100,Math.round(realiseHT/o.objectif*100));
   const reste=Math.max(0,o.objectif-realiseHT);
   const joursReste=pvJour>0?Math.ceil(reste/pvJour):0;
-  document.getElementById('poKPI').innerHTML=`
+  poKPI.innerHTML=`
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
       <div class="card" style="margin:0"><div class="muted">🎯 Objectif ${y}</div><div style="font-size:22px;font-weight:800">${fmt(o.objectif)}</div>
         <div style="height:10px;background:#e2e8f0;border-radius:99px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=100?'var(--ok)':'var(--accent)'};border-radius:99px"></div></div>
-        <div class="muted" style="margin-top:4px">${pct} % réalisé — ${fmt(realiseHT)} facturés (HT)</div></div>
+        <div class="muted" style="margin-top:4px">${pct} % réalisé — ${fmt(realiseHT)} de CA (HT)${subTot?(' dont '+fmt(subTot)+' de subventions DTEFP (UFA)'):''}</div></div>
       <div class="card" style="margin:0"><div class="muted">⚖️ Seuil de rentabilité</div><div style="font-size:22px;font-weight:800;color:var(--warn)">${fmt(seuilCA)}</div><div class="muted">soit ${Math.ceil(seuilJours)} jour(s) de formation</div></div>
       <div class="card" style="margin:0"><div class="muted">🎓 Jours de formation pour l'objectif</div><div style="font-size:22px;font-weight:800">${Math.ceil(objJours)} j</div><div class="muted">à ${fmt(pvJour)} F HT/jour (marge ${marge} %)</div></div>
       <div class="card" style="margin:0"><div class="muted">📈 Bénéfice attendu à l'objectif</div><div style="font-size:22px;font-weight:800;color:var(--ok)">${fmt(objMarge)}</div><div class="muted">reste à facturer : ${fmt(reste)} (${joursReste} j)</div></div>
@@ -2676,7 +2729,7 @@ function calcObj(){
   const objL=`<line x1="${xx(0)}" y1="${yy(o.objectif)}" x2="${xx(maxX)}" y2="${yy(o.objectif)}" stroke="#16a34a" stroke-dasharray="5 4"/><text x="${xx(maxX)-4}" y="${yy(o.objectif)-6}" font-size="10" fill="#16a34a" text-anchor="end">objectif ${fmt(o.objectif)}</text>`;
   const grid=[0.25,0.5,0.75,1].map(g=>`<line x1="${P}" y1="${yy(maxY*g)}" x2="${W-14}" y2="${yy(maxY*g)}" stroke="#e2e8f0"/><text x="2" y="${yy(maxY*g)+4}" font-size="9" fill="#94a3b8">${Math.round(maxY*g/1e6)} M</text>`).join('');
   const labs=[0,maxX/4,maxX/2,maxX*3/4,maxX].map(v=>`<text x="${xx(v)}" y="${H-12}" font-size="9" fill="#64748b" text-anchor="middle">${Math.round(v)} j</text>`).join('');
-  document.getElementById('poChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}
+  poChart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}
     ${line(i=>pvJour*i,'#2563eb')}
     ${line(i=>cf+cvJour*i,'#ef4444',true)}
     ${seuilJours>0?gl:''}${objL}${labs}
@@ -4135,6 +4188,93 @@ function stgCsv(){
   const rows=[['Stagiaire','Employeur','Session','Debut','Fin','Jours','Taux presence','Chaud fait','Chaud date','Note chaud','Froid fait','Froid date','Note froid']];
   const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join(String.fromCharCode(10));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stagiaires.csv';a.click();toast('Export CSV téléchargé ✅');
+}
+/* ---- VAE — accompagnement livret 2 ---- */
+let vaeCur=null;
+const VAE_COLORS={'Information':['#f1f5f9','#475569'],'Recevabilité en cours':['#fef3c7','#b45309'],'Accompagnement livret 2':['#ede9fe','#6d28d9'],'Livret 2 déposé':['#dbeafe','#1d4ed8'],'Convocation jury':['#ccfbf1','#0f766e'],'Résultat obtenu 🎉':['#d1fae5','#047857'],'Résultat partiel':['#ffe4e6','#be123c'],'Ajourné':['#ffe4e6','#be123c'],'Abandon':['#e2e8f0','#475569']};
+function vaeEnsure(){db.vae=db.vae||[];}
+function vaeAdd(){
+  vaeEnsure();
+  const v={id:Date.now(),nom:'',titre:'',acc:'',etape:'Information',hv:'',hr:'',recev:'',depot:'',jury:'',notes:''};
+  db.vae.unshift(v);vaeCur=v.id;save();
+  document.getElementById('vaeForm').style.display='';
+  openVae(v.id);
+}
+function openVae(id){
+  const v=db.vae.find(x=>x.id===id);if(!v)return;vaeCur=id;
+  vNom.value=v.nom||'';vTitre.value=v.titre||'';vAcc.value=v.acc||'';vEtape.value=v.etape||'Information';
+  vHV.value=v.hv||'';vHR.value=v.hr||'';vRecev.value=v.recev||'';vDepot.value=v.depot||'';vJury.value=v.jury||'';vNotes.value=v.notes||'';
+  document.getElementById('vaeForm').style.display='';
+  vaeInfo.textContent=vaeAlerte(v);
+}
+function saveVae(){
+  const v=db.vae.find(x=>x.id===vaeCur);if(!v)return;
+  v.nom=vNom.value;v.titre=vTitre.value;v.acc=vAcc.value;v.etape=vEtape.value;
+  v.hv=vHV.value;v.hr=vHR.value;v.recev=vRecev.value;v.depot=vDepot.value;v.jury=vJury.value;v.notes=vNotes.value;
+  save();renderVae();
+  vaeInfo.textContent=vaeAlerte(v);
+}
+function vaeAlerte(v){
+  const today=todayISO();
+  if(v.jury&&v.jury>=today&&v.jury<=addDaysISO(today,30)&&v.etape!=='Résultat obtenu 🎉'&&v.etape!=='Abandon')
+    return '⚠️ Jury prévu le '+fmtJ(v.jury)+' (dans '+Math.ceil((new Date(v.jury)-new Date(today))/864e5)+' jours). Prépare la convocation et les preuves du candidat.';
+  const hv=Number(v.hv)||0,hr=Number(v.hr)||0;
+  if(hv>0&&hr<hv&&(v.etape==='Accompagnement livret 2'||v.etape==='Convocation jury'))
+    return '⏳ Il reste '+(hv-hr)+' h d\u2019accompagnement sur les '+hv+' h vendues.';
+  return '';
+}
+function vaeEtapeChip(v){const c=VAE_COLORS[v.etape]||VAE_COLORS['Information'];return '<span class="pill" style="background:'+c[0]+';color:'+c[1]+'">'+esc(v.etape||'')+'</span>';}
+function renderVae(){
+  vaeEnsure();
+  const q=(vaeSearch.value||'').toLowerCase();
+  const list=db.vae.filter(v=>!q||[v.nom,v.titre,v.acc].join(' ').toLowerCase().indexOf(q)>=0);
+  vaeKpi.textContent=db.vae.length?(db.vae.length+' suivi(s) — '+db.vae.filter(v=>v.etape==='Résultat obtenu 🎉').length+' obtenu(s) — '+db.vae.reduce((s,v)=>s+(Number(v.hv)||0),0)+' h d\u2019accompagnement vendues'):'';
+  vaeTbody.innerHTML=list.map(v=>
+    '<tr><td style="font-weight:600">'+esc(v.nom||'(sans nom)')+'</td><td>'+esc(v.titre||'—')+'</td><td>'+esc(v.acc||'—')+'</td>'+
+    '<td>'+vaeEtapeChip(v)+'</td><td class="num">'+(v.hv||'—')+'</td><td class="num">'+(v.hr||'—')+'</td><td>'+(v.jury?fmtJ(v.jury):'—')+'</td>'+
+    '<td><button class="btn btn-ghost btn-sm" onclick="openVae('+v.id+')">Ouvrir</button></td>'+
+    '<td><button class="btn btn-danger btn-sm" onclick="delVae('+v.id+')">🗑️</button></td></tr>').join('');
+  vaeEmpty.style.display=list.length?'none':'';
+}
+function closeVae(){document.getElementById('vaeForm').style.display='none';vaeCur=null;renderVae();}
+function delVae(id){
+  if(!confirm('Supprimer ce suivi VAE ?'))return;
+  db.vae=db.vae.filter(x=>x.id!==id);if(vaeCur===id)vaeCur=null;
+  save();closeVae();
+}
+function printVae(){
+  const v=db.vae.find(x=>x.id===vaeCur);if(!v)return;
+  let h='<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><div><b style="font-size:15px">'+esc(db.settings.name||'')+'</b><br>'+esc(db.settings.addr||'')+'</div><div style="text-align:right;font-size:12px">Fiche de suivi VAE — <b>'+esc(v.nom||'')+'</b></div></div>';
+  h+='<h2 style="font-size:16px;margin:6px 0">Validation des Acquis de l\u2019Expérience — accompagnement livret 2</h2>';
+  h+='<table style="width:100%;border-collapse:collapse">';
+  [['Candidat',v.nom],['Titre / diplôme visé',v.titre],['Accompagnateur',v.acc],['Étape actuelle',v.etape],['Heures d\u2019accompagnement vendues',v.hv],['Heures réalisées',v.hr],['Date de recevabilité',v.recev?fmtJ(v.recev):''],['Date de dépôt du livret 2',v.depot?fmtJ(v.depot):''],['Date du jury',v.jury?fmtJ(v.jury):'']].forEach(r=>{
+    h+='<tr><th style="width:42%;text-align:left;border:1px solid #000;padding:6px;font-size:13px">'+esc(r[0])+'</th><td style="border:1px solid #000;padding:6px;font-size:13px">'+esc(r[1]||'—')+'</td></tr>';});
+  h+='</table>';
+  if(v.notes)h+='<p style="font-size:13px;margin-top:12px"><b>Notes :</b> '+esc(v.notes)+'</p>';
+  h+='<div style="display:flex;justify-content:space-between;margin-top:40px;font-size:13px"><div>Signature du candidat<br><br><br>_________________________</div><div style="text-align:right">Accompagnateur<br><br><br>_________________________</div></div>';
+  stgPrint(h);
+}
+function vaeCsv(){
+  const rows=[['Candidat','Titre vise','Accompagnateur','Etape','H vendues','H realises','Recevabilite','Depot livret 2','Jury','Notes']];
+  (db.vae||[]).forEach(v=>rows.push([v.nom,v.titre,v.acc,v.etape,v.hv,v.hr,v.recev,v.depot,v.jury,v.notes]));
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join(String.fromCharCode(10));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vae-livret2.csv';a.click();toast('Export CSV téléchargé ✅');
+}
+/* ---- CFA : UFA et subventions DTEFP NC ---- */
+function ufaEnsure(){db.ufas=db.ufas||[];}
+function ufaTot(){return (db.ufas||[]).reduce((s,u)=>s+(Number(u.sub)||0),0);}
+function ufaAdd(){ufaEnsure();db.ufas.push({id:'u'+Date.now(),nom:'',filiere:'',eff:'',sub:''});save();renderUfas();}
+function ufaUpd(id,f,v){const u=db.ufas.find(x=>x.id===id);if(!u)return;u[f]=v;save();renderUfas();calcObj();}
+function ufaDel(id){if(!confirm('Supprimer cette UFA ?'))return;db.ufas=db.ufas.filter(x=>x.id!==id);save();renderUfas();calcObj();}
+function renderUfas(){
+  ufaEnsure();
+  ufaTbody.innerHTML=db.ufas.map(u=>
+    '<tr><td><input value="'+esc(u.nom||'')+'" onchange="ufaUpd(\''+u.id+'\',\'nom\',this.value)" style="font-weight:600" placeholder="Ex : UFA Cuisine"></td>'+
+    '<td><input value="'+esc(u.filiere||'')+'" onchange="ufaUpd(\''+u.id+'\',\'filiere\',this.value)" placeholder="Ex : Hôtellerie-restauration"></td>'+
+    '<td class="num"><input type="number" value="'+esc(u.eff||'')+'" onchange="ufaUpd(\''+u.id+'\',\'eff\',this.value)" style="max-width:90px"></td>'+
+    '<td class="num"><input type="number" value="'+esc(u.sub||'')+'" onchange="ufaUpd(\''+u.id+'\',\'sub\',this.value)" style="max-width:160px"></td>'+
+    '<td><button class="btn btn-danger btn-sm" onclick="ufaDel(\''+u.id+'\')">🗑️</button></td></tr>').join('')||'<tr><td colspan="5" class="empty">Aucune UFA — clique « ＋ UFA ».</td></tr>';
+  ufaTotal.textContent='Subventions DTEFP NC totales : '+fmt(ufaTot())+' F / an — incluses dans le CA réalisé ci-dessous';
 }
 /* ---- Réservation des salles de formation ---- */
 let salY=new Date().getFullYear(),salM=new Date().getMonth(),resaCur=null;
