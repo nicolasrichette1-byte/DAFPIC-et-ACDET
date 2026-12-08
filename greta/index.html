@@ -508,6 +508,7 @@
       <div><label>Client (si applicable)</label><select id="rCli" onchange="saveRdv()"></select></div>
       <div><label>Déplacement — lieu / commune</label><input id="rLieu" placeholder="Ex: Poum — 250 km aller" oninput="saveRdv()"></div>
     </div>
+    <div style="margin-top:12px"><label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:600;cursor:pointer"><input type="checkbox" id="rVeh" style="width:auto" onchange="saveRdv()"> 🚐 Utilisation du véhicule GRETA <span class="muted" style="font-weight:400">(bloque le véhicule pour la journée)</span></label></div>
     <div style="margin-top:12px"><label>Notes</label><textarea id="rNotes" rows="2" oninput="saveRdv()"></textarea></div>
     <div class="row-actions">
       <button class="btn btn-danger btn-sm" onclick="delRdv()">🗑️ Supprimer ce RDV</button>
@@ -532,6 +533,7 @@
       <div><label>Client / groupe</label><select id="sCli" onchange="saveSes()"></select></div>
       <div><label>Heures/jour (ref. calibrage)</label><input type="number" id="sHJour" value="7" step="0.5" oninput="saveSes()"></div>
     </div>
+    <div style="margin-top:12px"><label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:600;cursor:pointer"><input type="checkbox" id="sVeh" style="width:auto" onchange="saveSes()"> 🚐 Utilisation du véhicule GRETA <span class="muted" style="font-weight:400">(bloque le véhicule pendant toute la session)</span></label></div>
     <div class="row-actions">
       <button class="btn btn-danger btn-sm" onclick="delSes()">🗑️ Supprimer cette session</button>
     </div>
@@ -3626,14 +3628,14 @@ function renderCalView(){
     const ds=planY+'-'+String(planM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const ev=planEventsFor(ds);
     const isToday=ds===today;
-    let chips=ev.ses.slice(0,2).map(s=>{const st=SES_STYLES[s.statut]||SES_STYLES['Planifiée'];return evtChip('🎓 '+(s.formateur?s.formateur+' · ':'')+formLabelSession(s),st[0],st[1],formLabelSession(s)+' — '+esc(s.lieu||'')+' — '+s.statut);}).join('');
-    chips+=ev.rdv.slice(0,3).map(r=>{const st=RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'];return evtChip((r.heure?r.heure+' ':'')+(r.cons||r.type)+(r.lieu?' 🚗':''),st[0],st[1],(r.cons||'')+' — '+r.type+' — '+(r.lieu||''));}).join('');
+    let chips=ev.ses.slice(0,2).map(s=>{const st=SES_STYLES[s.statut]||SES_STYLES['Planifiée'];return evtChip('🎓 '+(s.formateur?s.formateur+' · ':'')+formLabelSession(s)+(s.veh?' 🚐':''),st[0],st[1],formLabelSession(s)+' — '+esc(s.lieu||'')+' — '+s.statut+(s.veh?' — véhicule GRETA réservé':''));}).join('');
+    chips+=ev.rdv.slice(0,3).map(r=>{const st=RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'];return evtChip((r.heure?r.heure+' ':'')+(r.cons||r.type)+(r.lieu?' 🚗':'')+(r.veh?' 🚐':''),st[0],st[1],(r.cons||'')+' — '+r.type+' — '+(r.lieu||'')+(r.veh?' — véhicule GRETA réservé':''));}).join('');
     const more=(ev.ses.length-2)+(ev.rdv.length-3);
     if(more>0)chips+=`<div style="font-size:9px;color:var(--muted)">+${more} autre(s)</div>`;
     html+=`<div onclick="dayClick('${ds}')" style="min-height:74px;border:1px solid ${isToday?'var(--accent)':'var(--line)'};border-radius:8px;padding:4px;cursor:pointer;background:${isToday?'#eef2ff':'#fff'}">
       <div style="font-size:11px;font-weight:700;color:${isToday?'var(--accent)':'var(--ink)'}">${d}</div>${chips}</div>`;
   }
-  html+='</div><p class="hint">💡 Clique sur un jour pour y ajouter un RDV ou une session. 🚗 = déplacement prévu. Les blocs « Indisponible / Congés » bloquent visuellement la disponibilité du conseiller.</p>';
+  html+='</div><p class="hint">💡 Clique sur un jour pour y ajouter un RDV ou une session. 🚗 = déplacement prévu. 🚐 = véhicule GRETA réservé ce jour (un seul véhicule : la réservation bloque la journée). Les blocs « Indisponible / Congés » bloquent visuellement la disponibilité du conseiller.</p>';
   document.getElementById('planCal').innerHTML=html;
 }
 function renderListView(){
@@ -3646,7 +3648,7 @@ function renderListView(){
       list.map(r=>{const cl=db.clients.find(x=>x.id===r.cliId);
         return `<tr><td><b>${esc(r.date)}</b></td><td>${esc(r.heure||'')}</td><td>${esc(r.cons||'—')}</td>
         <td><span class="pill" style="background:${(RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'])[0]};color:${(RDV_STYLES[r.type]||RDV_STYLES['RDV conseil'])[1]}">${esc(r.type)}</span></td>
-        <td>${esc(cl?cl.name:'—')}</td><td>${r.lieu?'🚗 '+esc(r.lieu):'—'}</td>
+        <td>${esc(cl?cl.name:'—')}</td><td>${(r.lieu?'🚗 '+esc(r.lieu):'—')+(r.veh?'<div style="font-size:11px;font-weight:700;color:#b45309">🚐 véhicule GRETA</div>':'')}</td>
         <td><button class="btn btn-ghost btn-sm" onclick="openRdv(${r.id})">Ouvrir</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">Aucun RDV ce mois.</td></tr>'}</tbody></table>`;
   }else{
     const list=ses.filter(s=>(s.debut||'').startsWith(ym)||(s.fin||'').startsWith(ym)).sort((a,b)=>(a.debut||'').localeCompare(b.debut||''));
@@ -3654,7 +3656,7 @@ function renderListView(){
       list.map(s=>{const st=SES_STYLES[s.statut]||SES_STYLES['Planifiée'];const cl=db.clients.find(x=>x.id===s.cliId);
         const nb=s.debut&&s.fin?Math.round((new Date(s.fin)-new Date(s.debut))/864e5)+1:0;
         return `<tr><td><b>${esc(s.debut||'?')}</b> → ${esc(s.fin||'?')}<div class="hint">${nb} j · ${nb*Number(s.hJour||7)||0} h</div></td>
-        <td>${esc(formLabelSession(s))}</td><td>${esc(s.formateur||'—')}</td><td>${esc(s.lieu||'—')}</td>
+        <td>${esc(formLabelSession(s))}</td><td>${esc(s.formateur||'—')}</td><td>${esc(s.lieu||'—')+(s.veh?'<div style="font-size:11px;font-weight:700;color:#b45309">🚐 véhicule GRETA</div>':'')}</td>
         <td class="num">${s.effectif||''}</td>
         <td><span class="pill" style="background:${st[0]};color:${st[1]}">${esc(s.statut)}</span></td>
         <td><button class="btn btn-ghost btn-sm" onclick="openSes(${s.id})">Ouvrir</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">Aucune session ce mois.</td></tr>'}</tbody></table>`;
@@ -3677,14 +3679,35 @@ function newRdv(){
 function openRdv(id){
   const r=db.rdv.find(x=>x.id===id);if(!r)return;rdvCur=id;
   rCons.value=r.cons||'';rDate.value=r.date||'';rHeure.value=r.heure||'09:00';
-  rType.value=r.type;rCli.value=r.cliId||'';rLieu.value=r.lieu||'';rNotes.value=r.notes||'';
+  rType.value=r.type;rCli.value=r.cliId||'';rLieu.value=r.lieu||'';rNotes.value=r.notes||'';rVeh.checked=!!r.veh;
   document.getElementById('rdvForm').style.display='';document.getElementById('sesForm').style.display='none';
   focusCard('rdvForm');
+}
+/* véhicule GRETA : réservations bloquant la journée (RDV du jour + sessions couvrant la période) */
+function vehConflit(kind,id,d1,d2){
+  const a=d1,b=d2||d1;
+  const rdvs=(db.rdv||[]).filter(r=>r.veh&&!(kind==='rdv'&&r.id===id)&&r.date&&r.date>=a&&r.date<=b);
+  const sess=(db.sessions||[]).filter(s=>s.veh&&!(kind==='ses'&&s.id===id)&&s.debut&&s.fin&&s.debut<=b&&s.fin>=a);
+  return rdvs.concat(sess);
+}
+function vehNom(x){
+  if(x.type!==undefined)return (x.cons||x.type||'RDV')+(x.heure?' à '+x.heure:'');
+  return 'Session '+formLabelSession(x)+(x.debut?' ('+fmtJ(x.debut)+')':'');
 }
 function saveRdv(){
   const r=db.rdv.find(x=>x.id===rdvCur);if(!r)return;
   r.cons=rCons.value;r.date=rDate.value;r.heure=rHeure.value;r.type=rType.value;
   r.cliId=rCli.value;r.lieu=rLieu.value;r.notes=rNotes.value;
+  const wantVeh=rVeh.checked;
+  if(wantVeh){
+    const c=vehConflit('rdv',r.id,r.date);
+    if(c.length){
+      r.veh=false;rVeh.checked=false;save();
+      alert('🚐 Le véhicule GRETA est déjà réservé le '+fmtJ(r.date)+' par :\n'+c.map(x=>'• '+vehNom(x)).join('\n')+'\nRéservation impossible : la journée est bloquée.');
+      renderPlanning();return;
+    }
+  }
+  r.veh=wantVeh;
   save();fillPlanningSelects();
   if(planView==='cal')renderCalView();else renderListView();
 }
@@ -3710,7 +3733,7 @@ function openSes(id){
   const s=db.sessions.find(x=>x.id===id);if(!s)return;sesCur=id;
   sForm.value=s.form;sFormateur.value=s.formateur||'';sLieu.value=s.lieu||'';
   sDebut.value=s.debut||'';sFin.value=s.fin||'';sEffectif.value=s.effectif||8;
-  sStatut.value=s.statut;sCli.value=s.cliId||'';sHJour.value=s.hJour||7;
+  sStatut.value=s.statut;sCli.value=s.cliId||'';sHJour.value=s.hJour||7;sVeh.checked=!!s.veh;
   document.getElementById('sesForm').style.display='';document.getElementById('rdvForm').style.display='none';
   focusCard('sesForm');
 }
@@ -3720,6 +3743,16 @@ function saveSes(){
   s.debut=sDebut.value;s.fin=sFin.value||sDebut.value;s.effectif=Number(sEffectif.value)||1;
   s.statut=sStatut.value;s.cliId=sCli.value;s.hJour=Number(sHJour.value)||7;
   if(s.fin<s.debut)s.fin=s.debut;
+  const wantVeh=sVeh.checked;
+  if(wantVeh){
+    const c=vehConflit('ses',s.id,s.debut,s.fin);
+    if(c.length){
+      s.veh=false;sVeh.checked=false;save();
+      alert('🚐 Le véhicule GRETA est déjà réservé pendant la période '+fmtJ(s.debut)+' → '+fmtJ(s.fin)+' par :\n'+c.map(x=>'• '+vehNom(x)).join('\n')+'\nRéservation impossible : ces journées sont bloquées.');
+      renderPlanning();return;
+    }
+  }
+  s.veh=wantVeh;
   save();fillPlanningSelects();
   if(planView==='cal')renderCalView();else renderListView();
 }
