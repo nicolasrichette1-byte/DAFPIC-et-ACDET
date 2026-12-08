@@ -592,12 +592,17 @@
       <button class="btn btn-primary btn-sm" onclick="newFormateur()">＋ Formateur</button></span></h2>
     <p class="hint">💡 Agrément DTEFP : la date d’échéance (renouvellement tous les 3 ans) est calculée automatiquement, avec un rappel 90 jours avant. Les spécialités servent à choisir le bon intervenant dans les propositions et l’annexe financière.</p>
     <div id="fmRappels" style="font-size:14px"></div>
-    <table id="fmTable" style="margin-top:8px">
-      <thead><tr><th>Formateur</th><th>N° agrément DTEFP</th><th>Date</th><th>Échéance</th><th>Spécialités</th><th>CV</th><th>Actions</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <div id="fmTable" style="margin-top:8px"></div>
     <div class="empty" id="fmEmpty" style="display:none">Aucun formateur. Cliquez « ＋ Formateur » pour commencer 👇</div>
   </div>
+
+  <div class="card">
+    <h2>💶 Rémunération par catégorie
+      <span style="margin-left:auto"><button class="btn btn-primary btn-sm" onclick="fmCatAdd()">＋ Catégorie</button></span></h2>
+    <p class="hint">💡 Chaque catégorie = un statut de formateur avec son <b>coefficient de charges patronales</b> (×1 patenté, ×1,5 enseignant vacataire par défaut) et son <b>salaire horaire brut par défaut</b>. Dans l’annexe financière, ce salaire est repris automatiquement quand on choisit un formateur ou un statut — sauf si un montant a déjà été saisi (jamais écrasé, le salaire reste modulable ligne par ligne). Renommer une catégorie met à jour les formateurs et les lignes d’annexe correspondantes.</p>
+    <div id="fmCatsBox"></div>
+  </div>
+
 
   <div class="card" id="fmForm" style="display:none">
     <h2>🎓 Formateur — <span id="fmTitle"></span>
@@ -607,7 +612,7 @@
     <div class="grid g3">
       <div><label>Prénom</label><input id="fmPrenom" oninput="saveFormateur()"></div>
       <div><label>Nom</label><input id="fmNom" oninput="saveFormateur()"></div>
-      <div><label>Statut dans l’organisme</label><select id="fmStatut" onchange="saveFormateur()"><option>Patenté</option><option>Vacataire (enseignant)</option></select></div>
+      <div><label>Statut dans l’organisme (catégorie)</label><select id="fmStatut" onchange="saveFormateur()"></select></div>
     </div>
     <div class="grid g3" style="margin-top:12px">
       <div><label>N° agrément DTEFP</label><input id="fmAgr" placeholder="Ex : AGR-2024-0123" oninput="saveFormateur()"></div>
@@ -3011,6 +3016,24 @@ modules:[
 /* ---- Formateurs : agréments DTEFP, rappel de renouvellement (3 ans), spécialités, CV ---- */
 let fmCur=null;
 function formateursEnsure(){db.formateurs=db.formateurs||[];}
+function seedFmCats(){
+  if(!db.fmcats||!db.fmcats.length){
+    db.fmcats=[{nom:'Patenté',coef:1,taux:0},{nom:'Vacataire (enseignant)',coef:1.5,taux:0}];
+    db.fmcatsVer=1;save();
+  } else if(!db.fmcatsVer){db.fmcatsVer=1;save();}
+}
+function fmDefaultStatut(){seedFmCats();return (db.fmcats&&db.fmcats[0])?db.fmcats[0].nom:'Patenté';}
+function fmCatOf(st){const n=String(st||'').trim().toLowerCase();return (db.fmcats||[]).find(c=>String(c.nom||'').trim().toLowerCase()===n)||null;}
+function fmCatCoef(st){const c=fmCatOf(st);if(c&&(Number(c.coef)||0)>0)return Number(c.coef);return String(st||'').indexOf('Vacataire')===0?1.5:1;}
+function fmCatTaux(st){const c=fmCatOf(st);return c?(Number(c.taux)||0):0;}
+function fmCoefTxt(co){return String(Number(co)||1).replace('.',',');}
+function fillFmStatut(cur){
+  seedFmCats();
+  if(typeof fmStatut==='undefined'||!fmStatut)return;
+  let o=(db.fmcats||[]).map(c=>'<option'+(cur===c.nom?' selected':'')+'>'+esc(c.nom)+'</option>').join('');
+  if(cur&&!fmCatOf(cur))o+='<option selected>'+esc(cur)+'</option>';
+  fmStatut.innerHTML=o||'<option>Patenté</option>';
+}
 function formateursCur(){return db.formateurs.find(x=>x.id===fmCur);}
 function fmDisplayName(f){return ((f.prenom||'')+' '+(f.nom||'')).trim();}
 function addYearsISO(iso,y){
@@ -3045,22 +3068,75 @@ function fillFormateursDatalist(){
   formAgrList.innerHTML=(db.formateurs||[]).filter(f=>fmDisplayName(f)).map(f=>'<option value="'+esc(fmDisplayName(f))+'">').join('');
 }
 const FM_PILLS={'valide':['#d1fae5','#047857','Valide'],'bientot':['#fef3c7','#b45309','À renouveler'],'expire':['#fee2e2','#b91c1c','Expiré']};
+function fmRowHTML(f){
+  const st=formateursStatusAgr(f);const pill=FM_PILLS[st];
+  const specs=propLines(f.specialites);
+  return '<tr><td><b>'+esc(fmDisplayName(f)||'(sans nom)')+'</b>'+(f.statut?'<div class="hint">'+esc(f.statut)+'</div>':'')+'</td>'+
+  '<td>'+esc(f.agrement||'—')+'</td><td>'+fmtJ(f.dateAgrement||'')+'</td>'+
+  '<td>'+fmtJ(formateurEcheance(f))+' <span class="pill" style="background:'+pill[0]+';color:'+pill[1]+'">'+pill[2]+'</span></td>'+
+  '<td>'+(specs.length?esc(specs.slice(0,2).join(', '))+(specs.length>2?'…':''):'—')+'</td>'+
+  '<td>'+(f.cvData?'<a href="'+f.cvData+'" download="'+esc(f.cvName||'cv')+'" title="Ouvrir le CV">📄 CV</a>':'—')+'</td>'+
+  '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openFormateur('+f.id+')">Ouvrir</button>'+
+  ' <button class="btn btn-danger btn-sm" onclick="delFormateur('+f.id+')">🗑️</button></td></tr>';
+}
+const FM_THEAD='<thead><tr><th>Formateur</th><th>N° agrément DTEFP</th><th>Date</th><th>Échéance</th><th>Spécialités</th><th>CV</th><th>Actions</th></tr></thead>';
+function fmGroupHTML(titre,rows,sub){
+  let h='<h3 style="margin:16px 0 4px;font-size:14px">'+titre+' <span class="muted" style="font-weight:400;font-size:12px">'+esc(sub||'')+'</span></h3>';
+  if(!rows.length)return h+'<p class="hint">Aucun formateur dans cette catégorie.</p>';
+  return h+'<table>'+FM_THEAD+'<tbody>'+rows.map(fmRowHTML).join('')+'</tbody></table>';
+}
+function renderFmCats(){
+  seedFmCats();
+  const box=(typeof fmCatsBox!=='undefined')?fmCatsBox:null;if(!box)return;
+  let h='<table><thead><tr><th style="min-width:180px">Catégorie</th><th class="num">Charges patronales (coef.)</th><th class="num">Salaire horaire brut par défaut (F HT)</th><th class="num">Formateurs</th><th></th></tr></thead><tbody>';
+  (db.fmcats||[]).forEach((c,i)=>{
+    const nb=db.formateurs.filter(f=>f.statut===c.nom).length;
+    h+='<tr><td><input value="'+esc(c.nom)+'" onchange="fmCatUpd('+i+',\'nom\',this.value)"></td>'+
+    '<td class="num"><input type="number" step="0.05" min="1" value="'+(Number(c.coef)||1)+'" style="width:85px" onchange="fmCatUpd('+i+',\'coef\',this.value)"></td>'+
+    '<td class="num"><input type="number" step="100" value="'+(Number(c.taux)||0)+'" style="width:120px" onchange="fmCatUpd('+i+',\'taux\',this.value)"></td>'+
+    '<td class="num">'+nb+'</td>'+
+    '<td><button class="btn btn-danger btn-sm" onclick="fmCatDel('+i+')" title="Supprimer cette catégorie">🗑️</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  box.innerHTML=h;
+}
+function refreshAfIfOpen(){try{if(afCur)afRefresh();}catch(e){}}
+function fmCatUpd(i,f,v){
+  const c=(db.fmcats||[])[i];if(!c)return;
+  if(f==='coef'){c.coef=Number(v)||1;}
+  else if(f==='taux'){c.taux=Number(v)||0;}
+  else{
+    const old=c.nom;c.nom=String(v||'').trim()||old;
+    if(c.nom!==old){
+      (db.formateurs||[]).forEach(x=>{if(x.statut===old)x.statut=c.nom;});
+      (db.afs||[]).forEach(a=>(a.ped||[]).forEach(l=>{if(l.statut===old)l.statut=c.nom;}));
+    }
+  }
+  save();renderFmCats();renderFormateurs();refreshAfIfOpen();
+}
+function fmCatAdd(){seedFmCats();db.fmcats.push({nom:'Nouvelle catégorie',coef:1,taux:0});save();renderFmCats();renderFormateurs();}
+function fmCatDel(i){
+  const c=(db.fmcats||[])[i];if(!c)return;
+  const nb=db.formateurs.filter(f=>f.statut===c.nom).length;
+  if(!confirm('Supprimer la catégorie « '+c.nom+' » ?'+(nb?(' '+nb+' formateur(s) garderont ce statut mais sortiront des groupes.'):'')))return;
+  db.fmcats.splice(i,1);save();renderFmCats();renderFormateurs();refreshAfIfOpen();
+}
 function renderFormateurs(){
-  formateursEnsure();fillFormateursDatalist();
+  formateursEnsure();fillFormateursDatalist();seedFmCats();renderFmCats();
   const q=(fmSearch.value||'').toLowerCase();
-  const list=db.formateurs.filter(f=>!q||(fmDisplayName(f)+' '+(f.agrement||'')+' '+(f.specialites||'')).toLowerCase().indexOf(q)>=0)
+  const sorted=db.formateurs.filter(f=>!q||(fmDisplayName(f)+' '+(f.agrement||'')+' '+(f.specialites||'')).toLowerCase().indexOf(q)>=0)
     .sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
-  fmTable.innerHTML=list.map(f=>{
-    const st=formateursStatusAgr(f);const pill=FM_PILLS[st];
-    const specs=propLines(f.specialites);
-    return '<tr><td><b>'+esc(fmDisplayName(f)||'(sans nom)')+'</b>'+(f.statut?'<div class="hint">'+esc(f.statut)+'</div>':'')+'</td>'+
-    '<td>'+esc(f.agrement||'—')+'</td><td>'+fmtJ(f.dateAgrement||'')+'</td>'+
-    '<td>'+fmtJ(formateurEcheance(f))+' <span class="pill" style="background:'+pill[0]+';color:'+pill[1]+'">'+pill[2]+'</span></td>'+
-    '<td>'+(specs.length?esc(specs.slice(0,2).join(', '))+(specs.length>2?'…':''):'—')+'</td>'+
-    '<td>'+(f.cvData?'<a href="'+f.cvData+'" download="'+esc(f.cvName||'cv')+'" title="Ouvrir le CV">📄 CV</a>':'—')+'</td>'+
-    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openFormateur('+f.id+')">Ouvrir</button>'+
-    ' <button class="btn btn-danger btn-sm" onclick="delFormateur('+f.id+')">🗑️</button></td></tr>';}).join('');
-  fmEmpty.style.display=list.length?'none':'';
+  const used={};let h='';
+  (db.fmcats||[]).forEach(c=>{
+    const grp=sorted.filter(f=>f.statut===c.nom);grp.forEach(f=>used[f.id]=1);
+    const co=Number(c.coef)||1,tx=Number(c.taux)||0;
+    const sub='charges ×'+fmCoefTxt(co)+(tx?(' · salaire par défaut '+fmt(tx)+' F/h'):' · salaire par défaut à définir')+' — '+grp.length+' formateur(s)';
+    h+=fmGroupHTML((co===1?'✅':'🏛️')+' Formateurs '+esc(c.nom),grp,sub);
+  });
+  const others=sorted.filter(f=>!used[f.id]);
+  if(others.length)h+=fmGroupHTML('📁 Autres statuts',others,'—');
+  fmTable.innerHTML=h;
+  fmEmpty.style.display=sorted.length?'none':'';
   const rp=formateursRappels();
   fmRappels.innerHTML=rp.length?('<ul style="margin:4px 0;padding-left:18px">'+rp.map(r=>'<li>'+r[0]+' '+esc(r[1])+'</li>').join('')+'</ul>')
     :'<span style="color:#15803d">✅ Tous les agréments sont valides (aucun renouvellement dans les 90 jours).</span>';
@@ -3069,12 +3145,13 @@ function renderFormateurs(){
 }
 function newFormateur(){
   formateursEnsure();
-  const f={id:Date.now(),nom:'',prenom:'',statut:'Patenté',agrement:'',dateAgrement:'',echeance:'',specialites:'',tel:'',email:'',cvName:'',cvData:''};
+  const f={id:Date.now(),nom:'',prenom:'',statut:fmDefaultStatut(),agrement:'',dateAgrement:'',echeance:'',specialites:'',tel:'',email:'',cvName:'',cvData:''};
   db.formateurs.unshift(f);save();openFormateur(f.id);
 }
 function openFormateur(id){
   const f=db.formateurs.find(x=>x.id===id);if(!f)return;fmCur=id;
-  fmPrenom.value=f.prenom||'';fmNom.value=f.nom||'';fmStatut.value=f.statut||'Patenté';
+  const stDef=f.statut||fmDefaultStatut();fillFmStatut(stDef);fmStatut.value=stDef;
+  fmPrenom.value=f.prenom||'';fmNom.value=f.nom||'';
   fmAgr.value=f.agrement||'';fmDate.value=f.dateAgrement||'';fmEche.value=formateurEcheance(f)||'';
   fmSpec.value=f.specialites||'';fmTel.value=f.tel||'';fmMail.value=f.email||'';
   fmCVStatus.innerHTML=f.cvData?('CV enregistré : <a href="'+f.cvData+'" download="'+esc(f.cvName||'cv')+'">📄 '+esc(f.cvName||'ouvrir')+'</a>'):
@@ -3119,15 +3196,28 @@ function formateurCVDel(){
   if(!confirm('Retirer le CV enregistré ?'))return;
   f.cvName='';f.cvData='';save();openFormateur(f.id);toast('CV retiré');
 }
+function fmPrintTable(list){
+  let h='<table><tr><th>Nom et prénom</th><th>N° agrément DTEFP</th><th>Date agrément</th><th>Échéance (3 ans)</th><th>Statut</th><th>Spécialités</th><th>CV</th></tr>';
+  list.forEach(f=>{
+    h+='<tr><td>'+esc(fmDisplayName(f))+'</td><td>'+esc(f.agrement||'')+'</td><td>'+fmtJ(f.dateAgrement||'')+'</td><td>'+fmtJ(formateurEcheance(f))+'</td><td>'+esc(f.statut||'')+'</td><td>'+esc(propLines(f.specialites).join(', '))+'</td><td>'+(f.cvName?'✔ '+esc(f.cvName):'—')+'</td></tr>';});
+  return h+'</table>';
+}
 function printFormateurs(){
-  formateursEnsure();
+  formateursEnsure();seedFmCats();
   const list=db.formateurs.slice().sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
   let h='<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><b style="font-size:15px">'+esc(db.settings.name||'Organisme de formation')+'</b><br>'+esc(db.settings.addr||'')+'<br>'+esc(db.settings.siret||'')+'</div>';
   h+='<h2 style="font-size:16px;margin:4px 0 10px">Répertoire des formateurs — agréments DTEFP (édition du '+fmtJ(todayISO())+')</h2>';
-  h+='<table><tr><th>Nom et prénom</th><th>N° agrément DTEFP</th><th>Date agrément</th><th>Échéance (3 ans)</th><th>Statut</th><th>Spécialités</th><th>CV</th></tr>';
-  list.forEach(f=>{
-    h+='<tr><td>'+esc(fmDisplayName(f))+'</td><td>'+esc(f.agrement||'')+'</td><td>'+fmtJ(f.dateAgrement||'')+'</td><td>'+fmtJ(formateurEcheance(f))+'</td><td>'+esc(f.statut||'')+'</td><td>'+esc(propLines(f.specialites).join(', '))+'</td><td>'+(f.cvName?'✔ '+esc(f.cvName):'—')+'</td></tr>';});
-  h+='</table><p style="font-size:11px;margin-top:10px">L\u2019agrément DTEFP se renouvelle tous les 3 ans. CV disponibles sur demande — ils sont enregistrés dans l\u2019outil (export ⬇️ .json pour les partager).</p>';
+  const used={};
+  (db.fmcats||[]).forEach(c=>{
+    const grp=list.filter(f=>f.statut===c.nom);grp.forEach(f=>used[f.id]=1);
+    if(!grp.length)return;
+    const co=Number(c.coef)||1,tx=Number(c.taux)||0;
+    h+='<h3 style="font-size:13px;margin:12px 0 4px">'+(co===1?'Formateurs patentés':'Formateurs — '+esc(c.nom))+' (charges ×'+fmCoefTxt(co)+(tx?(' · salaire horaire par défaut '+fmt(tx)+' F HT'):'')+')</h3>';
+    h+=fmPrintTable(grp);
+  });
+  const others=list.filter(f=>!used[f.id]);
+  if(others.length)h+='<h3 style="font-size:13px;margin:12px 0 4px">Autres statuts</h3>'+fmPrintTable(others);
+  h+='<p style="font-size:11px;margin-top:10px">L’agrément DTEFP se renouvelle tous les 3 ans. Coefficients de charges et salaires horaires par défaut paramétrables dans l’onglet Formateurs (💶 Rémunération par catégorie). CV disponibles sur demande — ils sont enregistrés dans l’outil (export ⬇️ .json pour les partager).</p>';
   stgPrint(h);
 }
 
@@ -3136,7 +3226,7 @@ let afCur=null;
 function afEnsure(){db.afs=db.afs||[];}
 function afsCur(){return db.afs.find(x=>x.id===afCur);}
 const AF_DEPL_TYPES={'Dîner':3150,'Déjeuner':2100,'Nuitée + 1 petit dej':15000,'KM':55};
-function afCoef(st){return String(st||'').indexOf('Vacataire')===0?1.5:1;}
+function afCoef(st){return fmCatCoef(st);} /* coef paramétrable par catégorie — onglet Formateurs 💶 */
 function afPedTotals(af){
   const t={he:0,hp:0,brut:0,charges:0,total:0,brutPatente:0,brutVac:0};
   (af.ped||[]).forEach(l=>{
@@ -3144,7 +3234,7 @@ function afPedTotals(af){
     const brut=h*sal;const ch=brut*(afCoef(l.statut)-1);
     if(l.type==='HP')t.hp+=h;else t.he+=h;
     t.brut+=brut;t.charges+=ch;t.total+=brut+ch;
-    if(afCoef(l.statut)===1.5)t.brutVac+=brut;else t.brutPatente+=brut;
+    if(afCoef(l.statut)!==1)t.brutVac+=brut;else t.brutPatente+=brut;
   });
   return t;
 }
@@ -3233,11 +3323,16 @@ function afPedUpd(i,f,v){
   af.ped[i][f]=(f==='h'||f==='salaire')?(Number(v)||0):v;
   if(f==='form'){const ff=formateurFind(v);
     if(ff){af.ped[i].form=fmDisplayName(ff);if(ff.statut)af.ped[i].statut=ff.statut;}}
+  if(f==='form'||f==='statut'){
+    const tx=fmCatTaux(af.ped[i].statut);
+    if(tx>0&&!Number(af.ped[i].salaire))af.ped[i].salaire=tx;
+  }
   save();afRefresh();
 }
 function afPedAdd(){
   const af=afsCur();if(!af)return;
-  af.ped.push({type:'HE',mod:'',form:'',statut:'Patenté',h:0,salaire:0});
+  const st0=fmDefaultStatut();
+  af.ped.push({type:'HE',mod:'',form:'',statut:st0,h:0,salaire:fmCatTaux(st0)});
   save();afRefresh();
 }
 function afPedDel(i){
@@ -3337,12 +3432,14 @@ function renderAfPed(){
   let h='<table><thead><tr><th>Type</th><th style="min-width:140px">Module</th><th>Formateur</th><th>Statut</th><th class="num">Charges</th><th class="num">Heures</th><th class="num">Salaire horaire brut</th><th class="num">Total brut</th><th class="num">Charges patronales</th><th class="num">Total</th><th></th></tr></thead><tbody>';
   (af.ped||[]).forEach((l,i)=>{
     const hh=Number(l.h)||0,sal=Number(l.salaire)||0;const brut=hh*sal;const co=afCoef(l.statut);const ch=brut*(co-1);
+    let catOpts=(db.fmcats||[]).map(c=>'<option'+(l.statut===c.nom?' selected':'')+'>'+esc(c.nom)+'</option>').join('');
+    if(l.statut&&!(db.fmcats||[]).some(c=>c.nom===l.statut))catOpts+='<option selected>'+esc(l.statut)+'</option>';
     h+='<tr>'+
       '<td><select onchange="afPedUpd('+i+',\'type\',this.value)" style="width:auto"><option'+(l.type!=='HP'?' selected':'')+'>HE</option><option'+(l.type==='HP'?' selected':'')+'>HP</option></select></td>'+
       '<td><input value="'+esc(l.mod||'')+'" placeholder="Module" onchange="afPedUpd('+i+',\'mod\',this.value)"></td>'+
       '<td><input value="'+esc(l.form||'')+'" list="formAgrList" placeholder="Nom du formateur" onchange="afPedUpd('+i+',\'form\',this.value)"></td>'+
-      '<td><select onchange="afPedUpd('+i+',\'statut\',this.value)" style="width:auto"><option'+(co===1?' selected':'')+'>Patenté</option><option'+(co===1.5?' selected':'')+'>Vacataire (enseignant)</option></select></td>'+
-      '<td class="num" title="Charges patronales : ×1 patenté, ×1,5 enseignant vacataire">'+(co===1.5?'1,5':'1')+'</td>'+
+      '<td><select onchange="afPedUpd('+i+',\'statut\',this.value)" style="width:auto">'+catOpts+'</select></td>'+
+      '<td class="num" title="Charges patronales : coefficient paramétrable par catégorie (onglet Formateurs → 💶 Rémunération)">'+fmCoefTxt(co)+'</td>'+
       '<td><input type="number" value="'+hh+'" style="width:75px" onchange="afPedUpd('+i+',\'h\',this.value)"></td>'+
       '<td><input type="number" value="'+sal+'" style="width:105px" onchange="afPedUpd('+i+',\'salaire\',this.value)"></td>'+
       '<td class="num">'+fmt(brut)+'</td><td class="num">'+fmt(ch)+'</td><td class="num"><b>'+fmt(brut+ch)+'</b></td>'+
@@ -3452,12 +3549,12 @@ function afPreviewHTML(af){
   if(frise)h+='<h2 style="font-size:15px;margin:14px 0 6px">Frise du parcours</h2>'+frise;
   h+=foot+PB;
   h+='<h2 style="font-size:16px;margin:0 0 6px">1. Frais pédagogiques</h2>';
-  h+='<p style="font-size:11px;color:#555;margin:0 0 6px">Charges patronales : × 1 pour un formateur patenté, × 1,5 pour un enseignant vacataire. Salaire horaire brut modulable.</p>';
+  h+='<p style="font-size:11px;color:#555;margin:0 0 6px">Charges patronales : coefficient par catégorie (paramétrable dans l’onglet Formateurs → 💶 Rémunération). Salaire horaire brut modulable.</p>';
   h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Type</th><th style="'+TH+'">Module</th><th style="'+TH+'">Formateur</th><th style="'+TH+'">Statut</th><th style="'+TH+'">Coef.</th><th style="'+TH+'">Heures</th><th style="'+TH+'">Salaire horaire brut</th><th style="'+TH+'">Total brut</th><th style="'+TH+'">Charges patronales</th><th style="'+TH+'">Total</th></tr></thead><tbody>';
   (af.ped||[]).forEach(l=>{
     const hh=Number(l.h)||0,sal=Number(l.salaire)||0;const brut=hh*sal;const co=afCoef(l.statut);const ch=brut*(co-1);
     h+='<tr><td style="'+TD+'">'+esc(l.type||'')+'</td><td style="'+TD+'">'+esc(l.mod||'')+'</td><td style="'+TD+'">'+esc(l.form||'')+'</td>'+
-      '<td style="'+TD+'">'+esc(l.statut||'')+'</td><td style="'+TDR+'">'+(co===1.5?'1,5':'1')+'</td><td style="'+TDR+'">'+hh+'</td>'+
+      '<td style="'+TD+'">'+esc(l.statut||'')+'</td><td style="'+TDR+'">'+fmCoefTxt(co)+'</td><td style="'+TDR+'">'+hh+'</td>'+
       '<td style="'+TDR+'">'+fmt(sal)+'</td><td style="'+TDR+'">'+fmt(brut)+'</td><td style="'+TDR+'">'+fmt(ch)+'</td><td style="'+TDR+'"><b>'+fmt(brut+ch)+'</b></td></tr>';});
   h+='<tr><td style="'+TDR+'" colspan="7"><b>Totaux — HE : '+fmt(t.ped.he)+' h · HP : '+fmt(t.ped.hp)+' h</b></td>'+
     '<td style="'+TDR+'"><b>'+fmt(t.ped.brut)+'</b></td><td style="'+TDR+'"><b>'+fmt(t.ped.charges)+'</b></td><td style="'+TDR+'"><b>'+fmt(t.ped.total)+'</b></td></tr>';
@@ -3540,7 +3637,8 @@ function afFromProp(){
   af.title=p.title||af.title;af.cliId=p.cliId||af.cliId;af.cons=p.cons||af.cons;
   af.secr=((p.admins||[])[0])||af.secr;
   af.hAction=Math.round(t.hTot);
-  af.ped=(p.modules||[]).map(m=>({type:'HE',mod:m.titre||'Module',form:m.formateur||'',statut:'Patenté',h:parseH(m.heures),salaire:0}));
+  af.ped=(p.modules||[]).map(m=>{const ff=formateurFind(m.formateur||'');const st=(ff&&ff.statut)?ff.statut:fmDefaultStatut();
+    return {type:'HE',mod:m.titre||'Module',form:m.formateur||'',statut:st,h:parseH(m.heures),salaire:fmCatTaux(st)};});
   openAf(af.id);
   toast('Lignes pédagogiques créées depuis la proposition ✅ — complétez formateur, statut et salaire horaire');
 }
@@ -3915,7 +4013,7 @@ function stgCsv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stagiaires.csv';a.click();toast('Export CSV téléchargé ✅');
 }
 /* démarrage */
-load();seedClients();seedCatalog();seedProps();seedAfs();db.stagiaires=db.stagiaires||[];showTab('docs');
+load();seedClients();seedCatalog();seedProps();seedAfs();seedFmCats();db.stagiaires=db.stagiaires||[];showTab('docs');
 const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
 const _fmb=document.getElementById('navFmBtn');const _fn=formateursRappels().length;if(_fmb)_fmb.innerHTML=_fn?('🎓 Formateurs <span class="navb">'+_fn+'</span>'):('🎓 Formateurs');
 fillFormateursDatalist();
