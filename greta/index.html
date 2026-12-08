@@ -1513,6 +1513,430 @@ const CAT_GROUPS=[
   ['CNC',11500,['Comptabilité niveau 1','Comptabilité niveau 2','Paie et bulletins de salaire','Gestion budgétaire','Contrôle de gestion','Analyse financière','Trésorerie et gestion de caisse','Fiscalité NC (TGC, IS)','Social et droit du travail NC','Logiciels comptables (Sage…)']],
   ['EXP',13000,['CACES nacelle','CACES chariot élévateur','Engins de chantier — initiation','Soudure niveau 1','Soudure niveau 2','Électricité — mise en sécurité','Plomberie sanitaire','Maçonnerie — initiation','Mécanique automobile — entretien','Mécanique poids lourds','Horticulture et espaces verts','Agroéquipements et maintenance','Sécurité chantier BTP']]
 ];
+/* Fiches formation pré-rédigées : [objectifs, programme] par désignation du catalogue */
+const CAT_FICHES={
+"Initiation informatique": [
+"Découvrir l'ordinateur, la souris et le clavier\nCréer, enregistrer et retrouver ses documents\nUtiliser internet et envoyer un premier courriel",
+"Découverte de l'ordinateur et des systèmes\nGestion des fichiers et des dossiers\nInternet : recherche et navigation\nLe courriel : lire, répondre, envoyer\nPremiers pas avec un traitement de texte"
+],
+"Word niveau 1": [
+"Créer et mettre en forme un document simple\nMettre en page : marges, alignements, listes\nEnregistrer, imprimer et relire un document",
+"Prise en main de Word\nSaisie et correction du texte\nMise en forme : caractères, paragraphes, listes\nMise en page et impression\nExercice : produire un courrier complet"
+],
+"Word niveau 2": [
+"Structurer un document long (styles, sommaire)\nInsérer et gérer tableaux et images\nAutomatiser avec le publipostage",
+"Styles et titres\nSommaire automatique\nTableaux et images\nSauts de section, en-têtes et pieds de page\nPublipostage : lettres et étiquettes"
+],
+"Excel niveau 1": [
+"Saisir et organiser des données dans un tableau\nMaîtriser les formules essentielles (somme, moyenne, si)\nMettre en forme et imprimer un tableau propre",
+"Découverte de la feuille de calcul\nSaisie de données et séries\nLes formules de base\nMise en forme et bordures\nExercice : tableau de suivi complet"
+],
+"Excel niveau 2": [
+"Construire des formules avancées (si, recherche, conditions)\nCréer des graphiques adaptés\nTrier, filtrer et synthétiser des données",
+"Fonctions logiques et conditions\nRecherche de valeurs\nTri et filtres\nLes graphiques\nCas pratique : tableau de bord"
+],
+"Excel approfondi": [
+"Construire et actualiser des tableaux croisés dynamiques\nAutomatiser les tâches répétitives\nSécuriser et partager un classeur",
+"Tableaux croisés dynamiques\nGraphiques croisés\nAudit et contrôle des formules\nMacros simples (enregistreur)\nProtection et partage du classeur"
+],
+"PowerPoint — présentations professionnelles": [
+"Construire une présentation claire et lisible\nMaîtriser les animations et transitions utiles\nPrésenter à l'oral avec un appui visuel efficace",
+"Structurer son diaporama\nMise en forme : thèmes, images, schémas\nAnimations et transitions\nDiaporama et mode présentateur\nExercice : présentation devant le groupe"
+],
+"Outlook et messagerie efficace": [
+"Organiser sa boîte de réception\nGérer son agenda et ses contacts\nRédiger des courriels professionnels efficaces",
+"Paramétrer sa messagerie\nDossiers, règles et classement\nL'agenda : rendez-vous, réunions, partages\nCourriels : objet, style, pièces jointes\nExercices de rédaction"
+],
+"Access — bases de données": [
+"Comprendre les tables, requêtes, formulaires et états\nCréer une petite base de données\nExtraire des informations utiles",
+"Notions de base de données\nCréer des tables et des relations\nLes requêtes de sélection\nFormulaires de saisie\nÉtats d'impression"
+],
+"Bureautique complète (pack Office)": [
+"Maîtriser Word, Excel et PowerPoint au niveau opérationnel\nChoisir le bon outil selon le besoin\nProduire des documents professionnels conformes",
+"Word : documents professionnels\nExcel : tableaux et calculs\nPowerPoint : présentations\nÉchange et partage des documents\nÉvaluation : mini-projet complet"
+],
+"Facturation et devis sur logiciel": [
+"Créer des devis et des factures conformes\nGérer clients, articles et numérotation\nAssurer le suivi des règlements",
+"Paramétrage du logiciel (identité, mentions)\nClients et articles\nSaisie des devis et des factures\nRelances et suivi des impayés\nExports pour la comptabilité"
+],
+"Messageries et agendas partagés": [
+"Travailler à plusieurs avec un agenda partagé\nPartager des documents et des listes\nOrganiser les réunions simplement",
+"Prise en main de l'outil (Google ou Microsoft)\nAgenda partagé et invitations\nDocuments partagés et coédition\nListes de tâches partagées\nBonnes pratiques collaboratives"
+],
+"Rédaction de courriers professionnels": [
+"Structurer un courrier clair et complet\nAdapter son style au destinataire\nÉviter les fautes qui décrédibilisent",
+"Les différents types de courriers\nStructure et formules d'usage\nLe style : clarté et concision\nAuto-relecture et correction\nAtelier de rédaction sur ses propres documents"
+],
+"Bureautique seniors": [
+"Prendre confiance avec l'ordinateur au quotidien\nCommuniquer avec ses proches et l'administration\nRéaliser ses démarches en ligne en autonomie",
+"Découverte de l'ordinateur, à son rythme\nInternet et recherches utiles\nCourriels et photos de famille\nDémarches en ligne (impôts, santé, retraite)\nAteliers de pratique en petits groupes"
+],
+"Développeur web et web mobile": [
+"Maîtriser HTML, CSS et JavaScript\nDévelopper des applications web et mobiles responsives\nTravailler avec une base de données et des API",
+"HTML5 et CSS3\nJavaScript et frameworks\nBases de données et API\nDéveloppement mobile responsive\nProjet : application complète"
+],
+"Création de site vitrine": [
+"Concevoir un site vitrine attractif\nMettre le site en ligne et le référencer\nActualiser son site en autonomie",
+"Cahier des charges et arborescence\nChoix de l'outil (WordPress ou CMS)\nContenus, images et design\nMise en ligne et nom de domaine\nRéférencement de base"
+],
+"Réseaux et maintenance informatique": [
+"Installer et configurer un réseau local\nDiagnostiquer et résoudre les pannes courantes\nAssurer la maintenance préventive du parc",
+"Architecture réseau TCP/IP\nConfiguration routeurs et wifi\nInstallation des postes et imprimantes\nDiagnostic de pannes\nMaintenance préventive et sauvegardes"
+],
+"Cybersécurité des PME": [
+"Identifier les menaces qui visent les PME\nAppliquer les protections essentielles\nÉtablir une politique de sécurité réaliste",
+"Panorama des menaces : rançongiciels, phishing\nMots de passe et authentification\nSauvegardes et plan de reprise\nSécuriser le wifi et les postes\nSensibilisation des équipes"
+],
+"RGPD et protection des données": [
+"Comprendre les obligations de protection des données\nCartographier les traitements de son organisation\nMettre en place les registres et les procédures",
+"Principes du RGPD\nCartographie des données\nRegistre des traitements\nDroits des personnes\nCas pratiques et plan d'action"
+],
+"Community manager": [
+"Animer les réseaux sociaux de son organisation\nCréer des contenus engageants\nMesurer et améliorer sa présence en ligne",
+"Stratégie et ligne éditoriale\nFacebook, Instagram, LinkedIn\nCréation de contenus et de visuels\nProgrammation et animation de communauté\nStatistiques et reporting"
+],
+"Marketing digital": [
+"Construire une stratégie de marketing digital\nComprendre les leviers : email, publicité, contenu\nSuivre les indicateurs de performance",
+"Stratégie et cibles\nSite web et parcours client\nEmailing et newsletters\nPublicité en ligne (réseaux sociaux, Google)\nMesure et optimisation"
+],
+"Référencement SEO": [
+"Comprendre le fonctionnement des moteurs de recherche\nOptimiser les contenus et la technique\nSuivre son positionnement et progresser",
+"Comment les moteurs de recherche indexent\nMots-clés et recherche\nOptimisation on-page\nSEO technique de base\nSuivi et outils (Search Console)"
+],
+"Photo numérique": [
+"Maîtriser son appareil et la lumière\nCadrer et composer des images réussies\nRetoucher et préparer ses photos pour l'usage prévu",
+"Réglages de l'appareil\nLumière et exposition\nComposition et cadrage\nRetouche de base\nExport et usages (web, impression)"
+],
+"Vidéo et montage": [
+"Filmer des séquences de qualité avec un matériel simple\nMonter un reportage ou une vidéo promotionnelle\nPublier et diffuser ses vidéos",
+"Écriture et tournage\nRéglages caméra et son\nMontage (logiciel gratuit ou professionnel)\nSous-titres et habillage\nExport et diffusion"
+],
+"PAO — Photoshop / InDesign / Illustrator": [
+"Retoucher et préparer des images professionnelles\nComposer des documents print avec InDesign\nCréer des visuels vectoriels avec Illustrator",
+"Photoshop : retouche et photomontage\nIllustrator : logotypes et vectoriel\nInDesign : mise en page\nChaîne graphique et export PDF\nProjet : flyer ou plaquette"
+],
+"CAO — AutoCAD": [
+"Produire des plans 2D précis\nOrganiser ses dessins (calques, blocs, cotes)\nDécouvrir la modélisation 3D",
+"Prise en main de l'interface\nDessin 2D : précision et cotation\nCalques, blocs et bibliothèques\nMise en page et impression des plans\nInitiation à la 3D"
+],
+"Impression 3D": [
+"Modéliser une pièce simple\nPréparer et lancer une impression 3D\nEntretenir l'imprimante et réussir ses impressions",
+"Principes de la fabrication additive\nModélisation (logiciel gratuit)\nTrancheur et réglages d'impression\nImpression et post-traitement\nMaintenance de l'imprimante"
+],
+"Programmation Python": [
+"Écrire ses premiers programmes Python\nManipuler des fichiers et des données\nAutomatiser des tâches répétitives",
+"Variables, conditions, boucles\nFonctions et modules\nFichiers et données\nBibliothèques utiles\nProjet : automatisation d'une tâche"
+],
+"Bases de données SQL": [
+"Modéliser une base relationnelle simple\nÉcrire des requêtes SQL efficaces\nExtraire et synthétiser des données",
+"Notions de modélisation\nSELECT, filtres et tris\nLes jointures\nAgrégats et statistiques\nInsertion, mise à jour et sécurisation"
+],
+"Outils collaboratifs (Teams, Drive)": [
+"Organiser le travail d'équipe à distance\nPartager et coéditer des documents\nLancer et animer des réunions en ligne",
+"Teams : équipes, canaux, conversations\nPartage de fichiers et coédition\nRéunions en ligne et enregistrement\nDrive : organisation des dossiers\nBonnes pratiques et sécurité"
+],
+"HACCP niveau 1": [
+"Comprendre les dangers alimentaires\nConnaître les principes de la méthode HACCP\nAppliquer les bonnes pratiques d'hygiène",
+"Dangers biologiques, chimiques et physiques\nRéglementation et obligations\nLes 5 M\nPlan de nettoyage\nÉvaluation par QCM"
+],
+"HACCP avancé": [
+"Élaborer un plan HACCP complet\nDéfinir les points critiques et leurs limites\nMettre en place vérifications et actions correctives",
+"Rappel des fondamentaux\nDiagramme de fabrication\nPoints critiques (CCP) et limites\nSurveillance et enregistrements\nVérification et revue du plan"
+],
+"Hygiène alimentaire en restauration": [
+"Appliquer les bonnes pratiques en cuisine et en salle\nMaîtriser la chaîne du froid et du chaud\nGérer la traçabilité au quotidien",
+"Hygiène du personnel et des locaux\nRéception et stockage des denrées\nPréparation et service\nTraçabilité et étiquetage\nMises en situation"
+],
+"Hygiène hospitalière": [
+"Comprendre la prévention des infections associées aux soins\nAppliquer les précautions standard\nMaîtriser l'hygiène des mains et des surfaces",
+"Chaîne de l'infection\nPrécautions standard\nHygiène des mains : lavage et friction\nBionettoyage des surfaces\nGestion des déchets de soins (DASRI)"
+],
+"Bio-nettoyage et propreté": [
+"Maîtriser les techniques de bionettoyage\nChoisir les produits et le matériel adaptés\nOrganiser ses tournées de nettoyage",
+"Notions de microbiologie\nProtocoles de bionettoyage par zone à risque\nProduits : dosage et sécurité\nMatériel et gestion du linge\nExercices pratiques"
+],
+"Gestion des déchets": [
+"Trier et évacuer les déchets conformément à la réglementation\nRéduire les volumes et les risques\nTenir les registres obligatoires",
+"Familles de déchets et filières\nRéglementation applicable\nTri et stockage sur site\nDéchets dangereux\nRegistres et suivi"
+],
+"Sécurité alimentaire en collectivité": [
+"Sécuriser la production en restauration collective\nRéaliser ses autocontrôles\nPréparer un contrôle officiel sereinement",
+"Spécificités de la restauration collective\nCuisson et liaison chaude / froide\nAutocontrôles et enregistrements\nInspections : déroulé et préparation\nPlan d'actions correctives"
+],
+"Hygiène et salubrité des locaux": [
+"Maintenir des locaux propres et sains\nPrévenir les nuisances et les infestations\nChoisir les bonnes méthodes de nettoyage",
+"Normes de salubrité\nEntretien quotidien et remise en état\nPrévention des nuisibles\nGestion des odeurs et de l'aération\nContrôles visuels et registres"
+],
+"Sauveteur Secouriste du Travail (SST) initial": [
+"Protéger, examiner, alerter et secourir\nIntervenir face aux urgences vitales et non vitales\nContribuer à la prévention dans l'entreprise",
+"Le cadre du SST\nUrgences vitales : malaise, arrêt cardiaque, obstruction, hémorragie\nPlaintes non vitales : brûlure, plaie, fracture\nCas concrets d'entreprise\nPassage du certificat SST"
+],
+"SST — Maintien et Actualisation (MAC)": [
+"Réactiver les acquis du SST\nSe mettre à jour sur les protocoles\nRenouveler son certificat pour 24 mois",
+"Actualisation des protocoles\nRévision des gestes d'urgence\nCas concrets renouvelés\nPrévention : retours d'expérience\nPassage du certificat MAC"
+],
+"Incendie niveau 1": [
+"Connaître le feu et ses classes\nDonner l'alerte et évacuer\nUtiliser un extincteur sur un début de feu",
+"Triangle du feu et classes de feux\nProcédures d'alerte\nLes extincteurs : eau, poudre, CO2\nExercice d'évacuation\nExtinction sur bac à feu réel"
+],
+"Équipe d'intervention incendie": [
+"Intervenir en équipe sur un début d'incendie\nConnaître les installations de sécurité\nAssister les services de secours",
+"Organisation de la sécurité incendie\nSSI, désenfumage, robinets d'incendie\nTechniques d'intervention en binôme\nMises en situation grandeur nature\nCoordination avec les sapeurs-pompiers"
+],
+"Gestes et postures": [
+"Comprendre les risques de TMS\nAppliquer les techniques de manutention\nProtéger son dos au quotidien",
+"Anatomie et dos\nLes risques liés à la manutention\nPrincipes de sécurité économique\nMises en situation sur poste\nLes aides à la manutention"
+],
+"Travail en hauteur": [
+"Évaluer les risques liés au travail en hauteur\nUtiliser les équipements adaptés\nAppliquer les règles d'accès et de balisage",
+"Réglementation et analyse de risques\nÉchelles, escabeaux, plates-formes\nSystèmes d'arrêt de chutes\nPoints d'ancrage et vérifications\nExercices pratiques"
+],
+"Port du harnais et antichute": [
+"Choisir et ajuster son harnais\nVérifier son équipement antichute\nOrganiser le secours en cas de chute",
+"Les composants : harnais, longe, absorbeur\nContrôle avant usage\nPort et ajustement\nFacteur de chute et distances\nTechniques de sauvetage"
+],
+"EPI et équipements de protection": [
+"Choisir les EPI adaptés au risque\nPorter et entretenir ses EPI\nComprendre les obligations de l'employeur et du salarié",
+"Panorama des EPI par risque\nMarquage et normes\nPort, ajustement, entretien\nLes limites des EPI\nCas pratiques d'équipement"
+],
+"Conduite sécurisée": [
+"Analyser son comportement au volant\nAnticiper les situations à risque\nIntégrer les règles de sécurité dans ses déplacements professionnels",
+"Risques spécifiques au déplacement professionnel\nVitesse, distances, fatigue\nDistractions et téléphone\nConduite préventive et économique\nEngagements individuels"
+],
+"ATEX — ambiances explosibles": [
+"Comprendre le risque d'explosion\nRepérer les zones ATEX\nAppliquer les mesures de prévention",
+"Notions d'explosivité (gaz, poussières)\nZonage ATEX\nMatériel et vêtements autorisés\nPermis de travail\nMises en situation"
+],
+"Espaces confinés": [
+"Identifier un espace confiné et ses dangers\nAppliquer la procédure d'intervention\nConnaître les moyens de secours",
+"Définition et exemples\nRisques : atmosphère, engluement, mécaniques\nAutorisation et permis\nContrôle d'atmosphère\nRôle du surveillant et secours"
+],
+"Consignation électrique": [
+"Comprendre le risque électrique\nAppliquer la procédure de consignation\nTravailler hors tension en sécurité",
+"Les risques électriques\nLa procédure en 5 étapes\nVérification d'absence de tension (VAT)\nConsignation et déconsignation\nExercices sur installation pédagogique"
+],
+"Prévention des risques sur chantier": [
+"Repérer les risques spécifiques au BTP\nAppliquer le plan de prévention\nAdopter les bons réflexes au quotidien",
+"Les grands risques du chantier\nLecture du plan de prévention et du DUERP\nBalisage et équipements\nCoordination entre corps de métier\nVisite de chantier commentée"
+],
+"Évacuation et exercices d'urgence": [
+"Connaître la procédure d'évacuation de son établissement\nGuider le public et les collègues\nParticiper à un exercice réaliste",
+"Rôle du guide et du serre-file\nPoints de rassemblement\nPersonnes en situation de handicap\nExercice d'évacuation chronométré\nDébriefing et amélioration"
+],
+"Management d'équipe niveau 1": [
+"Asseoir sa posture de responsable\nOrganiser le travail et déléguer\nCommuniquer efficacement avec son équipe",
+"Du collaborateur au manager\nOrganiser l'activité : planning, priorités\nCommunication : briefing, feedback\nMotiver et accompagner\nMises en situation"
+],
+"Management d'équipe niveau 2": [
+"Développer son leadership\nConduire le changement\nGérer la performance de l'équipe",
+"Styles de leadership\nConduite du changement\nFixer des objectifs et évaluer\nGérer les talents et les évolutions\nÉtude de cas"
+],
+"Conduite des entretiens annuels": [
+"Préparer et structurer un entretien annuel\nDonner un feedback constructif\nFixer des objectifs SMART",
+"Cadre et enjeux de l'entretien\nPréparation : les documents et les faits\nConduite : écoute et feedback\nObjectifs SMART\nSimulation d'entretien"
+],
+"Gestion du temps et des priorités": [
+"Diagnostiquer ses pertes de temps\nPrioriser avec méthode\nOrganiser sa semaine en toute sérénité",
+"Où passe mon temps ? (audit personnel)\nMatrice priorités / urgence\nPlanifier : jour, semaine, mois\nGérer les interruptions et les courriels\nPlan d'actions personnel"
+],
+"Communication interpersonnelle": [
+"Écouter activement et reformuler\nAdapter sa communication à l'interlocuteur\nDire les choses avec assertivité",
+"Les mécanismes de la communication\nÉcoute active et reformulation\nAffirmation de soi\nGérer les désaccords\nExercices pratiques"
+],
+"Gestion de projet": [
+"Structurer un projet (objectifs, jalons, budget)\nPiloter l'équipe et les ressources\nCommuniquer et rendre compte",
+"Définition et cadrage\nPlanning et jalons (Gantt)\nSuivi budgétaire\nAnimation d'équipe projet\nReporting et clôture"
+],
+"Gestion du stress": [
+"Comprendre ses mécanismes de stress\nIdentifier ses signaux d'alerte\nDévelopper des stratégies de régulation",
+"Stress : mécanismes et effets\nSes sources au travail\nTechniques de respiration et de relaxation\nOrganisation anti-stress\nPlan personnel d'équilibre"
+],
+"Prise de parole en public": [
+"Structurer un message clair\nParler avec assurance (voix, posture)\nGérer les questions et les réactions",
+"Préparer : message, plan, notes\nLa voix et la respiration\nPosture et gestuelle\nGérer le trac\nPassages individuels filmés et débriefés"
+],
+"Gestion des conflits": [
+"Comprendre les mécanismes du conflit\nDésamorcer les tensions\nMener une médiation et trouver des accords durables",
+"Typologie des conflits\nLe processus d'escalade\nTechniques de désamorçage\nLa médiation étape par étape\nCas réels des participants"
+],
+"Leadership et cohésion d'équipe": [
+"Développer son influence positive\nCréer du lien et de la confiance\nFédérer autour d'un projet commun",
+"Leadership : posture et attitudes\nLes valeurs de l'équipe\nRituels d'équipe\nCélébrer les réussites\nAtelier de cohésion"
+],
+"Gestion administrative et RH": [
+"Maîtriser les obligations administratives de l'employeur\nGérer les dossiers du personnel\nAppliquer les règles sociales essentielles",
+"Contrats et embauche\nDossiers du personnel\nAbsences et congés\nRéglementation sociale de base\nOrganisation et archivage"
+],
+"Recrutement et intégration": [
+"Définir le poste et le profil\nConduire des entretiens de recrutement efficaces\nRéussir l'intégration du nouveau salarié",
+"Fiche de poste et annonce\nTrier les candidatures\nGrille d'entretien de recrutement\nDécider et négocier\nPlan d'intégration (onboarding)"
+],
+"Élaboration du plan de formation": [
+"Diagnostiquer les besoins en compétences\nConstruire un plan de formation réaliste\nÉvaluer les effets de la formation",
+"Analyse des besoins (entretiens, questionnaire)\nPrioriser : objectifs et budget\nChoisir les modalités (intra, inter, distanciel)\nBudgétisation\nIndicateurs d'évaluation"
+],
+"Secrétariat et assistanat de direction": [
+"Organiser le travail d'un secrétariat efficace\nGérer l'agenda et les déplacements du dirigeant\nProduire des documents impeccables",
+"Organisation et priorités du secrétariat\nAgenda, réunions et déplacements\nCourriers, comptes rendus, notes\nAccueil physique et téléphonique\nOutillage bureautique avancé"
+],
+"Anglais niveau 1": [
+"Se présenter et échanger simplement\nMaîtriser les structures de base\nComprendre des documents simples",
+"Se présenter, se rencontrer\nLe présent simple et le présent en -ing\nLe passé simple\nVocabulaire du quotidien\nAteliers oraux et jeux de rôle"
+],
+"Anglais niveau 2": [
+"S'exprimer avec plus d'aisance\nUtiliser les temps du passé et le futur\nTenir une conversation courante",
+"Révision des bases\nPresent perfect et passé récent\nFutur et hypothèses\nVocabulaire élargi\nDiscussions et exposés courts"
+],
+"Anglais professionnel": [
+"Communiquer dans un contexte professionnel\nÉcrire des courriels corrects\nParticiper à des réunions et à des appels",
+"Courriels et documents professionnels\nTéléphone : appels et messages\nRéunions : donner son avis\nPrésenter son entreprise\nSimulations de situations métier"
+],
+"Français remise à niveau": [
+"Réactiver les règles d'orthographe et de grammaire\nLire et comprendre des documents variés\nRédiger des écrits simples et corrects",
+"Orthographe d'usage et grammaticale\nConjugaison des temps courants\nLecture et compréhension\nRédaction de textes courts\nÉvaluation de progression"
+],
+"Français professionnel": [
+"Rédiger courriels, notes et comptes rendus\nCommuniquer oralement en situation de travail\nSoigner son image écrite",
+"Le courriel professionnel\nNotes et comptes rendus\nLa communication orale professionnelle\nVocabulaire de l'entreprise\nAteliers de rédaction sur documents réels"
+],
+"Drehu — initiation": [
+"Découvrir le drehu et sa prononciation\nAcquérir les bases pour saluer et échanger\nDécouvrir la culture portée par la langue",
+"Prononciation et phonèmes\nSaluer, se présenter\nLes premiers échanges du quotidien\nChants, comptines et histoires\nDécouverte culturelle"
+],
+"Nengone — initiation": [
+"Découvrir le nengone et sa prononciation\nAcquérir les bases pour saluer et échanger\nDécouvrir la culture portée par la langue",
+"Prononciation et phonèmes\nSaluer, se présenter\nLes premiers échanges du quotidien\nChants, comptines et histoires\nDécouverte culturelle"
+],
+"Paicî — initiation": [
+"Découvrir le paicî et sa prononciation\nAcquérir les bases pour saluer et échanger\nDécouvrir la culture portée par la langue",
+"Prononciation et phonèmes\nSaluer, se présenter\nLes premiers échanges du quotidien\nChants, comptines et histoires\nDécouverte culturelle"
+],
+"Aijiè — initiation": [
+"Découvrir l'aijiè et sa prononciation\nAcquérir les bases pour saluer et échanger\nDécouvrir la culture portée par la langue",
+"Prononciation et phonèmes\nSaluer, se présenter\nLes premiers échanges du quotidien\nChants, comptines et histoires\nDécouverte culturelle"
+],
+"Langues kanak culturelles — sensibilisation": [
+"Comprendre la diversité des langues kanak\nSensibiliser aux usages et aux coutumes\nAcquérir des repères pour bien communiquer",
+"Panorama des langues kanak\nLangues et identités\nUsages et coutumes liés\nExpressions de base\nÉchanges avec des locuteurs"
+],
+"VAE — accompagnement complet": [
+"Définir son projet de validation\nRédiger le livret de présentation de son expérience\nPréparer et réussir l'entretien avec le jury",
+"Diagnostic de faisabilité\nAnalyse de l'expérience et du référentiel\nRédaction du livret (séances individuelles)\nPréparation au jury\nAccompagnement jusqu'au résultat"
+],
+"VAE — diagnostic de faisabilité": [
+"Vérifier la recevabilité de sa candidature\nChoisir le diplôme adapté\nÉvaluer l'écart entre expérience et référentiel",
+"Entretien individuel\nAnalyse du parcours\nLecture du référentiel du diplôme\nRestitution écrite\nPlan d'accompagnement et financement"
+],
+"VAE — préparation au jury": [
+"Structurer sa présentation devant le jury\nRépondre aux questions du jury\nGérer son stress le jour J",
+"Construire sa présentation\nAnticiper les questions\nSimulation complète\nDébriefing et ajustements\nConseils pour le jour de l'entretien"
+],
+"VAE — coaching individuel": [
+"Avancer efficacement sur son dossier avec un coach\nDébloquer les points difficiles\nGarder le cap jusqu'au dépôt du livret",
+"Point d'étape et plan d'action\nSéances de rédaction accompagnée\nRelecture et reformulation\nPréparation à l'entretien\nSuivi jusqu'au dépôt"
+],
+"Bilan de compétences": [
+"Faire le point sur ses compétences et ses motivations\nExplorer des pistes professionnelles réalistes\nConstruire un plan d'action",
+"Phase préliminaire : cadrage\nPhase d'investigation : tests et entretiens\nAnalyse des atouts et des freins\nExploration des métiers\nPhase de conclusion : plan d'action"
+],
+"TAFC — techniques de recherche d'emploi": [
+"Construire un CV et une lettre qui accrochent\nRéussir ses entretiens d'embauche\nActiver les bons canaux de recherche",
+"Faire le point sur son projet\nCV et lettre de motivation\nRecherche : annonces, réseaux, candidatures spontanées\nEntretiens : préparation et simulation\nSuivi et relances"
+],
+"Comptabilité niveau 1": [
+"Comprendre les principes de la comptabilité\nEnregistrer les opérations courantes\nÉtablir les documents de synthèse de base",
+"Le bilan et le compte de résultat\nLes journaux et le grand livre\nAchats, ventes, banque\nRapprochement bancaire\nExercices d'écritures"
+],
+"Comptabilité niveau 2": [
+"Maîtriser les régularisations et les provisions\nComprendre les amortissements\nProduire des comptes annuels fiables",
+"Rappel du niveau 1\nAmortissements\nProvisions et régularisations\nTravaux d'inventaire\nLiasses et synthèses"
+],
+"Paie et bulletins de salaire": [
+"Établir des bulletins de paie conformes\nGérer les absences et les congés\nDéclarer et payer les cotisations",
+"Le contrat et le salaire de base\nHeures supplémentaires et majorations\nAbsences, congés, maladie\nCharges sociales\nÉtablissement du bulletin : cas pratiques"
+],
+"Gestion budgétaire": [
+"Construire un budget prévisionnel\nSuivre les écarts entre budget et réalisé\nPiloter les arbitrages",
+"Les différents budgets\nConstruire le budget de fonctionnement\nBudgets d'investissement\nSuivi et analyse des écarts\nTableaux de bord budgétaires"
+],
+"Contrôle de gestion": [
+"Calculer des coûts et des marges\nMettre en place des indicateurs de pilotage\nAnalyser les écarts et agir",
+"Coûts complets et coûts partiels\nSeuil de rentabilité\nIndicateurs et tableaux de bord\nAnalyse des écarts\nCas pratique sur données réelles"
+],
+"Analyse financière": [
+"Lire et interpréter des comptes annuels\nCalculer les ratios essentiels\nDiagnostiquer la santé financière",
+"Les documents de synthèse\nÉquilibres financiers (FR, BFR, TN)\nRatios de structure et de rentabilité\nDiagnostic\nRapport d'analyse"
+],
+"Trésorerie et gestion de caisse": [
+"Suivre la trésorerie au quotidien\nPrévoir les entrées et les sorties\nSécuriser les encaissements et les remises en banque",
+"Tenue de caisse\nRemises en banque et contrôles\nBudget de trésorerie\nSuivi des créances clients\nPlan de financement court terme"
+],
+"Fiscalité NC (TGC, IS)": [
+"Comprendre le régime de la TGC\nConnaître les obligations fiscales\nPréparer ses déclarations sereinement",
+"La TGC : taux, assiette, déclaration\nLes régimes (réel, simplifié)\nL'impôt sur les sociétés\nAutres contributions\nÉchéances et organisation"
+],
+"Social et droit du travail NC": [
+"Connaître les règles du contrat de travail\nGérer la rupture et les contentieux\nAppliquer les obligations sociales",
+"Contrat : types et clauses\nDurée du travail et congés\nDiscipline et rupture\nConvention collective\nLitiges et contentieux"
+],
+"Logiciels comptables (Sage…)": [
+"Paramétrer un logiciel de comptabilité\nSaisir et lettrer les opérations\nExtraire les états et les justifier",
+"Présentation de l'environnement\nParamétrage (plan comptable, journaux)\nSaisie des pièces\nLettrage et rapprochements\nÉditions et exports"
+],
+"CACES nacelle": [
+"Conduire une nacelle en sécurité\nConnaître les vérifications obligatoires\nRéussir la théorie et la pratique du CACES",
+"Réglementation et normes\nTechnologie des nacelles\nVérifications avant usage\nTravaux en hauteur et périmètre\nExamen théorique et pratique"
+],
+"CACES chariot élévateur": [
+"Conduire un chariot en sécurité\nCharger, décharger et gerber\nRéussir le CACES catégorie 1A",
+"Réglementation et responsabilités\nTechnologie du chariot\nStabilité et charge\nManœuvres au sol et gerbage\nExamen théorique et pratique"
+],
+"Engins de chantier — initiation": [
+"Découvrir la conduite des engins\nAppliquer les règles de sécurité\nRéaliser des manœuvres de base",
+"Sécurité autour des engins\nPelle et chargeuse : prises en main\nManœuvres de base\nSignaux et personne au sol\nExercices pratiques"
+],
+"Soudure niveau 1": [
+"Découvrir les procédés (électrode, MIG/MAG)\nRéaliser des cordons droits et d'angle\nIdentifier les défauts de soudage",
+"Sécurité du soudeur\nÉlectrode enrobée : réglages\nMIG/MAG : réglages\nCordons sur tôles et tubes\nContrôle visuel des soudures"
+],
+"Soudure niveau 2": [
+"Perfectionner ses réglages selon les matériaux\nRéaliser des soudures en position\nPréparer une qualification",
+"Matériaux et réglages\nLes positions de soudage\nTIG : initiation\nContrôle et remédiation des défauts\nPréparation à la qualification"
+],
+"Électricité — mise en sécurité": [
+"Comprendre les dangers de l'électricité\nConsigner une installation\nIntervenir hors tension en sécurité",
+"Les risques électriques\nObligations et habilitations\nProcédure de consignation\nVAT et vérifications\nExercices sur installation pédagogique"
+],
+"Plomberie sanitaire": [
+"Réaliser les travaux courants de plomberie\nPoser et raccorder les sanitaires\nDiagnostiquer les fuites",
+"Outils et matériaux\nAlimentation et évacuation\nPose d'un WC, d'un lavabo, d'une douche\nRecherche de fuite\nTravaux pratiques"
+],
+"Maçonnerie — initiation": [
+"Préparer un mortier adapté\nMonter des ouvrages simples de maçonnerie\nAppliquer les règles de sécurité chantier",
+"Outils et sécurité\nDosages et mortiers\nTraçage et niveaux\nMontage d'un mur\nFinitions"
+],
+"Mécanique automobile — entretien": [
+"Réaliser l'entretien courant d'un véhicule\nDiagnostiquer les pannes simples\nUtiliser l'outillage et la valise de diagnostic",
+"Sécurité et outillage\nVidange et filtres\nFreins et pneumatiques\nDiagnostic électronique de base\nInterventions pratiques"
+],
+"Mécanique poids lourds": [
+"Assurer la maintenance des poids lourds\nContrôler les organes de sécurité\nDiagnostiquer les systèmes embarqués",
+"Spécificités des poids lourds (air, hydraulique)\nEntretien moteur et transmission\nFreinage et pneumatiques\nDiagnostic électronique\nInterventions pratiques"
+],
+"Horticulture et espaces verts": [
+"Planter, tailler et entretenir selon les saisons\nReconnaître les plantes et leurs besoins\nUtiliser les équipements en sécurité",
+"Sol, terreau, compost\nPlantations et semis\nTaille des arbustes\nTonte, désherbage, arrosage\nSécurité et entretien du matériel"
+],
+"Agroéquipements et maintenance": [
+"Entretenir les machines agricoles\nDiagnostiquer les pannes courantes\nPréparer le matériel selon la campagne",
+"Sécurité agricole\nMoteurs et transmission\nHydraulique et distribution\nPneumatique et réglages\nMaintenance préventive planifiée"
+],
+"Sécurité chantier BTP": [
+"Identifier les risques majeurs du BTP\nAppliquer les mesures de prévention\nRéagir en cas d'incident",
+"Les grands enjeux du BTP\nChutes, enlisements, circulation\nPlans de prévention et permis\nEPI et signalisation\nÉtudes de cas réels"
+]
+};
+
 const CLIENTS_VER=2;
 function seedClients(){
   if(db.clientsVer===CLIENTS_VER)return;
@@ -1531,9 +1955,17 @@ function seedClients(){
   save();
 }
 function seedCatalog(){
-  if(db.catalog.length)return;
+  if(db.catalog.length){
+    if(db.catalogVer!==2){
+      /* migration : remplit les fiches encore vides (jamais les contenus modifiés par l'utilisateur) */
+      db.catalog.forEach(c=>{const f=CAT_FICHES[c.designation];if(f&&!String(c.obj||'').trim()&&!String(c.prog||'').trim()){c.obj=f[0];c.prog=f[1];}});
+      db.catalogVer=2;save();
+    }
+    return;
+  }
   db.catalog=[];let n=0;
-  CAT_GROUPS.forEach(g=>{g[2].forEach(nm=>{n++;db.catalog.push({ref:g[0]+'-'+String(n).padStart(3,'0'),designation:nm,pu:g[1],unite:'jour',obj:'',prog:''});});});
+  CAT_GROUPS.forEach(g=>{g[2].forEach(nm=>{n++;const f=CAT_FICHES[nm]||['',''];db.catalog.push({ref:g[0]+'-'+String(n).padStart(3,'0'),designation:nm,pu:g[1],unite:'jour',obj:f[0],prog:f[1]});});});
+  db.catalogVer=2;
   save();
 }
 
