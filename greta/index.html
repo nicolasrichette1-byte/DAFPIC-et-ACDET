@@ -4101,7 +4101,7 @@ function stgSaveEval(){
 }
 /* ---- Impression ---- */
 function stgOrgHeader(s){
-  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><div><b style="font-size:15px">'+esc(db.settings.name||'Organisme de formation')+'</b><br>'+esc(db.settings.addr||'')+'<br>'+esc(db.settings.legal||'')+' · N° '+esc(db.settings.siret||'')+'</div><div style="text-align:right;font-size:12px">Formation : <b>'+esc(formLabelSession(s))+'</b><br>Formateur : '+esc(s.formateur||'—')+'<br>Lieu : '+esc(s.lieu||'—')+'<br>Du '+fmtJ(s.debut)+' au '+fmtJ(s.fin)+'</div></div>';
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><div><img src="'+LOGO_SRC+'" style="height:46px;vertical-align:middle;margin-right:10px" alt=""><b style="font-size:15px">'+esc(db.settings.name||'Organisme de formation')+'</b><br>'+esc(db.settings.addr||'')+'<br>'+esc(db.settings.legal||'')+' · N° '+esc(db.settings.siret||'')+'</div><div style="text-align:right;font-size:12px">Formation : <b>'+esc(formLabelSession(s))+'</b><br>Formateur : '+esc(s.formateur||'—')+'<br>Lieu : '+esc(s.lieu||'—')+'<br>Du '+fmtJ(s.debut)+' au '+fmtJ(s.fin)+'</div></div>';
 }
 function stgPrint(html){document.getElementById('stgPrint').innerHTML=html;document.body.classList.add('print-stg');window.print();setTimeout(()=>document.body.classList.remove('print-stg'),500);}
 function printEmargAll(){
