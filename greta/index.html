@@ -2369,11 +2369,20 @@ function propMailto(){
   const body='Bonjour'+(c?', '+c.name:'')+',\n\nVeuillez trouver ci-dessous notre proposition de parcours de professionnalisation :\n\n'+(p.title||'')+'\nDurée totale : '+fmtH(t.hTot)+(p.periode?'\nPériode de déploiement : '+p.periode:'')+'\n\nArchitecture :\n'+(p.modules||[]).map(m=>'- '+m.titre+' ('+fmtH(parseH(m.heures))+')').join('\n')+'\n\nLa proposition complète est jointe en PDF.\n\n'+(db.settings.contact||'')+'\n'+(db.settings.name||'');
   location.href='mailto:'+((c&&c.email)||'')+'?subject='+encodeURIComponent('Proposition — '+(p.title||'parcours de formation'))+'&body='+encodeURIComponent(body);
 }
+const PROPS_VER=2;
 function seedProps(){
   db.props=db.props||[];
-  if(db.propsVer)return;
-  db.propsVer=1;
-  if(!db.props.length)db.props.push(PROP_EXEMPLE);
+  if(db.propsVer===PROPS_VER)return;
+  if(!db.propsVer && !db.props.length){
+    /* première installation : l'exemple SCIE + tous les modèles */
+    db.props.push(PROP_EXEMPLE);
+    PROP_MODELES.forEach(m=>db.props.push(Object.assign({},m)));
+  }else if(db.props.length){
+    /* mise à jour : ajoute seulement les modèles manquants, jamais les dossiers de l'utilisateur ;
+       si tout a été supprimé volontairement, rien n'est réinstallé */
+    PROP_MODELES.forEach(m=>{if(!db.props.some(p=>(p.title||'')===m.title))db.props.push(Object.assign({},m));});
+  }
+  db.propsVer=PROPS_VER;
   save();
 }
 const PROP_EXEMPLE={id:1,title:'Parcours chefs de rayon — SCIE Distribution',cliId:'',periode:'mars – oct. 2027',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
@@ -2415,6 +2424,156 @@ modules:[
   seqs:"Séquence 1 - Introduction au merchandising et comportement d'achat des clients | 5 h\nSéquence 2 - Tenue et présentation des linéaires, règles de présentation des rayons | 6 h\nSéquence 3 - Implantation du magasin, des rayons et des produits | 7 h\nSéquence 4 - Logique d'implantation verticale et horizontale | 6 h\nSéquence 5 - Balisage, signalétique et affichage des prix et informations obligatoires | 6 h",
   eval:"Cas pratiques individuels en fin de formation, évaluations formatives en cours de parcours."}
 ]};
+
+/* Modèles de propositions par thématique (même format que l'exemple SCIE) — dupliquer puis adapter */
+const PROP_CONTACTS_EQ="Julie Jeulin-Bachmann | Conseillère en formation | julie.jeulin-bachmann@greta.nc · 76 43 47\nJoy Eyrin | Conseillère en formation | joy.eyrin@greta.nc · 41 50 39\nRose-May Wanaxaeng et Nadia Cornaille | Secrétaires | contact@greta.nc · 41 50 39\nSite web | | https://greta.nc/";
+const PROP_MODELES=[
+{id:101,title:'Parcours Sauveteur Secouriste du Travail (SST) — prévention des risques',cliId:'',periode:'À planifier avec le client (exemple : 2e trimestre 2027)',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
+public:"Salariés désignés par l'employeur pour devenir secouristes\nTous secteurs : BTP, logistique, collectivités, industrie, commerce\nGroupes de 8 à 10 participants (règle SST : 10 maximum par session)\nÀ l'issue : certificat SST, valable 24 mois, maintenu par une MAC",
+contexte:"L'employeur a l'obligation d'organiser les secours sur son site : un SST formé porte secours immédiatement et participe à la prévention des risques professionnels.\nFormation certifiante : le certificat SST est délivré après validation du formateur habilité.",
+conditions:"Aucun prérequis\nAssiduité obligatoire sur l'intégralité de la formation\nParticipants convoqués par l'employeur, chaussures fermées et tenue adaptée aux mises en situation au sol",
+presentation:PROP_PRESENTATION,
+evals:"Évaluation continue tout au long de la formation (mises en situation de secours)\nPassage du certificat SST en fin de session, évalué par un formateur SST habilité\nEn cas d'échec : passe complémentaire possible ; en cas de nouvel échec, reprise de la formation complète\nAttestation et liste des certifiés transmises au client",
+calendrier:"SST initial : 2 jours consécutifs (14 h) par groupe de 10 maximum\nGestes et postures : 1 jour (7 h), à enchaîner avec le SST si souhaité\nIncendie / évacuation : 1 jour (7 h)\nSessions possibles sur site client ou dans nos centres, selon les disponibilités",
+points:"Les dates de session (à réserver tôt : les créneaux SST partent vite)\nLe lieu de formation (sur site : disposer d'une salle et d'un espace au sol pour les mises en situation)\nLe nombre exact de participants par session (10 maximum)\nLes tarifs et taux TGC selon le financement (pu indicatifs à ajuster)",
+contacts:PROP_CONTACTS_EQ,
+modules:[
+ {titre:'Sauveteur Secouriste du Travail (SST) initial',type:'Professionnalisant',heures:'14 h',pu:12000,
+  objs:"Protéger la scène, examiner la victime et alerter les secours adaptés\nPorter secours face aux urgences vitales : malaise, arrêt cardiaque, obstruction des voies aériennes, hémorragie\nIntervenir face aux plaintes non vitales : brûlure, plaie, fracture, malaise\nSituer le cadre de l'intervention du SST dans l'entreprise et contribuer à la prévention",
+  seqs:"Jour 1 – Protéger, examiner, alerter, secourir : les urgences vitales | 7 h\nJour 2 – Plaintes non vitales, cas concrets et passage du certificat | 7 h",
+  eval:"Évaluation continue par mises en situation ; certificat SST délivré en fin de session, valable 24 mois (MAC pour le maintien)."},
+ {titre:'Gestes et postures — prévention des TMS',type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Identifier les risques liés à la manutention manuelle et aux mauvaises postures\nAppliquer les principes de sécurité économique et les techniques de manutention\nUtiliser les aides à la manutention disponibles sur le poste\nRepérer et signaler les situations à risque dans son environnement de travail",
+  seqs:"Matin – Comprendre son corps et les risques de TMS | 3 h 30\nAprès-midi – Techniques de manutention et mises en situation sur poste | 3 h 30",
+  eval:"Mises en situation pratiques observées par le formateur ; auto-évaluation des postures de travail de chacun."},
+ {titre:"Incendie et évacuation — équipier de première intervention",type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Connaître le triangle du feu et les classes de feux\nDonner l'alerte et appliquer la procédure d'évacuation de l'établissement\nUtiliser un extincteur adapté sur un feu réel ou simulé\nGuider le public et assister l'équipe d'intervention",
+  seqs:"Matin – Théorie : le feu, l'alerte, l'évacuation | 3 h\nAprès-midi – Exercices d'évacuation et extincteurs sur bacs | 4 h",
+  eval:"Exercice d'évacuation chronométré ; extinction individuelle sur bac, validée par le formateur."}
+]},
+{id:102,title:'Parcours Hygiène alimentaire HACCP — restauration et collectivités',cliId:'',periode:'À planifier avec le client (exemple : 3 jours sur un mois)',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
+public:"Équipes de cuisine, serveurs et responsables de cuisine en restauration commerciale ou collective\nPersonnels de boulangerie, traiteur, cantines scolaires\nAucun diplôme requis",
+contexte:"La réglementation impose la maîtrise de l'hygiène alimentaire (méthode HACCP) dans toutes les restaurations.\nContrôles de la Direction des Affaires Vétérinaires, Alimentation et Ruralité (DAVAR) en Nouvelle-Calédonie.\nObjectif : sécuriser les pratiques quotidiennes et préparer sereinement les contrôles.",
+conditions:"Aucun prérequis\nParticipants travaillant en cuisine ou en salle recommandés\nModules réalisables dans nos centres ou sur site (cuisine du client pour les mises en situation)",
+presentation:PROP_PRESENTATION,
+evals:"QCM d'évaluation en fin de chaque module (seuil de réussite à définir avec le client)\nGrille d'observation des pratiques lors de la mise en situation en cuisine\nFiche de résultats individuelle transmise au client",
+calendrier:"Parcours de 3 jours (21 h), en 3 journées consécutives ou 1 jour par semaine\nSur site client : la journée 3 se déroule directement en cuisine avec les équipes",
+points:"Les dates et le lieu (sur site : accès cuisine pour les mises en situation)\nLe nombre de participants (12 maximum par session)\nLes documents d'hygiène existants du client (plan de nettoyage, fiches recettes) à apporter\nLes tarifs (pu indicatifs à ajuster)",
+contacts:PROP_CONTACTS_EQ,
+modules:[
+ {titre:'HACCP niveau 1 — fondamentaux de la méthode',type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Comprendre les dangers alimentaires : biologiques, chimiques, physiques, allergènes\nConnaître les 5 M et les principes de la méthode HACCP\nAppliquer les mesures d'hygiène personnelle et des locaux\nMaîtriser la chaîne du froid et des températures",
+  seqs:"Matin – Dangers alimentaires et réglementation | 3 h\nAprès-midi – La méthode HACCP et les 5 M | 4 h",
+  eval:"QCM final (seuil à valider avec le client) ; exercices d'application sur des exemples du client."},
+ {titre:"Hygiène alimentaire en restauration — pratiques quotidiennes",type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Appliquer les bonnes pratiques de réception et de stockage des denrées\nRespecter les règles de préparation : décongélation, cuisson, refroidissement, liaison chaude et froide\nNettoyer et désinfecter efficacement (plan de nettoyage, produits, dosages)\nGérer la traçabilité : étiquetage, DLC, enregistrements",
+  seqs:"Matin – Réception, stockage et préparation | 3 h 30\nAprès-midi – Nettoyage, désinfection et traçabilité | 3 h 30",
+  eval:"Études de cas et exercices sur les documents réels du client (fiches, plan de nettoyage)."},
+ {titre:'Sécurité alimentaire en collectivité — mise en situation en cuisine',type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Réaliser un autocontrôle HACCP sur sa propre production\nIdentifier les points critiques de son activité et définir les actions correctives\nRemplir les enregistrements obligatoires sans erreur\nPréparer un contrôle de la DAVAR",
+  seqs:"Matin – Autocontrôle et points critiques de l'établissement | 3 h 30\nAprès-midi – Mises en situation en cuisine et plan d'actions | 3 h 30",
+  eval:"Grille d'observation des pratiques en cuisine ; plan d'actions individuel remis à l'issue."}
+]},
+{id:103,title:'Parcours Bureautique et outils numériques — assistanat et gestion',cliId:'',periode:'À planifier avec le client (exemple : 1 jour par semaine sur 5 semaines)',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
+public:"Assistants, secrétaires, agents administratifs, gestionnaires de stock ou de facturation\nToute personne souhaitant gagner en autonomie sur le pack Office et les outils numériques\nGroupes de 8 à 12 participants, par niveau homogène (positionnement initial)",
+contexte:"Les entreprises expriment un besoin fort d'autonomie bureautique (Excel, Word, Outlook) et de sécurité numérique.\nUn volet « IA générative » est intégré : utiliser les outils d'IA comme appui au quotidien, avec esprit critique et protection des données.",
+conditions:"Positionnement initial conseillé pour homogénéiser les groupes\nChaque participant dispose d'un poste (salle de 12 postes dans nos centres)\nSupports et exercices fournis ; ordinateur portable personnel bienvenu si formation sur site",
+presentation:PROP_PRESENTATION,
+evals:"Mise en situation pratique sur poste en fin de chaque module (production d'un document ou tableau type)\nGrille acquis / en cours d'acquisition / non acquis par compétence\nFiche de résultats individuelle transmise au client",
+calendrier:"Parcours de 5 jours (35 h) : 1 jour par semaine sur 5 semaines, ou blocs de 2 jours\nRythme ajustable selon les contraintes d'exploitation du client",
+points:"Les dates et le rythme (hebdomadaire ou en blocs)\nLe niveau réel des participants (positionnement initial)\nLa version d'Office utilisée par le client (2016, 2019, Microsoft 365)\nLes tarifs (pu indicatifs à ajuster)",
+contacts:PROP_CONTACTS_EQ,
+modules:[
+ {titre:'Excel niveau 1 — tableaux, formules et mise en forme',type:'Professionnalisant',heures:'14 h',pu:12000,
+  objs:"Saisir et organiser des données dans un tableau structuré\nMaîtriser les formules essentielles (somme, moyenne, si, recherche)\nMettre en forme : formats, bordures, mise en forme conditionnelle\nImprimer et mettre en page un tableau propre",
+  seqs:"Jour 1 – Découverte, saisie et premières formules | 7 h\nJour 2 – Formules avancées, mise en forme et impression | 7 h",
+  eval:"Exercices pratiques sur poste à chaque séquence ; production d'un tableau de suivi complet en fin de module."},
+ {titre:"Excel approfondi — tableaux croisés et graphiques",type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Construire et actualiser des tableaux croisés dynamiques\nCréer des graphiques adaptés (courbes, secteurs, histogrammes)\nFiltrer, trier et synthétiser de grands volumes de données\nAutomatiser des tâches répétitives (listes, remplissage, fonctions)",
+  seqs:"Matin – Tableaux croisés dynamiques | 3 h 30\nAprès-midi – Graphiques et synthèses | 3 h 30",
+  eval:"Cas pratique complet sur jeu de données : du tableau brut au tableau de bord."},
+ {titre:'Word et courriers professionnels',type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Structurer un document professionnel (styles, sommaire, en-têtes)\nRédiger et mettre en page courriers, notes et comptes rendus\nUtiliser le publipostage pour les envois en nombre\nInsérer et gérer tableaux et images",
+  seqs:"Matin – Mise en page et styles | 3 h 30\nAprès-midi – Publipostage et documents types | 3 h 30",
+  eval:"Production d'un courrier type et d'un publipostage, validés sur grille."},
+ {titre:"Outlook, outils collaboratifs, sécurité numérique et IA",type:'Professionnalisant',heures:'7 h',pu:12000,
+  objs:"Organiser sa messagerie et son agenda Outlook\nPartager et coéditer des documents (Teams, Drive)\nAppliquer les bonnes pratiques de sécurité : mots de passe, phishing, protection des données\nUtiliser une IA générative comme appui (rédaction, synthèse), avec vérification des résultats",
+  seqs:"Matin – Outlook et outils collaboratifs | 3 h\nAprès-midi – Sécurité numérique et IA au quotidien | 4 h",
+  eval:"Mise en situation : traiter une boîte de réception complète ; exercice d'IA avec relecture critique des résultats."}
+]},
+{id:104,title:"Parcours Premier niveau d'encadrement — management d'équipe",cliId:'',periode:'À planifier avec le client (exemple : 1 jour par semaine sur 5 semaines)',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
+public:"Nouveaux chefs d'équipe, superviseurs, responsables d'atelier ou de magasin\nCollaborateurs préparés à prendre un premier poste d'encadrement\nGroupes de 6 à 10 participants",
+contexte:"Passer du rôle de collaborateur à celui de manager est le cap le plus difficile de la carrière.\nLe parcours travaille la posture, l'organisation du travail, la communication et la gestion des situations difficiles.\nÉtudes de cas ancrées dans le contexte calédonien et pluriculturel.",
+conditions:"Accès conditionné par un positionnement initial (entretien ou questionnaire)\nParticipants en poste d'encadrement ou désignés par leur hiérarchie\nEngagement à participer aux mises en situation observées",
+presentation:PROP_PRESENTATION,
+evals:"Étude de cas écrite notée sur 20 en fin de chaque module (seuil à valider avec le client)\nGrille d'observation des mises en situation de management\nFiche de résultats par module et par stagiaire, transmise au client",
+calendrier:"Parcours de 5 jours (35 h), idéalement 1 jour par semaine pour ancrer les pratiques\nEntre les modules : mise en pratique sur le terrain et débriefing en début de session suivante",
+points:"Les dates (rythme hebdomadaire recommandé)\nLes situations de management concrètes à travailler (cas réels du client bienvenus)\nLe nombre de participants (10 maximum pour les mises en situation)\nLes tarifs (pu indicatifs à ajuster)",
+contacts:PROP_CONTACTS_EQ,
+modules:[
+ {titre:"Management d'équipe niveau 1 — posture et organisation",type:'Professionnalisant',heures:'14 h',pu:14500,
+  objs:"Adopter une posture de responsable et asseoir sa légitimité\nOrganiser le travail : plannings, répartition des tâches, priorités, délégation\nCommuniquer avec l'équipe : briefing, consignes, feedback\nMotiver et accompagner les collaborateurs au quotidien",
+  seqs:"Jour 1 – Du collaborateur au responsable | 7 h\nJour 2 – Organiser et animer l'activité de l'équipe | 7 h",
+  eval:"Étude de cas écrite notée sur 20 ; grille d'observation des mises en situation."},
+ {titre:'Communication interpersonnelle et conduite des entretiens',type:'Professionnalisant',heures:'7 h',pu:14500,
+  objs:"Écouter activement et reformuler\nAdapter sa communication à son interlocuteur (équipe, hiérarchie, client)\nConduire un entretien individuel : recadrage, point d'étape, intégration\nAnimer une réunion courte et efficace",
+  seqs:"Matin – Communiquer juste : écoute, reformulation, assertivité | 3 h 30\nAprès-midi – Entretiens et réunions : entraînement | 3 h 30",
+  eval:"Simulations d'entretiens filmées ou observées, débriefées avec grille."},
+ {titre:'Gestion des conflits et situations difficiles',type:'Professionnalisant',heures:'7 h',pu:14500,
+  objs:"Désamorcer les tensions avant qu'elles ne s'installent\nGérer un conflit entre deux membres de l'équipe\nFaire face aux incivilités et aux comportements difficiles, en contexte pluriculturel\nConnaître ses limites et savoir escalader à la hiérarchie",
+  seqs:"Matin – Comprendre les mécanismes du conflit | 3 h\nAprès-midi – Cas concrets et mises en situation | 4 h",
+  eval:"Études de cas réels apportés par les participants ; grille de résolution appliquée en groupe."},
+ {titre:'Prise de parole et animation de réunion',type:'Professionnalisant',heures:'7 h',pu:14500,
+  objs:"Préparer et structurer une prise de parole\nParler avec assurance devant un groupe (voix, posture, gestes)\nAnimer une réunion : ordre du jour, participation, décisions, compte rendu\nUtiliser des supports visuels efficaces",
+  seqs:"Matin – Techniques de prise de parole | 3 h\nAprès-midi – Exercices en public et réunion simulée | 4 h",
+  eval:"Deux passages individuels devant le groupe, progression mesurée entre les deux."}
+]},
+{id:105,title:"Parcours Anglais professionnel — à l'oral et à l'écrit",cliId:'',periode:'À planifier avec le client (exemple : 2 demi-journées par semaine sur 10 semaines)',cons:'Joy Eyrin',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
+public:"Salariés en contact avec des clients ou partenaires étrangers : tourisme, hôtellerie, import-export, mines, transport\nPersonnel désigné par la hiérarchie\nGroupes de 6 à 10, constitués après test de positionnement",
+contexte:"L'anglais est devenu incontournable dans les échanges avec l'international : fournisseurs, touristes, documents techniques.\nLe parcours combine remise à niveau et anglais professionnel ciblé sur le métier des participants.",
+conditions:"Test de positionnement initial obligatoire (en ligne puis oral court) pour constituer des groupes homogènes\nVolume ajustable selon le niveau de départ et l'objectif visé",
+presentation:PROP_PRESENTATION,
+evals:"Évaluations formatives régulières (ateliers oraux, exercices écrits)\nTest de progression en fin de parcours, comparé au positionnement initial\nAttestation de fin de formation avec niveau CECRL estimé",
+calendrier:"Exemple : 10 jours (70 h), 2 demi-journées par semaine sur 10 semaines\nAutres rythmes possibles : intensif sur 2 semaines, ou 1 jour par semaine\nRythme à ajuster selon les contraintes d'exploitation",
+points:"Les résultats du test de positionnement (volume définitif à ajuster)\nLes créneaux (avant ouverture, midi, ou heures ouvrées)\nLe métier des participants pour cibler le vocabulaire professionnel\nLes tarifs (pu indicatifs à ajuster)",
+contacts:PROP_CONTACTS_EQ,
+modules:[
+ {titre:'Anglais niveau 1 — remise à niveau (grammaire et vocabulaire de base)',type:'Professionnalisant',heures:'28 h',pu:12000,
+  objs:"Reprendre confiance à l'oral et à l'écrit\nRéactiver les structures de base : présent, passé, futur, questions\nEnrichir le vocabulaire du quotidien et de l'entreprise\nComprendre des documents simples et des échanges courants",
+  seqs:"Semaines 1 à 5 – Bases grammaticales et vocabulaire général | 14 h\nSemaines 6 à 8 – Vocabulaire de l'entreprise et mises en situation | 14 h",
+  eval:"Exercices en ligne entre les séances ; quiz réguliers de réactivation."},
+ {titre:"Anglais professionnel — à l'oral (téléphone, accueil, réunion)",type:'Professionnalisant',heures:'21 h',pu:12000,
+  objs:"Répondre au téléphone et prendre un message sans erreur\nAccueillir un visiteur et se présenter, présenter son entreprise\nParticiper à une réunion simple : donner son avis, poser des questions\nSurvivre à toute situation professionnelle courante à l'oral",
+  seqs:"Séances 1 à 4 – Téléphone et accueil | 10 h 30\nSéances 5 à 7 – Réunions et échanges professionnels | 10 h 30",
+  eval:"Jeux de rôle enregistrés, auto-évaluation et feedback du formateur à chaque séance."},
+ {titre:"Anglais professionnel — à l'écrit (courriels, documents simples)",type:'Professionnalisant',heures:'21 h',pu:12000,
+  objs:"Rédiger un courriel professionnel clair et correct\nÉcrire une note ou un compte rendu simple\nComprendre des documents professionnels courants (commande, facture, notice)\nUtiliser les formules et abréviations standard de l'anglais des affaires",
+  seqs:"Séances 1 à 4 – Le courriel professionnel : structure et formules | 10 h 30\nSéances 5 à 7 – Documents types et relecture | 10 h 30",
+  eval:"Corrections individuelles de chaque production ; test écrit final comparé au positionnement initial."}
+]},
+{id:106,title:'Accompagnement VAE — valider son expérience par un diplôme',cliId:'',periode:'À planifier avec le candidat (exemple : 2 à 3 mois)',cons:'Julie Jeulin-Bachmann',admins:['Rose-May Wanaxaeng et Nadia Cornaille'],
+public:"Salariés, indépendants et demandeurs d'emploi justifiant d'une expérience significative en lien avec le diplôme visé\nTous secteurs ; accompagnement individuel ou en très petit groupe\nVérifier la recevabilité du diplôme visé au titre de la VAE en Nouvelle-Calédonie",
+contexte:"La VAE permet d'obtenir tout ou partie d'un diplôme grâce à l'expérience professionnelle, sans reprendre une formation longue.\nLe GRETA-CFA accompagne chaque étape : diagnostic, rédaction du livret, préparation au jury.",
+conditions:"Diagnostic de faisabilité préalable obligatoire (recevabilité, choix du diplôme, faisabilité du parcours)\nEngagement du candidat sur la durée de l'accompagnement\nFinancement à étudier (employeur, province, dispositifs locaux) et à valider avant le démarrage",
+presentation:PROP_PRESENTATION,
+evals:"Suivi individualisé : points d'étape réguliers avec le conseiller VAE\nPréparation à l'entretien avec le jury (simulation complète)\nRésultat décidé par le jury : validation totale, partielle ou complémentaire de formation",
+calendrier:"Diagnostic : 1 demi-journée\nAccompagnement à la rédaction du livret : 20 h, sur 2 à 3 mois\nPréparation au jury : 7 h, à approcher de la date de passage du jury",
+points:"Le diplôme visé et sa recevabilité (à confirmer avant tout engagement)\nLe financement du parcours\nLes dates de jury de l'établissement certificateur\nLes tarifs (pu indicatifs à ajuster)",
+contacts:PROP_CONTACTS_EQ,
+modules:[
+ {titre:'VAE — diagnostic de faisabilité',type:'Prérequis',heures:'3 h 30',pu:15000,
+  objs:"Analyser le parcours et l'expérience du candidat\nIdentifier le diplôme visé et vérifier sa recevabilité\nÉvaluer la faisabilité : écart entre expérience et référentiel du diplôme\nDécider du lancement et du financement",
+  seqs:"Entretien individuel + analyse du référentiel | 2 h\nRestitution écrite et plan d'accompagnement | 1 h 30",
+  eval:"Compte rendu de diagnostic remis au candidat : recevabilité, plan, financement."},
+ {titre:'VAE — accompagnement à la rédaction du livret',type:'Professionnalisant',heures:'20 h',pu:15000,
+  objs:"Décrire précisément ses activités et les relier au référentiel du diplôme\nRédiger les blocs du livret avec preuves et exemples vérifiables\nStructurer et reformuler pour un jury\nFinaliser le dossier de présentation",
+  seqs:"Séances 1 à 3 – Analyse de l'expérience et cartographie | 7 h 30\nSéances 4 à 6 – Rédaction des blocs | 7 h 30\nSéance 7 – Relecture finale et dépôt | 5 h",
+  eval:"Relecture individualisée à chaque séance ; dossier final validé avant dépôt."},
+ {titre:'VAE — préparation au jury',type:'Professionnalisant',heures:'7 h',pu:15000,
+  objs:"Présenter son parcours en 15 minutes claires et convaincantes\nRépondre aux questions du jury sur ses pratiques\nGérer le stress de l'entretien\nPréparer les questions probables par bloc",
+  seqs:"Préparation : structure de la présentation et questions | 3 h 30\nSimulation complète de jury avec débriefing | 3 h 30",
+  eval:"Simulation de jury grandeur nature avec deux correcteurs ; grille de progression remise au candidat."}
+]}];
 /* ---- Formateurs : agréments DTEFP, rappel de renouvellement (3 ans), spécialités, CV ---- */
 let fmCur=null;
 function formateursEnsure(){db.formateurs=db.formateurs||[];}
