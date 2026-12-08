@@ -552,6 +552,7 @@ try{box.querySelector("#r-add").onclick=function(){var v=box.querySelector("#r-d
 drawList();
 loadItem(function(res){
  var it=res.item;
+ var unfixMode=false;
  box.querySelector("#r-sum").innerHTML=it?
   ('<strong>'+esc(it.titre)+'</strong><br>Proposé par : '+esc(it.qui||"entreprise")+
    (it.programme?'<br>'+esc(it.programme):'')+
@@ -562,15 +563,34 @@ loadItem(function(res){
  if(it){
   if(it.statut==="attente")gate='<div style="border-left:6px solid #e8a13a;background:#fdf6ec;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">⏳ Projet en cours de validation</h2><p style="margin:0">Le DAFPIC doit d’abord donner son feu vert à ce projet. Revenez ouvrir ce lien dans quelques jours.</p></div>';
   else if(it.statut==="fixee"||it.statut==="validee"){
-   var L='<div style="border-left:6px solid #2e8b57;background:#eef7f0;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">✅ La date est fixée</h2><p style="margin:0">Date retenue : <b>'+fiso(it.dateRet||"")+(it.horairesRet?" · "+esc(it.horairesRet):"")+'</b>. Merci — l’intervention est inscrite dans l’agenda. Vous pouvez fermer cette page.</p></div>';
-   var oth="";
-   (it.reps||[]).forEach(function(r){var ds=String(r.dates||"").split(";").map(function(x){return x.trim()}).filter(Boolean);var lab=(r.etab||"Établissement")+(r.nom?" — "+r.nom:"")+(r.contact?" ("+r.contact+")":"");
-    if(!ds.length)oth+='<li>'+esc(lab)+' — pas de date proposée</li>';
-    else ds.forEach(function(x){oth+='<li>'+(x===it.dateRet?'<b style="color:#2e8b57">✅ RETENUE : </b>':'')+fiso(x)+' — '+esc(lab)+'</li>'})});
-   gate=L+(oth?'<div style="margin-top:12px"><p style="font-weight:600;margin:0 0 4px">📋 Toutes les propositions reçues (consultation seule — la date étant fixée, rien n’est plus modifiable ici) :</p><ul style="margin:4px 0 0;padding-left:20px">'+oth+'</ul><p class="muted" style="font-size:.9rem">💡 Si vraiment il faut changer la date : demandez au DAFPIC de cliquer « ↩ Rouvrir » sur la fiche.</p></div>':'');
+   var dR=it.dateRet||"";
+   var L='<div style="border-left:6px solid #2e8b57;background:#eef7f0;padding:16px;border-radius:10px">'
+    +'<h2 style="margin:0 0 6px">✅ Date validée</h2>'
+    +(dR?'<div style="font-size:1.3rem;font-weight:800;color:#1e6b43">'+fiso(dR)+(it.horairesRet?' <span style="font-weight:600">· '+esc(it.horairesRet)+'</span>':'')+'</div>'
+        :'<p style="margin:4px 0">Date retenue : <b>'+esc(it.dateRet||"")+'</b></p>')
+    +'<p class="muted" style="margin:8px 0 0;font-size:.92rem">Cette date est inscrite automatiquement dans l’agenda et le DAFPIC la voit tout de suite. Un imprévu ? Vous pouvez la corriger ou l’annuler juste en dessous.</p>'
+    +'<div style="margin-top:10px"><button type="button" id="r-chg" style="padding:8px 16px;font-weight:700">✏️ Corriger / changer la date</button> <button type="button" id="r-unfix" style="padding:8px 16px;background:#fdecec;border:1px solid #e2b4b4;color:#9c3030;font-weight:700">🗑️ Annuler la date fixée</button></div></div>';
+   var rows=[];
+   (it.reps||[]).forEach(function(r){var ds=String(r.dates||"").split(";").map(function(x){return x.trim()}).filter(Boolean);
+    if(!ds.length)rows.push({d:"",r:r});else ds.forEach(function(x){rows.push({d:x,r:r})})});
+   rows.sort(function(a,b){var x=a.d||"9999",y=b.d||"9999";return x<y?-1:x>y?1:0});
+   var cards="";var n=0;
+   rows.forEach(function(q){var r=q.r;n++;
+    var head='<div style="font-weight:700">'+esc(r.etab||"Établissement")+(r.nom?' <span class="muted" style="font-weight:400">— '+esc(r.nom)+'</span>':'')+'</div>'
+     +(r.contact?'<div style="margin:2px 0"><a href="mailto:'+esc(r.contact)+'" style="font-weight:700">✉️ '+esc(r.contact)+'</a></div>':'');
+    if(q.d===""){cards+='<div style="border:1px dashed #b0b0b0;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fafafa">'+head+(r.note?'<div class="muted" style="font-size:.92rem">Remarque : '+esc(r.note)+'</div>':'')+'<div class="muted" style="font-size:.92rem;margin-top:2px">📭 Pas de date proposée</div></div>';return}
+    var ret=(q.d===dR);
+    cards+='<div style="border:1px solid '+(ret?'#2e8b57':'var(--l,#ddd)')+';border-left:6px solid '+(ret?'#2e8b57':'var(--accent,#0e9aa7)')+';border-radius:10px;padding:10px 12px;margin:8px 0;background:'+(ret?'#eef7f0':'#fff')+'">'
+     +(ret?'<div style="color:#2e8b57;font-weight:800;font-size:.85rem;letter-spacing:.5px">✅ RETENUE</div>':'')
+     +'<div style="font-weight:700;font-size:1.08rem">'+fiso(q.d)+'</div>'+head+'</div>'});
+   gate=L+(n?'<h3 style="margin:16px 0 2px">📋 Toutes les propositions reçues</h3><p class="muted" style="margin:0 0 4px;font-size:.92rem">La date retenue est marquée ✅. Les contacts sont cliquables : un clic ouvre un courriel pré-rempli.</p>'+cards:'');
   }
  }
- if(gate){box.querySelector("#r-gate").innerHTML=gate;box.querySelector("#r-formwrap").style.display="none";box.querySelector("#r-fixwrap").style.display="none"}
+ if(gate){var gEl=box.querySelector("#r-gate");gEl.innerHTML=gate;box.querySelector("#r-formwrap").style.display="none";box.querySelector("#r-fixwrap").style.display="none";
+  var bChg=box.querySelector("#r-chg"),bUf=box.querySelector("#r-unfix");
+  if(bChg)bChg.onclick=function(){unfixMode=true;gEl.style.display="none";box.querySelector("#r-fixwrap").style.display="";box.querySelector("#r-fixdate").value=(res.item&&res.item.dateRet)||"";box.querySelector("#r-horaires").value=(res.item&&res.item.horairesRet)||"";refreshFixHint();box.querySelector("#r-fixmsg").textContent="Modifiez la date (ou choisissez-en une dans les cartes) puis cliquez 📌 Fixer cette date — l’agenda sera mis à jour automatiquement."};
+  if(bUf)bUf.onclick=function(){unfixDate()};
+ }
  else if(!it){box.querySelector("#r-fixwrap").style.display="none"}
  box.querySelector("#r-send").onclick=function(){
   var rep={etab:g("#r-etab"),nom:g("#r-nom"),contact:g("#r-contact"),dates:dates.join("; "),note:g("#r-note"),maj:new Date().toISOString()};
@@ -637,7 +657,7 @@ loadItem(function(res){
    var ivObj;try{ivObj=JSON.parse(d[KEYIV])}catch(e){ivObj={items:[]}}
    var it=null;for(var i=0;i<ivObj.items.length;i++)if(ivObj.items[i].id===REP)it=ivObj.items[i];
    if(!it){msg2("Projet introuvable.");return}
-   if(it.statut==="fixee"||it.statut==="validee"){msg2("La date est déjà fixée — rien à faire.");return}
+   if((it.statut==="fixee"||it.statut==="validee")&&!unfixMode){msg2("La date est déjà fixée — cliquez d’abord ✏️ Corriger pour la modifier.");return}
    var etabName=box.querySelector("#r-etab").value.trim();
    var nom=box.querySelector("#r-nom").value.trim(),ctc=box.querySelector("#r-contact").value.trim();
    if(ctc)it.contact=(etabName?etabName+(nom?" · "+nom:"")+" · ":"")+ctc;
@@ -684,6 +704,30 @@ loadItem(function(res){
     res.item=it;refreshFixHint();
     box.querySelector("#r-fixmsg").textContent="✖️ Date écartée — elle n’apparaît plus dans les propositions et le point ⏳ est retiré du calendrier.";
     if(btn){btn.disabled=false;btn.textContent="✖️ Écarter"}
+   }).catch(function(){msg2("Internet inaccessible pour l'instant — réessayez.")});
+  }).catch(function(){msg2("Internet inaccessible pour l'instant — réessayez.")});
+ }
+ function unfixDate(){
+  var bUf=box.querySelector("#r-unfix");if(bUf){bUf.disabled=true;bUf.textContent="…"}
+  var msg2=function(t){box.querySelector("#r-fixmsg").textContent=t;if(bUf){bUf.disabled=false;bUf.textContent="🗑️ Annuler la date fixée"}};
+  window.DCLOUD.read(DOC).then(function(d){
+   if(!d||!d[KEYIV]){msg2("Projet introuvable sur internet — réessayez dans un instant.");return}
+   var ivObj;try{ivObj=JSON.parse(d[KEYIV])}catch(e){ivObj={items:[]}}
+   var it=null;for(var i=0;i<ivObj.items.length;i++)if(ivObj.items[i].id===REP)it=ivObj.items[i];
+   if(!it){msg2("Projet introuvable.");return}
+   if(it.statut!=="fixee"&&it.statut!=="validee"){msg2("Aucune date fixée — rien à annuler.");return}
+   it.statut="dafpicok";it.dateRet="";it.horairesRet="";
+   d[KEYIV]=JSON.stringify(ivObj);d.maj=new Date().toISOString();
+   window.DCLOUD.write(DOC,d).then(function(){
+    window.DCLOUD.read("evenements_cloud_v1").then(function(d2){
+     if(d2&&d2["dafpic_evenements_v1"]){var arr=[];try{arr=JSON.parse(d2["dafpic_evenements_v1"])}catch(e){arr=[]}
+      if(Array.isArray(arr)){var na=arr.filter(function(x){return x&&x.id!=="pw-ev-"+REP});d2["dafpic_evenements_v1"]=JSON.stringify(na);d2.maj=new Date().toISOString();window.DCLOUD.write("evenements_cloud_v1",d2).catch(function(){})}}
+    }).catch(function(){});
+    box.querySelector("#r-gate").innerHTML='<div style="border-left:6px solid #e8a13a;background:#fdf6ec;padding:14px;border-radius:8px"><h2 style="margin:0 0 6px">🗑️ Date annulée</h2><p style="margin:0">La date n’est plus fixée et a été retirée de l’agenda. Choisissez une nouvelle date ci-dessous, puis cliquez 📌 Fixer cette date.</p></div>';
+    box.querySelector("#r-gate").style.display="";
+    box.querySelector("#r-fixwrap").style.display="";
+    res.item=it;unfixMode=false;refreshFixHint();
+    msg2("🗑️ Date annulée — elle a été retirée de l’agenda. Vous pouvez en choisir une autre ci-dessous.");
    }).catch(function(){msg2("Internet inaccessible pour l'instant — réessayez.")});
   }).catch(function(){msg2("Internet inaccessible pour l'instant — réessayez.")});
  }
