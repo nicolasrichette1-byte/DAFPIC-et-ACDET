@@ -5359,7 +5359,100 @@ function renderDash(){
       <div class="card" style="margin:0"><h2>🏆 Top 5 clients</h2>
         ${(()=>{const pc={};fact.forEach(f=>{const cl=db.clients.find(x=>x.id===f.clientId);const k=cl?cl.name:'—';pc[k]=(pc[k]||0)+c(f).ttc;});const top=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,5);return top.length?`<table><tbody>${top.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num"><b>${fmt(v)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune facture encore</div>';})()}
       </div>
-    </div>`;
+    </div>
+    ${statsHTML()}`;
+}
+/* ---- 📈 Statistiques d’activité (100 % automatiques, zéro saisie) ---- */
+const STAT_COLS=['#7c3aed','#2563eb','#059669','#d97706','#dc2626','#0e7490','#9333ea','#65a30d'];
+const NC_COMMUNES=['Bélep','Bouloupari','Bourail','Canala','Dumbéa','Farino','Hienghène','Houaïlou','L’Île-des-Pins','L\'Île-des-Pins','Kaala-Gomen','Koné','Koumac','La Foa','Lifou','Maré','Moindou','Mont-Dore','Mont Dore','Nouméa','Ouégoa','Ouvéa','Païta','Poindimié','Ponérihouen','Pouébo','Pouembout','Poum','Poya','Sarraméa','Thio','Touho','Voh','Yaté'];
+function statNorm(x){try{return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,' ').trim();}catch(e){return String(x||'').toLowerCase();}}
+function statCommuneOf(s){
+  const cl=s.cliId?(db.clients||[]).find(x=>String(x.id)===String(s.cliId)):null;
+  const txt=statNorm((s.lieu||'')+' '+(cl?(cl.addr||'')+' '+(cl.name||''):''));
+  for(const c of NC_COMMUNES){const n=statNorm(c);if(n&&txt.indexOf(n)>=0){const i=txt.indexOf(n);const before=i===0?' ':txt[i-1];const after=i+n.length>=txt.length?' ':txt[i+n.length];if(!/[a-z0-9]/.test(before)&&!/[a-z0-9]/.test(after))return c;}}
+  return '';
+}
+function statJours(s){if(!s.debut||!s.fin)return 1;const a=new Date(s.debut),b=new Date(s.fin);const d=Math.round((b-a)/864e5)+1;return d>0?d:1;}
+function statH(s){return statJours(s)*(Number(s.hJour)||7);}
+function statFormName(d){const l=(d.lines||[]).find(x=>x.des&&x.des.trim());return (l&&l.des.trim())||(d.subject||'').trim()||'Non précisé';}
+function statBesoinName(b){return (b.formLibre||'').trim()||((db.catalog||[])[Number(b.form)]?(db.catalog[Number(b.form)].designation||'').trim():'')||'Non précisé';}
+function statBar(label,val,max,color,right){
+  const w=max>0?Math.max(3,Math.round(val/max*100)):3;
+  return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0">'
+  +'<span style="flex:0 0 32%;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(label)+'">'+esc(label)+'</span>'
+  +'<span style="flex:1;background:#f1f5f9;border-radius:6px;height:18px;overflow:hidden"><span style="display:block;height:18px;width:'+w+'%;background:'+color+';border-radius:6px"></span></span>'
+  +'<span style="flex:0 0 auto;max-width:24%;font-size:12px;color:#334155;text-align:right;white-space:nowrap">'+right+'</span></div>';
+}
+function statPie(slices){
+  const sl=slices.filter(x=>x.val>0),tot=sl.reduce((s,x)=>s+x.val,0);
+  if(!tot)return '<div class="empty">Pas encore de données — les sessions et factures enregistrées alimenteront ce graphique.</div>';
+  let acc=0;const stops=sl.map(x=>{const a=acc/tot*100;acc+=x.val;return x.color+' '+a.toFixed(2)+'% '+(acc/tot*100).toFixed(2)+'%';}).join(',');
+  const leg=sl.map(x=>'<span style="display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0;font-size:12.5px"><span style="width:11px;height:11px;border-radius:50%;background:'+x.color+';display:inline-block"></span>'+esc(x.label)+' : <b>'+x.val+'</b> ('+Math.round(x.val/tot*100)+' %)</span>').join('');
+  return '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0"><div style="width:120px;height:120px;border-radius:50%;background:conic-gradient('+stops+');flex:0 0 auto"></div><div style="flex:1;min-width:220px">'+leg+'</div></div>';
+}
+function statTop(obj,fnRight,fmtN,nMax){
+  const top=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,nMax||8);
+  const max=top.length?top[0][1]:0;
+  return top.length?top.map((e,i)=>statBar(e[0],e[1],max,STAT_COLS[i%STAT_COLS.length],fnRight(e)) ).join(''):'<div class="empty">Rien à afficher pour l’instant.</div>';
+}
+function statsHTML(){
+  const ses=(db.sessions||[]).filter(s=>s.statut!=='Annulée');
+  const docs=db.docs||[],fact=docs.filter(d=>d.type==='facture'),devis=docs.filter(d=>d.type==='devis');
+  let h='';
+  // ⏱ heures par formateur
+  const fmH={};let hTot=0;
+  ses.forEach(s=>{const f=(s.formateur||'').trim();const hh=statH(s);hTot+=hh;if(f)fmH[f]=(fmH[f]||0)+hh;});
+  const nbFm=Object.keys(fmH).length;
+  // 📍 lieux + 🗺️ communes
+  let enEnt=0;const lieuH={};const comH={};
+  ses.forEach(s=>{
+    const hh=statH(s);
+    const cl=s.cliId?(db.clients||[]).find(x=>String(x.id)===String(s.cliId)):null;
+    if(s.cliId)enEnt++;
+    const L=(s.lieu||'').trim();
+    const key=cl?('🏢 Entreprise — '+cl.name):(L||'📍 Lieu non précisé');
+    lieuH[key]=(lieuH[key]||0)+hh;
+    const c=statCommuneOf(s);
+    const ck=c||((s.lieu||'').trim()||'Non précisée');
+    comH[ck]=(comH[ck]||0)+hh;
+  });
+  // 🔥 formations les plus demandées (besoins + devis)
+  const dem={};(db.besoins||[]).forEach(b=>{const n=statBesoinName(b);dem[n]=dem[n]||{b:0,d:0};dem[n].b++;});
+  devis.forEach(d=>{const n=statFormName(d);dem[n]=dem[n]||{b:0,d:0};dem[n].d++;});
+  // 💰 CA par formation (factures)
+  const ca={};fact.forEach(f=>{const n=statFormName(f);ca[n]=(ca[n]||0)+compute(f).ttc;});
+  // 📋 devis & factures par formation
+  const df={};docs.forEach(d=>{const n=statFormName(d);df[n]=df[n]||{dv:0,fa:0};if(d.type==='devis')df[n].dv++;else df[n].fa++;});
+  const kpi=(l,v)=>'<div class="card" style="margin:0"><div class="muted">'+l+'</div><div style="font-size:24px;font-weight:800;color:var(--accent)">'+v+'</div></div>';
+  h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
+    +kpi('⏱ Heures de formation (hors annulées)',Math.round(hTot)+' h')
+    +kpi('📅 Sessions (hors annulées)',ses.length)
+    +kpi('👨‍🏫 Formateurs mobilisés',nbFm)
+    +kpi('🗺️ Communes touchées',Object.keys(comH).filter(k=>k!=='Non précisée').length)
+    +'</div>';
+  h+='<div class="grid g2" style="margin-top:12px">';
+  h+='<div class="card" style="margin:0"><h3 style="margin:0 0 6px">⏱ Heures par formateur</h3>'+statTop(fmH,e=>Math.round(e[1])+' h',null,8)+'</div>';
+  h+='<div class="card" style="margin:0"><h3 style="margin:0 0 6px">📍 Où se passent les formations ?</h3>'
+    +statPie([{label:'🏢 En entreprise (chez le client)',val:enEnt,color:'#2563eb'},{label:'🏫 En centre / établissement',val:ses.length-enEnt,color:'#059669'}])
+    +'<p class="hint" style="margin:4px 0 8px">Répartition automatique : une session rattachée à un client = « en entreprise », sinon le lieu saisi.</p>'
+    +statTop(lieuH,e=>Math.round(e[1])+' h','h',6)+'</div>';
+  h+='</div>';
+  h+='<div class="grid g2" style="margin-top:12px">';
+  h+='<div class="card" style="margin:0"><h3 style="margin:0 0 6px">🗺️ Communes des formations (heures)</h3>'+statTop(comH,e=>Math.round(e[1])+' h','h',8)
+    +'<p class="hint" style="margin-top:6px">Détecté automatiquement depuis le lieu de session et l’adresse de l’entreprise.</p></div>';
+  h+='<div class="card" style="margin:0"><h3 style="margin:0 0 6px">🔥 Formations les plus demandées (besoins + devis)</h3>'
+    +(Object.keys(dem).length?Object.entries(dem).map((e,i)=>{const v=e[1].b+e[1].d;return statBar(e[0],v,Math.max.apply(null,Object.entries(dem).map(x=>x[1].b+x[1].d)),STAT_COLS[i%STAT_COLS.length],e[1].b+' besoin'+(e[1].b>1?'s':'')+' · '+e[1].d+' devis');}).slice(0,8).join(''):'<div class="empty">Enregistrez des besoins ou devis — les graphiques se remplissent seuls.</div>')+'</div>';
+  h+='</div>';
+  h+='<div class="grid g2" style="margin-top:12px">';
+  h+='<div class="card" style="margin:0"><h3 style="margin:0 0 6px">💰 Formations qui rapportent le plus (CA facturé TTC)</h3>'
+    +(Object.keys(ca).length?statTop(ca,e=>fmt(e[1]),'F',8):'<div class="empty">Aucune facture encore — dès la première, le classement apparaît ici.</div>')+'</div>';
+  h+='<div class="card" style="margin:0"><h3 style="margin:0 0 6px">📋 Devis & factures par formation</h3>'
+    +(Object.keys(df).length?Object.entries(df).sort((a,b)=>(b[1].dv+b[1].fa)-(a[1].dv+a[1].fa)).slice(0,8).map((e,i)=>{
+      const tot=Math.max.apply(null,Object.entries(df).map(x=>x[1].dv+x[1].fa));
+      return statBar(e[0],e[1].dv+e[1].fa,tot,STAT_COLS[(i+3)%STAT_COLS.length],e[1].dv+' devis · '+e[1].fa+' facture'+(e[1].fa>1?'s':''));}).join(''):'<div class="empty">Rien à afficher.</div>')+'</div>';
+  h+='</div>';
+  h+='<p class="hint">💡 Tout est calculé automatiquement à partir de vos besoins, devis, factures et sessions déjà enregistrés — aucune saisie supplémentaire. Pour une commune juste sur une formation en entreprise, l’outil lit l’adresse du client.</p>';
+  return h;
 }
 </script>
 </body>
