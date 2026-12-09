@@ -93,7 +93,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 const EQ_KEY='enquetes_v1',EQ_PRIV='enquetes_prives',EQ_REPS='enquetes_reps';
 const EQ_BASE='https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/enquetes/repondre.html';
 const EQ_SB='https://xyrvjilfbbnucmocacek.supabase.co',EQ_SBK='sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
-const EQ_TYPES=[['choix','Choix multiples'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre']];
+const EQ_TYPES=[['choix','Choix unique'],['multi','Choix multiples (plusieurs réponses)'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre']];
 
 let db,prives,repCache;
 try{db=JSON.parse(localStorage.getItem(EQ_KEY))||{enquetes:[],ver:1};}catch(e){db={enquetes:[],ver:1};}
@@ -103,6 +103,45 @@ function saveLocal(){try{localStorage.setItem(EQ_KEY,JSON.stringify(db));}catch(
 function savePrives(){try{localStorage.setItem(EQ_PRIV,JSON.stringify(prives));}catch(e){}}
 function saveReps(){try{localStorage.setItem(EQ_REPS,JSON.stringify(repCache));}catch(e){}}
 try{if(window.DCLOUD)window.DCLOUD.sync({doc:'enquetes_cloud_v1',keys:['enquetes_v1']});}catch(e){}
+
+/* ---------- sondage Studea pré-créé (brouillon, à publier depuis la liste) ---------- */
+const EQ_SCALE=['1 · Pas besoin','2 · Un rappel','3 · Une explication','4 · Une formation avec pratique'];
+const EQ_QUD=['Comprendre le rôle du livret et de chacun des trois acteurs','Se connecter, naviguer, lire le tableau de bord','Remplir un questionnaire (visite, bilan, évaluation)','Suivre le remplissage des livrets','Utiliser le référentiel de compétences','Consulter absences, emploi du temps et attestations d’assiduité','Échanger des documents et utiliser la messagerie','Saisir les notes et les cours','Utiliser l’application mobile et l’aide en ligne'];
+const EQ_QPA=['Paramétrer une promotion et choisir ses modules','Créer ou modifier un questionnaire','Créer ou modifier un référentiel de compétences','Modifier une échéance ou débloquer un questionnaire','Envoyer les identifiants et les relances','Importer ou mettre à jour les trinômes','Gérer les utilisateurs et leurs droits','Dupliquer des contenus de livret','Exporter des données'];
+const EQ_STUDEA={pk:'studea',studea:true,pub:false,active:true,
+ titre:'Sondage : vos besoins de formation sur Studea',
+ desc:'Ce questionnaire (environ 10 minutes) prépare la formation Studea inscrite par le vice-rectorat de Nouvelle-Calédonie au plan académique de formation. Il s’adresse aux enseignants des UFA, qu’ils connaissent déjà l’outil ou qu’ils débutent avec l’alternance en 2027. Aucune réponse n’est attendue comme « bonne » : vos besoins guideront l’opérateur.\n\nStudea en bref — Studea est un livret numérique de l’alternance, accessible en ligne et sur application mobile. Il relie trois personnes : l’alternant, son tuteur en entreprise et le tuteur pédagogique de l’UFA. On y trouve notamment des questionnaires, le suivi des compétences, les absences, les documents et une messagerie. Les modules activés peuvent varier d’une formation à l’autre.\n\nGrilles des parties « Utiliser » et « Paramétrer » : 1 = pas besoin, 2 = un rappel, 3 = une explication, 4 = une formation avec pratique. Si vous débutez, répondez « Je ne sais pas » : ces points seront expliqués en formation.',
+ questions:[].concat([
+  {id:1,txt:'UFA / établissement',type:'texte'},
+  {id:2,txt:'Formation(s) et discipline',type:'texte'},
+  {id:3,txt:'Votre rôle prévu en 2027',type:'multi',options:['Enseignant auprès d’alternants','Tuteur pédagogique','Chargé de livret (paramétrage et suivi d’une promotion)','Administrateur Studea','Je ne sais pas encore']},
+  {id:4,txt:'Avez-vous déjà suivi des alternants ?',type:'choix',options:['Oui','Non, je débute en 2027']},
+  {id:5,txt:'Connaissez-vous Studea ?',type:'choix',options:['Pas du tout','J’en ai entendu parler','Je l’ai déjà utilisé','Je l’ai déjà paramétré']}
+ ],EQ_QUD.map((t,i)=>({id:6+i,txt:'Utiliser Studea au quotidien — '+t,type:'choix',options:EQ_SCALE})),
+   EQ_QPA.map((t,i)=>({id:15+i,txt:'Paramétrer Studea — '+t,type:'choix',options:EQ_SCALE})),[
+  {id:24,txt:'Quels modules Studea pensez-vous utiliser ?',type:'multi',options:['Questionnaires','Compétences','Échange de documents','Absences','Bulletin de notes','Messagerie','Cours','Actualités','Statistiques','Je ne sais pas']},
+  {id:25,txt:'Quels questionnaires voulez-vous mettre dans le livret ?',type:'multi',options:['Accueil et intégration de l’alternant','Visite en entreprise','Compte rendu de période en entreprise','Évaluation croisée des compétences','Bilan de fin d’année','Enquête de satisfaction','Je ne sais pas']},
+  {id:26,txt:'Disposez-vous d’un livret ou d’un référentiel à intégrer dans Studea ?',type:'multi',options:['Un livret papier','Un référentiel de compétences en version numérique','Des grilles d’évaluation','Rien pour l’instant','Je ne sais pas']},
+  {id:27,txt:'À quelle fréquence le livret devrait-il être renseigné ?',type:'choix',options:['À chaque période en entreprise','Chaque mois','Chaque trimestre ou semestre','Je ne sais pas']},
+  {id:28,txt:'Qui devrait paramétrer le livret dans votre UFA ?',type:'choix',options:['Moi','L’équipe pédagogique ensemble','Un référent désigné','Je ne sais pas']},
+  {id:29,txt:'De quoi auriez-vous besoin pour accompagner les alternants et les tuteurs en entreprise sur Studea ?',type:'multi',options:['Un guide pas à pas','Des tutoriels vidéo','Une séance de prise en main','Un référent à contacter']},
+  {id:30,txt:'Quels freins voyez-vous à l’utilisation de Studea ?',type:'multi',options:['Manque de temps','Aisance avec le numérique','Connexion internet ou équipement','Implication des tuteurs en entreprise','Autre']},
+  {id:31,txt:'Si « Autre » aux freins, précisez (facultatif)',type:'texte'},
+  {id:32,txt:'Qu’aimeriez-vous savoir faire à la fin de la formation ?',type:'texte'},
+  {id:33,txt:'Quelles questions ou inquiétudes avez-vous ?',type:'texte'},
+  {id:34,txt:'Où exercez-vous ? Commune',type:'texte'},
+  {id:35,txt:'Secteur',type:'choix',options:['Grand Nouméa','Province Sud hors Grand Nouméa','Province Nord','Province des Îles']},
+  {id:36,txt:'Format préféré',type:'choix',options:['Présentiel','Visioconférence','Hybride']},
+  {id:37,txt:'Pour une formation en présentiel, quel lieu vous convient ?',type:'choix',options:['Dans mon UFA','À Nouméa','En province Nord','Dans les Îles']},
+  {id:38,txt:'Aurez-vous besoin d’une prise en charge pour venir ?',type:'multi',options:['Non','Transport routier','Avion ou bateau','Hébergement']},
+  {id:39,txt:'Durée préférée',type:'choix',options:['Une journée','Deux demi-journées','Plusieurs séances courtes']},
+  {id:40,txt:'Quand êtes-vous disponible ?',type:'multi',options:['Février, avant la rentrée','Pendant le premier semestre 2027','Pendant les vacances scolaires','Au second semestre 2027']},
+  {id:41,txt:'Jours et créneaux les plus favorables',type:'texte'},
+  {id:42,txt:'De quel équipement disposez-vous ?',type:'multi',options:['Ordinateur portable personnel ou professionnel','Smartphone ou tablette','Connexion internet suffisante pour la visioconférence','Aucun de ces équipements']},
+  {id:43,txt:'Avez-vous besoin d’une adaptation (handicap ou autre) ?',type:'texte'}
+ ])};
+function seedStudea(){db.enquetes=db.enquetes||[];if(!db.enquetes.some(s=>s.studea)){db.enquetes.unshift(EQ_STUDEA);saveLocal();}}
+seedStudea();
 
 /* ---------- crypto : enveloppe à clé publique ---------- */
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
@@ -162,12 +201,12 @@ function eqRenderQs(){const s=eqGet(eqCur);if(!s)return;
     '<div class="opt-line">'+
     '<div><label>Question '+(i+1)+'</label><input value="'+esc(q.txt)+'" oninput="eqQSet('+q.id+',\'txt\',this.value)"></div>'+
     '<div><label>Type</label><select onchange="eqQSet('+q.id+',\'type\',this.value)">'+EQ_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+
-    '<div><label>'+(q.type==='choix'?'Choix (séparés par ;)':'—')+'</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" '+(q.type==='choix'?'oninput="eqQSet('+q.id+',\'opt\',this.value)"':'disabled')+'></div>'+
+    '<div><label>'+((q.type==='choix'||q.type==='multi')?'Choix (séparés par ;)':'—')+'</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" '+((q.type==='choix'||q.type==='multi')?'oninput="eqQSet('+q.id+',\'opt\',this.value)"':'disabled')+'></div>'+
     '<div><button class="btn btn-danger btn-sm" onclick="eqQDel('+q.id+')">🗑️</button></div></div>').join('');
 }
 function eqQSet(qid,k,v){const s=eqGet(eqCur);if(!s)return;const q=(s.questions||[]).find(z=>z.id===qid);if(!q)return;
   if(k==='txt')q.txt=v;
-  else if(k==='type'){q.type=v;if(v==='choix'&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte')q.options=null;}
+  else if(k==='type'){q.type=v;if((v==='choix'||v==='multi')&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte')q.options=null;}
   else if(k==='opt')q.options=String(v).split(';').map(x=>x.trim()).filter(Boolean);
   saveLocal();if(k!=='txt')eqRenderQs();render();
 }
@@ -223,6 +262,7 @@ async function eqCollect(manual){
   }catch(e){if(manual)alert('⚠️ Impossible de charger les réponses (réseau ?)');}
 }
 function eqOpts(q){return q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);}
+function eqCount(q,reps,o){return reps.filter(r=>{if(!r.ans)return false;const v=r.ans[q.id];if(v==null)return false;return q.type==='multi'?(Array.isArray(v)?v.indexOf(String(o))>=0:String(v)===String(o)):String(v)===String(o);}).length;}
 function eqRenderRep(reps,total,noKey){
   const s=eqGet(eqRepCur);if(!s)return;
   let h='<p class="hint">'+(noKey?('🔒 '+total+' réponse(s) chiffrée(s) sur internet — importez votre clé d’ouverture pour les lire.'):(reps.length+' réponse(s) déchiffrée(s) — lien : '+EQ_BASE+'?s='+s.pk))+'</p>';
@@ -234,7 +274,7 @@ function eqRenderRep(reps,total,noKey){
       h+=txts.length?'<ul style="font-size:14px">'+txts.map(t=>'<li>« '+esc(t)+' »</li>').join('')+'</ul>':'<p class="hint">Aucune réponse libre</p>';
     }else{
       const opts=eqOpts(q);
-      const counts=opts.map(o=>reps.filter(r=>r.ans&&String(r.ans[q.id])===String(o)).length);
+      const counts=opts.map(o=>eqCount(q,reps,o));
       const tot=counts.reduce((a,b)=>a+b,0)||1;
       if(q.type==='note'){const vs=reps.map(r=>r.ans?Number(r.ans[q.id]):0).filter(v=>v>=1&&v<=5);h+='<p style="font-size:13px;margin:2px 0">Note moyenne : <b>'+(vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1):'—')+' / 5</b></p>';}
       h+=opts.map((o,i)=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px"><div style="width:180px">'+esc(o)+'</div><div class="bar"><div style="width:'+Math.round(100*counts[i]/tot)+'%">'+counts[i]+'</div></div></div>').join('');
@@ -270,7 +310,7 @@ function eqPrint(){
   (s.questions||[]).forEach((q,i)=>{
     h+='<p style="font-weight:700;margin:14px 0 4px">'+(i+1)+'. '+esc(q.txt)+'</p>';
     if(q.type==='texte')h+='<div style="border-bottom:1px solid #94a3b8;height:26px"></div><div style="border-bottom:1px solid #94a3b8;height:26px"></div>';
-    else h+='<p style="font-size:14px">'+eqOpts(q).map(o=>'☐ '+esc(o)).join(' &nbsp;&nbsp; ')+'</p>';
+    else h+='<p style="font-size:14px">'+(q.type==='multi'?'(plusieurs choix possibles) ':'')+eqOpts(q).map(o=>'☐ '+esc(o)).join(' &nbsp;&nbsp; ')+'</p>';
   });
   h+='<p style="font-size:12px;margin-top:24px">Répondre en ligne : '+EQ_BASE+'?s='+s.pk+'</p>';
   const w=window.open('','_blank');w.document.write('<html><head><meta charset="UTF-8"><title>'+esc(s.titre||'Enquête')+'</title></head><body>'+h+'<script>window.print()<\/script></body></html>');w.document.close();

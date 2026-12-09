@@ -71,9 +71,10 @@ function render(){
     if(q.type==='texte'){var ta=document.createElement('textarea');ta.rows=3;ta.setAttribute('data-q',q.id);fs.appendChild(ta);}
     else{
       var opts=q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);
+      if(q.type==='multi'&&(q.options||[]).length)fs.appendChild(document.createTextNode('Plusieurs réponses possibles'));
       opts.forEach(function(o){
         var lb=document.createElement('label');lb.className='opt';
-        var r=document.createElement('input');r.type='radio';r.name='q'+q.id;r.value=o;r.setAttribute('data-q',q.id);
+        var r=document.createElement('input');r.type=(q.type==='multi'?'checkbox':'radio');r.name='q'+q.id;r.value=o;r.setAttribute('data-q',q.id);
         lb.appendChild(r);lb.appendChild(document.createTextNode((q.type==='note'?'Note '+o+' / 5':o)));
         fs.appendChild(lb);
       });
@@ -88,6 +89,7 @@ function send(){
   var a={};
   document.querySelectorAll('#form [data-q]').forEach(function(el){
     if(el.type==='radio'){if(el.checked)a[el.getAttribute('data-q')]=el.value;}
+    else if(el.type==='checkbox'){if(el.checked){var qq=el.getAttribute('data-q');if(!a[qq])a[qq]=[];a[qq].push(el.value);}}
     else if(el.tagName==='TEXTAREA'&&el.value.trim())a[el.getAttribute('data-q')]=el.value.trim();
   });
   eqEncrypt(QS.pkj,a).then(function(p){
