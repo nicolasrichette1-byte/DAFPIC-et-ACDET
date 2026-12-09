@@ -78,6 +78,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 <div class="card hidden" id="eqRepCard">
   <h2>📊 Réponses — <span id="eqRepT"></span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn btn-ghost btn-sm" onclick="eqCollect(true)">🔄 Actualiser</button>
+    <button class="btn btn-ghost btn-sm" onclick="eqPrintRep()">🖨️ Imprimer l’analyse (PDF)</button>
     <button class="btn btn-ghost btn-sm" onclick="eqCsv()">⬇️ Export CSV</button>
     <button class="btn btn-ghost btn-sm" onclick="eqCloseRep()">✕ Fermer</button></span></h2>
   <div id="eqRep"></div>
@@ -284,24 +285,86 @@ async function eqCollect(manual){
 }
 function eqOpts(q){return q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);}
 function eqCount(q,reps,o){return reps.filter(r=>{if(!r.ans)return false;const v=r.ans[q.id];if(v==null)return false;return q.type==='multi'?(Array.isArray(v)?v.indexOf(String(o))>=0:String(v)===String(o)):String(v)===String(o);}).length;}
+function eqBarRow(label,cnt,pct,col){
+  return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px"><div style="flex:1;min-width:120px">'+esc(label)+'</div><div class="bar" style="max-width:280px"><div style="width:'+(pct||0)+'%;background:'+(col||'#0e7490')+'">'+cnt+(pct?' \u00b7 '+pct+' %':'')+'</div></div></div>';
+}
+function eqIsScale(q){return q.type==='choix'&&(q.options||[]).length>1&&/^1\b/.test(String(q.options[0]).trim());}
+function eqAnalyze(s,reps){
+  const qs=(s.questions||[]).filter(q=>q.txt);
+  let h='';
+  const dates=reps.map(r=>r.t).filter(Boolean).sort();
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px">'
+    +'<span class="pill pill-pub">🗒️ '+reps.length+' réponse'+(reps.length>1?'s':'')+'</span>'
+    +(dates.length?'<span class="pill">🕒 dernière : '+String(dates[dates.length-1]).slice(0,10)+'</span>':'')
+    +'<span class="pill">❓ '+qs.length+' questions</span>'+'</div>';
+  const scales=qs.filter(eqIsScale);
+  if(scales.length&&reps.length){
+    const rows=scales.map(q=>{
+      const opts=eqOpts(q);const counts=opts.map(o=>eqCount(q,reps,o));
+      const tot=counts.reduce((a,b)=>a+b,0);
+      let sc=null;if(tot){sc=0;opts.forEach((o,i)=>{const lv=parseInt(String(o),10);if(lv>=1&&lv<=9)sc+=lv*counts[i];});sc=sc/tot;}
+      return {q:q,sc:sc};
+    }).filter(r=>r.sc!=null).sort((a,b)=>b.sc-a.sc);
+    if(rows.length){
+      h+='<div style="border:1px solid #fde68a;border-radius:12px;padding:12px;margin:12px 0;background:#fffbeb">';
+      h+='<div style="font-weight:700;margin-bottom:2px">🎯 Priorités qui ressortent</div>';
+      h+='<p class="hint" style="margin:0 0 8px">Score moyen de 1 (« pas besoin ») à 4 (« formation avec pratique ») — du plus demandé au moins demandé.</p>';
+      rows.forEach((r,i)=>{
+        const col=r.sc>=3?'#dc2626':(r.sc>=2.25?'#d97706':'#0e7490');
+        h+='<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px"><div style="width:24px;color:#94a3b8">'+(i+1)+'</div><div style="flex:1;min-width:140px">'+esc(r.q.txt)+'</div><div class="bar" style="max-width:240px"><div style="width:'+Math.round(100*r.sc/4)+'%;background:'+col+'">'+r.sc.toFixed(1)+' / 4</div></div></div>';
+      });
+      h+='</div>';
+    }
+  }
+  qs.forEach((q,qi)=>{
+    h+='<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:10px 0">';
+    h+='<div style="font-weight:700;font-size:14px;margin-bottom:6px">'+(EQ_TYPE_ICONS[q.type]||'❓')+' Question '+(qi+1)+' — '+esc(q.txt)+'</div>';
+    if(q.type==='texte'){
+      const txts=reps.map(r=>r.ans&&r.ans[q.id]?String(r.ans[q.id]):'').filter(Boolean);
+      h+=txts.length?'<ul style="font-size:14px;margin-left:18px">'+txts.map(t=>'<li style="margin:3px 0">« '+esc(t)+' »</li>').join('')+'</ul>':'<p class="hint" style="margin:0">Aucune réponse libre pour l’instant</p>';
+    }else{
+      const opts=eqOpts(q);
+      const counts=opts.map(o=>eqCount(q,reps,o));
+      if(q.type==='note'){
+        const vs=reps.map(r=>r.ans?Number(r.ans[q.id]):0).filter(v=>v>=1&&v<=5);
+        const moy=vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length):null;
+        h+='<p style="font-size:13px;margin:2px 0 6px">Note moyenne : <b>'+(moy==null?'—':moy.toFixed(1)+' / 5')+'</b> ('+vs.length+' note'+(vs.length>1?'s':'')+')</p>';
+        const tot=counts.reduce((a,b)=>a+b,0)||1;
+        h+=opts.map((o,i)=>eqBarRow('⭐ '+o+' / 5',counts[i],Math.round(100*counts[i]/tot),'#0e7490')).join('');
+      }else if(q.type==='multi'){
+        const nb=reps.filter(r=>r.ans&&Array.isArray(r.ans[q.id])&&r.ans[q.id].length).length||1;
+        h+='<p class="hint" style="margin:0 0 4px">% de répondants ayant coché (sur '+nb+') — classé du plus cité au moins cité</p>';
+        const pairs=opts.map((o,i)=>({o:o,c:counts[i]})).sort((a,b)=>b.c-a.c);
+        h+=pairs.map(p=>eqBarRow(p.o,p.c,Math.round(100*p.c/nb),'#0e7490')).join('');
+      }else{
+        const tot=counts.reduce((a,b)=>a+b,0)||1;
+        h+=opts.map((o,i)=>{
+          const col=eqIsScale(q)?(parseInt(String(o),10)>=3?'#d97706':'#0e7490'):'#0e7490';
+          return eqBarRow(o,counts[i],Math.round(100*counts[i]/tot),col);
+        }).join('');
+      }
+    }
+    h+='</div>';
+  });
+  return h;
+}
 function eqRenderRep(reps,total,noKey){
   const s=eqGet(eqRepCur);if(!s)return;
   let h='<p class="hint">'+(noKey?('🔒 '+total+' réponse(s) chiffrée(s) sur internet — importez votre clé d’ouverture pour les lire.'):(reps.length+' réponse(s) déchiffrée(s) — lien : '+EQ_BASE+'?s='+s.pk))+'</p>';
   if(!noKey&&!reps.length)h+='<div class="muted" style="text-align:center;padding:20px">Pas encore de réponse. Partagez le lien 🔗</div>';
-  (s.questions||[]).forEach(q=>{
-    h+='<div style="margin:14px 0 4px;font-weight:700">'+esc(q.txt)+'</div>';
-    if(q.type==='texte'){
-      const txts=reps.map(r=>r.ans&&r.ans[q.id]?String(r.ans[q.id]):'').filter(Boolean);
-      h+=txts.length?'<ul style="font-size:14px">'+txts.map(t=>'<li>« '+esc(t)+' »</li>').join('')+'</ul>':'<p class="hint">Aucune réponse libre</p>';
-    }else{
-      const opts=eqOpts(q);
-      const counts=opts.map(o=>eqCount(q,reps,o));
-      const tot=counts.reduce((a,b)=>a+b,0)||1;
-      if(q.type==='note'){const vs=reps.map(r=>r.ans?Number(r.ans[q.id]):0).filter(v=>v>=1&&v<=5);h+='<p style="font-size:13px;margin:2px 0">Note moyenne : <b>'+(vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1):'—')+' / 5</b></p>';}
-      h+=opts.map((o,i)=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px"><div style="width:180px">'+esc(o)+'</div><div class="bar"><div style="width:'+Math.round(100*counts[i]/tot)+'%">'+counts[i]+'</div></div></div>').join('');
-    }
-  });
+  if(!noKey)h+=eqAnalyze(s,reps);
   document.getElementById('eqRep').innerHTML=h;
+}
+function eqPrintRep(){
+  const s=eqGet(eqRepCur);if(!s)return;
+  const reps=repCache[s.pk]||[];
+  if(!reps.length){alert('Pas encore de réponse à analyser.');return;}
+  const inner=eqAnalyze(s,reps);
+  let h='<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><b style="font-size:15px">Vice-rectorat de la Nouvelle-Calédonie</b></div>';
+  h+='<h2 style="font-size:17px;margin:6px 0">Analyse des réponses — '+esc(s.titre||'Enquête')+'</h2>';
+  h+='<p style="font-size:12px;color:#555">Édité le '+new Date().toLocaleDateString('fr-FR')+'</p>';
+  h+=inner;
+  const w=window.open('','_blank');w.document.write('<html><head><meta charset="UTF-8"><title>Analyse — '+esc(s.titre||'Enquête')+'</title></head><body style="font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:16px">'+h+'<script>window.print()<\/script></body></html>');w.document.close();
 }
 function eqCsv(){
   const s=eqGet(eqRepCur);if(!s)return;
