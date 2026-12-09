@@ -84,6 +84,18 @@
   .af-ttc-l{font-size:11.5px;font-weight:800;color:#065f46;letter-spacing:1px}
   .af-ttc-v{font-size:27px;font-weight:800;color:#065f46;line-height:1.1}
   .af-ttc-s{margin-left:auto;font-size:12px;color:#047857}
+  .frise-d{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .frise-d:first-child{border-top:none}
+  .frise-n{min-width:140px;max-width:170px;font-weight:700;font-size:13px;padding-top:7px}
+  .frise-t{display:flex;align-items:flex-start;overflow-x:auto;padding:4px 0;flex:1}
+  .fs{display:flex;flex-direction:column;align-items:center;min-width:62px;cursor:pointer;flex:0 0 auto}
+  .fs-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid #e2e8f0;background:#f8fafc}
+  .fs-ok .fs-dot{background:#dcfce7;border-color:#22c55e}
+  .fs-warn .fs-dot{background:#fee2e2;border-color:#ef4444;box-shadow:0 0 0 3px #fee2e2}
+  .fs-todo .fs-dot{background:#fff;border-color:#94a3b8}
+  .fs-na .fs-dot{background:#f8fafc;border-color:#e2e8f0;opacity:.45}
+  .fs-lb{font-size:10px;color:#475569;margin-top:3px;text-align:center;white-space:nowrap}
+  .fs-ln{flex:0 0 12px;width:12px;height:2px;background:#cbd5e1;margin-top:17px}
   .doc-preview{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:#fff}
   .doc-preview h3{margin:0;font-size:22px}
   .doc-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
@@ -384,6 +396,9 @@
   <div class="card">
     <h2>🚦 Parcours de chaque dossier — du premier contact à l’évaluation à froid</h2>
     <p class="hint">💡 Chaque case se coche <b>toute seule</b> dès que l’étape est faite ailleurs dans l’outil : <b>✅</b> fait · <b>⬜</b> à faire · <b>⚠️</b> urgent / en retard · <b>➖</b> non concerné. Cliquez sur une case pour aller directement au bon outil. L’ordre : besoin → proposition → devis → annexe financière + convention signée → session → stagiaires → évaluations à chaud → bilan → attestations → facture → évaluation à froid (≈ 2 mois après). Les dossiers avec du rouge arrivent en premier.</p>
+    <div style="margin-top:8px"><h3 style="margin:0 0 4px">🕐 La frise de chaque dossier</h3></div>
+    <div id="parFrise"></div>
+    <div style="margin-top:18px"><h3 style="margin:0 0 6px">📋 Le détail, étape par étape</h3></div>
     <div style="overflow-x:auto"><table id="parTable"></table></div>
     <div class="empty" id="parEmpty" style="display:none">Aucun dossier pour l’instant. Créez un client dans le 🏢 Répertoire, puis une analyse de besoin ou un devis.</div>
   </div>
@@ -4108,26 +4123,34 @@ function renderParcours(){
     const cFac=fac.length?(fac.some(f=>f.status==='paye'||f.status==='envoye')?'ok':'warn'):(sesF.length?'warn':'na');
     const finRef=sesF.reduce((m,s)=>((s.fin||s.debut)>m?(s.fin||s.debut):m),'');
     const cFroid=!sesF.length?'na':(stg.length&&stg.every(x=>x.froid&&x.froid.fait)?'ok':((finRef&&today>=addDaysISO(finRef,60))?'warn':'todo'));
-    const nw=[cBes,cPrp,cDev,cAf,cConv,cSes,cStg,cChaud,cBil,cAtt,cFac,cFroid].filter(x=>x==='warn').length;
+    const states=[cBes,cPrp,cDev,cAf,cConv,cSes,cStg,cChaud,cBil,cAtt,cFac,cFroid];
+    const nw=states.filter(x=>x==='warn').length;
     const sesTip=ses.map(s2=>formLabelSession(s2)+' ('+s2.statut+' — '+fmtJ(s2.debut||'')+' → '+fmtJ(s2.fin||'')+')').join(' · ')||'Aucune session';
+    const tips=[
+      bes.length?('Analyse de besoin : '+bes.map(b=>b.statut||'—').join(', ')):'Aucune analyse de besoin (facultatif — on peut démarcher directement par devis)',
+      prp.length?prp.length+' proposition(s) envoyée(s)':'Aucune proposition',
+      dvs.length?('Devis : '+dvs.map(d=>(d.number||'')+' '+(d.status||'')).join(', ')):'Aucun devis',
+      afs.length?afs.length+' annexe(s) financière(s) — calcul du prix':'Annexe financière à établir (calcul du prix, bouton 📄 Convention ensuite)',
+      (afs.filter(a=>a.convTs).length?'Convention générée le '+fmtJ(afs.filter(a=>a.convTs)[0].convTs):'Convention de formation à générer (bouton 📄 dans l’annexe) et à faire signer avant le démarrage'),
+      sesTip,
+      stg.length?stg.length+' stagiaire(s) saisi(s) dans le Dossier stagiaire':'Ajoutez les stagiaires dans le Dossier stagiaire (onglet 👥)',
+      sesF.length?(cChaud==='ok'?'Évaluations à chaud faites pour tous':'Évaluations à chaud manquantes (fin de formation)'):'Concernera les sessions terminées',
+      sesF.length?(cBil==='ok'?'Bilan de fin de formation transmis':'Bilan de fin de formation à transmettre au client'):'Concernera les sessions terminées',
+      sesF.length?(cAtt==='ok'?'Attestations générées':'Attestations à générer (bouton 📜 du Dossier stagiaire)'):'Concernera les sessions terminées',
+      fac.length?('Facture(s) : '+fac.map(f=>(f.number||'')+' '+(f.status||'')).join(', ')):(sesF.length?'Formation terminée : facture à émettre':'La facture viendra après la formation'),
+      sesF.length?(cFroid==='ok'?'Évaluations à froid faites':(cFroid==='warn'?'Évaluation à froid en retard (due ≈ 2 mois après la formation)':'Évaluation à froid à prévoir vers le '+(finRef?fmtJ(addDaysISO(finRef,60)):'—'))):'≈ 2 mois après la formation'
+    ];
+    const acts=[J_BES,J_PROPS,J_DOCS,J_AF,J_AF,J_PLAN,J_STG,J_STG,J_STG,J_STG,J_DOCS,J_STG];
     const h='<tr>'+
       '<td style="'+TD+'"><b>'+esc(c.name)+'</b></td>'+
-      cell(cBes,bes.length?('Analyse de besoin : '+bes.map(b=>b.statut||'—').join(', ')):'Aucune analyse de besoin (facultatif — on peut démarcher directement par devis)',J_BES)+
-      cell(cPrp,prp.length?prp.length+' proposition(s) envoyée(s)':'Aucune proposition',J_PROPS)+
-      cell(cDev,dvs.length?('Devis : '+dvs.map(d=>(d.number||'')+' '+(d.status||'')).join(', ')):'Aucun devis',J_DOCS)+
-      cell(cAf,afs.length?afs.length+' annexe(s) financière(s) — calcul du prix':'Annexe financière à établir (calcul du prix, bouton 📄 Convention ensuite)',J_AF)+
-      cell(cConv,(afs.filter(a=>a.convTs).length?'Convention générée le '+fmtJ(afs.filter(a=>a.convTs)[0].convTs):'Convention de formation à générer (bouton 📄 dans l’annexe) et à faire signer avant le démarrage'),J_AF)+
-      cell(cSes,sesTip,J_PLAN)+
-      cell(cStg,stg.length?stg.length+' stagiaire(s) saisi(s) dans le Dossier stagiaire':'Ajoutez les stagiaires dans le Dossier stagiaire (onglet 👥)',J_STG)+
-      cell(cChaud,sesF.length?(cChaud==='ok'?'Évaluations à chaud faites pour tous':'Évaluations à chaud manquantes (fin de formation)'):'Concernera les sessions terminées',J_STG)+
-      cell(cBil,sesF.length?(cBil==='ok'?'Bilan de fin de formation transmis':'Bilan de fin de formation à transmettre au client'):'Concernera les sessions terminées',J_STG)+
-      cell(cAtt,sesF.length?(cAtt==='ok'?'Attestations générées':'Attestations à générer (bouton 📜 du Dossier stagiaire)'):'Concernera les sessions terminées',J_STG)+
-      cell(cFac,fac.length?('Facture(s) : '+fac.map(f=>(f.number||'')+' '+(f.status||'')).join(', ')):(sesF.length?'Formation terminée : facture à émettre':'La facture viendra après la formation'),J_DOCS)+
-      cell(cFroid,sesF.length?(cFroid==='ok'?'Évaluations à froid faites':(cFroid==='warn'?'Évaluation à froid en retard (due ≈ 2 mois après la formation)':'Évaluation à froid à prévoir vers le '+(finRef?fmtJ(addDaysISO(finRef,60)):'—'))):'≈ 2 mois après la formation',J_STG)+
+      states.map((st,i)=>cell(st,tips[i],acts[i])).join('')+
       '</tr>';
-    return {nw:nw,name:c.name||'',h:h};
+    return {nw:nw,name:c.name||'',h:h,states:states,tips:tips,acts:acts};
   });
   rows.sort((a,b)=>b.nw-a.nw||a.name.localeCompare(b.name));
+  const F_ICONS=['📊','📨','💰','💶','📄','📅','👥','🌡️','📋','📜','🧾','❄️'];
+  const F_LB=['Besoin','Proposition','Devis','Annexe','Convention','Session','Stagiaires','À chaud','Bilan','Attestations','Facture','À froid'];
+  if(parFrise)parFrise.innerHTML=rows.map(r=>'<div class="frise-d"><div class="frise-n" title="'+esc(r.name)+'">'+esc(r.name)+'</div><div class="frise-t">'+r.states.map((st,i)=>'<div class="fs fs-'+st+'" title="'+esc(r.tips[i])+'" onclick="'+r.acts[i]+'"><div class="fs-dot">'+F_ICONS[i]+'</div><div class="fs-lb">'+F_LB[i]+'</div></div>').join('<div class="fs-ln"></div>')+'</div></div>').join('');
   parTable.innerHTML='<thead><tr><th style="'+TH+'">Dossier client</th>'+['📊 Besoin','📨 Proposition','💰 Devis','💶 Annexe','📄 Convention','📅 Session','👥 Stagiaires','🌡️ À chaud','📋 Bilan','📜 Attestations','🧾 Facture','❄️ À froid'].map(t=>'<th style="'+TH+'">'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>r.h).join('')+'</tbody>';
   renderParAlertes();
 }
