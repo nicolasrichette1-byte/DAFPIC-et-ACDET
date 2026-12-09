@@ -75,6 +75,15 @@
   .toast{position:fixed;bottom:22px;right:22px;background:var(--grad);color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:99;box-shadow:0 10px 30px rgba(79,70,229,.4)}
   .toast.show{opacity:1}
   .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .af-ess{border:2px solid #0e7490;background:#ecfeff;border-radius:12px;padding:14px 14px 10px;margin-top:12px}
+  .af-ess-t{font-weight:800;font-size:15px;color:#0e7490;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .af-badge{font-size:11px;font-weight:800;background:#0e7490;color:#fff;border-radius:999px;padding:2px 10px;letter-spacing:.5px}
+  details.af-plus{border:1px dashed #94a3b8;border-radius:10px;padding:10px 14px;margin-top:12px;background:#f8fafc}
+  details.af-plus>summary{cursor:pointer;font-weight:700;color:#475569;font-size:13.5px}
+  .af-ttc{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#ecfdf5;border:2px solid #059669;border-radius:12px;padding:10px 16px;margin-bottom:12px}
+  .af-ttc-l{font-size:11.5px;font-weight:800;color:#065f46;letter-spacing:1px}
+  .af-ttc-v{font-size:27px;font-weight:800;color:#065f46;line-height:1.1}
+  .af-ttc-s{margin-left:auto;font-size:12px;color:#047857}
   .doc-preview{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:#fff}
   .doc-preview h3{margin:0;font-size:22px}
   .doc-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
@@ -375,7 +384,7 @@
     <h2>💰 Annexes financières
       <span style="margin-left:auto;display:flex;gap:8px">
       <button class="btn btn-primary btn-sm" onclick="newAf()">＋ Nouvelle annexe</button></span></h2>
-    <p class="hint">💡 Le modèle de calcul de l’annexe financière pour établir un devis : frais pédagogiques (charges patronales ×1 formateur patenté, ×1,5 enseignant vacataire — salaire horaire modulable), déplacements, logistique, protocole, puis couverture des charges GRETA-CFA et devis TTC. Un exemple complet (SCIE) est fourni au premier lancement.</p>
+    <p class="hint">💡 3 étapes pour un devis : <b>① qui et quoi</b> (client, intitulé, stagiaires, heures) → <b>② les frais</b> (pédagogiques en premier) → <b>③ le devis</b> tout en bas (couverture + TGC → TTC, calculé tout seul). Un exemple complet (SCIE) est fourni au premier lancement.</p>
     <table id="afTable">
       <thead><tr><th>Annexe financière</th><th>Client</th><th class="num">Total AFI</th><th class="num">Devis TTC</th><th>Actions</th></tr></thead>
       <tbody></tbody>
@@ -391,30 +400,37 @@
         <button class="btn btn-ghost btn-sm" onclick="afFromProp()" title="Reprendre les modules d’une proposition comme lignes de frais pédagogiques">🧭 Depuis une proposition</button>
         <button class="btn btn-ghost btn-sm" onclick="closeAf()">✕ Fermer</button>
       </span></h2>
-    <div class="grid g3">
-      <div><label>Client</label><select id="afCli" onchange="saveAf()"></select></div>
-      <div><label>Intitulé de l’action de formation</label><input id="afTitle" placeholder="Ex : Parcours chefs de rayon — SCIE" oninput="saveAf()"></div>
-      <div><label>Lieu de formation</label><input id="afLieu" placeholder="Ex : Magasins SCIE / centre GRETA-CFA" oninput="saveAf()"></div>
+    <div class="af-ess">
+      <div class="af-ess-t">⭐ L’ESSENTIEL pour faire le devis <span class="af-badge">INDISPENSABLE</span></div>
+      <div class="grid g3">
+        <div><label>① Client</label><select id="afCli" onchange="saveAf()"></select></div>
+        <div><label>② Intitulé de l’action de formation</label><input id="afTitle" placeholder="Ex : Parcours chefs de rayon — SCIE" oninput="saveAf()"></div>
+        <div><label>③ Nombre de stagiaires</label><input type="number" id="afNb" min="0" oninput="saveAf();afRefresh();"></div>
+      </div>
+      <div class="grid g3" style="margin-top:12px">
+        <div><label>Nombre d’heures par action (HE + HP)</label><input type="number" id="afH" min="0" oninput="saveAf();afRefresh();"></div>
+        <div><label>Nombre d’heures stagiaires (calculé)</label><input id="afHStag" disabled></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">👉 Ensuite : remplir les <b>frais pédagogiques</b> (les formateurs) juste en dessous — c’est le cœur du devis. Déplacements, logistique et protocole : seulement si besoin.</p>
     </div>
-    <div class="grid g3" style="margin-top:12px">
-      <div><label>Nombre de stagiaires</label><input type="number" id="afNb" min="0" oninput="saveAf();afRefresh();"></div>
-      <div><label>Nombre d’heures par action (HE + HP)</label><input type="number" id="afH" min="0" oninput="saveAf();afRefresh();"></div>
-      <div><label>Nombre d’heures stagiaires (calculé)</label><input id="afHStag" disabled></div>
-    </div>
-    <div class="grid g3" style="margin-top:12px">
-      <div><label>Début</label><input type="date" id="afDebut" oninput="saveAf()"></div>
-      <div><label>Fin</label><input type="date" id="afFin" oninput="saveAf()"></div>
-      <div><label>Type de prestation</label><select id="afTypePrest" onchange="saveAf()"><option>FOR-AFPC</option><option>VAE</option><option>PRE</option></select></div>
-    </div>
-    <div class="grid g3" style="margin-top:12px">
-      <div><label>Origine du financement</label><select id="afFinancement" onchange="saveAf()"><option>Privé</option><option>FIAF / cotisation FPC</option><option>Province</option><option>CPF / individuel</option><option>À déterminer</option></select></div>
-      <div><label>Statut du financeur</label><select id="afStatutFin" onchange="saveAf()"><option>Employeur privé</option><option>Employeur public</option><option>Particulier</option><option>OPCO / FIAF</option></select></div>
-      <div><label>Type d’action FPC</label><select id="afActionFPC" onchange="saveAf()"><option>PROM</option><option>AFP</option><option>BC</option></select></div>
-    </div>
-    <div class="grid g2" style="margin-top:12px">
-      <div><label>Conseiller(ère) en formation (CFC)</label><select id="afCons" onchange="saveAf()"></select></div>
-      <div><label>Secrétariat (SECR)</label><select id="afSecr" onchange="saveAf()"></select></div>
-    </div>
+    <details class="af-plus">
+      <summary>📄 Compléments administratifs (facultatifs) — lieu, dates, financement…</summary>
+      <div class="grid g3" style="margin-top:12px">
+        <div><label>Lieu de formation</label><input id="afLieu" placeholder="Ex : Magasins SCIE / centre GRETA-CFA" oninput="saveAf()"></div>
+        <div><label>Début</label><input type="date" id="afDebut" oninput="saveAf()"></div>
+        <div><label>Fin</label><input type="date" id="afFin" oninput="saveAf()"></div>
+      </div>
+      <div class="grid g3" style="margin-top:12px">
+        <div><label>Type de prestation</label><select id="afTypePrest" onchange="saveAf()"><option>FOR-AFPC</option><option>VAE</option><option>PRE</option></select></div>
+        <div><label>Origine du financement</label><select id="afFinancement" onchange="saveAf()"><option>Privé</option><option>FIAF / cotisation FPC</option><option>Province</option><option>CPF / individuel</option><option>À déterminer</option></select></div>
+        <div><label>Statut du financeur</label><select id="afStatutFin" onchange="saveAf()"><option>Employeur privé</option><option>Employeur public</option><option>Particulier</option><option>OPCO / FIAF</option></select></div>
+      </div>
+      <div class="grid g3" style="margin-top:12px">
+        <div><label>Type d’action FPC</label><select id="afActionFPC" onchange="saveAf()"><option>PROM</option><option>AFP</option><option>BC</option></select></div>
+        <div><label>Conseiller(ère) en formation (CFC)</label><select id="afCons" onchange="saveAf()"></select></div>
+        <div><label>Secrétariat (SECR)</label><select id="afSecr" onchange="saveAf()"></select></div>
+      </div>
+    </details>
   </div>
 
   <div class="card" id="afPedCard" style="display:none">
@@ -447,11 +463,12 @@
 
   <div class="card" id="afSynCard" style="display:none">
     <h2>🧮 Synthèse — établir le devis</h2>
+    <p class="hint">⭐ Dernière étape : indiquez la <b>couverture des charges</b> et la <b>TGC</b> → le total se calcule tout seul. Le <b>Devis TTC</b> (en vert) peut être ajusté à la main (arrondi commercial).</p>
     <div id="afSynthese"></div>
     <div class="grid g3" style="margin-top:12px">
       <div><label>Couverture des charges GRETA-CFA (%)</label><input type="number" id="afCouv" step="0.5" min="0" oninput="saveAf();afRefresh();"></div>
       <div><label>TGC appliquée (%) <span class="muted">taux courants : 3 / 6 / 11 / 22</span></label><input type="number" id="afTgc" step="0.1" min="0" oninput="saveAf();afRefresh();"></div>
-      <div><label>DEVIS TOTAL TTC proposé (modifiable)</label><input type="number" id="afDevis" min="0" step="any" oninput="saveAf();afRefresh();"></div>
+      <div style="background:#ecfdf5;border:2px solid #059669;border-radius:10px;padding:8px 10px"><label>💰 DEVIS TOTAL TTC proposé (modifiable)</label><input type="number" id="afDevis" min="0" step="any" oninput="saveAf();afRefresh();"></div>
     </div>
   </div>
 
@@ -3728,7 +3745,8 @@ function renderAfSyn(){
   const af=afsCur();if(!af)return;
   const t=afTotals(af);
   const sugg=Math.ceil(t.totAFI/100000)*100000;
-  let h='<div class="totals"><table style="width:440px">'+
+  let h='<div class="af-ttc"><div><div class="af-ttc-l">💰 LE DEVIS À PROPOSER AU CLIENT (TTC)</div><div class="af-ttc-v">'+fmt(t.ttc)+'</div></div><div class="af-ttc-s">👉 bouton « → Créer le devis » en haut pour l’établir</div></div>'+
+    '<div class="totals"><table style="width:440px">'+
     '<tr><td>Frais pédagogiques</td><td class="num">'+fmt(t.ped.total)+'</td></tr>'+
     '<tr><td>Frais de déplacements</td><td class="num">'+fmt(t.depl)+'</td></tr>'+
     '<tr><td>Frais logistiques</td><td class="num">'+fmt(t.logi)+'</td></tr>'+
