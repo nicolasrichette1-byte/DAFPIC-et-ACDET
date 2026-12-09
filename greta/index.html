@@ -1072,6 +1072,18 @@
 
 </main>
 <!-- zone d’impression : enfant direct de body, sinon le CSS print-stg la masque (page blanche) -->
+<div id="dossierOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;overflow:auto;padding:24px" onclick="if(event.target===this)closeDossier()">
+  <div class="fiche-panel" style="background:#fff;border-radius:16px;max-width:960px;margin:0 auto;padding:22px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">📁 Dossier entreprise — <span id="dossTitle"></span></h2>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="printDossier()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeDossier()">✕ Fermer</button>
+      </span>
+    </div>
+    <div id="dossBody"></div>
+  </div>
+</div>
 <div id="stgPrint"></div>
 <datalist id="formAgrList"></datalist>
 <div class="toast" id="toast"></div>
@@ -2404,6 +2416,75 @@ function addClient(){
 }
 function updClient(id,f,v){const c=db.clients.find(x=>x.id===id);if(c){c[f]=v;save();}}
 function delClient(id){if(!confirm('Supprimer ce client ?'))return;db.clients=db.clients.filter(x=>x.id!==id);save();renderClients();fillClientSelects();}
+/* ---- Dossier entreprise : historique complet ---- */
+let dossCur=null;
+function closeDossier(){dossierOverlay.style.display='none';dossCur=null;}
+function dossierEvents(c){
+  const cid=String(c.id);const ev=[];
+  (db.besoins||[]).filter(b=>String(b.cliId)===cid).forEach(b=>ev.push({d:b.date||'',ic:'📝',t:'Analyse de besoin : '+(b.form||b.formLibre||'besoin exprimé'),s:b.statut||'',act:"showTab('besoins')"}));
+  (db.props||[]).filter(p=>String(p.cliId)===cid).forEach(p=>ev.push({d:p.date||'',ic:'🧭',t:'Proposition : '+(p.title||''),s:'',act:"showTab('props')"}));
+  (db.docs||[]).filter(d=>String(d.clientId)===cid).forEach(d=>ev.push({d:d.date||'',ic:(d.type==='devis'?'📋':'🧾'),t:(d.type==='devis'?'Devis ':'Facture ')+(d.number||'')+' — '+(d.subject||''),s:(({brouillon:'Brouillon',envoye:'Envoyé',accepte:'Accepté',paye:'Payé'})[d.status]||d.status||'')+(d.type==='facture'?' — reste '+fmt(Math.max(0,compute(d).ttc-(Number(d.paid)||0))):''),act:"showTab('docs');openDoc("+d.id+")"}));
+  (db.afs||[]).filter(a=>String(a.cliId)===cid).forEach(a=>ev.push({d:a.debut||'',ic:'💰',t:'Annexe financière : '+(a.title||''),s:(a.convTs?'convention générée le '+fmtJ(a.convTs):'convention à générer')+(a.sigTs?' — signée ✍️':''),act:"showTab('af');openAf("+a.id+")"}));
+  (db.sessions||[]).filter(s=>String(s.cliId)===cid).forEach(s=>ev.push({d:s.debut||'',ic:'📅',t:'Session : '+formLabelSession(s),s:s.statut+' — '+fmtJ(s.debut||'')+(s.fin?' → '+fmtJ(s.fin):''),act:"showTab('planning')"}));
+  (db.docs||[]).filter(f=>f.type==='facture'&&f.relTs&&String(f.clientId)===cid).forEach(f=>ev.push({d:f.relTs,ic:'✉️',t:'Relance de paiement — facture '+f.number,s:'niveau '+(f.relN||1),act:"showTab('docs');openDoc("+f.id+")"}));
+  return ev.filter(e=>e.t).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+}
+function dossierKpis(c){
+  const cid=String(c.id);
+  const facs=(db.docs||[]).filter(d=>d.type==='facture'&&String(d.clientId)===cid);
+  let fact=0,enc=0;facs.forEach(f=>{const t=compute(f).ttc;fact+=t;enc+=Math.min(t,Number(f.paid)||0);});
+  const stg=(db.stagiaires||[]).filter(x=>{const s=(db.sessions||[]).find(z=>z.id===x.sesId);return s&&String(s.cliId)===cid&&x.nom;});
+  return {facs:facs.length,fact:fact,enc:enc,reste:Math.max(0,fact-enc),
+    bes:(db.besoins||[]).filter(b=>String(b.cliId)===cid).length,
+    prp:(db.props||[]).filter(p=>String(p.cliId)===cid).length,
+    dvs:(db.docs||[]).filter(d=>d.type==='devis'&&String(d.clientId)===cid).length,
+    ses:(db.sessions||[]).filter(s=>String(s.cliId)===cid).length,
+    stg:stg.length};
+}
+function openDossier(id){
+  const c=db.clients.find(x=>String(x.id)===String(id));if(!c)return;
+  dossCur=c.id;dossTitle.textContent=c.name;
+  const ev=dossierEvents(c),k=dossierKpis(c);
+  const kpi=(l,v)=>'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 6px;text-align:center"><div style="font-size:17px;font-weight:800">'+v+'</div><div style="font-size:10.5px;color:#64748b">'+l+'</div></div>';
+  let h='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:14px">'+
+    kpi('Besoins',k.bes)+kpi('Propositions',k.prp)+kpi('Devis',k.dvs)+kpi('Factures',k.facs)+
+    kpi('CA facturé TTC',fmt(k.fact))+kpi('Encaissé',fmt(k.enc))+kpi('Reste dû',fmt(k.reste))+
+    kpi('Sessions',k.ses)+kpi('Stagiaires formés',k.stg)+'</div>';
+  h+='<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#475569;margin-bottom:12px">'+[c.addr,c.email,c.tel].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
+  h+='<h3 style="margin:4px 0 8px">🕘 Historique ('+ev.length+' événement'+(ev.length>1?'s':'')+')</h3>';
+  h+=ev.length?('<div style="border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">'+ev.map((e,i)=>
+    '<div style="display:flex;gap:10px;align-items:center;padding:8px 12px;'+(i?'border-top:1px solid #f1f5f9;':'')+'cursor:pointer" onclick="'+e.act+'">'+
+    '<span style="min-width:78px;color:#64748b;font-size:12px">'+(e.d?fmtJ(e.d):'—')+'</span>'+
+    '<span style="font-size:16px">'+e.ic+'</span><span style="flex:1;font-size:13.5px">'+esc(e.t)+'</span>'+
+    '<span style="font-size:12px;color:#64748b;white-space:nowrap">'+esc(e.s||'')+'</span></div>').join('')+'</div>')
+    :'<div class="empty">Aucun événement encore — le dossier se remplira tout seul dès le premier besoin, devis ou session.</div>';
+  h+='<p class="hint" style="margin-top:10px">💡 Chaque ligne est cliquable : elle ouvre directement l’élément correspondant (devis, annexe, planning…).</p>';
+  dossBody.innerHTML=h;
+  dossierOverlay.style.display='block';
+}
+function dossierHTML(c){
+  const ev=dossierEvents(c),k=dossierKpis(c);
+  let h=printHeadDoc('DOSSIER CLIENT — HISTORIQUE',c.name||'');
+  h+='<div style="font-size:12px;color:#334155;margin:4px 0 12px">'+[c.addr,c.email,c.tel].filter(Boolean).map(x=>esc(x)).join(' · ')+'</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;margin-bottom:12px">'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Besoins : <b>'+k.bes+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Devis : <b>'+k.dvs+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Factures : <b>'+k.facs+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Sessions : <b>'+k.ses+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Stagiaires formés : <b>'+k.stg+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">CA facturé TTC : <b>'+fmt(k.fact)+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Encaissé : <b>'+fmt(k.enc)+'</b></span>'+
+    '<span style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px">Reste dû : <b>'+fmt(k.reste)+'</b></span></div>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px"><thead><tr>'+
+    '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:5px">Date</th>'+
+    '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:5px;text-align:left">Événement</th>'+
+    '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:5px;text-align:left">Détail</th></tr></thead><tbody>'+
+    (ev.length?ev.map(e=>'<tr><td style="border:1px solid #e2e8f0;padding:5px;white-space:nowrap">'+(e.d?fmtJ(e.d):'—')+'</td><td style="border:1px solid #e2e8f0;padding:5px">'+e.ic+' '+esc(e.t)+'</td><td style="border:1px solid #e2e8f0;padding:5px">'+esc(e.s||'')+'</td></tr>').join(''):'<tr><td colspan="3" style="border:1px solid #e2e8f0;padding:8px">Aucun événement.</td></tr>')+'</tbody></table>';
+  h+='<p style="font-size:10.5px;color:#64748b;margin-top:14px">'+legalMent()+'</p>';
+  return h;
+}
+function printDossier(){const c=db.clients.find(x=>String(x.id)===String(dossCur));if(!c)return;printHTML(dossierHTML(c));}
+
 function renderClients(){
   const q=(cliSearch.value||'').toLowerCase();
   const list=db.clients.filter(c=>!q||[c.name,c.addr,c.email,c.tel].join(' ').toLowerCase().indexOf(q)>=0);
@@ -2413,7 +2494,7 @@ function renderClients(){
     '<td><input value="'+esc(c.addr||'')+'" onchange="updClient(\''+c.id+'\',\'addr\',this.value)"></td>'+
     '<td><input value="'+esc(c.email||'')+'" onchange="updClient(\''+c.id+'\',\'email\',this.value)"></td>'+
     '<td><input value="'+esc(c.tel||'')+'" onchange="updClient(\''+c.id+'\',\'tel\',this.value)"></td>'+
-    '<td><button class="btn btn-danger btn-sm" onclick="delClient(\''+c.id+'\')">🗑️</button></td></tr>').join('');
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openDossier(\''+c.id+'\')">📁 Dossier</button> <button class="btn btn-danger btn-sm" onclick="delClient(\''+c.id+'\')">🗑️</button></td></tr>').join('');
   document.getElementById('cliEmpty').style.display=list.length?'none':'';
 }
 /* ---- catalogue ---- */
@@ -4271,15 +4352,15 @@ function renderParcours(){
     ];
     const acts=[J_BES,J_PROPS,J_DOCS,J_AF,J_AF,J_PLAN,J_STG,J_STG,J_STG,J_STG,J_DOCS,J_STG];
     const h='<tr>'+
-      '<td style="'+TD+'"><b>'+esc(c.name)+'</b></td>'+
+      '<td style="'+TD+';cursor:pointer" title="Ouvrir le dossier de l’entreprise (historique complet)" onclick="openDossier(\''+c.id+'\')"><b>'+esc(c.name)+'</b></td>'+
       states.map((st,i)=>cell(st,tips[i],acts[i])).join('')+
       '</tr>';
-    return {nw:nw,name:c.name||'',h:h,states:states,tips:tips,acts:acts};
+    return {nw:nw,id:cid,name:c.name||'',h:h,states:states,tips:tips,acts:acts};
   });
   rows.sort((a,b)=>b.nw-a.nw||a.name.localeCompare(b.name));
   const F_ICONS=['📊','📨','💰','💶','📄','📅','👥','🌡️','📋','📜','🧾','❄️'];
   const F_LB=['Besoin','Proposition','Devis','Annexe','Convention','Session','Stagiaires','À chaud','Bilan','Attestations','Facture','À froid'];
-  if(parFrise)parFrise.innerHTML=rows.map(r=>'<div class="frise-d"><div class="frise-n" title="'+esc(r.name)+'">'+esc(r.name)+'</div><div class="frise-t">'+r.states.map((st,i)=>'<div class="fs fs-'+st+'" title="'+esc(r.tips[i])+'" onclick="'+r.acts[i]+'"><div class="fs-dot">'+F_ICONS[i]+'</div><div class="fs-lb">'+F_LB[i]+'</div></div>').join('<div class="fs-ln"></div>')+'</div></div>').join('');
+  if(parFrise)parFrise.innerHTML=rows.map(r=>'<div class="frise-d"><div class="frise-n" title="'+esc(r.name)+' — cliquer pour ouvrir le dossier" style="cursor:pointer" onclick="openDossier(\''+r.id+'\')">'+esc(r.name)+'</div><div class="frise-t">'+r.states.map((st,i)=>'<div class="fs fs-'+st+'" title="'+esc(r.tips[i])+'" onclick="'+r.acts[i]+'"><div class="fs-dot">'+F_ICONS[i]+'</div><div class="fs-lb">'+F_LB[i]+'</div></div>').join('<div class="fs-ln"></div>')+'</div></div>').join('');
   parTable.innerHTML='<thead><tr><th style="'+TH+'">Dossier client</th>'+['📊 Besoin','📨 Proposition','💰 Devis','💶 Annexe','📄 Convention','📅 Session','👥 Stagiaires','🌡️ À chaud','📋 Bilan','📜 Attestations','🧾 Facture','❄️ À froid'].map(t=>'<th style="'+TH+'">'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>r.h).join('')+'</tbody>';
   renderParAlertes();
 }
