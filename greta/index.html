@@ -438,11 +438,13 @@
       <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary btn-sm" onclick="printAf()">🖨️ Imprimer / PDF</button>
         <button class="btn btn-ghost btn-sm" onclick="printConvention()" title="Convention de formation obligatoire avant le démarrage (art. R. 545-1)">📄 Convention</button>
+        <button class="btn btn-ghost btn-sm" onclick="signConv()" title="Le client signe la convention sur son téléphone, sans papier">✍️ Signature en ligne</button>
         <button class="btn btn-ghost btn-sm" onclick="printProtocole()" title="Protocole individuel remis au stagiaire avant le 1er jour">🎓 Protocole stagiaire</button>
         <button class="btn btn-ok btn-sm" onclick="afToDevis()">→ Créer le devis</button>
         <button class="btn btn-ghost btn-sm" onclick="afFromProp()" title="Reprendre les modules d’une proposition comme lignes de frais pédagogiques">🧭 Depuis une proposition</button>
         <button class="btn btn-ghost btn-sm" onclick="closeAf()">✕ Fermer</button>
       </span></h2>
+    <div id="afSign" class="hint" style="margin:6px 0"></div>
     <div class="af-ess">
       <div class="af-ess-t">⭐ L’ESSENTIEL pour faire le devis <span class="af-badge">INDISPENSABLE</span></div>
       <div class="grid g3">
@@ -626,6 +628,7 @@
     <div id="stgHead" style="font-size:13px;color:#475569;margin-bottom:10px"></div>
     <div style="overflow-x:auto"><div id="stgTable"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" class="row-actions">
+      <button class="btn btn-ghost btn-sm" onclick="signEmarg()" title="Chaque stagiaire émarge depuis son téléphone (feuille de présence électronique)">✍️ Émargement en ligne</button>
       <button class="btn btn-ghost btn-sm" onclick="printEmargAll()">🖨️ Feuilles d'émargement (tous les jours)</button>
       <button class="btn btn-ghost btn-sm" onclick="printEmargSel()">🖨️ Émargement d'un jour</button>
       <button class="btn btn-primary btn-sm" onclick="stgOpenEval('chaud')">🌡️ Évaluations à chaud</button>
@@ -633,6 +636,7 @@
       <button class="btn btn-ok btn-sm" onclick="printAttests()">📜 Attestations de formation</button>
       <button class="btn btn-ghost btn-sm" onclick="stgCsv()">⬇️ Export CSV</button>
     </div>
+    <div id="stgSign" class="hint" style="margin-top:8px"></div>
   </div>
 
   <div class="card" id="stgEvalForm" style="display:none">
@@ -2351,7 +2355,7 @@ function showTab(id){
   else if(id==='calibrage'){renderCalibrage();renderUfas();}
   else if(id==='vae')renderVae();
   else if(id==='sondages')renderSondages();
-  else if(id==='stagiaires')renderStagiaires();
+  else if(id==='stagiaires'){renderStagiaires();renderStgSign();}
   else if(id==='formateurs')renderFormateurs();
 }
 /* ---- clients ---- */
@@ -2602,11 +2606,30 @@ function delDoc(id){
   db.docs=db.docs.filter(x=>x.id!==id);if(docCur===id)docCur=null;
   save();renderDocs();toast('Document supprimé');
 }
+function relanceNiv(f){
+  const reste=compute(f).ttc-(Number(f.paid)||0);
+  if(reste<=0)return 0;
+  const p=(f.date||todayISO()).split('-').map(Number);
+  const days=Math.floor((new Date(todayISO())-new Date(p[0],p[1]-1,p[2]))/86400000);
+  if(!(days>=0))return 0;
+  return days>=90?3:(days>=60?2:(days>=30?1:0));
+}
 function relance(id){
   const f=db.docs.find(x=>x.id===id);if(!f)return;const c=db.clients.find(x=>x.id===f.clientId);
   const reste=compute(f).ttc-(Number(f.paid)||0);
-  const body='Bonjour'+(c?', '+c.name:'')+',\n\nSauf erreur de notre part, la facture '+f.number+' du '+(f.date||'')+' présente un solde restant de '+fmt(reste)+' TTC.\nPourriez-vous nous indiquer quand le règlement pourra intervenir ?\n\nMerci par avance,\n'+(db.settings.name||'');
-  location.href='mailto:'+((c&&c.email)||'')+'?subject='+encodeURIComponent('Relance — facture '+f.number)+'&body='+encodeURIComponent(body);
+  const n=relanceNiv(f);
+  const p=(f.date||todayISO()).split('-').map(Number);
+  const jours=Math.max(0,Math.floor((new Date(todayISO())-new Date(p[0],p[1]-1,p[2]))/86400000));
+  let obj='Rappel — facture '+f.number;let body='';
+  if(n===3){obj='MISE EN DEMEURE DE PAYER — facture '+f.number;
+    body='Bonjour'+(c?', '+c.name:'')+',\n\nMalgré nos précédents rappels, la facture '+f.number+' du '+(f.date||'')+' présente toujours un solde restant de '+fmt(reste)+' TTC, soit '+jours+' jours après son émission.\n\nNous vous mettons donc en demeure de procéder au règlement intégral sous 8 jours. À défaut, le dossier sera transmis à notre service recouvrement et des pénalités de retard pourront être appliquées, conformément à la convention de formation.\n\nNous restons à votre disposition pour trouver ensemble une solution.\n\n'+(db.settings.name||'');}
+  else if(n===2){obj='2e relance — facture '+f.number;
+    body='Bonjour'+(c?', '+c.name:'')+',\n\nLa facture '+f.number+' du '+(f.date||'')+' est impayée depuis '+jours+' jours (solde restant : '+fmt(reste)+' TTC).\n\nIl s’agit de notre dernier rappel avant mise en demeure : merci de procéder au règlement sous 8 jours ou de nous indiquer rapidement quand il interviendra.\n\nMerci de votre compréhension,\n'+(db.settings.name||'');}
+  else if(n===1){obj='1re relance — facture '+f.number;
+    body='Bonjour'+(c?', '+c.name:'')+',\n\nLa facture '+f.number+' du '+(f.date||'')+' présente un solde restant de '+fmt(reste)+' TTC, impayée depuis '+jours+' jours.\n\nMerci de bien vouloir procéder au règlement sous 8 jours, ou de nous faire savoir si un point bloque le paiement.\n\nMerci par avance,\n'+(db.settings.name||'');}
+  else{body='Bonjour'+(c?', '+c.name:'')+',\n\nSauf erreur de notre part, la facture '+f.number+' du '+(f.date||'')+' présente un solde restant de '+fmt(reste)+' TTC.\nPourriez-vous nous indiquer quand le règlement pourra intervenir ?\n\nMerci par avance,\n'+(db.settings.name||'');}
+  if(n>0){f.relN=n;f.relTs=todayISO();save();}
+  location.href='mailto:'+((c&&c.email)||'')+'?subject='+encodeURIComponent(obj)+'&body='+encodeURIComponent(body);
 }
 /* ---- modèles ---- */
 function openModeles(){renderModeles();modOverlay.style.display='flex';}
@@ -3997,6 +4020,79 @@ function conventionHTML(){
   return h;
 }
 function printConvention(){const afc=afsCur();if(afc)afc.convTs=todayISO();saveAf();const h=conventionHTML();if(h)printHTML(h);}
+/* ---- Signatures en ligne (convention + émargement) ---- */
+const SIGN_BASE='https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/signer/';
+function signPk(){const c='abcdefghjkmnpqrstuvwxyz23456789';let r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return r;}
+function signLien(key){return SIGN_BASE+'?s='+key;}
+function signCopy(key){const l=signLien(key);
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l).then(()=>toast('🔗 Lien copié — envoie-le au signataire (courriel, SMS…) !')).catch(()=>{try{prompt('Copie ce lien :',l);}catch(e){}});}
+  else{try{prompt('Copie ce lien :',l);}catch(e){}}}catch(e){try{prompt('Copie ce lien :',l);}catch(e2){}}}
+function signPublish(key,doc){
+  let okC=false;
+  try{if(window.DCLOUD){window.DCLOUD.write('afi_sign_'+key,doc).then(()=>toast('🚀 En ligne ! Le lien est affiché ci-dessous — envoie-le au signataire.')).catch(()=>toast('⚠️ Mise en ligne impossible (réseau ?) — réessaie'));okC=true;}}catch(e){}
+  if(!okC)toast('⚠️ Module cloud indisponible — vérifie ta connexion');
+}
+function signFetch(pk){
+  if(typeof fetch==='undefined')return Promise.resolve([]);
+  return fetch(SON_SB+'/rest/v1/coordination?select=data&key=like.'+pk+'_r_*',{headers:{apikey:SON_SBK}})
+    .then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json();})
+    .then(a=>(a||[]).map(x=>x&&x.data).filter(Boolean));
+}
+function renderSign(){
+  const af=afsCur();
+  if(!afSign)return;
+  if(!af||!af.signKey){afSign.innerHTML='';return;}
+  const sigs=af._sigs||[];
+  afSign.innerHTML='✍️ <b>Signature de la convention en ligne</b> : <a href="'+signLien(af.signKey)+'" target="_blank" style="word-break:break-all">'+signLien(af.signKey)+'</a> '+
+    '<button class="btn btn-ghost btn-sm" onclick="signCopy(\''+af.signKey+'\')">🔗 Copier le lien</button> '+
+    '<button class="btn btn-ghost btn-sm" onclick="signConv()">🚀 (Re)publier</button> '+
+    '<button class="btn btn-ghost btn-sm" onclick="signCollectAf()">🔄 Voir les signatures</button> '+
+    (sigs.length?('<b style="color:#15803d">✔ Signé le '+fmtJ(String(sigs[0].ts||'').slice(0,10))+' par '+esc(sigs.map(x=>x.nom||x.qui||'?').join(', '))+'</b>'):'<span style="color:#b45309">— pas encore de signature reçue (relance le client si besoin)</span>');
+}
+function signConv(){
+  const af=afsCur();if(!af)return;
+  if(!af.signKey)af.signKey=signPk();
+  saveAf();
+  const t=afTotals(af);const cl=db.clients.find(x=>String(x.id)===String(af.cliId));
+  const doc={type:'conv',titre:'Signature de la convention de formation',sous:(af.title||'Action de formation')+(cl?' — '+cl.name:''),org:'GRETA-CFA de Nouvelle-Calédonie',active:true,doi:todayISO(),
+    items:[['Organisme','GRETA-CFA de Nouvelle-Calédonie'],['Action de formation',af.title||'—'],['Client',(cl?cl.name:'—')],['Nombre de stagiaires',String(af.nbStag||'—')],['Durée totale',fmt(t.hStag)+' heures-stagiaires'],['Prix total TTC',fmt(t.ttc)],['Dates',(af.debut?'du '+fmtJ(af.debut):'')+(af.fin?' au '+fmtJ(af.fin):'À définir')]]};
+  signPublish(af.signKey,doc);renderSign();
+}
+function signCollectAf(){
+  const af=afsCur();if(!af||!af.signKey){toast('Publie d’abord la demande de signature (bouton ✍️)');return;}
+  signFetch('afi_sign_'+af.signKey).then(a=>{
+    af._sigs=a;
+    if(a.length&&!af.sigTs){af.sigTs=todayISO();af.sigNom=a[0].nom||a[0].qui||'';}
+    saveAf();renderSign();toast('🔄 '+a.length+' signature(s) reçue(s)'+(a.length?' — case Convention au vert 🟢':''));
+  }).catch(()=>toast('⚠️ Impossible de charger les signatures (réseau ?)'));
+}
+function signEmarg(){
+  const s=db.sessions.find(x=>x.id===stgSelS);
+  if(!s){alert('Choisis d’abord une session dans la liste ci-dessus.');return;}
+  const stg=(db.stagiaires||[]).filter(x=>x.sesId===s.id&&x.nom);
+  if(!stg.length){alert('Ajoute d’abord les stagiaires de cette session (ils apparaîtront sur la feuille de présence).');return;}
+  if(!s.emargKey)s.emargKey=signPk();
+  save();
+  const doc={type:'emarg',titre:'Émargement — '+(formLabelSession(s)||'Formation'),sous:'Feuille de présence électronique'+(s.debut?' — '+fmtJ(s.debut)+(s.fin&&s.fin!==s.debut?' au '+fmtJ(s.fin):''):''),org:'GRETA-CFA de Nouvelle-Calédonie',active:true,doi:todayISO(),qui:stg.map(x=>x.nom)};
+  signPublish(s.emargKey,doc);renderStgSign();
+}
+function renderStgSign(){
+  const s=db.sessions.find(x=>x.id===stgSelS);
+  if(!stgSign)return;
+  if(!s||!s.emargKey){stgSign.innerHTML='';return;}
+  signFetch('afi_sign_'+s.emargKey).then(a=>{
+    s._esigs=a;let done=0;
+    a.forEach(g=>{const nm=String(g.qui||g.nom||'').toLowerCase();
+      const st=(db.stagiaires||[]).find(x=>x.sesId===s.id&&x.nom&&x.nom.toLowerCase()===nm);
+      if(st&&!st.emargTs){st.emargTs=String(g.ts||'').slice(0,10);done++;}});
+    if(done)save();
+    stgSign.innerHTML='✍️ <b>Émargement en ligne</b> : <a href="'+signLien(s.emargKey)+'" target="_blank" style="word-break:break-all">'+signLien(s.emargKey)+'</a> '+
+      '<button class="btn btn-ghost btn-sm" onclick="signCopy(\''+s.emargKey+'\')">🔗 Copier le lien</button> '+
+      '<button class="btn btn-ghost btn-sm" onclick="signEmarg()">🚀 (Re)publier</button> '+
+      '<button class="btn btn-ghost btn-sm" onclick="renderStgSign()">🔄 Actualiser</button> '+
+      (a.length?('<b style="color:#15803d">✔ '+a.length+' signature(s) : '+esc(a.map(g=>g.qui||g.nom||'?').join(', '))+'</b>'):'<span style="color:#b45309">— chaque stagiaire choisit son nom et signe depuis son téléphone</span>');
+  }).catch(()=>{stgSign.innerHTML='⚠️ Impossible de charger les signatures (réseau ?)';});
+}
 function protocoleHTML(){
   const af=afsCur();if(!af)return'';
   const c=db.clients.find(x=>x.id===af.cliId);
@@ -4169,7 +4265,15 @@ function parAlertList(){
     if(!(db.docs||[]).some(d=>d.type==='facture'&&String(d.clientId)===String(s.cliId)))out.push(['🧾',nm+' — '+formLabelSession(s)+' terminée : facture à émettre.']);
   });
   (db.docs||[]).filter(d=>d.type==='facture'&&d.status==='brouillon').forEach(f=>{const c=db.clients.find(x=>String(x.id)===String(f.clientId));out.push(['🧾','Facture '+(f.number||'')+(c?' ('+c.name+')':'')+' en brouillon : à envoyer.']);});
+  (db.docs||[]).filter(d=>d.type==='facture'&&d.status!=='brouillon').forEach(f=>{
+    if(!relanceNiv(f))return;
+    const reste=compute(f).ttc-(Number(f.paid)||0);
+    const c=db.clients.find(x=>String(x.id)===String(f.clientId));
+    const n=relanceNiv(f);
+    out.push(['💸','Facture '+(f.number||'')+(c?' ('+c.name+')':'')+' impayée ('+fmt(reste)+' TTC) : '+(n===3?'mise en demeure à envoyer (impayée depuis 3 mois)':n+'ᵉ relance à envoyer — bouton ✉️ dans l’onglet 📄 Devis & factures')+'.']);
+  });
   return out;
+
 }
 function renderParAlertes(){
   const al=parAlertList().concat(stgRappels());
@@ -4434,7 +4538,7 @@ function addDaysISO(iso,n){const p=iso.split('-').map(Number);const d=new Date(D
 function stgDays(s){const a=[];let d=s.debut;while(d&&s.fin&&d<=s.fin&&a.length<40){a.push(d);d=addDaysISO(d,1);}return a;}
 function stgOfSes(){return db.stagiaires.filter(x=>x.sesId===stgSelS);}
 function stgCurSes(){return db.sessions.find(x=>x.id===stgSelS);}
-function stgSelSave(){stgSelS=Number(document.getElementById('stgSes').value)||stgSelS;renderStagiaires();}
+function stgSelSave(){stgSelS=Number(document.getElementById('stgSes').value)||stgSelS;renderStagiaires();renderStgSign();}
 function stgAdd(){
   stgEnsure();
   const s=stgCurSes();if(!s){alert('Créez d'+"'"+'abord une session dans l'+"'"+'onglet Planning.');return;}
@@ -5129,7 +5233,7 @@ function renderDash(){
     </div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card" style="margin:0"><h2>⏰ Impayés à relancer (${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).length})</h2>
-        ${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).length?`<table><tbody>${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).slice(0,6).map(f=>{const cl=db.clients.find(x=>x.id===f.clientId);return `<tr><td><b>${esc(f.number)}</b><div class="hint">${esc(cl?cl.name:'')}</div></td><td class="num"><b>${fmt(c(f).ttc-(Number(f.paid)||0))}</b></td><td><button class="btn btn-ghost btn-sm" onclick="relance(${f.id})">✉️</button></td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">Aucun impayé 👍</div>'}
+        ${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).length?`<table><tbody>${fact.filter(f=>(Number(f.paid)||0)<c(f).ttc).slice(0,6).map(f=>{const cl=db.clients.find(x=>x.id===f.clientId);const _p=(f.date||'').split('-').map(Number);const _j=Math.max(0,Math.floor((new Date()-new Date(_p[0],_p[1]-1,_p[2]))/86400000));const _n=relanceNiv(f);return `<tr><td><b>${esc(f.number)}</b><div class="hint">${esc(cl?cl.name:'')} — ${_j} j ${_n?('· <b style="color:#b45309">'+(_n===3?'mise en demeure':_n+'ᵉ relance')+'</b>'):'· rappel'}</div></td><td class="num"><b>${fmt(c(f).ttc-(Number(f.paid)||0))}</b></td><td><button class="btn btn-ghost btn-sm" onclick="relance(${f.id})">✉️</button></td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">Aucun impayé 👍</div>'}
       </div>
       <div class="card" style="margin:0"><h2>🏆 Top 5 clients</h2>
         ${(()=>{const pc={};fact.forEach(f=>{const cl=db.clients.find(x=>x.id===f.clientId);const k=cl?cl.name:'—';pc[k]=(pc[k]||0)+c(f).ttc;});const top=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,5);return top.length?`<table><tbody>${top.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num"><b>${fmt(v)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune facture encore</div>';})()}
