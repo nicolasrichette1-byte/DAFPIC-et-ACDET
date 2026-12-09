@@ -58,20 +58,34 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
   <table><thead><tr><th>Enquête</th><th>Questions</th><th>Réponses</th><th>Statut</th><th>Actions</th></tr></thead>
   <tbody id="eqTbody"></tbody></table>
   <div class="muted" id="eqEmpty" style="display:none;padding:20px;text-align:center">Aucune enquête pour l’instant — cliquez « ＋ Nouvelle enquête » 👇</div>
-  <p class="hint" style="margin-top:10px">💡 Créez votre questionnaire → <b>🚀 Publier</b> → envoyez le lien (courriel, SMS…) → les réponses arrivent <b>chiffrées</b>. Personne d’autre que vous ne peut les lire, même pas en regardant ce qui circule sur internet.</p>
+  <p class="hint" style="margin-top:10px">💡 <b>1.</b> Cliquez le nom d’une enquête pour l’éditer (ou « ＋ Nouvelle enquête ») · <b>2.</b> Vérifiez avec <b>👁️ Aperçu</b> et imprimez en PDF si besoin · <b>3.</b> Revenez à la liste et cliquez <b>🚀 Publier</b> → envoyez le lien → les réponses arrivent <b>chiffrées</b>, seul vous pouvez les lire. Le bouton <b>⬆️ Importer</b> en bas de page rouvre un questionnaire sauvegardé en fichier.</p>
 </div>
 
 <div class="card hidden" id="eqForm">
-  <h2>✏️ Enquête <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="eqCloseForm()">✕ Fermer</button></h2>
-  <label>Titre</label><input id="eTitre" placeholder="Ex : Enquête satisfaction rentrée 2027" oninput="eqSave()">
-  <label>Message d’introduction (facultatif)</label><input id="eDesc" placeholder="Ex : 2 minutes suffisent, merci !" oninput="eqSave()">
-  <h3 style="font-size:14px;margin:14px 0 6px">Questions</h3>
-  <p class="hint" style="margin-bottom:10px">✍️ Écrivez votre question, choisissez son type (chaque type a son icône), ajoutez les choix si besoin — puis déplacez avec ⬆️⬇️, copiez avec 📄, supprimez avec 🗑️. Tout s'enregistre tout seul.</p>
-  <div id="eqQs"></div>
-  <div class="row-actions">
-    <button class="btn btn-ghost btn-sm" onclick="eqAddQ()">＋ Ajouter une question</button>
-    <button class="btn btn-ghost btn-sm" onclick="eqPrint()">🖨️ Version papier (PDF)</button>
-    <button class="btn btn-danger btn-sm" onclick="eqDel(eqCur)">🗑️ Supprimer</button>
+  <h2>✏️ Éditer le questionnaire <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="eqCloseForm()">✕ Fermer</button></h2>
+  <p class="hint" style="margin-bottom:0">Tout s’enregistre automatiquement (et se synchronise sur internet). La publication se fait depuis la liste, avec le bouton 🚀.</p>
+  <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
+    <div style="font-weight:700;font-size:13px;color:#0e7490;margin-bottom:8px">1 · 📄 TITRE ET INTRODUCTION</div>
+    <label>Titre du questionnaire</label><input id="eTitre" placeholder="Ex : Enquête satisfaction rentrée 2027" oninput="eqSave()">
+    <label>Message d’introduction, visible par les répondants (facultatif)</label><textarea id="eDesc" rows="3" placeholder="Ex : 2 minutes suffisent, merci !" oninput="eqSave()"></textarea>
+  </div>
+  <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
+    <div style="font-weight:700;font-size:13px;color:#0e7490;margin-bottom:8px">2 · 🧩 LES QUESTIONS</div>
+    <p class="hint" style="margin-bottom:10px">✍️ Écrivez votre question, choisissez son type (chaque type a son icône), ajoutez les choix si besoin — puis déplacez avec ⬆️⬇️, copiez avec 📄, supprimez avec 🗑️.</p>
+    <div id="eqQs"></div>
+    <div class="row-actions" style="margin-top:10px">
+      <button class="btn btn-ok btn-sm" onclick="eqAddQ()">＋ Ajouter une question</button>
+    </div>
+  </div>
+  <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
+    <div style="font-weight:700;font-size:13px;color:#0e7490;margin-bottom:8px">3 · 👁️ VÉRIFIER, IMPRIMER, SAUVEGARDER</div>
+    <div class="row-actions" style="margin-top:0">
+      <button class="btn btn-ghost btn-sm" onclick="eqPreview()">👁️ Aperçu (comme les répondants)</button>
+      <button class="btn btn-ghost btn-sm" onclick="eqPrint()">🖨️ Imprimer / PDF</button>
+      <button class="btn btn-ghost btn-sm" onclick="eqExportDoc()">💾 Enregistrer le questionnaire (fichier)</button>
+      <button class="btn btn-danger btn-sm" onclick="eqDel(eqCur)">🗑️ Supprimer l’enquête</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">L’aperçu montre exactement ce que verront les répondants. Pour publier et recevoir les réponses : fermez et cliquez 🚀 dans la liste.</p>
   </div>
 </div>
 
@@ -92,6 +106,14 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
     <label class="btn btn-ghost btn-sm" style="margin:0">⬆️ Importer ma clé<input type="file" id="keyFile" accept=".json" style="display:none" onchange="eqImportKeys(this)"></label>
   </div>
   <p class="hint" style="margin-top:8px">La clé reste normalement dans ce navigateur. Gardez le fichier en lieu sûr : sans elle, les réponses chiffrées ne peuvent pas être relues (c’est justement la garantie de confidentialité). Utile si vous changez d’ordinateur ou si le navigateur est réinitialisé.</p>
+</div>
+
+<div class="card">
+  <h2>⬆️ Importer un questionnaire sauvegardé</h2>
+  <div class="row-actions" style="margin-top:0">
+    <label class="btn btn-ghost btn-sm" style="margin:0">⬆️ Importer un fichier questionnaire<input type="file" id="docFile" accept=".json" style="display:none" onchange="eqImportDoc(this)"></label>
+  </div>
+  <p class="hint" style="margin-top:8px">Réimportez ici un fichier enregistré avec « 💾 Enregistrer le questionnaire (fichier) » — il est ajouté comme nouveau brouillon, rien n’est écrasé.</p>
 </div>
 
 <p class="hint" style="text-align:center">Enquêtes &amp; questionnaires — réponses privées · Vice-rectorat de la Nouvelle-Calédonie · synchronisation internet multi-postes</p>
@@ -346,6 +368,20 @@ function eqAnalyze(s,reps){
     }
     h+='</div>';
   });
+  if(reps.length){
+    h+='<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:14px 0"><div style="font-weight:700;margin-bottom:4px">📮 Réponses une par une ('+reps.length+')</div>';
+    reps.forEach((r,ri)=>{
+      h+='<div style="border-top:1px solid #f1f5f9;padding:8px 0;margin-top:6px"><b style="font-size:13px">Réponse '+(ri+1)+'</b>'+(r.t?' <span class="hint">— '+String(r.t).slice(0,10)+'</span>':'');
+      h+='<table style="font-size:13px;margin-top:4px">';
+      qs.forEach((q,qi)=>{
+        const v=r.ans?r.ans[q.id]:null;
+        if(v==null||(Array.isArray(v)&&!v.length))return;
+        h+='<tr><td style="white-space:nowrap;color:#64748b;padding:2px 8px 2px 0;vertical-align:top">Q'+(qi+1)+'</td><td style="padding:2px 0">'+esc(Array.isArray(v)?v.join(' ; '):String(v))+'</td></tr>';
+      });
+      h+='</table></div>';
+    });
+    h+='</div>';
+  }
   return h;
 }
 function eqRenderRep(reps,total,noKey){
@@ -369,7 +405,7 @@ function eqPrintRep(){
 function eqCsv(){
   const s=eqGet(eqRepCur);if(!s)return;
   const reps=repCache[s.pk]||[];
-  let csv='Date;'+(s.questions||[]).map(q=>String(q.txt).replace(/;/g,',')).join(';')+'\n';
+  let csv='Date;'+(s.questions||[]).map((q,i)=>'Q'+(i+1)+' - '+String(q.txt).replace(/;/g,',')).join(';')+'\n';
   reps.forEach(r=>{csv+=String(r.t||'').replace(/;/g,',')+';'+(s.questions||[]).map(q=>{const v=r.ans?r.ans[q.id]:'';return String(v==null?'':v).replace(/;/g,',');}).join(';')+'\n';});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='reponses-'+s.pk+'.csv';a.click();
 }
@@ -389,15 +425,54 @@ function eqImportKeys(input){
 function eqPrint(){
   const s=eqGet(eqCur);if(!s)return;
   let h='<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><b style="font-size:15px">Vice-rectorat de la Nouvelle-Calédonie</b></div>';
-  h+='<h2 style="font-size:17px;margin:6px 0">'+esc(s.titre||'Enquête')+'</h2>';
-  if(s.desc)h+='<p style="font-size:13px">'+esc(s.desc)+'</p>';
+  h+='<h2 style="font-size:17px;margin:6px 0">Questionnaire — '+esc(s.titre||'Enquête')+'</h2>';
+  h+='<p style="font-size:11px;color:#555">Version imprimée le '+new Date().toLocaleDateString('fr-FR')+' · Vice-rectorat de la Nouvelle-Calédonie</p>';
+  if(s.desc)h+='<p style="font-size:13px;white-space:pre-line">'+esc(s.desc)+'</p>';
   (s.questions||[]).forEach((q,i)=>{
-    h+='<p style="font-weight:700;margin:14px 0 4px">'+(i+1)+'. '+esc(q.txt)+'</p>';
+    h+='<p style="font-weight:700;margin:14px 0 4px">Question '+(i+1)+' — '+esc(q.txt)+'</p>';
     if(q.type==='texte')h+='<div style="border-bottom:1px solid #94a3b8;height:26px"></div><div style="border-bottom:1px solid #94a3b8;height:26px"></div>';
     else h+='<p style="font-size:14px">'+(q.type==='multi'?'(plusieurs choix possibles) ':'')+eqOpts(q).map(o=>'☐ '+esc(o)).join(' &nbsp;&nbsp; ')+'</p>';
   });
   h+='<p style="font-size:12px;margin-top:24px">Répondre en ligne : '+EQ_BASE+'?s='+s.pk+'</p>';
   const w=window.open('','_blank');w.document.write('<html><head><meta charset="UTF-8"><title>'+esc(s.titre||'Enquête')+'</title></head><body>'+h+'<script>window.print()<\/script></body></html>');w.document.close();
+}
+function eqPreview(){
+  const s=eqGet(eqCur);if(!s)return;
+  let h='<div style="background:linear-gradient(120deg,#0b4f6c,#0e7490);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px"><b style="font-size:15px">📄 '+esc(s.titre||'Enquête')+'</b><small style="display:block;opacity:.9;font-size:12px;margin-top:2px">Vice-rectorat de la Nouvelle-Calédonie — vos réponses seront chiffrées</small></div>';
+  if(s.desc)h+='<p style="font-size:13px;color:#475569;white-space:pre-line;margin-bottom:12px">'+esc(s.desc)+'</p>';
+  h+='<div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:8px 12px;font-size:12px;color:#155e75;margin-bottom:12px">👁️ APERÇU — voici exactement ce que verront les répondants. Lien de réponse (actif après publication 🚀) : '+EQ_BASE+'?s='+s.pk+'</div>';
+  (s.questions||[]).filter(q=>q.txt).forEach((q,i)=>{
+    h+='<fieldset style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:0 0 12px"><legend style="font-weight:700;font-size:14px;padding:0 4px">'+(EQ_TYPE_ICONS[q.type]||'❓')+' Question '+(i+1)+' — '+esc(q.txt)+'</legend>';
+    if(q.type==='texte')h+='<div style="color:#94a3b8;font-size:12px;margin-bottom:4px">Réponse libre</div><div style="border:1px solid #cbd5e1;border-radius:8px;height:52px"></div>';
+    else{
+      h+='<div style="color:#94a3b8;font-size:12px;margin-bottom:4px">'+(q.type==='multi'?'Plusieurs réponses possibles':(q.type==='note'?'Une note de 1 à 5':'Une seule réponse'))+'</div>';
+      h+=eqOpts(q).map(o=>'<label style="display:flex;align-items:center;gap:8px;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:14px;background:#f8fafc"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" disabled style="accent-color:#0e7490">'+esc(o)+'</label>').join('');
+    }
+    h+='</fieldset>';
+  });
+  h+='<div style="background:#0e7490;color:#fff;border-radius:10px;padding:12px;text-align:center;font-weight:700">✅ Envoyer ma réponse (chiffrée)</div>';
+  const w=window.open('','_blank');w.document.write('<html><head><meta charset="UTF-8"><title>Aperçu — '+esc(s.titre||'Enquête')+'</title></head><body style="font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px">'+h+'</body></html>');w.document.close();
+}
+function eqExportDoc(){
+  const s=eqGet(eqCur);if(!s)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'questionnaire-enquetes',version:1,enquete:s},null,1)],{type:'application/json'}));
+  a.download='questionnaire-'+String(s.titre||s.pk).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)+'.json';
+  a.click();
+}
+function eqImportDoc(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const j=JSON.parse(rd.result);
+    const d=j&&j.enquete?j.enquete:j;
+    if(!d||!Array.isArray(d.questions))throw new Error('format');
+    const c=JSON.parse(JSON.stringify(d));
+    c.pk=eqPk();c.pub=false;c.active=true;delete c.studea;
+    db.enquetes=db.enquetes||[];db.enquetes.unshift(c);saveLocal();render();
+    alert('✅ Questionnaire importé : « '+(c.titre||'sans titre')+' » ('+c.questions.length+' questions). Il est dans la liste, en brouillon.');
+  }catch(e){alert('Fichier invalide : ce n’est pas un questionnaire enregistré par cet outil.');}};
+  rd.readAsText(f);
 }
 render();
 </script>
