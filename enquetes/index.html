@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enquêtes &amp; questionnaires — réponses privées · Vice-rectorat de la Nouvelle-Calédonie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;color:#0f172a;padding:16px 14px 60px}
+.wrap{max-width:980px;margin:0 auto}
+header{background:linear-gradient(120deg,#0b4f6c,#0e7490);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px}
+header h1{font-size:21px}
+header p{font-size:13px;opacity:.9;margin-top:4px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-size:12px;margin-top:8px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(15,23,42,.07);margin-bottom:16px}
+.card h2{font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.muted{color:#64748b;font-size:14px}
+.hint{font-size:13px;color:#94a3b8}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#334155}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;background:#fff}
+button{cursor:pointer;font-family:inherit}
+.btn{border:none;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:700}
+.btn-ok{background:#0e7490;color:#fff}.btn-ghost{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0}
+.btn-danger{background:#fee2e2;color:#b91c1c}
+.btn-sm{padding:5px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0;padding:6px 8px}
+td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#f1f5f9;color:#475569}
+.pill-pub{background:#ecfdf5;color:#047857}
+.pill-cls{background:#fef3c7;color:#b45309}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bar{flex:1;background:#e2e8f0;border-radius:6px;min-width:120px}
+.bar>div{background:#0e7490;color:#fff;padding:2px 8px;border-radius:6px;font-size:12px}
+.opt-line{display:grid;grid-template-columns:1fr 170px 220px 40px;gap:8px;margin-bottom:8px;align-items:end}
+@media(max-width:760px){.opt-line{grid-template-columns:1fr 1fr}.opt-line>div:nth-child(3){grid-column:span 2}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>📊 ENQUÊTES &amp; QUESTIONNAIRES — RÉPONSES PRIVÉES</h1>
+  <p>Créez des questionnaires, publiez-les en ligne, et lisez les réponses : <b>elles sont chiffrées sur internet</b>, seul l’appareil qui détient la clé d’ouverture peut les déchiffrer.</p>
+  <span class="badge">Vice-rectorat de la Nouvelle-Calédonie</span>
+</header>
+
+<div class="card">
+  <h2>📋 Mes enquêtes <span style="margin-left:auto"><button class="btn btn-ok btn-sm" onclick="eqNew()">＋ Nouvelle enquête</button></span></h2>
+  <table><thead><tr><th>Enquête</th><th>Questions</th><th>Réponses</th><th>Statut</th><th>Actions</th></tr></thead>
+  <tbody id="eqTbody"></tbody></table>
+  <div class="muted" id="eqEmpty" style="display:none;padding:20px;text-align:center">Aucune enquête pour l’instant — cliquez « ＋ Nouvelle enquête » 👇</div>
+  <p class="hint" style="margin-top:10px">💡 Créez votre questionnaire → <b>🚀 Publier</b> → envoyez le lien (courriel, SMS…) → les réponses arrivent <b>chiffrées</b>. Personne d’autre que vous ne peut les lire, même pas en regardant ce qui circule sur internet.</p>
+</div>
+
+<div class="card hidden" id="eqForm">
+  <h2>✏️ Enquête <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="eqCloseForm()">✕ Fermer</button></h2>
+  <label>Titre</label><input id="eTitre" placeholder="Ex : Enquête satisfaction rentrée 2027" oninput="eqSave()">
+  <label>Message d’introduction (facultatif)</label><input id="eDesc" placeholder="Ex : 2 minutes suffisent, merci !" oninput="eqSave()">
+  <h3 style="font-size:14px;margin:14px 0 6px">Questions</h3>
+  <div id="eqQs"></div>
+  <div class="row-actions">
+    <button class="btn btn-ghost btn-sm" onclick="eqAddQ()">＋ Ajouter une question</button>
+    <button class="btn btn-ghost btn-sm" onclick="eqPrint()">🖨️ Version papier (PDF)</button>
+    <button class="btn btn-danger btn-sm" onclick="eqDel(eqCur)">🗑️ Supprimer</button>
+  </div>
+</div>
+
+<div class="card hidden" id="eqRepCard">
+  <h2>📊 Réponses — <span id="eqRepT"></span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-ghost btn-sm" onclick="eqCollect(true)">🔄 Actualiser</button>
+    <button class="btn btn-ghost btn-sm" onclick="eqCsv()">⬇️ Export CSV</button>
+    <button class="btn btn-ghost btn-sm" onclick="eqCloseRep()">✕ Fermer</button></span></h2>
+  <div id="eqRep"></div>
+</div>
+
+<div class="card">
+  <h2>🔑 Ma clé d’ouverture</h2>
+  <p class="muted" id="keyInfo"></p>
+  <div class="row-actions">
+    <button class="btn btn-ghost btn-sm" onclick="eqExportKeys()">⬇️ Sauvegarder ma clé d’ouverture (fichier)</button>
+    <label class="btn btn-ghost btn-sm" style="margin:0">⬆️ Importer ma clé<input type="file" id="keyFile" accept=".json" style="display:none" onchange="eqImportKeys(this)"></label>
+  </div>
+  <p class="hint" style="margin-top:8px">La clé reste normalement dans ce navigateur. Gardez le fichier en lieu sûr : sans elle, les réponses chiffrées ne peuvent pas être relues (c’est justement la garantie de confidentialité). Utile si vous changez d’ordinateur ou si le navigateur est réinitialisé.</p>
+</div>
+
+<p class="hint" style="text-align:center">Enquêtes &amp; questionnaires — réponses privées · Vice-rectorat de la Nouvelle-Calédonie · synchronisation internet multi-postes</p>
+</div>
+
+<script src="../cloud.js"></script>
+<script>
+/* ================= ENQUÊTES — RÉPONSES PRIVÉES (chiffrées) ================= */
+const EQ_KEY='enquetes_v1',EQ_PRIV='enquetes_prives',EQ_REPS='enquetes_reps';
+const EQ_BASE='https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/enquetes/repondre.html';
+const EQ_SB='https://xyrvjilfbbnucmocacek.supabase.co',EQ_SBK='sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
+const EQ_TYPES=[['choix','Choix multiples'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre']];
+
+let db,prives,repCache;
+try{db=JSON.parse(localStorage.getItem(EQ_KEY))||{enquetes:[],ver:1};}catch(e){db={enquetes:[],ver:1};}
+try{prives=JSON.parse(localStorage.getItem(EQ_PRIV))||{};}catch(e){prives={};}
+try{repCache=JSON.parse(localStorage.getItem(EQ_REPS))||{};}catch(e){repCache={};}
+function saveLocal(){try{localStorage.setItem(EQ_KEY,JSON.stringify(db));}catch(e){}}
+function savePrives(){try{localStorage.setItem(EQ_PRIV,JSON.stringify(prives));}catch(e){}}
+function saveReps(){try{localStorage.setItem(EQ_REPS,JSON.stringify(repCache));}catch(e){}}
+try{if(window.DCLOUD)window.DCLOUD.sync({doc:'enquetes_cloud_v1',keys:['enquetes_v1']});}catch(e){}
+
+/* ---------- crypto : enveloppe à clé publique ---------- */
+function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+function ub64(s){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function eqGenKeys(){
+  const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+  return {pub:await crypto.subtle.exportKey('jwk',kp.publicKey),priv:await crypto.subtle.exportKey('jwk',kp.privateKey)};
+}
+async function eqEncrypt(pubJwk,obj){
+  const pk=await crypto.subtle.importKey('jwk',pubJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(obj)));
+  const raw=await crypto.subtle.exportKey('raw',aes);
+  const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},pk,raw);
+  return {k:b64(wk),iv:b64(iv),d:b64(ct)};
+}
+async function eqDecrypt(privJwk,payload){
+  const sk=await crypto.subtle.importKey('jwk',privJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},sk,ub64(payload.k));
+  const aes=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(ub64(payload.iv))},aes,ub64(payload.d));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- gestion des enquêtes ---------- */
+let eqCur=null,eqRepCur=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function eqPk(){const c='abcdefghjkmnpqrstuvwxyz23456789';let r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return r;}
+function render(){
+  const list=db.enquetes||[];
+  document.getElementById('eqEmpty').style.display=list.length?'none':'';
+  document.getElementById('eqTbody').innerHTML=list.map(s=>{
+    const st=!s.pub?'<span class="pill">Brouillon</span>':(s.active?'<span class="pill pill-pub">Publié</span>':'<span class="pill pill-cls">Clôturé</span>');
+    const nrep=(repCache[s.pk]||[]).length;
+    return '<tr><td style="font-weight:600">'+esc(s.titre||'(sans titre)')+'</td><td>'+((s.questions||[]).length)+'</td><td>'+(s.pub?nrep:'—')+'</td><td>'+st+'</td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="eqOpen(\''+s.pk+'\')">✏️ Éditer</button>'+
+    (s.pub?' <button class="btn btn-ghost btn-sm" onclick="eqLien(\''+s.pk+'\')">🔗 Lien</button> <button class="btn btn-ok btn-sm" onclick="eqOpenRep(\''+s.pk+'\')">📊 Réponses</button>'+(s.active?' <button class="btn btn-ghost btn-sm" onclick="eqClose(\''+s.pk+'\')">⛔ Clôturer</button>':' <button class="btn btn-ok btn-sm" onclick="eqReopen(\''+s.pk+'\')">▶️ Rouvrir</button>'):' <button class="btn btn-ok btn-sm" onclick="eqPub(\''+s.pk+'\')">🚀 Publier</button>')+
+    ' <button class="btn btn-danger btn-sm" onclick="eqDel(\''+s.pk+'\')">🗑️</button></td></tr>';
+  }).join('');
+  document.getElementById('keyInfo').textContent=Object.keys(prives).length+' clé(s) d’ouverture dans ce navigateur (une par enquête publiée).';
+}
+async function eqNew(){
+  const s={pk:eqPk(),titre:'',desc:'',questions:[{id:1,txt:'',type:'note'}],pub:false,active:true,cree:new Date().toISOString().slice(0,10)};
+  db.enquetes=db.enquetes||[];db.enquetes.unshift(s);saveLocal();eqOpen(s.pk);render();
+}
+function eqGet(pk){return (db.enquetes||[]).find(x=>x.pk===pk);}
+function eqOpen(pk){const s=eqGet(pk);if(!s)return;eqCur=pk;
+  document.getElementById('eTitre').value=s.titre||'';document.getElementById('eDesc').value=s.desc||'';
+  document.getElementById('eqForm').classList.remove('hidden');document.getElementById('eqRepCard').classList.add('hidden');
+  eqRenderQs();render();
+}
+function eqCloseForm(){document.getElementById('eqForm').classList.add('hidden');eqCur=null;}
+function eqSave(){const s=eqGet(eqCur);if(!s)return;try{s.titre=document.getElementById('eTitre').value;s.desc=document.getElementById('eDesc').value;}catch(e){}saveLocal();render();}
+function eqRenderQs(){const s=eqGet(eqCur);if(!s)return;
+  document.getElementById('eqQs').innerHTML=(s.questions||[]).map((q,i)=>
+    '<div class="opt-line">'+
+    '<div><label>Question '+(i+1)+'</label><input value="'+esc(q.txt)+'" oninput="eqQSet('+q.id+',\'txt\',this.value)"></div>'+
+    '<div><label>Type</label><select onchange="eqQSet('+q.id+',\'type\',this.value)">'+EQ_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+
+    '<div><label>'+(q.type==='choix'?'Choix (séparés par ;)':'—')+'</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" '+(q.type==='choix'?'oninput="eqQSet('+q.id+',\'opt\',this.value)"':'disabled')+'></div>'+
+    '<div><button class="btn btn-danger btn-sm" onclick="eqQDel('+q.id+')">🗑️</button></div></div>').join('');
+}
+function eqQSet(qid,k,v){const s=eqGet(eqCur);if(!s)return;const q=(s.questions||[]).find(z=>z.id===qid);if(!q)return;
+  if(k==='txt')q.txt=v;
+  else if(k==='type'){q.type=v;if(v==='choix'&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte')q.options=null;}
+  else if(k==='opt')q.options=String(v).split(';').map(x=>x.trim()).filter(Boolean);
+  saveLocal();if(k!=='txt')eqRenderQs();render();
+}
+function eqQDel(qid){const s=eqGet(eqCur);if(!s)return;s.questions=(s.questions||[]).filter(z=>z.id!==qid);saveLocal();eqRenderQs();render();}
+function eqAddQ(){const s=eqGet(eqCur);if(!s)return;s.questions=s.questions||[];s.questions.push({id:Date.now(),txt:'',type:'note'});saveLocal();eqRenderQs();render();}
+function eqDel(pk){const i=(db.enquetes||[]).findIndex(x=>x.pk===pk);if(i<0)return;if(!confirm('Supprimer cette enquête ?'))return;db.enquetes.splice(i,1);saveLocal();if(eqCur===pk)eqCloseForm();if(eqRepCur===pk)eqCloseRep();render();}
+
+async function eqPub(pk){
+  const s=eqGet(pk);if(!s)return;
+  if(!s.pub){
+    try{
+      const kp=await eqGenKeys();
+      prives[pk]=kp.priv;savePrives();
+      s.pub=kp.pub;saveLocal();
+    }catch(e){alert('Ce navigateur ne sait pas créer les clés de chiffrement ('+e.message+'). Utilisez un navigateur récent (Chrome, Edge, Firefox, Safari).');return;}
+  }
+  const doc={titre:s.titre||'Enquête',desc:s.desc||'',org:'Vice-rectorat de la Nouvelle-Calédonie',questions:(s.questions||[]).filter(q=>q.txt),active:!!s.active,pkj:s.pub,doi:new Date().toISOString().slice(0,10)};
+  let okc=false;
+  try{if(window.DCLOUD){window.DCLOUD.write('enquete_'+pk,doc).then(()=>alert('🚀 Publiée ! Le lien de réponse est prêt : '+EQ_BASE+'?s='+pk)).catch(()=>alert('⚠️ Publication impossible (réseau ?) — réessayez'));okc=true;}}catch(e){}
+  if(!okc)alert('⚠️ Module cloud indisponible — vérifiez votre connexion.');
+  saveLocal();render();
+}
+function eqLien(pk){const l=EQ_BASE+'?s='+pk;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l).then(()=>alert('🔗 Lien copié !')).catch(()=>prompt('Copiez ce lien :',l));}else prompt('Copiez ce lien :',l);}catch(e){prompt('Copiez ce lien :',l);}
+}
+function eqClose(pk){const s=eqGet(pk);if(!s)return;s.active=false;saveLocal();eqPub(pk);}
+function eqReopen(pk){const s=eqGet(pk);if(!s)return;s.active=true;saveLocal();eqPub(pk);}
+
+/* ---------- réponses (déchiffrées uniquement ici) ---------- */
+async function eqOpenRep(pk){
+  const s=eqGet(pk);if(!s)return;eqRepCur=pk;
+  document.getElementById('eqRepCard').classList.remove('hidden');eqCloseForm();
+  document.getElementById('eqRepT').textContent=s.titre||'';
+  await eqCollect(false);render();
+}
+function eqCloseRep(){document.getElementById('eqRepCard').classList.add('hidden');eqRepCur=null;}
+async function eqCollect(manual){
+  const s=eqGet(eqRepCur);if(!s||!s.pub)return;
+  if(typeof fetch==='undefined'){if(manual)alert('Hors ligne');return;}
+  try{
+    const r=await fetch(EQ_SB+'/rest/v1/coordination?select=data&key=like.enquete_'+s.pk+'_r_*',{headers:{apikey:EQ_SBK}});
+    if(!r.ok)throw new Error('http '+r.status);
+    const a=await r.json();
+    const rows=(a||[]).map(x=>x&&x.data).filter(Boolean);
+    const priv=prives[s.pk];
+    if(!priv){eqRenderRep([],rows.length,true);if(manual)alert('Clé d’ouverture absente sur cet appareil : importez votre clé (bouton 🔑 en bas) pour lire les réponses.');return;}
+    const reps=[];
+    for(const p of rows){try{const ans=await eqDecrypt(priv,p);reps.push({t:p.t,ans});}catch(e){reps.push({t:p.t,ans:null,err:true});}}
+    reps.sort((x,y)=>String(y.t||'').localeCompare(String(x.t||'')));
+    repCache[s.pk]=reps;saveReps();
+    eqRenderRep(reps,rows.length,false);
+    if(manual)alert('🔄 '+rows.length+' réponse(s) chargée(s) et déchiffrée(s)');
+  }catch(e){if(manual)alert('⚠️ Impossible de charger les réponses (réseau ?)');}
+}
+function eqOpts(q){return q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);}
+function eqRenderRep(reps,total,noKey){
+  const s=eqGet(eqRepCur);if(!s)return;
+  let h='<p class="hint">'+(noKey?('🔒 '+total+' réponse(s) chiffrée(s) sur internet — importez votre clé d’ouverture pour les lire.'):(reps.length+' réponse(s) déchiffrée(s) — lien : '+EQ_BASE+'?s='+s.pk))+'</p>';
+  if(!noKey&&!reps.length)h+='<div class="muted" style="text-align:center;padding:20px">Pas encore de réponse. Partagez le lien 🔗</div>';
+  (s.questions||[]).forEach(q=>{
+    h+='<div style="margin:14px 0 4px;font-weight:700">'+esc(q.txt)+'</div>';
+    if(q.type==='texte'){
+      const txts=reps.map(r=>r.ans&&r.ans[q.id]?String(r.ans[q.id]):'').filter(Boolean);
+      h+=txts.length?'<ul style="font-size:14px">'+txts.map(t=>'<li>« '+esc(t)+' »</li>').join('')+'</ul>':'<p class="hint">Aucune réponse libre</p>';
+    }else{
+      const opts=eqOpts(q);
+      const counts=opts.map(o=>reps.filter(r=>r.ans&&String(r.ans[q.id])===String(o)).length);
+      const tot=counts.reduce((a,b)=>a+b,0)||1;
+      if(q.type==='note'){const vs=reps.map(r=>r.ans?Number(r.ans[q.id]):0).filter(v=>v>=1&&v<=5);h+='<p style="font-size:13px;margin:2px 0">Note moyenne : <b>'+(vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1):'—')+' / 5</b></p>';}
+      h+=opts.map((o,i)=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px"><div style="width:180px">'+esc(o)+'</div><div class="bar"><div style="width:'+Math.round(100*counts[i]/tot)+'%">'+counts[i]+'</div></div></div>').join('');
+    }
+  });
+  document.getElementById('eqRep').innerHTML=h;
+}
+function eqCsv(){
+  const s=eqGet(eqRepCur);if(!s)return;
+  const reps=repCache[s.pk]||[];
+  let csv='Date;'+(s.questions||[]).map(q=>String(q.txt).replace(/;/g,',')).join(';')+'\n';
+  reps.forEach(r=>{csv+=String(r.t||'').replace(/;/g,',')+';'+(s.questions||[]).map(q=>{const v=r.ans?r.ans[q.id]:'';return String(v==null?'':v).replace(/;/g,',');}).join(';')+'\n';});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='reponses-'+s.pk+'.csv';a.click();
+}
+/* ---------- clé d’ouverture : export / import ---------- */
+function eqExportKeys(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(prives,null,1)],{type:'application/json'}));
+  a.download='cles-ouverture-enquetes.json';a.click();
+}
+function eqImportKeys(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const j=JSON.parse(rd.result);let n=0;Object.keys(j||{}).forEach(k=>{if(!prives[k]){n++;}prives[k]=j[k];});savePrives();render();alert(n?('✅ '+n+' nouvelle(s) clé(s) importée(s) — vous pouvez maintenant lire les réponses.'):'Clés déjà présentes.');}catch(e){alert('Fichier invalide.');}};
+  rd.readAsText(f);
+}
+/* ---------- impression papier ---------- */
+function eqPrint(){
+  const s=eqGet(eqCur);if(!s)return;
+  let h='<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><b style="font-size:15px">Vice-rectorat de la Nouvelle-Calédonie</b></div>';
+  h+='<h2 style="font-size:17px;margin:6px 0">'+esc(s.titre||'Enquête')+'</h2>';
+  if(s.desc)h+='<p style="font-size:13px">'+esc(s.desc)+'</p>';
+  (s.questions||[]).forEach((q,i)=>{
+    h+='<p style="font-weight:700;margin:14px 0 4px">'+(i+1)+'. '+esc(q.txt)+'</p>';
+    if(q.type==='texte')h+='<div style="border-bottom:1px solid #94a3b8;height:26px"></div><div style="border-bottom:1px solid #94a3b8;height:26px"></div>';
+    else h+='<p style="font-size:14px">'+eqOpts(q).map(o=>'☐ '+esc(o)).join(' &nbsp;&nbsp; ')+'</p>';
+  });
+  h+='<p style="font-size:12px;margin-top:24px">Répondre en ligne : '+EQ_BASE+'?s='+s.pk+'</p>';
+  const w=window.open('','_blank');w.document.write('<html><head><meta charset="UTF-8"><title>'+esc(s.titre||'Enquête')+'</title></head><body>'+h+'<script>window.print()<\/script></body></html>');w.document.close();
+}
+render();
+</script>
+</body>
+</html>

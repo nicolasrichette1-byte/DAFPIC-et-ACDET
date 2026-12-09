@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enquête — Vice-rectorat de la Nouvelle-Calédonie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#eff6ff,#f8fafc 60%);min-height:100vh;padding:18px 14px 60px}
+.wrap{max-width:640px;margin:0 auto}
+.head{background:linear-gradient(120deg,#0b4f6c,#0e7490);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.head b{font-size:16px}
+.head small{opacity:.9;font-size:12px;display:block;margin-top:2px}
+.card{background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+h1{font-size:20px;color:#0f172a;margin-bottom:6px}
+.muted{color:#64748b;font-size:14px;margin-bottom:14px}
+fieldset{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:14px}
+legend{font-weight:700;font-size:14px;color:#0f172a;padding:0 6px}
+.opt{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:9px;margin:6px 0;font-size:14px;cursor:pointer;background:#f8fafc}
+textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+.send{width:100%;background:#0e7490;color:#fff;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px}
+.lock{font-size:12px;color:#64748b;text-align:center;margin-top:14px}
+h2{font-size:19px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><b>📊 ENQUÊTE — VICE-RECTORAT DE LA NOUVELLE-CALÉDONIE</b><small id="org">Vos réponses sont confidentielles et chiffrées</small></div>
+  <div class="card" id="load">⏳ Chargement de l’enquête…</div>
+  <div class="card" id="main" style="display:none">
+    <h1 id="titre"></h1>
+    <p id="desc" class="muted"></p>
+    <form id="form" onsubmit="return send()"></form>
+  </div>
+  <div class="card" id="fin" style="display:none"><h2>✅ Merci !</h2><p class="muted" style="margin-top:6px">Ta réponse a bien été enregistrée — elle est chiffrée : seul l’auteur de l’enquête pourra la lire. Tu peux fermer cette page.</p></div>
+  <div class="card" id="err" style="display:none"><h2>🔗 Lien invalide</h2><p class="muted" style="margin-top:6px">Cette enquête n’existe pas, a été clôturée, ou le lien est incomplet. Vérifie le lien que tu as reçu.</p></div>
+  <p class="lock">🔒 Réponses chiffrées sur votre appareil avant l’envoi · Vice-rectorat de la Nouvelle-Calédonie</p>
+</div>
+<script src="../cloud.js"></script>
+<script>
+var QS=null,PK=null;
+function show(id,on){document.getElementById(id).style.display=on?'':'none';}
+function showErr(){show('load',false);show('main',false);show('err',true);}
+function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+async function eqEncrypt(pubJwk,obj){
+  const pk=await crypto.subtle.importKey('jwk',pubJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(obj)));
+  const raw=await crypto.subtle.exportKey('raw',aes);
+  const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},pk,raw);
+  return {k:b64(wk),iv:b64(iv),d:b64(ct)};
+}
+var s=new URLSearchParams(location.search).get('s');
+if(!s||!window.DCLOUD){showErr();}
+else{
+  PK=s;
+  window.DCLOUD.read('enquete_'+s).then(function(d){
+    if(!d||!d.questions||!d.questions.length||d.active===false||!d.pkj){showErr();return;}
+    QS=d;
+    document.getElementById('titre').textContent=d.titre||'Enquête';
+    document.getElementById('desc').textContent=d.desc||'';
+    show('load',false);show('main',true);render();
+  }).catch(showErr);
+}
+function render(){
+  var f=document.getElementById('form');f.innerHTML='';
+  (QS.questions||[]).forEach(function(q,i){
+    var fs=document.createElement('fieldset');
+    var lg=document.createElement('legend');lg.textContent=(i+1)+'. '+q.txt;fs.appendChild(lg);
+    if(q.type==='texte'){var ta=document.createElement('textarea');ta.rows=3;ta.setAttribute('data-q',q.id);fs.appendChild(ta);}
+    else{
+      var opts=q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);
+      opts.forEach(function(o){
+        var lb=document.createElement('label');lb.className='opt';
+        var r=document.createElement('input');r.type='radio';r.name='q'+q.id;r.value=o;r.setAttribute('data-q',q.id);
+        lb.appendChild(r);lb.appendChild(document.createTextNode((q.type==='note'?'Note '+o+' / 5':o)));
+        fs.appendChild(lb);
+      });
+    }
+    f.appendChild(fs);
+  });
+  var b=document.createElement('button');b.type='submit';b.className='send';b.textContent='✅ Envoyer ma réponse (chiffrée)';f.appendChild(b);
+}
+function send(){
+  if(!QS)return false;
+  if(!window.crypto||!crypto.subtle){alert('Votre navigateur est trop ancien pour chiffrer la réponse. Utilisez un navigateur récent.');return false;}
+  var a={};
+  document.querySelectorAll('#form [data-q]').forEach(function(el){
+    if(el.type==='radio'){if(el.checked)a[el.getAttribute('data-q')]=el.value;}
+    else if(el.tagName==='TEXTAREA'&&el.value.trim())a[el.getAttribute('data-q')]=el.value.trim();
+  });
+  eqEncrypt(QS.pkj,a).then(function(p){
+    var key='enquete_'+PK+'_r_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+    p.t=new Date().toISOString();
+    return window.DCLOUD.write(key,p);
+  }).then(function(){
+    show('main',false);show('fin',true);
+  }).catch(function(){alert("L'envoi a échoué (réseau ?). Réessaie en appuyant à nouveau sur Envoyer.");});
+  return false;
+}
+</script>
+</body>
+</html>
