@@ -34,6 +34,14 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 .bar>div{background:#0e7490;color:#fff;padding:2px 8px;border-radius:6px;font-size:12px}
 .opt-line{display:grid;grid-template-columns:1fr 170px 220px 40px;gap:8px;margin-bottom:8px;align-items:end}
 @media(max-width:760px){.opt-line{grid-template-columns:1fr 1fr}.opt-line>div:nth-child(3){grid-column:span 2}}
+.q-card{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc}
+.q-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.q-num{background:#0e7490;color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:2px 10px;white-space:nowrap}
+.q-ico{font-size:19px}
+.q-head select{width:auto;min-width:210px}
+.q-actions{margin-left:auto;display:flex;gap:6px}
+.q-opts{margin-top:8px}
+.q-opts label{margin-top:0}
 .hidden{display:none}
 </style>
 </head>
@@ -58,6 +66,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
   <label>Titre</label><input id="eTitre" placeholder="Ex : Enquête satisfaction rentrée 2027" oninput="eqSave()">
   <label>Message d’introduction (facultatif)</label><input id="eDesc" placeholder="Ex : 2 minutes suffisent, merci !" oninput="eqSave()">
   <h3 style="font-size:14px;margin:14px 0 6px">Questions</h3>
+  <p class="hint" style="margin-bottom:10px">✍️ Écrivez votre question, choisissez son type (chaque type a son icône), ajoutez les choix si besoin — puis déplacez avec ⬆️⬇️, copiez avec 📄, supprimez avec 🗑️. Tout s'enregistre tout seul.</p>
   <div id="eqQs"></div>
   <div class="row-actions">
     <button class="btn btn-ghost btn-sm" onclick="eqAddQ()">＋ Ajouter une question</button>
@@ -94,6 +103,7 @@ const EQ_KEY='enquetes_v1',EQ_PRIV='enquetes_prives',EQ_REPS='enquetes_reps';
 const EQ_BASE='https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/enquetes/repondre.html';
 const EQ_SB='https://xyrvjilfbbnucmocacek.supabase.co',EQ_SBK='sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
 const EQ_TYPES=[['choix','Choix unique'],['multi','Choix multiples (plusieurs réponses)'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre']];
+const EQ_TYPE_ICONS={choix:'🔘',multi:'☑️',note:'⭐',oui:'👍',texte:'✏️'};
 
 let db,prives,repCache;
 try{db=JSON.parse(localStorage.getItem(EQ_KEY))||{enquetes:[],ver:1};}catch(e){db={enquetes:[],ver:1};}
@@ -197,13 +207,24 @@ function eqOpen(pk){const s=eqGet(pk);if(!s)return;eqCur=pk;
 function eqCloseForm(){document.getElementById('eqForm').classList.add('hidden');eqCur=null;}
 function eqSave(){const s=eqGet(eqCur);if(!s)return;try{s.titre=document.getElementById('eTitre').value;s.desc=document.getElementById('eDesc').value;}catch(e){}saveLocal();render();}
 function eqRenderQs(){const s=eqGet(eqCur);if(!s)return;
-  document.getElementById('eqQs').innerHTML=(s.questions||[]).map((q,i)=>
-    '<div class="opt-line">'+
-    '<div><label>Question '+(i+1)+'</label><input value="'+esc(q.txt)+'" oninput="eqQSet('+q.id+',\'txt\',this.value)"></div>'+
-    '<div><label>Type</label><select onchange="eqQSet('+q.id+',\'type\',this.value)">'+EQ_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+
-    '<div><label>'+((q.type==='choix'||q.type==='multi')?'Choix (séparés par ;)':'—')+'</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" '+((q.type==='choix'||q.type==='multi')?'oninput="eqQSet('+q.id+',\'opt\',this.value)"':'disabled')+'></div>'+
-    '<div><button class="btn btn-danger btn-sm" onclick="eqQDel('+q.id+')">🗑️</button></div></div>').join('');
+  document.getElementById('eqQs').innerHTML=(s.questions||[]).map((q,i)=>{
+    const ico=EQ_TYPE_ICONS[q.type]||'❓';
+    const needOpt=(q.type==='choix'||q.type==='multi');
+    return '<div class="q-card">'+
+      '<div class="q-head"><span class="q-num">Question '+(i+1)+'</span><span class="q-ico">'+ico+'</span>'+
+      '<select onchange="eqQSet('+q.id+',\'type\',this.value)">'+EQ_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+EQ_TYPE_ICONS[t[0]]+' '+t[1]+'</option>').join('')+'</select>'+
+      '<span class="q-actions">'+
+      '<button class="btn btn-ghost btn-sm" title="Monter" onclick="eqQMove('+q.id+',-1)">⬆️</button>'+
+      '<button class="btn btn-ghost btn-sm" title="Descendre" onclick="eqQMove('+q.id+',1)">⬇️</button>'+
+      '<button class="btn btn-ghost btn-sm" title="Dupliquer" onclick="eqQDup('+q.id+')">📄</button>'+
+      '<button class="btn btn-danger btn-sm" title="Supprimer" onclick="eqQDel('+q.id+')">🗑️</button>'+
+      '</span></div>'+
+      '<input value="'+esc(q.txt)+'" placeholder="Écrivez ici la question '+(i+1)+'…" oninput="eqQSet('+q.id+',\'txt\',this.value)">'+
+      (needOpt?'<div class="q-opts"><label>Les choix proposés (séparés par ;)</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" oninput="eqQSet('+q.id+',\'opt\',this.value)"></div>':'')+
+      '</div>';}).join('');
 }
+function eqQMove(qid,d){const s=eqGet(eqCur);if(!s)return;const a=s.questions||[];const i=a.findIndex(z=>z.id===qid);const j=i+d;if(i<0||j<0||j>=a.length)return;const t=a[i];a[i]=a[j];a[j]=t;saveLocal();eqRenderQs();}
+function eqQDup(qid){const s=eqGet(eqCur);if(!s)return;const a=s.questions||[];const i=a.findIndex(z=>z.id===qid);if(i<0)return;const c=JSON.parse(JSON.stringify(a[i]));c.id=Date.now()+Math.floor(Math.random()*1000);a.splice(i+1,0,c);saveLocal();eqRenderQs();}
 function eqQSet(qid,k,v){const s=eqGet(eqCur);if(!s)return;const q=(s.questions||[]).find(z=>z.id===qid);if(!q)return;
   if(k==='txt')q.txt=v;
   else if(k==='type'){q.type=v;if((v==='choix'||v==='multi')&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte')q.options=null;}
