@@ -151,9 +151,10 @@ try{if(window.DCLOUD)window.DCLOUD.sync({doc:'enquetes_cloud_v1',keys:['enquetes
 const EQ_SCALE=['1 · Pas besoin','2 · Un rappel','3 · Une explication','4 · Une formation avec pratique'];
 const EQ_QUD=['Comprendre le rôle du livret et de chacun des trois acteurs','Se connecter, naviguer, lire le tableau de bord','Remplir un questionnaire (visite, bilan, évaluation)','Suivre le remplissage des livrets','Utiliser le référentiel de compétences','Consulter absences, emploi du temps et attestations d’assiduité','Échanger des documents et utiliser la messagerie','Saisir les notes et les cours','Utiliser l’application mobile et l’aide en ligne'];
 const EQ_QPA=['Paramétrer une promotion et choisir ses modules','Créer ou modifier un questionnaire','Créer ou modifier un référentiel de compétences','Modifier une échéance ou débloquer un questionnaire','Envoyer les identifiants et les relances','Importer ou mettre à jour les trinômes','Gérer les utilisateurs et leurs droits','Dupliquer des contenus de livret','Exporter des données'];
+const EQ_STUDEA_DESC='Ce questionnaire dure environ 10 minutes : il prépare la formation Studea inscrite au plan académique de formation. Il s’adresse aux enseignants des UFA, débutants ou déjà familiers de l’alternance en 2027. Il n’y a pas de « bonne » réponse : dites simplement vos besoins.\n\nStudea en bref : c’est le livret numérique de l’alternance, utilisable en ligne et sur mobile. Il relie l’alternant, son tuteur en entreprise et le tuteur pédagogique de l’UFA : questionnaires, compétences, absences, documents, messagerie. Les modules varient selon les formations.\n\nPour les grilles « Utiliser Studea au quotidien » et « Paramétrer Studea », cochez une seule case par ligne :\n1 = pas besoin\n2 = un rappel\n3 = une explication\n4 = une formation avec pratique\nVous débutez ? Cochez « Je ne sais pas » : ces points seront expliqués en formation.';
 const EQ_STUDEA={pk:'studea',studea:true,pub:false,active:true,
  titre:'Sondage : vos besoins de formation sur Studea',
- desc:'Ce questionnaire (environ 10 minutes) prépare la formation Studea inscrite par le vice-rectorat de Nouvelle-Calédonie au plan académique de formation. Il s’adresse aux enseignants des UFA, qu’ils connaissent déjà l’outil ou qu’ils débutent avec l’alternance en 2027. Aucune réponse n’est attendue comme « bonne » : vos besoins guideront l’opérateur.\n\nStudea en bref — Studea est un livret numérique de l’alternance, accessible en ligne et sur application mobile. Il relie trois personnes : l’alternant, son tuteur en entreprise et le tuteur pédagogique de l’UFA. On y trouve notamment des questionnaires, le suivi des compétences, les absences, les documents et une messagerie. Les modules activés peuvent varier d’une formation à l’autre.\n\nGrilles des parties « Utiliser » et « Paramétrer » : 1 = pas besoin, 2 = un rappel, 3 = une explication, 4 = une formation avec pratique. Si vous débutez, répondez « Je ne sais pas » : ces points seront expliqués en formation.',
+ desc:EQ_STUDEA_DESC,
  questions:[].concat([
   {id:1,txt:'UFA / établissement',type:'texte'},
   {id:2,txt:'Formation(s) et discipline',type:'texte'},
@@ -194,7 +195,11 @@ function studeaTitres(){
   T.forEach(t=>{qs.splice(t[0]+add,0,{id:9000000000+t[0],txt:t[1],type:'titre'});add++;});
   saveLocal();
 }
-seedStudea();studeaTitres();
+function studeaDesc(){
+  const s2=(db.enquetes||[]).find(x=>x.studea);if(!s2||!s2.desc)return;
+  if(s2.desc.indexOf('1 = pas besoin, 2 = un rappel')>=0){s2.desc=EQ_STUDEA_DESC;saveLocal();}
+}
+seedStudea();studeaTitres();studeaDesc();
 
 /* ---------- crypto : enveloppe à clé publique ---------- */
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
