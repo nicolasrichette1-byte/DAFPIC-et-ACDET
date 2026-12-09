@@ -202,6 +202,12 @@
 
 <!-- ===== EDITION DOCUMENT ===== -->
 <section id="tab-edit" style="display:none">
+  <div class="card" id="editEmpty" style="display:none;border-color:#c7d2fe;background:#eef2ff">
+    <h2>ℹ️ Aucun document ouvert</h2>
+    <p style="margin:0 0 10px">Ouvrez un devis ou une facture depuis l’onglet <b>📋 Devis / Factures</b> (bouton ✏️ sur sa ligne), ou créez-en un :</p>
+    <button class="btn btn-primary btn-sm" onclick="newDoc('devis')">＋ Devis</button>
+    <button class="btn btn-ok btn-sm" onclick="newDoc('facture')">＋ Facture</button>
+  </div>
   <div class="card">
     <h2><span id="editTitle">Devis</span>
       <select id="docStatus" style="width:auto;margin-left:12px" onchange="save()">
@@ -2578,7 +2584,7 @@ function onTypeChange(){
   if(!d.number||String(d.number).indexOf(p)!==0)d.number=nextNumber(d.type);
   save();render();
 }
-function printDoc(){save();const p=document.getElementById('docPrint');if(p){p.innerHTML=docPreview.innerHTML;document.body.classList.add('print-doc');window.print();setTimeout(()=>document.body.classList.remove('print-doc'),500);}else{window.print();}}
+function printDoc(){if(!docCur){toast('\u2139\uFE0F Aucun document ouvert \u2014 cr\u00e9ez ou ouvrez d\u2019abord un devis/facture');return;}save();const p=document.getElementById('docPrint');if(p){p.innerHTML=docPreview.innerHTML;document.body.classList.add('print-doc');window.print();setTimeout(()=>document.body.classList.remove('print-doc'),500);}else{window.print();}}
 function compute(d){
   const lines=(d.lines||[]).map(l=>{
     const q=Number(l.q)||0,pu=Number(l.pu)||0,rem=Number(l.rem)||0;
@@ -2592,6 +2598,7 @@ function compute(d){
 }
 function render(){
   const d=db.docs.find(x=>x.id===docCur);
+  try{editEmpty.style.display=d?'none':'block';}catch(e){}
   if(!d){document.querySelector('#linesTable tbody').innerHTML='';return;}
   d.tva=Number(docTVA.value)||0;d.remise=Number(docRemise.value)||0;d.paid=Number(docPaid.value)||0;
   const c=compute(d);
@@ -2616,7 +2623,7 @@ function lineUpd(i,f,v){
   save();render();
 }
 function lineDel(i){const d=db.docs.find(x=>x.id===docCur);if(!d)return;d.lines.splice(i,1);save();render();}
-function addLine(){const d=db.docs.find(x=>x.id===docCur);if(!d)return;d.lines.push({des:'',q:1,un:'jour',pu:0,rem:0});save();render();}
+function addLine(){const d=db.docs.find(x=>x.id===docCur);if(!d){toast('\u2139\uFE0F Aucun document ouvert \u2014 cr\u00e9ez ou ouvrez d\u2019abord un devis/facture');return;}d.lines.push({des:'',q:1,un:'jour',pu:0,rem:0});save();render();}
 function fmtXPF(v){return fmt2(v)+' XPF';}
 function renderPreview(d,c){
   const cl=db.clients.find(x=>x.id===d.clientId);
@@ -2769,7 +2776,7 @@ function applyModele(i){
   db.docs.unshift(d);closeModeles();save();openDoc(d.id);toast('Document créé depuis le modèle ✅');
 }
 /* ---- ajout depuis catalogue ---- */
-function addFromCatalog(){pickOverlay.style.display='block';pickSearch.value='';renderPicker();}
+function addFromCatalog(){if(!docCur){toast('\u2139\uFE0F Aucun document ouvert \u2014 cr\u00e9ez ou ouvrez d\u2019abord un devis/facture');return;}pickOverlay.style.display='block';pickSearch.value='';renderPicker();}
 function renderPicker(){
   const q=(pickSearch.value||'').toLowerCase();
   const list=db.catalog.map((c,i)=>({c:c,i:i})).filter(x=>!q||(x.c.designation+' '+x.c.ref).toLowerCase().indexOf(q)>=0).slice(0,80);
@@ -4048,7 +4055,7 @@ function afPreviewHTML(af){
   return h;
 }
 function renderAfPreview(){const af=afsCur();if(!af)return;afPreview.innerHTML=afPreviewHTML(af);}
-function printAf(){saveAf();printHTML(afPreview.innerHTML);}
+function printAf(){if(!afCur){toast('\u2139\uFE0F Ouvrez d\u2019abord une annexe financi\u00e8re');return;}saveAf();printHTML(afPreview.innerHTML);}
 function printHTML(html){
   save();
   const pr=document.getElementById('docPrint');
