@@ -383,19 +383,31 @@
   <div class="card">
     <h2>💰 Annexes financières
       <span style="margin-left:auto;display:flex;gap:8px">
-      <button class="btn btn-primary btn-sm" onclick="newAf()">＋ Nouvelle annexe</button></span></h2>
+      <button class="btn btn-primary btn-sm" onclick="newAf()">＋ Nouvelle annexe</button>
+      <button class="btn btn-ghost btn-sm" onclick="openBpf()" title="Récapitulatif annuel à envoyer à la DTEFP (avant le 5 mai)">📊 Bilan annuel (BPF)</button></span></h2>
     <p class="hint">💡 3 étapes pour un devis : <b>① qui et quoi</b> (client, intitulé, stagiaires, heures) → <b>② les frais</b> (pédagogiques en premier) → <b>③ le devis</b> tout en bas (couverture + TGC → TTC, calculé tout seul). Un exemple complet (SCIE) est fourni au premier lancement.</p>
     <table id="afTable">
       <thead><tr><th>Annexe financière</th><th>Client</th><th class="num">Total AFI</th><th class="num">Devis TTC</th><th>Actions</th></tr></thead>
       <tbody></tbody>
     </table>
     <div class="empty" id="afEmpty" style="display:none">Aucune annexe. Cliquez « ＋ Nouvelle annexe » pour commencer 👇</div>
+    <div class="card" id="afBpfCard" style="display:none">
+      <h2>📊 Bilan pédagogique et financier (BPF) — DTEFP
+        <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="printBpf()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('afBpfCard').style.display='none'">✕ Fermer</button></span></h2>
+      <p class="hint">💡 Récapitulatif annuel de l’activité de formation, construit automatiquement depuis vos annexes et vos factures : actions, stagiaires, heures, formateurs, finances. Le bilan officiel DTEFP doit être envoyé <b>chaque année avant le 5 mai</b> — ce récapitulatif rassemble les chiffres à recopier.</p>
+      <div style="margin:8px 0"><label>Année</label><input type="number" id="afBpfYear" style="width:110px" oninput="renderBpf()"></div>
+      <div id="afBpf"></div>
+    </div>
   </div>
 
   <div class="card" id="afForm" style="display:none">
     <h2>💰 Annexe financière — <span id="afFormTitle"></span>
       <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary btn-sm" onclick="printAf()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="printConvention()" title="Convention de formation obligatoire avant le démarrage (art. R. 545-1)">📄 Convention</button>
+        <button class="btn btn-ghost btn-sm" onclick="printProtocole()" title="Protocole individuel remis au stagiaire avant le 1er jour">🎓 Protocole stagiaire</button>
         <button class="btn btn-ok btn-sm" onclick="afToDevis()">→ Créer le devis</button>
         <button class="btn btn-ghost btn-sm" onclick="afFromProp()" title="Reprendre les modules d’une proposition comme lignes de frais pédagogiques">🧭 Depuis une proposition</button>
         <button class="btn btn-ghost btn-sm" onclick="closeAf()">✕ Fermer</button>
@@ -467,7 +479,7 @@
     <div id="afSynthese"></div>
     <div class="grid g3" style="margin-top:12px">
       <div><label>Couverture des charges GRETA-CFA (%)</label><input type="number" id="afCouv" step="0.5" min="0" oninput="saveAf();afRefresh();"></div>
-      <div><label>TGC appliquée (%) <span class="muted">taux courants : 3 / 6 / 11 / 22</span></label><input type="number" id="afTgc" step="0.1" min="0" oninput="saveAf();afRefresh();"></div>
+      <div><label>TGC appliquée (%) <span class="muted">formation continue : 6 % depuis le 1ᵉʳ juillet 2025 (autres taux : 3 / 11 / 22)</span></label><input type="number" id="afTgc" step="0.1" min="0" oninput="saveAf();afRefresh();"></div>
       <div style="background:#ecfdf5;border:2px solid #059669;border-radius:10px;padding:8px 10px"><label>💰 DEVIS TOTAL TTC proposé (modifiable)</label><input type="number" id="afDevis" min="0" step="any" oninput="saveAf();afRefresh();"></div>
     </div>
   </div>
@@ -963,6 +975,9 @@
     <div style="margin-top:12px"><label>Mentions légales sur les documents (réglementaire)</label>
       <textarea id="stLegal" rows="3" oninput="save()">Pénalités de retard : 5 % du montant dû par mois de retard, sans qu'un rappel soit nécessaire. Indemnité forfaitaire pour frais de recouvrement : 5 000 F. Devis valable 30 jours. Acompte de 30 % à la commande.</textarea>
       <p class="hint">💡 Ces mentions apparaissent en bas de chaque devis et facture, comme sur facture.net. Adapte-les à tes CGV.</p></div>
+    <div style="margin-top:12px"><label>N° d’enregistrement DTEFP (obligatoire sur les documents)</label>
+      <input id="stDtefp" oninput="save()" placeholder="Ex : 988/2024/0123">
+      <p class="hint">💡 Obligatoire : chaque devis, facture, convention et annexe doit porter « Enregistré sous le numéro … — Cet enregistrement ne vaut pas agrément de la Nouvelle-Calédonie ». Dès que ce numéro est rempli, la mention est ajoutée automatiquement en bas de tous les documents.</p></div>
   </div>
   <div class="card">
     <h2>👥 L'équipe (pour les propositions de parcours)</h2>
@@ -983,6 +998,24 @@
       <div><label>Fonction du signataire</label><input id="stAttFonc" oninput="save()" placeholder="Ex : Chef d’établissement Support du GRETA"></div>
       <div><label>Ville de signature</label><input id="stAttVille" oninput="save()" placeholder="Ex : Nouméa"></div>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>📄 Convention &amp; protocole — textes par défaut
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="printRI()">🖨️ Imprimer le règlement intérieur</button></h2>
+    <p class="hint">💡 Ces textes pré-remplissent la <b>convention de formation</b> et le <b>protocole individuel du stagiaire</b> (boutons 📄 et 🎓 dans chaque annexe financière). Modifiables à tout moment.</p>
+    <div style="margin-top:4px"><label>Compétences professionnelles visées (mention n° 3)</label>
+      <textarea id="stConvComp" rows="2" oninput="save()"></textarea></div>
+    <div style="margin-top:8px"><label>Moyens pédagogiques et techniques (mention n° 9)</label>
+      <textarea id="stConvMoyens" rows="2" oninput="save()"></textarea></div>
+    <div style="margin-top:8px"><label>Modalités d’évaluation des résultats (mention n° 10)</label>
+      <textarea id="stConvEval" rows="2" oninput="save()"></textarea></div>
+    <div class="grid g2" style="margin-top:8px">
+      <div><label>Horaires des formations</label><input id="stConvHoraires" oninput="save()" placeholder="Ex : 8 h 30 – 16 h 30"></div>
+      <div><label>Clauses d’annulation / dédit (mention n° 15)</label><input id="stConvDedit" oninput="save()"></div>
+    </div>
+    <div style="margin-top:12px"><label>📜 Règlement intérieur (remis aux stagiaires avec le protocole)</label>
+      <textarea id="stRI" rows="6" oninput="save()"></textarea></div>
   </div>
 
   <div class="card">
@@ -2226,6 +2259,13 @@ function load(){
       db.settings.sign='Nicolas Richette';
       db.settings.rib='RIB : 10071 98501 00001000086 96';
       if(!db.settings.legal)db.settings.legal='Une fois signé, le devis engage les deux parties et tient lieu de contrat. Offre valide 30 jours. Pénalités de retard : 5 % du montant dû par mois de retard, sans qu\'un rappel soit nécessaire. Indemnité forfaitaire pour frais de recouvrement : 5 000 F.';
+      if(db.settings.dtefp==null)db.settings.dtefp='';
+      if(!db.settings.convComp)db.settings.convComp='Les compétences professionnelles visées correspondent aux objectifs du programme détaillé de l’action de formation (voir programme en annexe).';
+      if(!db.settings.convMoyens)db.settings.convMoyens='Salle de formation équipée, supports de cours remis à chaque stagiaire, exercices pratiques et cas concrets issus du terrain, suivi individualisé des acquis.';
+      if(!db.settings.convEval)db.settings.convEval='Évaluation des acquis en début et en fin de formation (à chaud), feuilles d’émargement signées par les stagiaires et validées par le formateur, attestation de fin de formation mentionnant les objectifs, la nature et la durée de l’action et, le cas échéant, les résultats de l’évaluation.';
+      if(!db.settings.convHoraires)db.settings.convHoraires='8 h 30 – 16 h 30';
+      if(!db.settings.convDedit)db.settings.convDedit='Toute annulation par le financeur moins de 8 jours ouvrés avant le démarrage de la formation donne lieu à une indemnité égale à 30 % du montant de la prestation. En cas de réalisation partielle, seule la part effectivement dispensée est facturée, au prorata de la durée réalisée.';
+      if(!db.settings.ri)db.settings.ri=RI_DEFAULT;
     }
     db.settingsVer=2;
   }
@@ -2246,10 +2286,10 @@ function load(){
   db.objectif=db.objectif||objDefaults();
   fillSettings();bindInputs();
 }
-function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;stBilanIntro.value=s.bilanIntro||'';stBilanMerci.value=s.bilanMerci||'';stAttFonc.value=s.attFonc||'';stAttVille.value=s.attVille||'';}
+function fillSettings(){const s=db.settings;stName.value=s.name;stSiret.value=s.siret;stAddr.value=s.addr;stContact.value=s.contact;stSign.value=s.sign||'';stRib.value=s.rib||'';stTeam.value=s.team||'';stPrefixD.value=s.prefixD;stPrefixF.value=s.prefixF;stLegal.value=s.legal;stBilanIntro.value=s.bilanIntro||'';stBilanMerci.value=s.bilanMerci||'';stAttFonc.value=s.attFonc||'';stAttVille.value=s.attVille||'';stDtefp.value=s.dtefp||'';stConvComp.value=s.convComp||'';stConvMoyens.value=s.convMoyens||'';stConvEval.value=s.convEval||'';stConvHoraires.value=s.convHoraires||'';stConvDedit.value=s.convDedit||'';stRI.value=s.ri||'';}
 function bindInputs(){['docNumber','docDate','docTVA','docRemise','docPaid'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',save);});}
 function save(){
-  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;s.bilanIntro=stBilanIntro.value;s.bilanMerci=stBilanMerci.value;s.attFonc=stAttFonc.value;s.attVille=stAttVille.value;}catch(e){}
+  try{const s=db.settings;s.name=stName.value;s.siret=stSiret.value;s.addr=stAddr.value;s.contact=stContact.value;s.sign=stSign.value;s.rib=stRib.value;s.team=stTeam.value;s.prefixD=stPrefixD.value;s.prefixF=stPrefixF.value;s.legal=stLegal.value;s.bilanIntro=stBilanIntro.value;s.bilanMerci=stBilanMerci.value;s.attFonc=stAttFonc.value;s.attVille=stAttVille.value;s.dtefp=stDtefp.value;s.convComp=stConvComp.value;s.convMoyens=stConvMoyens.value;s.convEval=stConvEval.value;s.convHoraires=stConvHoraires.value;s.convDedit=stConvDedit.value;s.ri=stRI.value;}catch(e){}
   saveDocFields();
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ Sauvegarde impossible (stockage du navigateur plein ?)')}
   const b=document.getElementById('saveState');if(b)b.textContent='💾 Enregistré — ☁️ envoi vers le cloud…';
@@ -2478,7 +2518,7 @@ function renderPreview(d,c){
        '</div>'
       :'')+
     /* pied : mentions + RIB */
-    '<p class="muted" style="margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:11px">'+esc(s.legal||'')+(s.rib?(s.legal?'<br>':'')+'<b>'+esc(s.rib)+'</b>':'')+'</p>';
+    '<p class="muted" style="margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:11px">'+esc(s.legal||'')+(s.rib?(s.legal?'<br>':'')+'<b>'+esc(s.rib)+'</b>':'')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
 }
 function renderDocs(){
   const q=(docSearch.value||'').toLowerCase(),f=docFilter.value;
@@ -3505,7 +3545,7 @@ function renderAfs(){
 }
 function newAf(){
   afEnsure();
-  const af={id:Date.now(),title:'',cliId:'',lieu:'',debut:'',fin:'',typePrest:'FOR-AFPC',financement:'Privé',statutFin:'Employeur privé',actionFPC:'PROM',nbStag:0,hAction:0,cons:'',secr:'',couv:50,tgc:0,devisTtc:0,ped:[],depl:[],logi:[],proto:[]};
+  const af={id:Date.now(),title:'',cliId:'',lieu:'',debut:'',fin:'',typePrest:'FOR-AFPC',financement:'Privé',statutFin:'Employeur privé',actionFPC:'PROM',nbStag:0,hAction:0,cons:'',secr:'',couv:50,tgc:6,devisTtc:0,ped:[],depl:[],logi:[],proto:[]};
   db.afs.unshift(af);save();openAf(af.id);
 }
 function openAf(id){
@@ -3768,7 +3808,7 @@ function afPreviewHTML(af){
   const c=db.clients.find(x=>x.id===af.cliId);
   const t=afTotals(af);
   const PB='<div style="page-break-before:always"></div>';
-  const foot='<div style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+' — Annexe financière — '+esc(af.title||'')+'</div>';
+  const foot='<div style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+' — Annexe financière — '+esc(af.title||'')+(legalMent()?'<br>'+esc(legalMent()):'')+'</div>';
   const TH='border:1px solid #999;padding:5px 7px;font-size:10px;background:#f3f4f6;text-align:left';
   const TD='border:1px solid #bbb;padding:5px 7px;font-size:12px';
   const TDR='border:1px solid #bbb;padding:5px 7px;font-size:12px;text-align:right';
@@ -3839,12 +3879,172 @@ function afPreviewHTML(af){
   return h;
 }
 function renderAfPreview(){const af=afsCur();if(!af)return;afPreview.innerHTML=afPreviewHTML(af);}
-function printAf(){
-  saveAf();
+function printAf(){saveAf();printHTML(afPreview.innerHTML);}
+function printHTML(html){
+  save();
   const pr=document.getElementById('docPrint');
   if(!pr){window.print();return;}
-  pr.innerHTML=afPreview.innerHTML;document.body.classList.add('print-doc');window.print();
+  pr.innerHTML=html;document.body.classList.add('print-doc');window.print();
   setTimeout(()=>document.body.classList.remove('print-doc'),500);
+}
+function legalMent(){
+  const d=db.settings.dtefp||'';
+  return d?('Enregistré sous le numéro '+d+'. Cet enregistrement ne vaut pas agrément de la Nouvelle-Calédonie.'):'';
+}
+const RI_DEFAULT='1. Discipline et respect — les stagiaires se comportent avec courtoisie envers les autres participants, les formateurs et le personnel.\n2. Ponctualité et assiduité — les horaires annoncés dans le protocole de formation s’appliquent ; toute absence doit être justifiée auprès de l’organisme.\n3. Hygiène et sécurité — il est interdit de fumer dans les locaux ; les consignes de sécurité et le plan d’évacuation sont affichés ; tout accident doit être immédiatement signalé au formateur (un accident durant la formation est un accident du travail, déclaré à la CAFAT et à l’inspection du travail).\n4. Matériel et locaux — le matériel pédagogique est utilisé avec soin ; toute dégradation sera à la charge de l’auteur ou de son employeur.\n5. Alcool et stupéfiants — l’introduction et la consommation sont strictement interdites.\n6. Téléphones et enregistrements — mis en silencieux ; tout enregistrement d’une séance requiert l’accord du formateur et des participants.\n7. Sanctions — tout manquement au présent règlement peut donner lieu à un avertissement, puis à une exclusion temporaire ou définitive de la formation ; le financeur est informé de toute sanction appliquée.';
+const PREST_LIB={'FOR-AFPC':'Action de formation','VAE':'Accompagnement à la validation des acquis de l’expérience (VAE)','PRE':'Prestation d’accompagnement spécifique'};
+function printHeadDoc(titre,sous){
+  return '<div style="text-align:center;padding:8px 0 2px"><img src="'+LOGO_SRC+'" alt="" style="height:52px">'+
+    '<div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#E51828;margin-top:12px">'+titre+'</div>'+
+    '<h1 style="font-size:20px;margin:8px 0 2px">'+esc(sous||'')+'</h1></div>';
+}
+function afFormateursOf(af){
+  const seen={};
+  (af.ped||[]).forEach(l=>{
+    const nm=(l.form||'').trim();
+    if(!nm||seen[nm])return;
+    const f=db.formateurs.find(x=>fmDisplayName(x)===nm||x.nom===nm);
+    seen[nm]={nm:nm,st:f?(f.statut||''):'',ag:f?(f.agrement||''):''};
+  });
+  return Object.keys(seen).map(k=>seen[k]);
+}
+function conventionHTML(){
+  const af=afsCur();if(!af)return'';
+  const c=db.clients.find(x=>x.id===af.cliId);
+  const s=db.settings,t=afTotals(af);
+  const per=(af.debut?('du '+fmtJ(af.debut)):'')+(af.fin?(' au '+fmtJ(af.fin)):'');
+  const TH='border:1px solid #999;padding:5px 7px;font-size:10px;background:#f3f4f6;text-align:left';
+  const TD='border:1px solid #bbb;padding:5px 7px;font-size:12px;vertical-align:top';
+  const sec=(n,txt)=>'<h2 style="font-size:14px;margin:14px 0 4px">'+n+'</h2><p style="font-size:12.5px;margin:0;white-space:pre-line">'+txt+'</p>';
+  let h=printHeadDoc('CONVENTION DE FORMATION PROFESSIONNELLE CONTINUE',af.title||'Action de formation');
+  h+='<p style="font-size:12px;color:#555;text-align:center;margin:0 0 10px">Établie conformément à l’article R. 545-1 du code du travail de la Nouvelle-Calédonie'+(per?' — '+per:'')+'</p>';
+  h+='<h2 style="font-size:14px;margin:12px 0 4px">1. Les parties</h2>';
+  h+='<table style="width:100%;border-collapse:collapse"><tr>'+
+    '<td style="'+TD+';width:50%"><b>L’organisme de formation</b><br>'+esc(s.name||'')+'<br>'+esc(s.addr||'')+'<br>'+esc(s.contact||'')+
+    (s.siret?'<br>RIDET / TA : '+esc(s.siret):'')+(s.dtefp?'<br><b>N° de déclaration d’activité : '+esc(s.dtefp)+'</b>':'')+'</td>'+
+    '<td style="'+TD+'"><b>Le financeur</b><br>'+esc(c?c.name:'—')+'<br>'+esc(c?(c.addr||''):'')+'<br>'+esc(c?((c.tel||'')+(c.email?' · '+c.email:'')):'')+'</td></tr></table>';
+  h+=sec('2. Nature de la prestation',esc(PREST_LIB[af.typePrest]||af.typePrest||'Action de formation'));
+  h+=sec('3. Compétences professionnelles visées',esc(s.convComp||''));
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">4. Programme pédagogique détaillé</h2>';
+  const ped=(af.ped||[]).filter(l=>l.mod||l.form);
+  if(ped.length){
+    h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Module / séquence</th><th style="'+TH+'">Formateur</th><th style="'+TH+'">Heures</th></tr></thead><tbody>'+
+      ped.map(l=>'<tr><td style="'+TD+'">'+esc(l.mod||'')+'</td><td style="'+TD+'">'+esc(l.form||'')+'</td><td style="'+TD+'">'+(Number(l.h)||0)+'</td></tr>').join('')+'</tbody></table>';
+  }else h+='<p style="font-size:12.5px;margin:0">Programme détaillé fourni séparément (fiche formation du catalogue).</p>';
+  h+=sec('5. Durée et dates de réalisation','Durée : '+(Number(af.hAction)||0)+' heures par action'+(t.hStag?' ('+t.hStag+' heures-stagiaires)':'')+(per?' — '+per:'')+'.');
+  h+=sec('6. Identité et statut des stagiaires',(c?('Salariés de '+esc(c.name)):'Stagiaires désignés par le financeur')+' — liste nominative transmise avant le démarrage de l’action.');
+  h+=sec('7. Nombre maximal de stagiaires',String(Number(af.nbStag)||0));
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">8. Les formateurs</h2>';
+  const fms=afFormateursOf(af);
+  if(fms.length){
+    h+='<table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+TH+'">Formateur</th><th style="'+TH+'">Statut</th><th style="'+TH+'">N° agrément DTEFP</th></tr></thead><tbody>'+
+      fms.map(f=>'<tr><td style="'+TD+'">'+esc(f.nm)+'</td><td style="'+TD+'">'+esc(f.st||'—')+'</td><td style="'+TD+'">'+esc(f.ag||'—')+'</td></tr>').join('')+'</tbody></table>';
+  }else h+='<p style="font-size:12.5px;margin:0">Formateurs désignés dans l’annexe financière de l’action.</p>';
+  h+=sec('9. Moyens pédagogiques et techniques mis en œuvre',esc(s.convMoyens||''));
+  h+=sec('10. Modalités d’évaluation des résultats',esc(s.convEval||''));
+  h+=sec('11. Sous-traitance','Aucune sous-traitance n’est prévue pour cette prestation.');
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">12. Prise en charge des coûts pédagogiques</h2>';
+  h+='<table style="width:100%;border-collapse:collapse"><tbody>'+
+    '<tr><td style="'+TD+'">Coût pédagogique (formateurs)</td><td style="'+TD+';text-align:right">'+fmt(t.ped.total)+'</td></tr>'+
+    (t.depl?'<tr><td style="'+TD+'">Frais de déplacements</td><td style="'+TD+';text-align:right">'+fmt(t.depl)+'</td></tr>':'')+
+    (t.logi?'<tr><td style="'+TD+'">Frais logistiques</td><td style="'+TD+';text-align:right">'+fmt(t.logi)+'</td></tr>':'')+
+    (t.proto?'<tr><td style="'+TD+'">Frais de protocole</td><td style="'+TD+';text-align:right">'+fmt(t.proto)+'</td></tr>':'')+
+    '<tr><td style="'+TD+'"><b>Total HT</b></td><td style="'+TD+';text-align:right"><b>'+fmt(t.totAFI)+'</b></td></tr>'+
+    '<tr><td style="'+TD+'">TGC ('+(Number(af.tgc)||0)+' %)</td><td style="'+TD+';text-align:right">'+fmt(t.tgcAmt)+'</td></tr>'+
+    '<tr><td style="'+TD+'"><b>Total TTC</b></td><td style="'+TD+';text-align:right"><b>'+fmt(t.ttc)+'</b></td></tr></tbody></table>';
+  h+=sec('Modalités de règlement','Facturation après service fait. '+esc(s.legal||''));
+  h+=sec('13. Coûts d’hébergement et de restauration','Non prévus dans la présente convention.');
+  h+=sec('14. Concours financier public',((af.financement&&af.financement!=='Privé')?('La prestation peut bénéficier d’un concours financier : '+esc(af.financement)+'.'):'Néant.'));
+  h+=sec('15. Clauses d’annulation (dédit)',esc(s.convDedit||''));
+  h+=sec('16. Règlement amiable des difficultés','Les parties s’engagent à rechercher en priorité une solution amiable à toute difficulté d’exécution. À défaut, le litige relève des tribunaux compétents de Nouvelle-Calédonie.');
+  h+='<table style="width:100%;border-collapse:collapse;margin-top:20px"><tr>'+
+    '<td style="'+TD+';width:50%;height:80px"><b>Pour l’organisme de formation</b><br><br>'+esc(s.name||'')+'<br><br><br>Signature :</td>'+
+    '<td style="'+TD+'"><b>Pour le financeur</b><br><br>'+esc(c?c.name:'')+'<br><br><br>Signature :</td></tr></table>';
+  h+='<p style="font-size:12px;margin-top:10px">Fait à '+esc(s.attVille||'Nouméa')+', le ____________________</p>';
+  h+='<p style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(s.name||'GRETA-CFA de Nouvelle-Calédonie')+' — Convention de formation — '+esc(af.title||'')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
+  return h;
+}
+function printConvention(){saveAf();const h=conventionHTML();if(h)printHTML(h);}
+function protocoleHTML(){
+  const af=afsCur();if(!af)return'';
+  const c=db.clients.find(x=>x.id===af.cliId);
+  const s=db.settings,t=afTotals(af);
+  const per=(af.debut?('du '+fmtJ(af.debut)):'')+(af.fin?(' au '+fmtJ(af.fin)):'');
+  const TD='border:1px solid #bbb;padding:5px 7px;font-size:12px';
+  let h=printHeadDoc('PROTOCOLE INDIVIDUEL DE FORMATION',af.title||'Action de formation');
+  h+='<p style="font-size:11px;color:#b91c1c;text-align:center;margin:0 0 10px;font-weight:700">À remettre au stagiaire avant le premier jour de formation (article R. 545-1 du code du travail de la NC)</p>';
+  h+='<table style="width:100%;border-collapse:collapse"><tbody>'+
+    '<tr><td style="'+TD+';width:36%"><b>Organisme de formation</b></td><td style="'+TD+'">'+esc(s.name||'')+(s.contact?' — '+esc(s.contact):'')+'</td></tr>'+
+    '<tr><td style="'+TD+'"><b>Financeur / commanditaire</b></td><td style="'+TD+'">'+esc(c?c.name:'—')+(af.financement?' ('+esc(af.financement)+')':'')+'</td></tr>'+
+    (per?'<tr><td style="'+TD+'"><b>Dates</b></td><td style="'+TD+'">'+per+'</td></tr>':'')+
+    '<tr><td style="'+TD+'"><b>Horaires</b></td><td style="'+TD+'">'+esc(s.convHoraires||'—')+'</td></tr>'+
+    (af.lieu?'<tr><td style="'+TD+'"><b>Lieu</b></td><td style="'+TD+'">'+esc(af.lieu)+'</td></tr>':'')+
+    '<tr><td style="'+TD+'"><b>Durée</b></td><td style="'+TD+'">'+(Number(af.hAction)||0)+' heures par action'+(t.hStag?' — '+t.hStag+' heures-stagiaires':'')+'</td></tr></tbody></table>';
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">Programme et objectifs de la formation</h2>';
+  const ped=(af.ped||[]).filter(l=>l.mod);
+  h+=ped.length?'<ul style="font-size:12.5px;margin:0 0 0 18px">'+ped.map(l=>'<li style="margin:3px 0">'+esc(l.mod)+(l.form?' <span style="color:#666">('+esc(l.form)+')</span>':'')+'</li>').join('')+'</ul>':'<p style="font-size:12.5px;margin:0">Programme détaillé remis séparément (fiche formation).</p>';
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">Les formateurs</h2>';
+  const fms=afFormateursOf(af);
+  h+=fms.length?'<ul style="font-size:12.5px;margin:0 0 0 18px">'+fms.map(f=>'<li style="margin:3px 0">'+esc(f.nm)+(f.st?' — '+esc(f.st):'')+(f.ag?' — agrément DTEFP n° '+esc(f.ag):'')+'</li>').join('')+'</ul>':'<p style="font-size:12.5px;margin:0">Formateurs désignés dans l’annexe financière.</p>';
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">Modalités d’évaluation de la formation</h2><p style="font-size:12.5px;margin:0;white-space:pre-line">'+esc(s.convEval||'')+'</p>';
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">Coût de la formation et financeur</h2><p style="font-size:12.5px;margin:0">Coût total TTC : <b>'+fmt(t.ttc)+'</b>'+(c?' — pris en charge par : '+esc(c.name):'')+'.</p>';
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">Réclamations</h2><p style="font-size:12.5px;margin:0">Le stagiaire peut exposer ses griefs auprès du commanditaire'+(c?' : '+esc(c.name):'')+(c&&c.email?' ('+esc(c.email)+')':'')+' ou auprès de l’organisme de formation'+(s.contact?' : '+esc(s.contact):'')+'.</p>';
+  h+='<h2 style="font-size:14px;margin:14px 0 4px">Règlement intérieur</h2><p style="font-size:12px;margin:0;white-space:pre-line;background:#f8fafc;padding:10px;border:1px solid #e2e8f0">'+esc(s.ri||'')+'</p>';
+  h+='<p style="font-size:12px;margin-top:14px">Protocole remis le ____________________ — Signature du stagiaire :</p>';
+  h+='<p style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(s.name||'GRETA-CFA de Nouvelle-Calédonie')+' — Protocole individuel de formation — '+esc(af.title||'')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
+  return h;
+}
+function printProtocole(){saveAf();const h=protocoleHTML();if(h)printHTML(h);}
+function printRI(){
+  const s=db.settings;
+  let h=printHeadDoc('RÈGLEMENT INTÉRIEUR','Organisme de formation — '+(s.name||'GRETA-CFA de Nouvelle-Calédonie'));
+  h+='<p style="font-size:12.5px;margin:14px 0 0;white-space:pre-line">'+esc(s.ri||'')+'</p>';
+  h+='<p style="margin-top:14px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(s.name||'GRETA-CFA de Nouvelle-Calédonie')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
+  printHTML(h);
+}
+function openBpf(){
+  const el=document.getElementById('afBpfCard');if(el)el.style.display='';
+  if(!afBpfYear.value)afBpfYear.value=String(new Date().getFullYear());
+  renderBpf();
+}
+function renderBpf(){
+  if(!afBpfYear||!afBpf)return;
+  const yr=afBpfYear.value||String(new Date().getFullYear());
+  const afs=db.afs.filter(a=>String(a.debut||'').slice(0,4)===yr);
+  let nStag=0,nHS=0,nH=0;const byPrest={},byFin={},fmH={};
+  afs.forEach(a=>{
+    const t=afTotals(a);nStag+=Number(a.nbStag)||0;nHS+=Number(t.hStag)||0;
+    const pk=a.typePrest||'—';byPrest[pk]=(byPrest[pk]||0)+1;
+    const fk=a.financement||'—';byFin[fk]=(byFin[fk]||0)+1;
+    (a.ped||[]).forEach(l=>{const k=(l.form||'').trim()||'(non désigné)';const hh=Number(l.h)||0;nH+=hh;fmH[k]=(fmH[k]||0)+hh;});
+  });
+  const facs=db.docs.filter(d=>d.type==='facture'&&String(d.date||'').slice(0,4)===yr);
+  let htF=0,tgcF=0,ttcF=0,paye=0;
+  facs.forEach(d=>{const cc=compute(d);htF+=cc.ht;tgcF+=cc.tva;ttcF+=cc.ttc;paye+=Number(d.paid)||0;});
+  const TD='border:1px solid #bbb;padding:5px 7px;font-size:12px';
+  let h='<div class="grid g3" style="margin-top:8px">'+
+    '<div class="card" style="margin:0"><div class="muted">📚 Actions de formation ('+yr+')</div><div style="font-size:20px;font-weight:800">'+afs.length+'</div></div>'+
+    '<div class="card" style="margin:0"><div class="muted">👥 Stagiaires</div><div style="font-size:20px;font-weight:800">'+nStag+'</div></div>'+
+    '<div class="card" style="margin:0"><div class="muted">⏱️ Heures-stagiaires</div><div style="font-size:20px;font-weight:800">'+nHS+'</div></div></div>';
+  h+='<div class="grid g2" style="margin-top:12px">';
+  h+='<div><h3 style="margin:0 0 6px">Par nature de prestation</h3><table style="width:100%;border-collapse:collapse"><tbody>'+Object.keys(byPrest).sort().map(k=>'<tr><td style="'+TD+'">'+esc(PREST_LIB[k]||k)+'</td><td style="'+TD+';text-align:right">'+byPrest[k]+'</td></tr>').join('')+'</tbody></table>';
+  h+='<h3 style="margin:12px 0 6px">Par origine de financement</h3><table style="width:100%;border-collapse:collapse"><tbody>'+Object.keys(byFin).sort().map(k=>'<tr><td style="'+TD+'">'+esc(k)+'</td><td style="'+TD+';text-align:right">'+byFin[k]+'</td></tr>').join('')+'</tbody></table></div>';
+  h+='<div><h3 style="margin:0 0 6px">Heures par formateur ('+nH+' h au total)</h3><table style="width:100%;border-collapse:collapse"><tbody>'+Object.keys(fmH).sort().map(k=>'<tr><td style="'+TD+'">'+esc(k)+'</td><td style="'+TD+';text-align:right">'+fmH[k]+' h</td></tr>').join('')+'</tbody></table></div></div>';
+  h+='<h3 style="margin:14px 0 6px">Finances de l’année (factures)</h3><table style="width:100%;border-collapse:collapse"><tbody>'+
+    '<tr><td style="'+TD+'">Factures émises ('+facs.length+')</td><td style="'+TD+';text-align:right">'+fmt(htF)+' HT</td></tr>'+
+    '<tr><td style="'+TD+'">TGC collectée</td><td style="'+TD+';text-align:right">'+fmt(tgcF)+'</td></tr>'+
+    '<tr><td style="'+TD+'">Total facturé TTC</td><td style="'+TD+';text-align:right"><b>'+fmt(ttcF)+'</b></td></tr>'+
+    '<tr><td style="'+TD+'">Encaissé</td><td style="'+TD+';text-align:right">'+fmt(paye)+'</td></tr>'+
+    '<tr><td style="'+TD+'">Reste à encaisser</td><td style="'+TD+';text-align:right">'+fmt(Math.max(0,ttcF-paye))+'</td></tr></tbody></table>';
+  h+='<p class="hint">💡 Le bilan officiel (formulaire BPF de la DTEFP) doit être transmis chaque année avant le <b>5 mai</b>. Ce récapitulatif rassemble les chiffres à recopier.</p>';
+  afBpf.innerHTML=h;
+}
+function printBpf(){
+  const yr=afBpfYear.value||String(new Date().getFullYear());
+  let h=printHeadDoc('BILAN PÉDAGOGIQUE ET FINANCIER (BPF) — ANNÉE '+yr,'Récapitulatif de l’activité de formation');
+  h+='<p style="font-size:12px;text-align:center;margin:0 0 10px">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+'</p>'+afBpf.innerHTML;
+  h+='<p style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
+  printHTML(h);
 }
 function afToDevis(){
   const af=afsCur();if(!af)return;
