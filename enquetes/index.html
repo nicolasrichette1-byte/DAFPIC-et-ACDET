@@ -86,6 +86,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
       <button class="btn btn-danger btn-sm" onclick="eqDel(eqCur)">🗑️ Supprimer l’enquête</button>
     </div>
     <p class="hint" style="margin:8px 0 0">L’aperçu montre exactement ce que verront les répondants. Pour publier et recevoir les réponses : fermez et cliquez 🚀 dans la liste.</p>
+    <div id="eqLinkBox" style="margin-top:10px"></div>
   </div>
 </div>
 
@@ -114,6 +115,12 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
     <label class="btn btn-ghost btn-sm" style="margin:0">⬆️ Importer un fichier questionnaire<input type="file" id="docFile" accept=".json" style="display:none" onchange="eqImportDoc(this)"></label>
   </div>
   <p class="hint" style="margin-top:8px">Réimportez ici un fichier enregistré avec « 💾 Enregistrer le questionnaire (fichier) » — il est ajouté comme nouveau brouillon, rien n’est écrasé.</p>
+</div>
+
+<div class="card">
+  <h2>🔗 Les liens de mes questionnaires</h2>
+  <p class="hint" style="margin:0 0 8px">Un lien par questionnaire — c’est l’adresse à envoyer aux répondants (courriel, SMS, ENT…). Cliquez dessus pour le tester, ou 📋 Copier pour le partager.</p>
+  <div id="eqLinks"></div>
 </div>
 
 <p class="hint" style="text-align:center">Enquêtes &amp; questionnaires — réponses privées · Vice-rectorat de la Nouvelle-Calédonie · synchronisation internet multi-postes</p>
@@ -216,6 +223,24 @@ function render(){
     ' <button class="btn btn-danger btn-sm" onclick="eqDel(\''+s.pk+'\')">🗑️</button></td></tr>';
   }).join('');
   document.getElementById('keyInfo').textContent=Object.keys(prives).length+' clé(s) d’ouverture dans ce navigateur (une par enquête publiée).';
+  eqRenderLinks();
+  try{
+    const lb=document.getElementById('eqLinkBox');
+    if(lb){const s=eqGet(eqCur);
+      lb.innerHTML=s?('🔗 Lien de réponse de CE questionnaire : <a href="'+eqLinkOf(s.pk)+'" target="_blank" style="word-break:break-all">'+esc(eqLinkOf(s.pk))+'</a> '+(s.pub?'<span class="pill pill-pub">actif</span>':'<span class="pill">actif dès publication 🚀</span>')+' <button class="btn btn-ghost btn-sm" onclick="eqLien(\''+s.pk+'\')">📋 Copier</button>'):'';
+    }
+  }catch(e){}
+}
+function eqLinkOf(pk){return EQ_BASE+'?s='+pk;}
+function eqRenderLinks(){
+  const list=db.enquetes||[];
+  document.getElementById('eqLinks').innerHTML=list.length?('<table><tbody>'+list.map(s=>{
+    const l=eqLinkOf(s.pk);
+    const st=!s.pub?'<span class="pill">brouillon — actif dès publication 🚀</span>':(s.active?'<span class="pill pill-pub">actif ✅</span>':'<span class="pill pill-cls">clôturé</span>');
+    return '<tr><td><div style="font-weight:600;font-size:13px">'+esc(s.titre||'(sans titre)')+' '+st+'</div>'+
+      '<a href="'+l+'" target="_blank" style="font-size:12px;word-break:break-all">'+esc(l)+'</a></td>'+
+      '<td style="white-space:nowrap;text-align:right"><button class="btn btn-ghost btn-sm" onclick="eqLien(\''+s.pk+'\')">📋 Copier</button></td></tr>';
+  }).join('')+'</tbody></table>'):'<p class="hint">Aucun questionnaire pour l’instant.</p>';
 }
 async function eqNew(){
   const s={pk:eqPk(),titre:'',desc:'',questions:[{id:1,txt:'',type:'note'}],pub:false,active:true,cree:new Date().toISOString().slice(0,10)};
