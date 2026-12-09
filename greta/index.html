@@ -140,6 +140,7 @@
   <button data-tab="catalog" onclick="showTab('catalog')">📦 Catalogue</button>
   <button data-tab="besoins" onclick="showTab('besoins')">📝 Analyse des besoins</button>
   <button data-tab="props" onclick="showTab('props')">🧭 Propositions</button>
+  <button data-tab="parcours" onclick="showTab('parcours')">🚦 Parcours</button>
   <button data-tab="af" onclick="showTab('af')">💰 Annexe financière</button>
   <button data-tab="clients" onclick="showTab('clients')">🏢 Répertoire entreprises</button>
   <button data-tab="calibrage" onclick="showTab('calibrage')">⚖️ Calibrage GRETA</button>
@@ -375,6 +376,21 @@
   <div class="card" id="propPreviewCard" style="display:none">
     <h2>👁️ Aperçu de la proposition (imprimable en PDF)</h2>
     <div class="doc-preview" id="propPreview"></div>
+  </div>
+</section>
+
+<!-- ===== PARCOURS ===== -->
+<section id="tab-parcours" style="display:none">
+  <div class="card">
+    <h2>🚦 Parcours de chaque dossier — du premier contact à l’évaluation à froid</h2>
+    <p class="hint">💡 Chaque case se coche <b>toute seule</b> dès que l’étape est faite ailleurs dans l’outil : <b>✅</b> fait · <b>⬜</b> à faire · <b>⚠️</b> urgent / en retard · <b>➖</b> non concerné. Cliquez sur une case pour aller directement au bon outil. L’ordre : besoin → proposition → devis → annexe financière + convention signée → session → stagiaires → évaluations à chaud → bilan → attestations → facture → évaluation à froid (≈ 2 mois après). Les dossiers avec du rouge arrivent en premier.</p>
+    <div style="overflow-x:auto"><table id="parTable"></table></div>
+    <div class="empty" id="parEmpty" style="display:none">Aucun dossier pour l’instant. Créez un client dans le 🏢 Répertoire, puis une analyse de besoin ou un devis.</div>
+  </div>
+  <div class="card">
+    <h2>🚨 À ne pas oublier maintenant</h2>
+    <div id="parAlertes" style="font-size:14px"></div>
+    <p style="font-size:12px;color:#64748b;margin-top:8px">Ces vérifications sont automatiques : elles disparaissent dès que l’étape correspondante est faite.</p>
   </div>
 </section>
 
@@ -2302,7 +2318,7 @@ function saveDocFields(){
   }catch(e){}
 }
 function showTab(id){
-  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','salles','vae','sondages','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
+  ['dash','docs','edit','catalog','clients','besoins','props','parcours','af','planning','salles','vae','sondages','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
     const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
   });
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
@@ -2313,6 +2329,7 @@ function showTab(id){
   else if(id==='clients')renderClients();
   else if(id==='besoins')renderBesoins();
   else if(id==='props')renderProps();
+  else if(id==='parcours')renderParcours();
   else if(id==='af')renderAfs();
   else if(id==='planning')renderPlanning();
   else if(id==='salles')renderSalles();
@@ -3964,7 +3981,7 @@ function conventionHTML(){
   h+='<p style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(s.name||'GRETA-CFA de Nouvelle-Calédonie')+' — Convention de formation — '+esc(af.title||'')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
   return h;
 }
-function printConvention(){saveAf();const h=conventionHTML();if(h)printHTML(h);}
+function printConvention(){const afc=afsCur();if(afc)afc.convTs=todayISO();saveAf();const h=conventionHTML();if(h)printHTML(h);}
 function protocoleHTML(){
   const af=afsCur();if(!af)return'';
   const c=db.clients.find(x=>x.id===af.cliId);
@@ -4045,6 +4062,95 @@ function printBpf(){
   h+='<p style="font-size:12px;text-align:center;margin:0 0 10px">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+'</p>'+afBpf.innerHTML;
   h+='<p style="margin-top:12px;padding-top:6px;border-top:1px solid #ddd;font-size:9px;color:#777">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+(legalMent()?'<br>'+esc(legalMent()):'')+'</p>';
   printHTML(h);
+}
+/* ---- 🚦 Parcours : chaîne démarchage → évaluation à froid, cases automatiques ---- */
+function parDossiers(){
+  const ids={};
+  const add=c=>{if(c!==''&&c!=null)ids[String(c)]=true;};
+  (db.besoins||[]).forEach(b=>add(b.cliId));
+  (db.props||[]).forEach(p=>add(p.cliId));
+  (db.docs||[]).forEach(d=>add(d.clientId));
+  (db.afs||[]).forEach(a=>add(a.cliId));
+  (db.sessions||[]).forEach(s=>add(s.cliId));
+  return Object.keys(ids).map(cid=>db.clients.find(c=>String(c.id)===String(cid))).filter(Boolean);
+}
+function renderParcours(){
+  if(!parTable)return;
+  const ds=parDossiers();
+  if(parEmpty)parEmpty.style.display=ds.length?'none':'';
+  const today=todayISO();
+  const TH='background:#f1f5f9;padding:6px 9px;font-size:11.5px;white-space:nowrap;border-bottom:2px solid var(--line)';
+  const TD='padding:6px 8px;font-size:13px;border-top:1px solid var(--line);white-space:nowrap';
+  const IC={ok:'✅',todo:'⬜',warn:'⚠️',na:'➖'};
+  const J_DOCS="showTab('docs')",J_BES="showTab('besoins')",J_PROPS="showTab('props')",J_AF="showTab('af')",J_PLAN="showTab('planning')",J_STG="showTab('stagiaires')";
+  const cell=(st,tip,act)=>'<td style="'+TD+';text-align:center;cursor:pointer" title="'+esc(tip)+'" onclick="'+act+'">'+IC[st]+'</td>';
+  const rows=ds.map(c=>{
+    const cid=String(c.id);
+    const bes=(db.besoins||[]).filter(b=>String(b.cliId)===cid);
+    const prp=(db.props||[]).filter(p=>String(p.cliId)===cid);
+    const dvs=(db.docs||[]).filter(d=>d.type==='devis'&&String(d.clientId)===cid);
+    const fac=(db.docs||[]).filter(d=>d.type==='facture'&&String(d.clientId)===cid);
+    const afs=(db.afs||[]).filter(a=>String(a.cliId)===cid);
+    const ses=(db.sessions||[]).filter(s=>String(s.cliId)===cid&&s.statut!=='Annulée');
+    const stg=(db.stagiaires||[]).filter(x=>ses.some(s=>s.id===x.sesId)&&x.nom);
+    const dAcc=dvs.some(d=>d.status==='accepte'||d.status==='paye');
+    const sesF=ses.filter(s=>(s.fin||s.debut||'')&&(s.fin||s.debut)<today);
+    const cBes=bes.length?(bes.some(b=>b.statut==='Devis à envoyer')?'warn':'ok'):'na';
+    const cPrp=prp.length?'ok':'na';
+    const cDev=!dvs.length?(bes.length?'todo':'na'):(dAcc?'ok':'warn');
+    const cAf=afs.length?'ok':(dAcc?'warn':(dvs.length?'todo':'na'));
+    const cConv=afs.some(a=>a.convTs)?'ok':(afs.length?(dAcc?'warn':'todo'):'na');
+    const cSes=ses.length?'ok':(dAcc?'warn':(dvs.length?'todo':'na'));
+    const cStg=stg.length?'ok':(ses.length?'warn':'na');
+    const cChaud=!sesF.length?'na':(stg.length&&stg.every(x=>x.chaud&&x.chaud.fait)?'ok':'warn');
+    const cBil=!sesF.length?'na':(sesF.every(s=>s.bilanFait)?'ok':'warn');
+    const cAtt=!sesF.length?'na':(sesF.every(s=>s.attTs)?'ok':'warn');
+    const cFac=fac.length?(fac.some(f=>f.status==='paye'||f.status==='envoye')?'ok':'warn'):(sesF.length?'warn':'na');
+    const finRef=sesF.reduce((m,s)=>((s.fin||s.debut)>m?(s.fin||s.debut):m),'');
+    const cFroid=!sesF.length?'na':(stg.length&&stg.every(x=>x.froid&&x.froid.fait)?'ok':((finRef&&today>=addDaysISO(finRef,60))?'warn':'todo'));
+    const nw=[cBes,cPrp,cDev,cAf,cConv,cSes,cStg,cChaud,cBil,cAtt,cFac,cFroid].filter(x=>x==='warn').length;
+    const sesTip=ses.map(s2=>formLabelSession(s2)+' ('+s2.statut+' — '+fmtJ(s2.debut||'')+' → '+fmtJ(s2.fin||'')+')').join(' · ')||'Aucune session';
+    const h='<tr>'+
+      '<td style="'+TD+'"><b>'+esc(c.name)+'</b></td>'+
+      cell(cBes,bes.length?('Analyse de besoin : '+bes.map(b=>b.statut||'—').join(', ')):'Aucune analyse de besoin (facultatif — on peut démarcher directement par devis)',J_BES)+
+      cell(cPrp,prp.length?prp.length+' proposition(s) envoyée(s)':'Aucune proposition',J_PROPS)+
+      cell(cDev,dvs.length?('Devis : '+dvs.map(d=>(d.number||'')+' '+(d.status||'')).join(', ')):'Aucun devis',J_DOCS)+
+      cell(cAf,afs.length?afs.length+' annexe(s) financière(s) — calcul du prix':'Annexe financière à établir (calcul du prix, bouton 📄 Convention ensuite)',J_AF)+
+      cell(cConv,(afs.filter(a=>a.convTs).length?'Convention générée le '+fmtJ(afs.filter(a=>a.convTs)[0].convTs):'Convention de formation à générer (bouton 📄 dans l’annexe) et à faire signer avant le démarrage'),J_AF)+
+      cell(cSes,sesTip,J_PLAN)+
+      cell(cStg,stg.length?stg.length+' stagiaire(s) saisi(s) dans le Dossier stagiaire':'Ajoutez les stagiaires dans le Dossier stagiaire (onglet 👥)',J_STG)+
+      cell(cChaud,sesF.length?(cChaud==='ok'?'Évaluations à chaud faites pour tous':'Évaluations à chaud manquantes (fin de formation)'):'Concernera les sessions terminées',J_STG)+
+      cell(cBil,sesF.length?(cBil==='ok'?'Bilan de fin de formation transmis':'Bilan de fin de formation à transmettre au client'):'Concernera les sessions terminées',J_STG)+
+      cell(cAtt,sesF.length?(cAtt==='ok'?'Attestations générées':'Attestations à générer (bouton 📜 du Dossier stagiaire)'):'Concernera les sessions terminées',J_STG)+
+      cell(cFac,fac.length?('Facture(s) : '+fac.map(f=>(f.number||'')+' '+(f.status||'')).join(', ')):(sesF.length?'Formation terminée : facture à émettre':'La facture viendra après la formation'),J_DOCS)+
+      cell(cFroid,sesF.length?(cFroid==='ok'?'Évaluations à froid faites':(cFroid==='warn'?'Évaluation à froid en retard (due ≈ 2 mois après la formation)':'Évaluation à froid à prévoir vers le '+(finRef?fmtJ(addDaysISO(finRef,60)):'—'))):'≈ 2 mois après la formation',J_STG)+
+      '</tr>';
+    return {nw:nw,name:c.name||'',h:h};
+  });
+  rows.sort((a,b)=>b.nw-a.nw||a.name.localeCompare(b.name));
+  parTable.innerHTML='<thead><tr><th style="'+TH+'">Dossier client</th>'+['📊 Besoin','📨 Proposition','💰 Devis','💶 Annexe','📄 Convention','📅 Session','👥 Stagiaires','🌡️ À chaud','📋 Bilan','📜 Attestations','🧾 Facture','❄️ À froid'].map(t=>'<th style="'+TH+'">'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>r.h).join('')+'</tbody>';
+  renderParAlertes();
+}
+function parAlertList(){
+  const today=todayISO();const out=[];
+  (db.besoins||[]).forEach(b=>{if(b.statut==='Devis à envoyer'){const c=db.clients.find(x=>String(x.id)===String(b.cliId));out.push(['💰',(c?c.name:'Client')+' — besoin qualifié : devis à envoyer.']);}});
+  (db.docs||[]).filter(d=>d.type==='devis'&&d.status==='accepte').forEach(d=>{
+    const c=db.clients.find(x=>String(x.id)===String(d.clientId));const nm=c?c.name:'Client';
+    if(!(db.afs||[]).some(a=>String(a.cliId)===String(d.clientId)))out.push(['💰','Devis '+(d.number||'')+' accepté ('+nm+') : annexe financière à établir.']);
+    if(!sesOfDevis(d.id))out.push(['📅','Devis '+(d.number||'')+' accepté ('+nm+') : session à planifier (bouton 🎓 à côté du devis).']);
+  });
+  (db.afs||[]).forEach(a=>{const c=db.clients.find(x=>String(x.id)===String(a.cliId));if(c&&!a.convTs&&(db.docs||[]).some(d=>d.type==='devis'&&d.status==='accepte'&&String(d.clientId)===String(c.id)))out.push(['📄',c.name+' : convention de formation à générer (bouton 📄 dans l’annexe) et à faire signer avant le démarrage.']);});
+  (db.sessions||[]).forEach(s=>{
+    if(s.statut==='Annulée')return;const fin=s.fin||s.debut;if(!fin||fin>=today)return;
+    const c=db.clients.find(x=>String(x.id)===String(s.cliId));const nm=c?c.name:formLabelSession(s);
+    if(!(db.docs||[]).some(d=>d.type==='facture'&&String(d.clientId)===String(s.cliId)))out.push(['🧾',nm+' — '+formLabelSession(s)+' terminée : facture à émettre.']);
+  });
+  (db.docs||[]).filter(d=>d.type==='facture'&&d.status==='brouillon').forEach(f=>{const c=db.clients.find(x=>String(x.id)===String(f.clientId));out.push(['🧾','Facture '+(f.number||'')+(c?' ('+c.name+')':'')+' en brouillon : à envoyer.']);});
+  return out;
+}
+function renderParAlertes(){
+  const al=parAlertList().concat(stgRappels());
+  parAlertes.innerHTML=al.length?('<ul style="margin:4px 0;padding-left:18px">'+al.map(r=>'<li>'+r[0]+' '+esc(r[1])+'</li>').join('')+'</ul>'):'<span style="color:#15803d">✅ Rien à signaler : tous les dossiers sont à jour.</span>';
 }
 function afToDevis(){
   const af=afsCur();if(!af)return;
@@ -4463,6 +4569,7 @@ function printAttests(){
     h+='<div style="clear:both;margin-top:60px;text-align:center;font-size:10.5px">'+foot+'</div>';
     h+='</div>';
   });
+  s.attTs=todayISO();save();
   stgPrint(h);
 }
 
