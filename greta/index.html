@@ -137,6 +137,7 @@
   <button data-tab="planning" onclick="showTab('planning')">📅 Planning</button>
   <button data-tab="salles" onclick="showTab('salles')">🏫 Salles</button>
   <button data-tab="vae" onclick="showTab('vae')">🎓 VAE</button>
+  <button data-tab="sondages" onclick="showTab('sondages')">📊 Sondages</button>
   <button data-tab="stagiaires" id="navStgBtn" onclick="showTab('stagiaires')">👥 Dossier stagiaire</button>
   <button data-tab="formateurs" id="navFmBtn" onclick="showTab('formateurs')">🎓 Formateurs</button>
   <button data-tab="settings" onclick="showTab('settings')">⚙️ Paramètres</button>
@@ -756,6 +757,46 @@
       <button class="btn btn-danger btn-sm" onclick="delVae(vaeCur)">🗑️ Supprimer ce suivi</button>
     </div>
     <div id="vaeInfo" style="font-size:12px;color:#b45309;margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ===== QUESTIONNAIRES & SONDAGES EN LIGNE ===== -->
+<section id="tab-sondages" style="display:none">
+  <div class="card">
+    <h2>📊 Questionnaires &amp; sondages en ligne
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-ok btn-sm" onclick="sonNew()">＋ Nouveau questionnaire</button>
+      </span></h2>
+    <div id="sondKpi" class="hint" style="margin-bottom:8px"></div>
+    <table id="sondTable">
+      <thead><tr><th>Questionnaire</th><th class="num">Questions</th><th class="num">Réponses</th><th>Statut</th><th></th><th></th></tr></thead>
+      <tbody id="sondTbody"></tbody>
+    </table>
+    <div class="empty" id="sondEmpty" style="display:none">Aucun questionnaire. Clique « ＋ Nouveau questionnaire » pour créer le premier 👇</div>
+    <p class="hint">💡 Crée ton questionnaire, clique <b>🚀 Publier</b> : il est mis en ligne et tu reçois un lien à envoyer (courriel, SMS…) à tes stagiaires ou clients. Ils répondent sur leur téléphone, et les réponses arrivent ici automatiquement avec les graphiques. Chaque questionnaire est aussi imprimable en version papier 🖨️.</p>
+  </div>
+
+  <div class="card" id="sondForm" style="display:none">
+    <h2>📊 Questionnaire <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="closeSond()">✕ Fermer</button></h2>
+    <div class="grid g2">
+      <div><label>Titre du questionnaire</label><input id="snTitre" placeholder="Ex : Votre avis sur la formation" oninput="sonSave()"></div>
+      <div><label>Message d’introduction (facultatif)</label><input id="snDesc" placeholder="Ex : 2 minutes suffisent, merci !" oninput="sonSave()"></div>
+    </div>
+    <h3 style="font-size:14px;margin:14px 0 6px">Questions</h3>
+    <div id="sondQs"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost btn-sm" onclick="sonAddQ()">＋ Ajouter une question</button>
+      <button class="btn btn-ghost btn-sm" onclick="printSond()">🖨️ Version papier (PDF)</button>
+      <button class="btn btn-danger btn-sm" onclick="delSond(sondCur)">🗑️ Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card" id="sondRepCard" style="display:none">
+    <h2>📊 Réponses — <span id="sondRepT"></span><span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="sonCollect(true)">🔄 Actualiser</button>
+      <button class="btn btn-ghost btn-sm" onclick="sonCsv()">⬇️ Export CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeSondRep()">✕ Fermer</button></span></h2>
+    <div id="sondRep"></div>
   </div>
 </section>
 
@@ -2204,7 +2245,7 @@ function saveDocFields(){
   }catch(e){}
 }
 function showTab(id){
-  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','salles','vae','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
+  ['dash','docs','edit','catalog','clients','besoins','props','af','planning','salles','vae','sondages','calibrage','stagiaires','formateurs','settings'].forEach(t=>{
     const el=document.getElementById('tab-'+t);if(el)el.style.display=(t===id?'':'none');
   });
   document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
@@ -2220,6 +2261,7 @@ function showTab(id){
   else if(id==='salles')renderSalles();
   else if(id==='calibrage'){renderCalibrage();renderUfas();}
   else if(id==='vae')renderVae();
+  else if(id==='sondages')renderSondages();
   else if(id==='stagiaires')renderStagiaires();
   else if(id==='formateurs')renderFormateurs();
 }
@@ -4509,8 +4551,137 @@ function bilanMailto(){
   location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('Bilan de fin de formation — '+(b.intitule||''))+'&body='+encodeURIComponent(txt);
 }
 
+/* ===================== QUESTIONNAIRES & SONDAGES EN LIGNE ===================== */
+const SON_BASE='https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/sondage/';
+const SON_SB='https://xyrvjilfbbnucmocacek.supabase.co',SON_SBK='sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
+const SON_TYPES=[['choix','Choix multiples'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre']];
+function seedSondages(){
+  db.sondages=db.sondages||[];
+  if(db.sondagesVer===1)return;db.sondagesVer=1;
+  if(!db.sondages.some(s=>s.exemple)){
+    db.sondages.push({id:900000001,exemple:true,titre:'😊 Votre avis sur la formation',desc:'2 minutes suffisent — merci pour votre retour !',
+      questions:[
+        {id:1,txt:'Satisfaction générale sur la formation',type:'note'},
+        {id:2,txt:'Contenu, rythme et documents remis',type:'note'},
+        {id:3,txt:'Le formateur : pédagogie et écoute',type:'note'},
+        {id:4,txt:'Ce que vous avez le plus apprécié',type:'texte'},
+        {id:5,txt:'Ce qui pourrait être amélioré',type:'texte'}
+      ],pubKey:'',active:true,cree:todayISO()});
+  }
+  save();
+}
+let sondCur=null,sondRepCur=null;
+function renderSondages(){
+  db.sondages=db.sondages||[];
+  const pub=db.sondages.filter(s=>s.pubKey&&s.active).length;
+  sondKpi.textContent=db.sondages.length?(db.sondages.length+' questionnaire(s) — '+pub+' publié(s) en ligne'):'';
+  sondTbody.innerHTML=db.sondages.map(s=>{
+    const st=!s.pubKey?'<span class="pill pill-brouillon">Brouillon</span>':(s.active?'<span class="pill pill-devis">Publié</span>':'<span class="pill">Clôturé</span>');
+    return '<tr><td style="font-weight:600">'+esc(s.titre||'(sans titre)')+'</td><td class="num">'+((s.questions||[]).length)+'</td><td class="num">'+(s._nrep!=null?s._nrep:'—')+'</td><td>'+st+'</td>'+
+    '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openSond('+s.id+')">✏️ Éditer</button>'+
+    (s.pubKey?' <button class="btn btn-ghost btn-sm" onclick="sonLien('+s.id+')">🔗 Lien</button> <button class="btn btn-ok btn-sm" onclick="openSondRep('+s.id+')">📊 Réponses</button>'+(s.active?' <button class="btn btn-ghost btn-sm" onclick="sonClose('+s.id+')">⛔ Clôturer</button>':' <button class="btn btn-ok btn-sm" onclick="sonReopen('+s.id+')">▶️ Rouvrir</button>'):' <button class="btn btn-ok btn-sm" onclick="sonPub('+s.id+')">🚀 Publier</button>')+'</td>'+
+    '<td><button class="btn btn-danger btn-sm" onclick="delSond('+s.id+')">🗑️</button></td></tr>';
+  }).join('');
+  sondEmpty.style.display=db.sondages.length?'none':'';
+}
+function openSond(id){const s=db.sondages.find(x=>x.id===id);if(!s)return;sondCur=id;
+  snTitre.value=s.titre||'';snDesc.value=s.desc||'';
+  document.getElementById('sondForm').style.display='';document.getElementById('sondRepCard').style.display='none';
+  renderSonQs();focusCard('sondForm');
+}
+function closeSond(){document.getElementById('sondForm').style.display='none';sondCur=null;}
+function sonNew(){const s={id:Date.now(),titre:'',desc:'',questions:[{id:1,txt:'',type:'note'}],pubKey:'',active:true,cree:todayISO()};db.sondages.unshift(s);save();openSond(s.id);renderSondages();}
+function delSond(id){const i=db.sondages.findIndex(x=>x.id===id);if(i<0)return;if(!confirm('Supprimer ce questionnaire ?'))return;db.sondages.splice(i,1);save();if(sondCur===id)closeSond();if(sondRepCur===id)closeSondRep();renderSondages();toast('Questionnaire supprimé 🗑️');}
+function sonSave(){const s=db.sondages.find(x=>x.id===sondCur);if(!s)return;try{s.titre=snTitre.value;s.desc=snDesc.value;}catch(e){}save();renderSondages();}
+function renderSonQs(){const s=db.sondages.find(x=>x.id===sondCur);if(!s)return;
+  sondQs.innerHTML=(s.questions||[]).map(q=>{
+    const i=(s.questions||[]).indexOf(q)+1;
+    return '<div style="display:grid;grid-template-columns:1fr 170px 220px 40px;gap:8px;margin-bottom:8px;align-items:end">'+
+    '<div><label>Question '+i+'</label><input value="'+esc(q.txt)+'" oninput="sonQSet('+q.id+',\'txt\',this.value)"></div>'+
+    '<div><label>Type</label><select onchange="sonQSet('+q.id+',\'type\',this.value)">'+SON_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+
+    '<div><label>'+(q.type==='choix'?'Choix (séparés par ;)':'—')+'</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" '+(q.type==='choix'?'oninput="sonQSet('+q.id+',\'opt\',this.value)"':'disabled')+'></div>'+
+    '<div><button class="btn btn-danger btn-sm" onclick="sonQDel('+q.id+')">🗑️</button></div></div>';
+  }).join('');
+}
+function sonQSet(qid,k,v){const s=db.sondages.find(x=>x.id===sondCur);if(!s)return;const q=(s.questions||[]).find(z=>z.id===qid);if(!q)return;
+  if(k==='txt')q.txt=v;
+  else if(k==='type'){q.type=v;if(v==='choix'&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte')q.options=null;}
+  else if(k==='opt')q.options=String(v).split(';').map(x=>x.trim()).filter(Boolean);
+  save();if(k!=='txt')renderSonQs();renderSondages();
+}
+function sonQDel(qid){const s=db.sondages.find(x=>x.id===sondCur);if(!s)return;s.questions=(s.questions||[]).filter(z=>z.id!==qid);save();renderSonQs();renderSondages();}
+function sonAddQ(){const s=db.sondages.find(x=>x.id===sondCur);if(!s)return;s.questions=s.questions||[];s.questions.push({id:Date.now(),txt:'',type:'note'});save();renderSonQs();renderSondages();}
+function sonPk(){const c='abcdefghjkmnpqrstuvwxyz23456789';let r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return r;}
+function sonLien(id){const s=db.sondages.find(x=>x.id===id);if(!s||!s.pubKey)return;const l=SON_BASE+'?s='+s.pubKey;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l).then(()=>toast('🔗 Lien copié — envoie-le à tes stagiaires !')).catch(()=>{try{prompt('Copie ce lien :',l);}catch(e){}});}
+  else{try{prompt('Copie ce lien :',l);}catch(e){}}}catch(e){try{prompt('Copie ce lien :',l);}catch(e2){}}
+}
+function sonPub(id){
+  const s=db.sondages.find(x=>x.id===id);if(!s)return;
+  if(!s.pubKey)s.pubKey=sonPk();
+  const doc={titre:s.titre||'Questionnaire',desc:s.desc||'',org:'GRETA-CFA de Nouvelle-Calédonie',questions:(s.questions||[]).filter(q=>q.txt),active:!!s.active,doi:todayISO()};
+  let okCloud=false;
+  try{if(window.DCLOUD){window.DCLOUD.write('afi_sondage_'+s.pubKey,doc).then(()=>toast('🚀 Publié sur internet !')).catch(()=>toast('⚠️ Publication en ligne impossible (réseau ?) — réessaie'));okCloud=true;}}catch(e){}
+  if(!okCloud)toast('⚠️ Module cloud indisponible — vérifie ta connexion');
+  save();renderSondages();
+}
+function sonClose(id){const s=db.sondages.find(x=>x.id===id);if(!s)return;s.active=false;save();sonPub(id);renderSondages();}
+function sonReopen(id){const s=db.sondages.find(x=>x.id===id);if(!s)return;s.active=true;save();sonPub(id);renderSondages();}
+function sonCollect(manual){
+  const s=db.sondages.find(x=>x.id===sondRepCur);if(!s||!s.pubKey)return;
+  if(typeof fetch==='undefined'){if(manual)toast('Hors ligne — réessaie plus tard');return;}
+  fetch(SON_SB+'/rest/v1/coordination?select=data&key=like.afi_sondage_'+s.pubKey+'_r_*',{headers:{apikey:SON_SBK}})
+  .then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json();})
+  .then(a=>{s._reps=(a||[]).map(x=>x&&x.data).filter(Boolean);s._nrep=s._reps.length;save();sonRenderRep();if(manual)toast('🔄 '+s._reps.length+' réponse(s) chargée(s)');})
+  .catch(()=>{if(manual)toast('⚠️ Impossible de charger les réponses (réseau ?)');});
+}
+function sonOpts(q){return q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);}
+function sonRenderRep(){
+  const s=db.sondages.find(x=>x.id===sondRepCur);if(!s)return;
+  const reps=s._reps||[];
+  let h='<p class="hint">'+reps.length+' réponse(s) reçue(s)'+(s.pubKey?' — lien de réponse : '+SON_BASE+'?s='+s.pubKey:'')+'</p>';
+  if(!reps.length)h+='<div class="empty">Pas encore de réponse. Partage le lien du questionnaire 🔗</div>';
+  (s.questions||[]).forEach(q=>{
+    h+='<div style="margin:14px 0 4px;font-weight:700">'+esc(q.txt)+'</div>';
+    if(q.type==='texte'){
+      const txts=reps.map(r=>(r.a&&r.a[q.id])?String(r.a[q.id]):'').filter(Boolean);
+      h+=txts.length?'<ul style="font-size:14px">'+txts.map(t=>'<li>« '+esc(t)+' »</li>').join('')+'</ul>':'<p class="hint">Aucune réponse libre pour le moment</p>';
+    }else{
+      const opts=sonOpts(q);
+      const counts=opts.map(o=>reps.filter(r=>String(r.a&&r.a[q.id])===String(o)).length);
+      const tot=counts.reduce((a,b)=>a+b,0)||1;
+      if(q.type==='note'){const vs=reps.map(r=>Number(r.a&&r.a[q.id])).filter(v=>v>=1&&v<=5);h+='<p style="font-size:13px;margin:2px 0">Note moyenne : <b>'+(vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1):'—')+' / 5</b></p>';}
+      h+=opts.map((o,i)=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px"><div style="width:180px">'+esc(o)+'</div><div style="flex:1;background:#e2e8f0;border-radius:6px"><div style="width:'+Math.round(100*counts[i]/tot)+'%;background:#2563eb;color:#fff;padding:2px 6px;border-radius:6px">'+counts[i]+'</div></div></div>').join('');
+    }
+  });
+  sondRep.innerHTML=h;
+}
+function openSondRep(id){const s=db.sondages.find(x=>x.id===id);if(!s)return;sondRepCur=id;
+  document.getElementById('sondRepCard').style.display='';closeSond();
+  try{sondRepT.textContent=s.titre||'';}catch(e){}
+  sonRenderRep();sonCollect(false);focusCard('sondRepCard');
+}
+function closeSondRep(){document.getElementById('sondRepCard').style.display='none';sondRepCur=null;}
+function sonCsv(){const s=db.sondages.find(x=>x.id===sondRepCur);if(!s)return;const reps=s._reps||[];
+  let csv='Date;'+(s.questions||[]).map(q=>String(q.txt).replace(/;/g,',')).join(';')+'\n';
+  reps.forEach(r=>{csv+=String(r.ts||'').replace(/;/g,',')+';'+(s.questions||[]).map(q=>{const v=r.a?r.a[q.id]:'';return String(v==null?'':v).replace(/;/g,',');}).join(';')+'\n';});
+  download('reponses-'+(s.pubKey||'sondage')+'.csv','\ufeff'+csv,'text/csv');toast('Export CSV téléchargé ✅');
+}
+function printSond(){
+  const s=db.sondages.find(x=>x.id===sondCur);if(!s)return;
+  let h='<div style="display:flex;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><img src="'+LOGO_SRC+'" style="height:46px;margin-right:10px" alt=""><b style="font-size:15px">'+esc(db.settings.name||'GRETA-CFA de Nouvelle-Calédonie')+'</b></div>';
+  h+='<h2 style="font-size:17px;margin:6px 0">'+esc(s.titre||'Questionnaire')+'</h2>';
+  if(s.desc)h+='<p style="font-size:13px">'+esc(s.desc)+'</p>';
+  (s.questions||[]).forEach((q,i)=>{
+    h+='<p style="font-weight:700;margin:14px 0 4px">'+(i+1)+'. '+esc(q.txt)+'</p>';
+    if(q.type==='texte')h+='<div style="border-bottom:1px solid #94a3b8;height:26px"></div><div style="border-bottom:1px solid #94a3b8;height:26px"></div>';
+    else h+='<p style="font-size:14px">'+sonOpts(q).map(o=>'☐ '+esc(o)).join(' &nbsp;&nbsp; ')+'</p>';
+  });
+  h+='<p style="font-size:12px;margin-top:24px">Répondre en ligne : '+SON_BASE+'?s='+(s.pubKey||'…')+'</p>';
+  stgPrint(h);
+}
 /* démarrage */
-load();seedClients();seedCatalog();seedProps();seedAfs();seedFmCats();db.stagiaires=db.stagiaires||[];showTab('docs');
+load();seedClients();seedCatalog();seedProps();seedAfs();seedFmCats();db.stagiaires=db.stagiaires||[];seedSondages();showTab('docs');
 const _nb=document.getElementById('navStgBtn');const _n=stgRappels().length;_nb.innerHTML=_n?('👥 Dossier stagiaire <span class="navb">'+_n+'</span>'):('👥 Dossier stagiaire');
 const _fmb=document.getElementById('navFmBtn');const _fn=formateursRappels().length;if(_fmb)_fmb.innerHTML=_fn?('🎓 Formateurs <span class="navb">'+_fn+'</span>'):('🎓 Formateurs');
 fillFormateursDatalist();
