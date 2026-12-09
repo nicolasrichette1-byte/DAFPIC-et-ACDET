@@ -15,6 +15,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background
 h1{font-size:20px;color:#0f172a;margin-bottom:6px}
 .muted{color:#64748b;font-size:14px;margin-bottom:14px}
 fieldset{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px;background:#fff}
+.sect{font-weight:800;font-size:15px;color:#0b4f6c;background:#e0f2fe;border-radius:10px;padding:10px 12px;margin:18px 0 10px}
 legend{font-weight:700;font-size:14px;color:#0f172a;padding:0 6px}
 .q-ico{font-size:17px;margin-right:4px}
 .qhint{font-size:12px;color:#94a3b8;margin:0 6px 8px}
@@ -77,10 +78,14 @@ var EQ_ICONS={choix:'🔘',multi:'☑️',note:'⭐',oui:'👍',texte:'✏️'};
 var EQ_HINTS={choix:'Une seule réponse',multi:'Plusieurs réponses possibles',note:'Une note de 1 à 5',oui:'Une seule réponse',texte:'Réponse libre'};
 function render(){
   var f=document.getElementById('form');f.innerHTML='';
-  (QS.questions||[]).forEach(function(q,i){
+  var num=0;
+  (QS.questions||[]).forEach(function(q){
+    if(q.type==='titre'){if(q.txt){var dv=document.createElement('div');dv.className='sect';dv.textContent=q.txt;f.appendChild(dv);}return;}
+    if(!q.txt)return;
+    num++;
     var fs=document.createElement('fieldset');
     var lg=document.createElement('legend');lg.textContent='';
-    lg.appendChild(document.createTextNode((EQ_ICONS[q.type]||'❓')+' '+(i+1)+'. '+q.txt));fs.appendChild(lg);
+    lg.appendChild(document.createTextNode((EQ_ICONS[q.type]||'\u2753')+' '+num+'. '+q.txt));fs.appendChild(lg);
     if(q.type!=='texte'){var h=document.createElement('div');h.className='qhint';h.textContent=EQ_HINTS[q.type]||'';fs.appendChild(h);}
     if(q.type==='texte'){var ta=document.createElement('textarea');ta.rows=3;ta.placeholder='Écrivez ici…';ta.setAttribute('data-q',q.id);fs.appendChild(ta);}
     else{
@@ -100,7 +105,7 @@ function render(){
 }
 function updProg(){
   if(!QS)return;
-  var tot=(QS.questions||[]).filter(function(q){return q.txt;}).length;
+  var tot=(QS.questions||[]).filter(function(q){return q.txt&&q.type!=='titre';}).length;
   var done={};
   document.querySelectorAll('#form [data-q]').forEach(function(el){
     if(el.type==='radio'||el.type==='checkbox'){if(el.checked)done[el.getAttribute('data-q')]=1;}

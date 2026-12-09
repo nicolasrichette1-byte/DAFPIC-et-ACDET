@@ -75,6 +75,9 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
     <div id="eqQs"></div>
     <div class="row-actions" style="margin-top:10px">
       <button class="btn btn-ok btn-sm" onclick="eqAddQ()">＋ Ajouter une question</button>
+      <button class="btn btn-ghost btn-sm" onclick="eqAddT()">🏷️ Ajouter un titre de section</button>
+      <button class="btn btn-ghost btn-sm" onclick="eqQAll(false)">⤓ Replier tout</button>
+      <button class="btn btn-ghost btn-sm" onclick="eqQAll(true)">⤒ Déplier tout</button>
     </div>
   </div>
   <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
@@ -132,8 +135,8 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 const EQ_KEY='enquetes_v1',EQ_PRIV='enquetes_prives',EQ_REPS='enquetes_reps';
 const EQ_BASE='https://nicolasrichette1-byte.github.io/DAFPIC-et-ACDET/enquetes/repondre.html';
 const EQ_SB='https://xyrvjilfbbnucmocacek.supabase.co',EQ_SBK='sb_publishable_ymyeN1YlxpYev6LAQq56DA_8rOcz2vP';
-const EQ_TYPES=[['choix','Choix unique'],['multi','Choix multiples (plusieurs réponses)'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre']];
-const EQ_TYPE_ICONS={choix:'🔘',multi:'☑️',note:'⭐',oui:'👍',texte:'✏️'};
+const EQ_TYPES=[['choix','Choix unique'],['multi','Choix multiples (plusieurs réponses)'],['note','Note de 1 à 5'],['oui','Oui / Non'],['texte','Réponse libre'],['titre','Titre de section (structure le questionnaire)']];
+const EQ_TYPE_ICONS={choix:'🔘',multi:'☑️',note:'⭐',oui:'👍',texte:'✏️',titre:'🏷️'};
 
 let db,prives,repCache;
 try{db=JSON.parse(localStorage.getItem(EQ_KEY))||{enquetes:[],ver:1};}catch(e){db={enquetes:[],ver:1};}
@@ -181,7 +184,17 @@ const EQ_STUDEA={pk:'studea',studea:true,pub:false,active:true,
   {id:43,txt:'Avez-vous besoin d’une adaptation (handicap ou autre) ?',type:'texte'}
  ])};
 function seedStudea(){db.enquetes=db.enquetes||[];if(!db.enquetes.some(s=>s.studea)){db.enquetes.unshift(EQ_STUDEA);saveLocal();}}
-seedStudea();
+function studeaTitres(){
+  const s=(db.enquetes||[]).find(x=>x.studea);if(!s)return;
+  const qs=s.questions||[];
+  if(qs.some(q=>q.type==='titre'))return;
+  if(qs.length!==43||!qs[0]||qs[0].txt!=='UFA / établissement')return;
+  const T=[[0,'1 · Votre profil'],[3,'2 · Votre point de départ'],[5,'3 · Utiliser Studea au quotidien — échelle : 1 = pas besoin · 2 = un rappel · 3 = une explication · 4 = une formation avec pratique'],[14,'4 · Paramétrer Studea — même échelle de 1 (pas besoin) à 4 (formation avec pratique)'],[23,'5 · Vos choix pour le livret Studea de votre formation'],[31,'6 · Vos attentes'],[33,'7 · Modalités pratiques de la formation']];
+  let add=0;
+  T.forEach(t=>{qs.splice(t[0]+add,0,{id:9000000000+t[0],txt:t[1],type:'titre'});add++;});
+  saveLocal();
+}
+seedStudea();studeaTitres();
 
 /* ---------- crypto : enveloppe à clé publique ---------- */
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
@@ -255,32 +268,48 @@ function eqOpen(pk){const s=eqGet(pk);if(!s)return;eqCur=pk;
 function eqCloseForm(){document.getElementById('eqForm').classList.add('hidden');eqCur=null;}
 function eqSave(){const s=eqGet(eqCur);if(!s)return;try{s.titre=document.getElementById('eTitre').value;s.desc=document.getElementById('eDesc').value;}catch(e){}saveLocal();render();}
 function eqRenderQs(){const s=eqGet(eqCur);if(!s)return;
-  document.getElementById('eqQs').innerHTML=(s.questions||[]).map((q,i)=>{
+  let num=0;
+  document.getElementById('eqQs').innerHTML=(s.questions||[]).map(q=>{
+    const isT=q.type==='titre';
+    if(!isT)num++;
+    const label=isT?'🏷️ Titre':'Question '+num;
     const ico=EQ_TYPE_ICONS[q.type]||'❓';
     const needOpt=(q.type==='choix'||q.type==='multi');
+    const open=!!eqQOpen[q.id];
+    const btns='<span class="q-actions">'+
+      '<button class="btn btn-ghost btn-sm" title="Monter" onclick="event.stopPropagation();eqQMove('+q.id+',-1)">⬆️</button>'+
+      '<button class="btn btn-ghost btn-sm" title="Descendre" onclick="event.stopPropagation();eqQMove('+q.id+',1)">⬇️</button>'+
+      '<button class="btn btn-ghost btn-sm" title="Dupliquer" onclick="event.stopPropagation();eqQDup('+q.id+')">📄</button>'+
+      '<button class="btn btn-danger btn-sm" title="Supprimer" onclick="event.stopPropagation();eqQDel('+q.id+')">🗑️</button></span>';
+    if(!open){
+      return '<div class="q-card" style="padding:8px 10px"><div class="q-head" style="margin:0;cursor:pointer" title="Cliquer pour modifier" onclick="eqQToggle('+q.id+')">'+
+        '<span class="q-num">'+label+'</span><span class="q-ico">'+ico+'</span>'+
+        '<span style="flex:1;min-width:120px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(esc(q.txt)||'<i style="color:#94a3b8">(vide — cliquez pour remplir)</i>')+'</span>'+btns+'</div></div>';
+    }
     return '<div class="q-card">'+
-      '<div class="q-head"><span class="q-num">Question '+(i+1)+'</span><span class="q-ico">'+ico+'</span>'+
-      '<select onchange="eqQSet('+q.id+',\'type\',this.value)">'+EQ_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+EQ_TYPE_ICONS[t[0]]+' '+t[1]+'</option>').join('')+'</select>'+
-      '<span class="q-actions">'+
-      '<button class="btn btn-ghost btn-sm" title="Monter" onclick="eqQMove('+q.id+',-1)">⬆️</button>'+
-      '<button class="btn btn-ghost btn-sm" title="Descendre" onclick="eqQMove('+q.id+',1)">⬇️</button>'+
-      '<button class="btn btn-ghost btn-sm" title="Dupliquer" onclick="eqQDup('+q.id+')">📄</button>'+
-      '<button class="btn btn-danger btn-sm" title="Supprimer" onclick="eqQDel('+q.id+')">🗑️</button>'+
-      '</span></div>'+
-      '<input value="'+esc(q.txt)+'" placeholder="Écrivez ici la question '+(i+1)+'…" oninput="eqQSet('+q.id+',\'txt\',this.value)">'+
-      (needOpt?'<div class="q-opts"><label>Les choix proposés (séparés par ;)</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" oninput="eqQSet('+q.id+',\'opt\',this.value)"></div>':'')+
-      '</div>';}).join('');
+      '<div class="q-head"><span class="q-num">'+label+'</span><span class="q-ico">'+ico+'</span>'+
+      (isT?'':'<select onchange="eqQSet('+q.id+',\'type\',this.value)">'+EQ_TYPES.map(t=>'<option value="'+t[0]+'"'+(q.type===t[0]?' selected':'')+'>'+EQ_TYPE_ICONS[t[0]]+' '+t[1]+'</option>').join('')+'</select>')+
+      btns+'</div>'+
+      '<input value="'+esc(q.txt)+'" placeholder="'+(isT?'Écrivez ici le titre de la section…':'Écrivez ici la question '+num+'…')+'" oninput="eqQSet('+q.id+',\'txt\',this.value)">'+
+      (isT?'<p class="hint" style="margin:6px 0 0">Ce titre structure le questionnaire : il ne pose aucune question et n’apparaît pas dans les réponses.</p>':
+        (needOpt?'<div class="q-opts"><label>Les choix proposés (séparés par ;)</label><input value="'+esc((q.options||[]).join(';'))+'" placeholder="Ex : Oui;Non;Peut-être" oninput="eqQSet('+q.id+',\'opt\',this.value)"></div>':''))+
+      '</div>';
+  }).join('');
 }
 function eqQMove(qid,d){const s=eqGet(eqCur);if(!s)return;const a=s.questions||[];const i=a.findIndex(z=>z.id===qid);const j=i+d;if(i<0||j<0||j>=a.length)return;const t=a[i];a[i]=a[j];a[j]=t;saveLocal();eqRenderQs();}
 function eqQDup(qid){const s=eqGet(eqCur);if(!s)return;const a=s.questions||[];const i=a.findIndex(z=>z.id===qid);if(i<0)return;const c=JSON.parse(JSON.stringify(a[i]));c.id=Date.now()+Math.floor(Math.random()*1000);a.splice(i+1,0,c);saveLocal();eqRenderQs();}
 function eqQSet(qid,k,v){const s=eqGet(eqCur);if(!s)return;const q=(s.questions||[]).find(z=>z.id===qid);if(!q)return;
   if(k==='txt')q.txt=v;
-  else if(k==='type'){q.type=v;if((v==='choix'||v==='multi')&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte')q.options=null;}
+  else if(k==='type'){q.type=v;if((v==='choix'||v==='multi')&&(!q.options||!q.options.length))q.options=['Oui','Non'];if(v==='oui')q.options=['Oui','Non'];if(v==='note'||v==='texte'||v==='titre')q.options=null;}
   else if(k==='opt')q.options=String(v).split(';').map(x=>x.trim()).filter(Boolean);
   saveLocal();if(k!=='txt')eqRenderQs();render();
 }
 function eqQDel(qid){const s=eqGet(eqCur);if(!s)return;s.questions=(s.questions||[]).filter(z=>z.id!==qid);saveLocal();eqRenderQs();render();}
-function eqAddQ(){const s=eqGet(eqCur);if(!s)return;s.questions=s.questions||[];s.questions.push({id:Date.now(),txt:'',type:'note'});saveLocal();eqRenderQs();render();}
+function eqAddQ(){const s=eqGet(eqCur);if(!s)return;const id=Date.now()+Math.floor(Math.random()*1000);s.questions=s.questions||[];s.questions.push({id:id,txt:'',type:'note'});eqQOpen[id]=true;saveLocal();eqRenderQs();render();}
+function eqAddT(){const s=eqGet(eqCur);if(!s)return;const id=Date.now()+Math.floor(Math.random()*1000);s.questions=s.questions||[];s.questions.push({id:id,txt:'',type:'titre'});eqQOpen[id]=true;saveLocal();eqRenderQs();render();}
+let eqQOpen={};
+function eqQToggle(id){eqQOpen[id]=!eqQOpen[id];eqRenderQs();}
+function eqQAll(open){const s=eqGet(eqCur);if(!s)return;(s.questions||[]).forEach(q=>{eqQOpen[q.id]=open;});eqRenderQs();}
 function eqDel(pk){const i=(db.enquetes||[]).findIndex(x=>x.pk===pk);if(i<0)return;if(!confirm('Supprimer cette enquête ?'))return;db.enquetes.splice(i,1);saveLocal();if(eqCur===pk)eqCloseForm();if(eqRepCur===pk)eqCloseRep();render();}
 
 async function eqPub(pk){
@@ -337,7 +366,7 @@ function eqBarRow(label,cnt,pct,col){
 }
 function eqIsScale(q){return q.type==='choix'&&(q.options||[]).length>1&&/^1\b/.test(String(q.options[0]).trim());}
 function eqAnalyze(s,reps){
-  const qs=(s.questions||[]).filter(q=>q.txt);
+  const qs=(s.questions||[]).filter(q=>q.txt&&q.type!=='titre');
   let h='';
   const dates=reps.map(r=>r.t).filter(Boolean).sort();
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px">'
@@ -430,8 +459,9 @@ function eqPrintRep(){
 function eqCsv(){
   const s=eqGet(eqRepCur);if(!s)return;
   const reps=repCache[s.pk]||[];
-  let csv='Date;'+(s.questions||[]).map((q,i)=>'Q'+(i+1)+' - '+String(q.txt).replace(/;/g,',')).join(';')+'\n';
-  reps.forEach(r=>{csv+=String(r.t||'').replace(/;/g,',')+';'+(s.questions||[]).map(q=>{const v=r.ans?r.ans[q.id]:'';return String(v==null?'':v).replace(/;/g,',');}).join(';')+'\n';});
+  const qsC=(s.questions||[]).filter(q=>q.type!=='titre');
+  let csv='Date;'+qsC.map((q,i)=>'Q'+(i+1)+' - '+String(q.txt).replace(/;/g,',')).join(';')+'\n';
+  reps.forEach(r=>{csv+=String(r.t||'').replace(/;/g,',')+';'+qsC.map(q=>{const v=r.ans?r.ans[q.id]:'';return String(v==null?'':v).replace(/;/g,',');}).join(';')+'\n';});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='reponses-'+s.pk+'.csv';a.click();
 }
 /* ---------- clé d’ouverture : export / import ---------- */
@@ -453,8 +483,11 @@ function eqPrint(){
   h+='<h2 style="font-size:17px;margin:6px 0">Questionnaire — '+esc(s.titre||'Enquête')+'</h2>';
   h+='<p style="font-size:11px;color:#555">Version imprimée le '+new Date().toLocaleDateString('fr-FR')+' · Vice-rectorat de la Nouvelle-Calédonie</p>';
   if(s.desc)h+='<p style="font-size:13px;white-space:pre-line">'+esc(s.desc)+'</p>';
-  (s.questions||[]).forEach((q,i)=>{
-    h+='<p style="font-weight:700;margin:14px 0 4px">Question '+(i+1)+' — '+esc(q.txt)+'</p>';
+  let pn=0;
+  (s.questions||[]).forEach(q=>{
+    if(q.type==='titre'){h+='<p style="font-weight:800;font-size:14px;margin:16px 0 6px;background:#e0f2fe;padding:6px 8px;border-radius:6px">🏷️ '+esc(q.txt)+'</p>';return;}
+    pn++;
+    h+='<p style="font-weight:700;margin:14px 0 4px">Question '+pn+' — '+esc(q.txt)+'</p>';
     if(q.type==='texte')h+='<div style="border-bottom:1px solid #94a3b8;height:26px"></div><div style="border-bottom:1px solid #94a3b8;height:26px"></div>';
     else h+='<p style="font-size:14px">'+(q.type==='multi'?'(plusieurs choix possibles) ':'')+eqOpts(q).map(o=>'☐ '+esc(o)).join(' &nbsp;&nbsp; ')+'</p>';
   });
@@ -466,8 +499,11 @@ function eqPreview(){
   let h='<div style="background:linear-gradient(120deg,#0b4f6c,#0e7490);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px"><b style="font-size:15px">📄 '+esc(s.titre||'Enquête')+'</b><small style="display:block;opacity:.9;font-size:12px;margin-top:2px">Vice-rectorat de la Nouvelle-Calédonie — vos réponses seront chiffrées</small></div>';
   if(s.desc)h+='<p style="font-size:13px;color:#475569;white-space:pre-line;margin-bottom:12px">'+esc(s.desc)+'</p>';
   h+='<div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:8px 12px;font-size:12px;color:#155e75;margin-bottom:12px">👁️ APERÇU — voici exactement ce que verront les répondants. Lien de réponse (actif après publication 🚀) : '+EQ_BASE+'?s='+s.pk+'</div>';
-  (s.questions||[]).filter(q=>q.txt).forEach((q,i)=>{
-    h+='<fieldset style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:0 0 12px"><legend style="font-weight:700;font-size:14px;padding:0 4px">'+(EQ_TYPE_ICONS[q.type]||'❓')+' Question '+(i+1)+' — '+esc(q.txt)+'</legend>';
+  let pn=0;
+  (s.questions||[]).filter(q=>q.txt).forEach(q=>{
+    if(q.type==='titre'){h+='<div style="font-weight:800;font-size:15px;color:#0b4f6c;background:#e0f2fe;border-radius:10px;padding:10px 12px;margin:16px 0 10px">🏷️ '+esc(q.txt)+'</div>';return;}
+    pn++;
+    h+='<fieldset style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:0 0 12px"><legend style="font-weight:700;font-size:14px;padding:0 4px">'+(EQ_TYPE_ICONS[q.type]||'❓')+' Question '+pn+' — '+esc(q.txt)+'</legend>';
     if(q.type==='texte')h+='<div style="color:#94a3b8;font-size:12px;margin-bottom:4px">Réponse libre</div><div style="border:1px solid #cbd5e1;border-radius:8px;height:52px"></div>';
     else{
       h+='<div style="color:#94a3b8;font-size:12px;margin-bottom:4px">'+(q.type==='multi'?'Plusieurs réponses possibles':(q.type==='note'?'Une note de 1 à 5':'Une seule réponse'))+'</div>';
