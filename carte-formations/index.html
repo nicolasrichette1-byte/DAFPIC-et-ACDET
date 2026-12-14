@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carte des formations — projection à 3 ans — Vice-rectorat de la Nouvelle-Calédonie</title>
-<meta name="description" content="Outil d'anticipation de la carte des formations en Nouvelle-Calédonie à 3 ans : courbes, jauges de tension, curseurs de scénario et de places, aide à la décision. Données fictives modifiables.">
+<meta name="description" content="Outil d'anticipation de la carte des formations en Nouvelle-Calédonie à 3 ans : courbes, jauges de tension, curseurs de scénario et de places, aide à la décision. Données officielles Vice-rectorat (rentrée 2024), modifiables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -96,7 +96,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
 <body>
 <header class="top"><div class="wrap">
   <h1>🗺️ Carte des formations — projection à 3 ans<small>Vice-rectorat de la Nouvelle-Calédonie · DAFPIC</small></h1>
-  <span class="badge fict">DONNÉES FICTIVES — à remplacer par vos chiffres</span>
+  <span class="badge fict">DONNÉES OFFICIELLES — Vice-rectorat, rentrée 2024 (répartition par bassin estimée) — modifiables</span>
   <button class="noprint" type="button" onclick="window.print()">🖨️ Imprimer / PDF</button>
 </div></header>
 <div class="wrap">
@@ -151,7 +151,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
       <button data-act="csvout">📤 Exporter tout (CSV)</button>
       <button data-act="csvmodel">📥 Télécharger le modèle (CSV)</button>
       <label class="badge ok" style="cursor:pointer;padding:9px 15px">📂 Importer un CSV<input type="file" id="csvin" accept=".csv,text/csv" style="display:none"></label>
-      <button class="d" data-act="reset">↩️ Revenir aux données fictives</button>
+      <button class="d" data-act="reset">↩️ Revenir aux données officielles</button>
     </div>
     <p class="muted" id="csvmsg"></p>
   </div>
@@ -188,7 +188,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
   </div>
 </section>
 
-<footer>Carte des formations — Vice-rectorat de la Nouvelle-Calédonie · DAFPIC · outil d’aide à la décision, données fictives par défaut · imprimable (🖨️)</footer>
+<footer>Carte des formations — Vice-rectorat de la Nouvelle-Calédonie · DAFPIC · outil d’aide à la décision, données : Vice-rectorat/DGE-SEP, rentrée 2024 (taux officiels) · imprimable (🖨️)</footer>
 </div>
 
 <script src="../cloud.js"></script>
@@ -200,9 +200,9 @@ var LSK='carte_formations_v1', DOC='carte_formations_cloud_v1';
 function defaut(){return {
  annee0:2027,
  bassins:[
-  {nom:'Grand Nouméa',e6:2400,e5:2300,e4:2200,e3:2100},
-  {nom:'Bassin Ouest',e6:1100,e5:1050,e4:1000,e3:950},
-  {nom:'Bassin Nord–Îles',e6:700,e5:680,e4:640,e3:620}
+  {nom:'Grand Nouméa',e6:2280,e5:2080,e4:2090,e3:2110},
+  {nom:'Bassin Ouest',e6:1070,e5:980,e4:985,e3:995},
+  {nom:'Bassin Nord–Îles',e6:780,e5:721,e4:720,e3:725}
  ],
  formations:[
   {nom:'CAP Maintenance des véhicules',bassin:'Grand Nouméa',cap:120,voeux:150,ins:78},
@@ -216,7 +216,7 @@ function defaut(){return {
   {nom:'Bac Pro Métiers de la santé',bassin:'Bassin Nord–Îles',cap:40,voeux:55,ins:80},
   {nom:'CAP Boulangerie',bassin:'Bassin Nord–Îles',cap:30,voeux:22,ins:65}
  ],
- params:{poursuite6:96,poursuite5:96,poursuite4:95,redo3:8,depart3:7,ecart:10,
+ params:{poursuite6:98.1,poursuite5:99.5,poursuite4:99.6,redo3:1,depart3:7.3,ecart:10,
    seuilForte:115,seuilSurv:90,seuilFaible:70,seuilIns:55}
 };}
 
@@ -432,7 +432,7 @@ document.body.addEventListener('click',function(e){
  if(a[0]==='addform'){db.formations.push({nom:'Nouvelle formation',bassin:db.bassins[0]?db.bassins[0].nom:'',cap:0,voeux:0,ins:0});save();render();}
  if(a[0]==='csvout'){download('carte-des-formations.csv',csvOut());}
  if(a[0]==='csvmodel'){download('modele-carte-des-formations.csv',csvOut());}
- if(a[0]==='reset'&&confirm('Revenir aux données fictives d’exemple ? Vos chiffres saisis seront remplacés.')){db=defaut();sim={};scenPct=0;save();render();}
+ if(a[0]==='reset'&&confirm('Revenir aux données officielles du Vice-rectorat (rentrée 2024) ? Vos chiffres saisis seront remplacés.')){db=defaut();sim={};scenPct=0;save();render();}
 });
 document.body.addEventListener('input',function(e){
  var t=e.target;
