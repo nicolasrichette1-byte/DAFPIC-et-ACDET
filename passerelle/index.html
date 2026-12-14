@@ -47,6 +47,13 @@ details.ivprog p{margin:6px 0 2px;white-space:pre-wrap}
 .repchips{display:flex;flex-wrap:wrap;gap:6px}
 .repchip{border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:rgba(127,127,127,.08)}
 .repchip.retenue{background:var(--okbg);color:var(--okfg);border-color:var(--okbd)}
+.esscard{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.esscard.urgent{border-color:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.12)}
+.esshead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.essitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;flex-wrap:wrap}
+.essitem.bad{background:rgba(214,69,69,.1)}
+.essitem.warn{background:rgba(230,160,30,.12)}
+.essitem.ok{background:rgba(46,160,90,.1)}
 .info{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:grid;gap:8px}
 .empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:14px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;width:min(680px,calc(100% - 32px));padding:20px;max-height:90%}
@@ -108,10 +115,10 @@ footer{margin-top:28px}
 
 <script>
 const S={
- visites:{n:"Visites",t:"Visites en entreprise",d:"Découvrir un lieu de travail et ses métiers",kinds:["Visite proposée","Visite recherchée","Visite réalisée"]},
- classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée","Intervention réalisée"]},
- aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets et autres demandes",kinds:["Je propose","Je recherche"]},
- interv:{n:"Interventions",t:"Interventions en établissement",d:"Une entreprise propose un thème et des dates, ou un établissement cherche un intervenant : validation de l'établissement, puis inscription automatique dans l'agenda Événements"}
+ visites:{n:"Visites",t:"Visites en entreprise",d:"Visiter une entreprise et découvrir des métiers",kinds:["Visite proposée","Visite recherchée","Visite réalisée"]},
+ classe:{n:"En classe",t:"Intervenir en classe",d:"Un professionnel vient dans votre classe, en présentiel ou en visio",kinds:["Intervention proposée","Intervention recherchée","Intervention réalisée"]},
+ aide:{n:"Aide",t:"Proposer mon aide ou chercher quelqu'un",d:"Jurys, projets, coups de main : proposer ou demander",kinds:["Je propose","Je recherche"]},
+ interv:{n:"Interventions",t:"Interventions en établissement",d:"Le circuit complet : feu vert DAFPIC, dates proposées en ligne, agenda automatique"}
 };
 const PROV=["Province Sud","Province Nord","Îles Loyauté","À distance","Toute la Nouvelle-Calédonie"];
 /* Visites et découvertes réellement réalisées (année 2026) — fonds commun, partagé sur internet */
@@ -245,7 +252,7 @@ function go(v){view=v;render();scrollTo(0,0)}
 function info(){
  const gone=st.hidden.length;
  $("#info").replaceChildren(h("div",{class:"info"},
-  h("p",null,"Ajoutez vos fiches : visites, interventions, demandes d\'aide. Dans l'onglet Interventions : une entreprise propose un thème et des dates (l'établissement valide), ou un établissement cherche un intervenant — une fois validé, l'intervention rejoint automatiquement l'agenda \u00c9vénements. Les fiches « Visite réalisée » et « Intervention réalisée » montrent ce qui a déjà été fait dans les établissements cette année."),
+  h("p",null,"Vous décrivez une petite fiche (visite, intervention en classe, coup de main) — les autres vous répondent par le bouton « Je suis intéressé ». Dans « Interventions », le DAFPIC donne le feu vert, les dates arrivent en ligne et l’agenda se remplit tout seul."),
   gone?h("div",{class:"tags"},
    h("button",{class:"ghost",onclick:()=>{st.hidden=[];save();render()}},"Rétablir les fiches effacées")):null))
 }
@@ -258,17 +265,38 @@ function card(it){
    h("button",{class:"ghost",onclick:()=>edit(it.s,it)},"Modifier"),
    sure("Effacer",()=>{remove(it);save();render();toast("Fiche effacée")})))
 }
+function essentiel(){
+ const items=[];
+ const att=iv.items.filter(x=>x&&x.statut==="attente").length;
+ const enc=iv.items.filter(x=>x&&x.statut==="dafpicok").length;
+ const done=iv.items.filter(x=>x&&(x.statut==="validee"||x.statut==="fixee")).length;
+ const RP=ivRappels();
+ if(att)items.push({sev:"warn",txt:"⏳ "+att+" projet"+(att>1?"s":"")+" attend"+(att>1?"ent":"")+" votre feu vert DAFPIC.",act:()=>{view="interv";ivf="attente";render()}});
+ if(enc)items.push({sev:"warn",txt:"🤝 "+enc+" mise"+(enc>1?"s":"")+" en relation en cours : les établissements proposent leurs dates.",act:()=>{view="interv";ivf="encours";render()}});
+ if(RP.length)items.push({sev:"bad",txt:"⏰ "+RP.length+" intervention"+(RP.length>1?"s":"")+" à "+(RP.length>1?"15 jours ou moins":"15 jours ou moins")+" : relancez chacun (heure exacte, accueil).",act:()=>{view="interv";ivf="validee";render()}});
+ if(!items.length&&done)items.push({sev:"ok",txt:"✅ Rien d’urgent : "+done+" intervention"+(done>1?"s":"")+" planifiée"+(done>1?"s":"")+" dans l’agenda."});
+ return items;
+}
+function essentielBlock(){
+ const items=essentiel();
+ const card=h("div",{class:"esscard"+(items.some(i=>i.sev==="bad")?" urgent":"")},
+  h("div",{class:"esshead"},h("strong",null,"⭐ L’essentiel"),h("span",{class:"muted",style:"font-weight:400;font-size:.9rem"},"ce qui attend une action, mis à jour automatiquement")));
+ if(!items.length)card.append(h("div",{class:"essitem ok"},"Aucune fiche en cours — tout est à jour."));
+ items.forEach(i=>{const row=h("div",{class:"essitem "+i.sev},h("span",null,i.txt));if(i.act)row.append(h("button",{onclick:i.act},"Voir"));card.append(row)});
+ return card;
+}
 function render(){
  $("#nav").replaceChildren(...[["accueil","Accueil"],...Object.entries(S).map(([k,v])=>[k,v.n])].map(([k,n])=>h("button",{style:S[k]?color(k):"","aria-current":view===k?"page":false,onclick:()=>go(k)},n)));
  info();
  const m=$("#main");
  if(view==="accueil"){
-  m.replaceChildren(h("h2",null,"Que voulez-vous faire ?"),h("div",{class:"grid"},...Object.entries(S).map(([k,v])=>{
+  m.replaceChildren(essentielBlock(),
+   h("h2",null,"Que voulez-vous faire ?"),h("div",{class:"grid"},...Object.entries(S).map(([k,v])=>{
    const n=all().filter(i=>i.s===k).length;
    return h("button",{class:"tile",style:color(k),onclick:()=>go(k)},h("b",null,v.t),h("span",null,v.d),h("em",null,n+(n>1?" fiches":" fiche")))})),
-   h("h2",null,"🗓️ L'année en un coup d'œil"),
-   h("p",{class:"muted"},"Les visites et interventions placées par date : cliquez sur un jour pour voir le détail."),
-   calBlock());
+   h("details",{style:"margin-top:14px"},h("summary",{style:"font-weight:800;cursor:pointer"},"🗓️ L’année en un coup d’œil — visites et interventions par date (voir)"),
+    h("p",{class:"muted",style:"margin:6px 0 0"},"Cliquez sur un jour pour voir le détail."),
+    calBlock()));
   return
  }
  if(view==="interv"){m.replaceChildren(...intervMain());return}
@@ -357,7 +385,7 @@ function intervMain(){
   (function(){var RP=ivRappels();return RP.length?h("div",{style:"border-left:6px solid #e8a13a;background:#fdf6ec;padding:12px;border-radius:8px;margin-top:12px"},
    h("p",{style:"margin:0 0 6px;font-weight:700"},"⏰ Rappels — date fixée à 15 jours ou moins : relancez chacun (heure précise, formalités d’accueil)"),
    ...RP.map(function(r){return h("p",{class:"muted",style:"margin:2px 0"},"• "+(r.j===0?"aujourd’hui":"dans "+r.j+" jour"+(r.j>1?"s":""))+" — "+fmtIso(r.it.dateRet)+" — "+(r.it.titre||"")+" — contacts : "+(r.cts.length?r.cts.join(" · "):"—"))})):null})(),
-  ivSteps(),
+  h("details",{style:"margin-top:12px"},h("summary",{style:"font-weight:800;cursor:pointer"},"🧭 Le circuit en 5 étapes — qui fait quoi, dans quel ordre (voir)"),ivSteps()),
   h("div",{class:"grid",style:"margin-top:12px"},...items.length?items.map(ivCard):[h("p",{class:"empty"},"Rien pour l'instant : utilisez l'un des deux boutons ci-dessus.\n🙋 Une entreprise propose une intervention (thème, programme, dates, établissements visés).\n🔎 Un établissement cherche un intervenant sur un domaine.")]))];
 }
 function recapText(it){
