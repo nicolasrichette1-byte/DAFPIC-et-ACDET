@@ -346,7 +346,13 @@ function intervMain(){
 function recapText(it){
  const iso=v=>String(v||"").split(";").map(function(x){return fmtIso(x.trim())}).join(" ou ");
  const L=[];
+ const done=it.statut==="validee"||it.statut==="fixee";
  L.push("RÉCAPITULATIF — "+(it.titre||"Intervention"));
+ L.push(done
+  ?"✅ VALIDATION : OUI — date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")+" (fixée par "+(it.qui||"l’organisateur")+(it.statut==="fixee"?" en ligne":" — secours DAFPIC")+")"
+  :(it.statut==="dafpicok"
+    ?"⏳ VALIDATION : PAS ENCORE — "+(it.qui||"l’organisateur")+" n’a pas encore fixé la date définitive (les établissements proposent leurs dates)."
+    :"⏳ VALIDATION : PAS ENCORE — en attente du feu vert DAFPIC."));
  L.push("Proposé par : "+(it.qui||"—"));
  if(it.etabs)L.push("Pour : "+it.etabs);
  if(it.dates)L.push("Période souhaitée : "+it.dates);
@@ -360,9 +366,25 @@ function recapText(it){
  });
  if(!reps.length)L.push("(aucune réponse pour l'instant)");
  L.push("");
- L.push("Statut : "+(it.statut==="validee"||it.statut==="fixee"?("Date fixée : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):(it.statut==="dafpicok"?"Feu vert DAFPIC donné — les établissements proposent leurs dates":"En attente du feu vert DAFPIC")));
+ L.push(done
+  ?"Prochaine étape : relancer chacun environ 15 jours avant la date (heure exacte, formalités d’accueil)."
+  :(it.statut==="dafpicok"
+    ?"Prochaine étape : "+(it.qui||"l’organisateur")+" fixe la date définitive en ligne sur sa page de réponse."
+    :"Prochaine étape : donner le feu vert DAFPIC, puis envoyer le lien de réponse aux établissements."));
  L.push("Pour répondre : "+location.origin+location.pathname+"?rep="+encodeURIComponent(it.id));
  return L.join("\n");
+}
+function recapValide(it){
+ const done=it.statut==="validee"||it.statut==="fixee";
+ if(done)return h("div",{style:"border-left:6px solid #2e8b57;background:#eef7f1;border-radius:10px;padding:10px 12px;margin-bottom:10px"},
+  h("p",{style:"margin:0;font-weight:800;font-size:1.05rem;color:#1e6b45"},"✅ VALIDÉ — "+(it.qui||"l’organisateur")+" a fixé la date"),
+  h("p",{style:"margin:2px 0 0;font-weight:700;font-size:1rem"},"📅 "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")));
+ if(it.statut==="dafpicok")return h("div",{style:"border-left:6px solid #e8a13a;background:#fdf6ec;border-radius:10px;padding:10px 12px;margin-bottom:10px"},
+  h("p",{style:"margin:0;font-weight:800;font-size:1.05rem;color:#9c6b10"},"⏳ PAS ENCORE VALIDÉ"),
+  h("p",{style:"margin:2px 0 0"},"Les établissements proposent leurs dates ; "+(it.qui||"l’organisateur")+" fixera ensuite la date définitive en ligne."));
+ return h("div",{style:"border-left:6px solid #d64545;background:#fdeeee;border-radius:10px;padding:10px 12px;margin-bottom:10px"},
+  h("p",{style:"margin:0;font-weight:800;font-size:1.05rem;color:#a33"},"🔴 PAS ENCORE VALIDÉ"),
+  h("p",{style:"margin:2px 0 0"},"En attente du feu vert DAFPIC — rien n’est lancé."));
 }
 function recapInterv(it){
  const txt=recapText(it);
@@ -371,7 +393,8 @@ function recapInterv(it){
   let ok=false;try{ok=document.execCommand("copy")}catch(e2){}t.remove();
   if(ok)toast("Récapitulatif copié — collez-le dans votre courriel");else prompt("Copiez ce récapitulatif :",txt)}};
  open_("prop",h("h2",null,"📄 Récapitulatif à envoyer"),
-  h("p",{class:"muted"},"Copiez-le dans un courriel pour Pépite (ou un autre partenaire) — les réponses des établissements, leurs dates et les contacts y sont déjà."),
+  recapValide(it),
+  h("p",{class:"muted"},"Copiez-le dans un courriel pour "+(it.qui||"Pépite")+" (ou un autre partenaire) — les réponses des établissements, leurs dates et les contacts y sont déjà."),
   h("pre",{style:"white-space:pre-wrap;background:#f6f8fa;border:1px solid #ddd;border-radius:8px;padding:12px;font-size:.9rem;max-height:50vh;overflow:auto"},txt),
   h("div",{class:"row"},
    h("button",{onclick:copy},"📋 Copier le récap"),
