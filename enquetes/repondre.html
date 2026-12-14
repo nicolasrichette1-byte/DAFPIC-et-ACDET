@@ -6,46 +6,106 @@
 <title>Enquête — Vice-rectorat de la Nouvelle-Calédonie</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#eff6ff,#f8fafc 60%);min-height:100vh;padding:18px 14px 60px}
-.wrap{max-width:640px;margin:0 auto}
-.head{background:linear-gradient(120deg,#0b4f6c,#0e7490);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:16px}
-.head b{font-size:16px}
-.head small{opacity:.9;font-size:12px;display:block;margin-top:2px}
-.card{background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 2px 10px rgba(15,23,42,.07)}
-h1{font-size:20px;color:#0f172a;margin-bottom:6px}
-.muted{color:#64748b;font-size:14px;margin-bottom:14px}
-fieldset{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px;background:#fff}
-.sect{font-weight:800;font-size:15px;color:#0b4f6c;background:#e0f2fe;border-radius:10px;padding:10px 12px;margin:18px 0 10px}
-legend{font-weight:700;font-size:14px;color:#0f172a;padding:0 6px}
-.q-ico{font-size:17px;margin-right:4px}
-.qhint{font-size:12px;color:#94a3b8;margin:0 6px 8px}
-.opt{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid #e2e8f0;border-radius:10px;margin:6px 0;font-size:14px;cursor:pointer;background:#f8fafc;transition:border-color .15s,background .15s}
-.opt:hover{border-color:#94a3b8}
-.opt:has(input:checked){border-color:#0e7490;background:#ecfeff;font-weight:600}
-.opt input{width:18px;height:18px;flex:none;accent-color:#0e7490}
-textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font-size:14px;font-family:inherit;resize:vertical}
-textarea:focus{border-color:#0e7490;outline:none}
-.prog{background:#e2e8f0;border-radius:99px;height:10px;overflow:hidden}
-.prog>div{background:linear-gradient(90deg,#0e7490,#06b6d4);height:100%;width:0;transition:width .25s}
-.progtxt{color:#64748b;font-size:12px;display:block;margin-top:4px;text-align:center}
-.send{width:100%;background:#0e7490;color:#fff;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#e0f2fe,#f8fafc 55%,#fdf4ff);min-height:100vh;padding:14px 12px 70px}
+.wrap{max-width:680px;margin:0 auto}
+.head{background:linear-gradient(120deg,#0b4f6c,#0e7490 55%,#0891b2);color:#fff;border-radius:16px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(11,79,108,.25)}
+.head .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;margin-bottom:8px}
+.head b{font-size:17px;display:block;line-height:1.3}
+.head small{opacity:.92;font-size:12px;display:block;margin-top:4px}
+.card{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 3px 14px rgba(15,23,42,.08);margin-bottom:14px}
+h1{font-size:21px;color:#0f172a;margin-bottom:6px;line-height:1.3}
+.intro{white-space:pre-line;font-size:14px;line-height:1.55;color:#475569;border-left:4px solid #22d3ee;background:#f0f9ff;border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0 4px}
+/* --- barre de progression + frise (sticky) --- */
+#sticky{position:sticky;top:0;z-index:20;margin:-4px 0 12px;padding:8px 2px;background:linear-gradient(#f8fafc,rgba(248,250,252,.94) 70%);backdrop-filter:blur(4px)}
+.prog{background:#e2e8f0;border-radius:99px;height:12px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(15,23,42,.12)}
+.prog>div{background:linear-gradient(90deg,#0e7490,#06b6d4,#22d3ee);height:100%;width:0;transition:width .3s;border-radius:99px}
+.progtxt{color:#475569;font-size:12px;display:block;margin-top:5px;text-align:center;font-weight:600}
+.steps{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.step{flex:none;display:flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #e2e8f0;border-radius:99px;padding:4px 10px 4px 5px;font-size:11.5px;font-weight:700;color:#64748b;white-space:nowrap}
+.step .dot{width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;color:#fff}
+.step.cur{border-color:#0e7490;color:#0e7490;background:#ecfeff}
+.step.done{border-color:#bbf7d0;color:#15803d;background:#f0fdf4}
+.step.done .dot{background:#22c55e}
+/* --- sections colorées --- */
+.sectcard{border-radius:16px;overflow:hidden;box-shadow:0 3px 14px rgba(15,23,42,.08);margin-bottom:16px;background:#fff}
+.secthead{color:#fff;padding:12px 14px;font-weight:800;font-size:14.5px;line-height:1.35}
+.sectbody{padding:14px 12px}
+/* --- questions --- */
+.q{border:1.5px solid #e8edf3;border-radius:13px;padding:12px 12px 10px;margin:10px 0;background:#fff;transition:border-color .15s,box-shadow .15s,background .15s}
+.q:focus-within{border-color:#67e8f9;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.q.isdone{border-color:#a7f3d0;background:#f7fefb}
+.qhead{display:flex;gap:9px;align-items:flex-start}
+.qico{width:28px;height:28px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
+.qtxt{font-weight:700;font-size:14.5px;color:#0f172a;line-height:1.4;flex:1}
+.qnum{font-size:10.5px;color:#94a3b8;font-weight:800;letter-spacing:.5px}
+.qhint{font-size:11.5px;color:#94a3b8;margin:2px 0 8px 37px}
+.okmark{display:none;margin-left:auto;color:#16a34a;font-size:16px;font-weight:800;flex:none}
+.q.isdone .okmark{display:inline}
+/* --- options --- */
+.opts{display:flex;flex-direction:column;gap:7px;margin-left:37px}
+.opt{position:relative;display:flex;align-items:center;gap:9px;padding:11px 13px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:14px;cursor:pointer;background:#f8fafc;transition:all .15s;line-height:1.35;user-select:none}
+.opt:hover{border-color:#67e8f9;background:#f0f9ff}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .tick{width:20px;height:20px;flex:none;border-radius:99px;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;background:#fff;transition:all .15s}
+.opt.multi .tick{border-radius:6px}
+.opt:has(input:checked){border-color:#0e7490;background:#ecfeff;font-weight:600;box-shadow:0 1px 6px rgba(14,116,144,.18)}
+.opt:has(input:checked) .tick{background:#0e7490;border-color:#0e7490;color:#fff}
+/* --- échelle 1-4 en pastilles colorées --- */
+.scale{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-left:37px}
+@media(min-width:560px){.scale{grid-template-columns:repeat(4,1fr)}}
+.sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1.5px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:12px;font-weight:700;color:#475569;text-align:center;background:#f8fafc;transition:all .15s;line-height:1.25}
+.sc input{position:absolute;opacity:0;pointer-events:none}
+.sc .n{font-size:15px}
+.sc:hover{transform:translateY(-1px);border-color:#94a3b8}
+.sc:has(input:checked){box-shadow:0 2px 8px rgba(15,23,42,.15);transform:translateY(-1px);font-weight:800}
+.sc.s1:has(input:checked){background:#fef2f2;border-color:#ef4444;color:#b91c1c}
+.sc.s2:has(input:checked){background:#fffbeb;border-color:#f59e0b;color:#b45309}
+.sc.s3:has(input:checked){background:#eff6ff;border-color:#3b82f6;color:#1d4ed8}
+.sc.s4:has(input:checked){background:#f0fdf4;border-color:#22c55e;color:#15803d}
+.sc.s1 .n{color:#ef4444}.sc.s2 .n{color:#f59e0b}.sc.s3 .n{color:#3b82f6}.sc.s4 .n{color:#22c55e}
+.sc:has(input:checked) .n::after{content:' ✓'}
+/* --- note 1-5 --- */
+.notes{display:flex;gap:6px;margin-left:37px;flex-wrap:wrap}
+/* --- texte libre --- */
+textarea{width:calc(100% - 37px);margin-left:37px;border:1.5px solid #cbd5e1;border-radius:11px;padding:11px;font-size:14px;font-family:inherit;resize:vertical;background:#f8fafc}
+textarea:focus{border-color:#22d3ee;outline:none;background:#fff;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+/* --- envoi --- */
+.sendwrap{margin:18px 2px 6px}
+.send{width:100%;background:linear-gradient(120deg,#0e7490,#0891b2);color:#fff;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(14,116,144,.3);transition:transform .12s,box-shadow .12s}
+.send:hover{transform:translateY(-1px)}
+.send.ready{background:linear-gradient(120deg,#059669,#10b981);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 16px rgba(16,185,129,.35)}50%{box-shadow:0 4px 24px rgba(16,185,129,.6)}}
+.sendnote{text-align:center;font-size:12px;color:#64748b;margin-top:8px}
 .lock{font-size:12px;color:#64748b;text-align:center;margin-top:14px}
 h2{font-size:19px;margin-bottom:8px}
+/* --- écran de fin --- */
+#fin{text-align:center;padding:34px 18px}
+.finico{width:74px;height:74px;margin:0 auto 14px;border-radius:99px;background:linear-gradient(135deg,#22c55e,#10b981);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;box-shadow:0 6px 20px rgba(16,185,129,.4);animation:pop .5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.confetti{font-size:22px;letter-spacing:8px;margin-bottom:10px}
+@media(max-width:420px){textarea,.opts,.scale,.notes{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><b>📊 ENQUÊTE — VICE-RECTORAT DE LA NOUVELLE-CALÉDONIE</b><small id="org">Vos réponses sont confidentielles et chiffrées</small></div>
-  <div class="card" id="load">⏳ Chargement de l’enquête…</div>
-  <div class="card" id="main" style="display:none">
-    <h1 id="titre"></h1>
-    <p id="desc" class="muted" style="white-space:pre-line"></p>
-    <div id="prog" style="display:none;margin:6px 0 14px"><div class="prog"><div id="progIn"></div></div><small class="progtxt" id="progTxt"></small></div>
+  <div class="head"><span class="badge">🔒 Réponses confidentielles et chiffrées</span><b>📊 ENQUÊTE — VICE-RECTORAT DE LA NOUVELLE-CALÉDONIE</b><small id="org">Vos réponses ne sont lisibles que par l'auteur de l'enquête</small></div>
+  <div class="card" id="load">⏳ Chargement de l'enquête…</div>
+  <div id="main" style="display:none">
+    <div class="card">
+      <h1 id="titre"></h1>
+      <p id="desc" class="intro"></p>
+    </div>
+    <div id="sticky">
+      <div class="prog"><div id="progIn"></div></div>
+      <small class="progtxt" id="progTxt"></small>
+      <div class="steps" id="steps"></div>
+    </div>
     <form id="form" onsubmit="return send()"></form>
+    <div class="sendwrap"><button type="submit" form="form" class="send" id="sendBtn">✅ Envoyer ma réponse (chiffrée)</button><div class="sendnote">🔒 Chiffrée sur votre appareil avant l'envoi — personne d'autre ne peut la lire</div></div>
   </div>
-  <div class="card" id="fin" style="display:none"><h2>✅ Merci !</h2><p class="muted" style="margin-top:6px">Ta réponse a bien été enregistrée — elle est chiffrée : seul l’auteur de l’enquête pourra la lire. Tu peux fermer cette page.</p></div>
-  <div class="card" id="err" style="display:none"><h2>🔗 Lien invalide</h2><p class="muted" style="margin-top:6px">Cette enquête n’existe pas, a été clôturée, ou le lien est incomplet. Vérifie le lien que tu as reçu.</p></div>
-  <p class="lock">🔒 Réponses chiffrées sur votre appareil avant l’envoi · Vice-rectorat de la Nouvelle-Calédonie</p>
+  <div class="card" id="fin" style="display:none"><div class="confetti">🎉 🎊 🎉</div><div class="finico">✓</div><h2>Merci, c'est envoyé !</h2><p class="muted" style="margin-top:6px">Votre réponse a bien été enregistrée — elle est chiffrée : seul l'auteur de l'enquête pourra la lire. Vous pouvez fermer cette page.</p></div>
+  <div class="card" id="err" style="display:none"><h2>🔗 Lien invalide</h2><p class="muted" style="margin-top:6px">Cette enquête n'existe pas, a été clôturée, ou le lien est incomplet. Vérifiez le lien que vous avez reçu.</p></div>
+  <p class="lock">🔐 Réponses chiffrées sur votre appareil avant l'envoi · Vice-rectorat de la Nouvelle-Calédonie</p>
 </div>
 <script src="../cloud.js"></script>
 <script>
@@ -57,7 +117,7 @@ async function eqEncrypt(pubJwk,obj){
   const pk=await crypto.subtle.importKey('jwk',pubJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
   const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(obj)));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},aes,new TextEncoder().encode(JSON.stringify(obj)));
   const raw=await crypto.subtle.exportKey('raw',aes);
   const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},pk,raw);
   return {k:b64(wk),iv:b64(iv),d:b64(ct)};
@@ -71,36 +131,72 @@ else{
     QS=d;
     document.getElementById('titre').textContent=d.titre||'Enquête';
     document.getElementById('desc').textContent=d.desc||'';
-    show('load',false);show('main',true);render();show('prog',true);
+    show('load',false);show('main',true);render();
   }).catch(showErr);
 }
 var EQ_ICONS={choix:'🔘',multi:'☑️',note:'⭐',oui:'👍',texte:'✏️'};
 var EQ_HINTS={choix:'Une seule réponse',multi:'Plusieurs réponses possibles',note:'Une note de 1 à 5',oui:'Une seule réponse',texte:'Réponse libre'};
+var PALETTE=[['#0e7490','#ecfeff'],['#7c3aed','#f5f3ff'],['#d97706','#fffbeb'],['#db2777','#fdf2f8'],['#059669','#ecfdf5'],['#2563eb','#eff6ff']];
+function isScale(q){return q.type==='choix'&&q.options&&q.options.length===4&&/^1\s*·/.test(q.options[0]);}
+function shortLbl(t){var b=t.split(' — ')[0];return b.length>26?b.slice(0,24)+'…':b;}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function render(){
   var f=document.getElementById('form');f.innerHTML='';
-  var num=0;
+  var num=0,sectIdx=-1,sectbody=null,first=true;
+  var stepsEl=document.getElementById('steps');stepsEl.innerHTML='';
+  function openSect(title){
+    sectIdx++;
+    var pal=PALETTE[sectIdx%PALETTE.length];
+    sectbody=document.createElement('div');sectbody.className='sectcard';
+    var hd=document.createElement('div');hd.className='secthead';hd.style.background=pal[0];hd.textContent=title;
+    var body=document.createElement('div');body.className='sectbody';
+    sectbody.appendChild(hd);sectbody.appendChild(body);f.appendChild(sectbody);
+    sectbody._body=body;
+    if(title){var sp=document.createElement('span');sp.className='step';sp.setAttribute('data-step',sectIdx);sp.innerHTML='<span class="dot" style="background:'+pal[0]+'">'+(sectIdx+1)+'</span> '+esc(shortLbl(title));stepsEl.appendChild(sp);}
+  }
   (QS.questions||[]).forEach(function(q){
-    if(q.type==='titre'){if(q.txt){var dv=document.createElement('div');dv.className='sect';dv.textContent=q.txt;f.appendChild(dv);}return;}
+    if(q.type==='titre'){if(q.txt){openSect(q.txt);}return;}
     if(!q.txt)return;
     num++;
-    var fs=document.createElement('fieldset');
-    var lg=document.createElement('legend');lg.textContent='';
-    lg.appendChild(document.createTextNode((EQ_ICONS[q.type]||'\u2753')+' '+num+'. '+q.txt));fs.appendChild(lg);
-    if(q.type!=='texte'){var h=document.createElement('div');h.className='qhint';h.textContent=EQ_HINTS[q.type]||'';fs.appendChild(h);}
-    if(q.type==='texte'){var ta=document.createElement('textarea');ta.rows=3;ta.placeholder='Écrivez ici…';ta.setAttribute('data-q',q.id);fs.appendChild(ta);}
+    if(!sectbody)openSect(first?'⭐ Pour commencer':'');
+    first=false;
+    var pal=PALETTE[sectIdx%PALETTE.length];
+    var qd=document.createElement('div');qd.className='q';qd.setAttribute('data-q',q.id);qd.setAttribute('data-sect',sectIdx);
+    var head=document.createElement('div');head.className='qhead';
+    var ico=document.createElement('div');ico.className='qico';ico.style.background=pal[0];ico.textContent=EQ_ICONS[q.type]||'❓';
+    var tx=document.createElement('div');tx.className='qtxt';tx.innerHTML='<span class="qnum">QUESTION '+num+'</span><br>'+esc(q.txt);
+    var okm=document.createElement('span');okm.className='okmark';okm.textContent='✓';
+    head.appendChild(ico);head.appendChild(tx);head.appendChild(okm);qd.appendChild(head);
+    if(isScale(q)){var hs=document.createElement('div');hs.className='qhint';hs.textContent='Cochez une seule case par ligne';qd.appendChild(hs);}
+    else if(q.type!=='texte'){var h=document.createElement('div');h.className='qhint';h.textContent=EQ_HINTS[q.type]||'';qd.appendChild(h);}
+    if(q.type==='texte'){var ta=document.createElement('textarea');ta.rows=3;ta.placeholder='Écrivez ici…';ta.setAttribute('data-q',q.id);qd.appendChild(ta);}
+    else if(isScale(q)){
+      var sw=document.createElement('div');sw.className='scale';
+      q.options.forEach(function(o,i){
+        var lb=document.createElement('label');lb.className='sc s'+(i+1);
+        var r=document.createElement('input');r.type='radio';r.name='q'+q.id;r.value=o;r.setAttribute('data-q',q.id);
+        var parts=o.split('·');
+        var n=document.createElement('span');n.className='n';n.textContent=String(i+1);
+        var t=document.createElement('span');t.textContent=(parts.length>1?parts.slice(1).join('·').trim():o);
+        lb.appendChild(r);lb.appendChild(n);lb.appendChild(t);sw.appendChild(lb);
+      });
+      qd.appendChild(sw);
+    }
     else{
       var opts=q.type==='note'?['1','2','3','4','5']:((q.options&&q.options.length)?q.options:['Oui','Non']);
+      var ow=document.createElement('div');ow.className=q.type==='note'?'notes':'opts';
+      if(q.type!=='choix'&&q.type!=='oui')ow.classList.add('multi');
       opts.forEach(function(o){
         var lb=document.createElement('label');lb.className='opt';
-        var r=document.createElement('input');r.type=(q.type==='multi'?'checkbox':'radio');r.name='q'+q.id;r.value=o;r.setAttribute('data-q',q.id);
-        lb.appendChild(r);lb.appendChild(document.createTextNode((q.type==='note'?'⭐ Note '+o+' / 5':o)));
-        fs.appendChild(lb);
+        var r=document.createElement('input');r.type=(q.type==='multi'||q.type==='note'?'checkbox':'radio');r.name='q'+q.id;r.value=o;r.setAttribute('data-q',q.id);
+        var tick=document.createElement('span');tick.className='tick';tick.textContent='✓';
+        lb.appendChild(r);lb.appendChild(tick);lb.appendChild(document.createTextNode((q.type==='note'?'⭐ Note '+o+' / 5':o)));
+        ow.appendChild(lb);
       });
+      qd.appendChild(ow);
     }
-    f.appendChild(fs);
+    sectbody._body.appendChild(qd);
   });
-  var b=document.createElement('button');b.type='submit';b.className='send';b.textContent='✅ Envoyer ma réponse (chiffrée)';f.appendChild(b);
-  try{f.addEventListener('input',updProg);f.addEventListener('change',updProg);}catch(e){}
   updProg();
 }
 function updProg(){
@@ -112,10 +208,27 @@ function updProg(){
     else if(el.tagName==='TEXTAREA'&&el.value.trim())done[el.getAttribute('data-q')]=1;
   });
   var n=Object.keys(done).length;
-  var p=document.getElementById('prog');if(p)p.style.display='';
   var w=document.getElementById('progIn');if(w)w.style.width=(tot?Math.round(100*n/tot):0)+'%';
-  var tx=document.getElementById('progTxt');if(tx)tx.textContent=n+' répondue'+(n>1?'s':'')+' sur '+tot+(n===tot?' — vous pouvez envoyer ✅':'');
+  var tx=document.getElementById('progTxt');if(tx)tx.textContent=n+' question'+(n>1?'s':'')+' sur '+tot+(n===tot?' — tout est rempli, vous pouvez envoyer ✅':' — vous pouvez revenir plus tard, rien n\u2019est perdu');
+  var btn=document.getElementById('sendBtn');if(btn)btn.className='send'+(n===tot?' ready':'');
+  var bySect={};
+  document.querySelectorAll('#form .q').forEach(function(qd){
+    qd.classList.toggle('isdone',!!done[qd.getAttribute('data-q')]);
+    var si=parseInt(qd.getAttribute('data-sect'),10);
+    if(!(si in bySect))bySect[si]={t:0,d:0};
+    bySect[si].t++;if(done[qd.getAttribute('data-q')])bySect[si].d++;
+  });
+  var curShown=false;
+  document.querySelectorAll('#steps .step').forEach(function(sp){
+    var i=parseInt(sp.getAttribute('data-step'),10);
+    var st=bySect[i];
+    sp.classList.remove('cur','done');
+    var d=sp.querySelector('.dot');
+    if(st&&st.t>0&&st.d>=st.t){sp.classList.add('done');if(d)d.textContent='✓';}
+    else{if(d)d.textContent=String(i+1);if(!curShown){sp.classList.add('cur');curShown=true;}}
+  });
 }
+try{document.getElementById('form').addEventListener('input',updProg);document.getElementById('form').addEventListener('change',updProg);}catch(e){}
 function send(){
   if(!QS)return false;
   if(!window.crypto||!crypto.subtle){alert('Votre navigateur est trop ancien pour chiffrer la réponse. Utilisez un navigateur récent.');return false;}
@@ -130,8 +243,8 @@ function send(){
     p.t=new Date().toISOString();
     return window.DCLOUD.write(key,p);
   }).then(function(){
-    show('main',false);show('fin',true);
-  }).catch(function(){alert("L'envoi a échoué (réseau ?). Réessaie en appuyant à nouveau sur Envoyer.");});
+    show('main',false);show('fin',true);window.scrollTo(0,0);
+  }).catch(function(){alert("L'envoi a échoué (réseau ?). Réessayez en appuyant à nouveau sur Envoyer.");});
   return false;
 }
 </script>
