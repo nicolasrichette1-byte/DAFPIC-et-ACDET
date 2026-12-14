@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1040px;margin:auto;padding:16px 16px 40px}
+.wrap{max-width:1440px;margin:auto;padding:16px 16px 40px}
 h1{font-size:1.5rem;margin:0;line-height:1.2}h2{margin:0;font-size:1.35rem}h3{margin:0;font-size:1.05rem}p{margin:0}
 .muted{color:var(--muted);font-size:.9rem}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -49,7 +49,7 @@ details.ivprog p{margin:6px 0 2px;white-space:pre-wrap}
 .repchip.retenue{background:var(--okbg);color:var(--okfg);border-color:var(--okbd)}
 .info{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:grid;gap:8px}
 .empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:14px}
-dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;width:min(520px,calc(100% - 32px));padding:20px;max-height:90%}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;width:min(680px,calc(100% - 32px));padding:20px;max-height:90%}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -627,7 +627,7 @@ function mergeRep(ivObj,repId,rep){
  it.reps=(it.reps||[]).filter(function(r){return r&&r.etab!==rep.etab});
  it.reps.push(rep);it.maj=new Date().toISOString();
  return o}
-function show(html){var d=document.createElement("div");d.style.cssText="max-width:660px;margin:24px auto;padding:0 12px;font-family:system-ui,Segoe UI,sans-serif";d.innerHTML=html;document.body.appendChild(d);return d}
+function show(html){var d=document.createElement("div");d.style.cssText="max-width:960px;margin:24px auto;padding:0 12px;font-family:system-ui,Segoe UI,sans-serif";d.innerHTML=html;document.body.appendChild(d);return d}
 function loadItem(cb){
  try{window.DCLOUD.read(DOC).then(function(d){
    var it=null;
