@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte des formations — projection à 3 ans — Vice-rectorat de la Nouvelle-Calédonie</title>
+<meta name="description" content="Outil d'anticipation de la carte des formations en Nouvelle-Calédonie à 3 ans : cohortes, demande, tension, scénarios, simulation de places et aide à la décision. Données fictives modifiables.">
+<style>
+:root{--bg:#f2f5f4;--card:#fff;--ink:#1d2b28;--muted:#5f7370;--l:#dde6e3;--acc:#0e7a5f;--acc2:#e7f4ef;--warn:#b7791f;--warnbg:#fdf6e3;--bad:#c0392b;--badbg:#fdecea;--blue:#1f6fb2;--bluebg:#e8f1fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:12px}
+header.top{background:linear-gradient(135deg,#0e7a5f,#0a5c48);color:#fff;padding:18px 12px}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header.top h1{font-size:1.25rem;margin:0;flex:1;min-width:240px}
+header.top small{display:block;font-weight:400;opacity:.85}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+.badge.fict{background:#fff3cd;color:#7a5b00;border:1px solid #e6d28a}
+.badge.ok{background:var(--acc2);color:var(--acc)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.badge.bad{background:var(--badbg);color:var(--bad)}
+.badge.blue{background:var(--bluebg);color:var(--blue)}
+button{font:inherit;cursor:pointer;border:1px solid var(--l);background:#fff;color:var(--ink);border-radius:9px;padding:7px 12px}
+button:hover{background:var(--acc2)}
+button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+button.acc:hover{background:#0a5c48}
+button.d{color:var(--bad)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--l)}
+nav.tabs button{border-radius:99px;font-size:.9rem}
+nav.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--l);border-left:5px solid var(--acc);border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card h2{margin:0 0 8px;font-size:1.08rem}
+.card h3{margin:14px 0 6px;font-size:.98rem}
+.muted{color:var(--muted);font-size:.9rem}
+.grid{display:grid;gap:12px}
+@media(min-width:760px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:1fr 1fr 1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--l);padding:6px 7px;text-align:left;vertical-align:middle}
+th{background:var(--acc2);color:var(--acc);font-size:.82rem;white-space:nowrap}
+td input,td select{font:inherit;padding:4px 6px;border:1px solid var(--l);border-radius:7px;width:100%;min-width:52px}
+td input[type=number]{max-width:78px}
+.kpi{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.kpi>div{flex:1;min-width:130px;background:var(--acc2);border-radius:10px;padding:8px 12px}
+.kpi b{font-size:1.3rem;display:block;color:var(--acc)}
+.step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.step .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.bar{background:#eef3f1;border-radius:6px;height:16px;position:relative;min-width:120px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--acc)}
+.bar>i.cap{background:repeating-linear-gradient(45deg,#b9c9c4,#b9c9c4 4px,#d5dfdc 4px,#d5dfdc 8px)}
+details.why{margin:4px 0;font-size:.86rem;color:var(--muted)}
+details.why summary{cursor:pointer;color:var(--blue);font-weight:600}
+details.why div{background:var(--bluebg);border-radius:8px;padding:8px 10px;margin-top:4px;color:var(--ink)}
+.banner{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+.banner.lim{background:var(--warnbg);border:1px solid #ecd9a0}
+.banner.fict{background:#fff8e1;border:1px solid #e6d28a}
+.rowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
+.pill.g{background:var(--acc2);color:var(--acc)}.pill.o{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--bad)}.pill.b{background:var(--bluebg);color:var(--blue)}
+.simbtns{display:inline-flex;gap:4px;flex-wrap:wrap}
+.simbtns button{padding:3px 9px;font-size:.85rem}
+@media print{header.top .wrap>small,nav.tabs,button,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid;box-shadow:none}section{display:block!important}}
+footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>🗺️ Carte des formations — projection à 3 ans<small>Vice-rectorat de la Nouvelle-Calédonie · DAFPIC</small></h1>
+  <span class="badge fict">DONNÉES FICTIVES — exemple à remplacer par vos chiffres</span>
+  <button class="noprint" type="button" onclick="window.print()">🖨️ Imprimer / PDF</button>
+</div></header>
+<div class="wrap">
+
+<div class="banner lim">⚖️ <strong>Cet outil aide à décider, il ne décide pas.</strong> Les projections reposent sur des hypothèses simples (taux moyens, demande constante) : à confronter au terrain, aux équipes et aux moyens réels avant toute décision.</div>
+
+<nav class="tabs noprint">
+  <button data-tab="comp" class="on">1 · Comprendre</button>
+  <button data-tab="dat">2 · Données</button>
+  <button data-tab="proj">3 · Projection</button>
+  <button data-tab="sim">4 · Simuler</button>
+  <button data-tab="dec">5 · Décider</button>
+</nav>
+
+<section id="sec-comp">
+  <div class="card"><h2>🧭 La méthode en 4 étapes</h2>
+    <div class="step"><div class="num">1</div><div><strong>Compter les jeunes déjà là.</strong> Les effectifs de 6<sup>e</sup>, 5<sup>e</sup>, 4<sup>e</sup> et 3<sup>e</sup> de chaque bassin sont connus : ce sont les jeunes qui arriveront en lycée dans les 3 prochaines années (la rentrée scolaire a lieu en <strong>février</strong> en Nouvelle-Calédonie).<details class="why"><summary>❓ Comment c'est calculé ?</summary><div>Chaque année, une cohorte avance d'un niveau. On applique entre les niveaux un « taux de poursuite » (les élèves qui continuent) — modifiable dans l'écran Données.</div></details></div></div>
+    <div class="step"><div class="num">2</div><div><strong>Estimer les entrants en 2<sup>de</sup>.</strong> De la classe de 3<sup>e</sup>, certains redoublent, d'autres partent (mobilité, autre voie). Le reste arrive en 2<sup>de</sup>.<details class="why"><summary>❓ Comment c'est calculé ?</summary><div>Entrants en 2<sup>de</sup> = effectifs de 3<sup>e</sup> × (1 − taux de redoublement − taux de départ). Exemple avec les taux par défaut : 100 élèves de 3<sup>e</sup> → 100 × (1 − 0,08 − 0,07) = <strong>85 entrants</strong>.</div></details></div></div>
+    <div class="step"><div class="num">3</div><div><strong>Estimer la demande pour chaque formation.</strong> Aujourd'hui, on connaît les premiers vœux. On suppose que la même part de jeunes demandera cette formation les années suivantes.<details class="why"><summary>❓ Comment c'est calculé ?</summary><div>Part demandante = premiers vœux ÷ entrants actuels du bassin. Demande d'une année = entrants projetés de cette année × part demandante. Trois scénarios (bas, central, haut) font varier cette demande de ± écart (modifiable, 10 % par défaut).</div></details></div></div>
+    <div class="step"><div class="num">4</div><div><strong>Comparer la demande à la capacité.</strong> C'est la « tension » : combien de jeunes pour combien de places ? Au-delà de 1, certains jeunes n'auront pas leur premier vœu.<details class="why"><summary>❓ Comment c'est calculé ?</summary><div>Tension = demande ÷ capacité. Jeunes sans leur 1<sup>er</sup> vœu (pour une formation) = demande − capacité, si ce nombre est positif (0 sinon). Le total est la somme sur toutes les formations.</div></details></div></div>
+  </div>
+  <div class="card" id="exemple"></div>
+</section>
+
+<section id="sec-dat" hidden>
+  <div class="banner fict">🧪 <strong>Rappel : les chiffres ci-dessous sont entièrement fictifs</strong> (inventés pour la démonstration). Remplacez-les par vos données réelles : tout est modifiable et tout s'enregistre automatiquement. Aucune donnée nominative : uniquement des effectifs et des nombres.</div>
+  <div class="card"><h2>👶 Effectifs par bassin — collège (année de référence <span id="lab-an"></span>)</h2>
+    <p class="muted">Nombre d'élèves par niveau. Ces cohortes avancent d'un niveau chaque année.</p>
+    <div class="scroll" id="tb-bassins"></div>
+    <div class="rowline noprint"><button data-act="addbassin">➕ Ajouter un bassin</button></div>
+    <details class="why"><summary>❓ Comment c'est calculé ?</summary><div>Ces effectifs servent de point de départ. Une année n : la 3<sup>e</sup> est alimentée par la 4<sup>e</sup> de l'année n−1 (× taux de poursuite) plus les redoublants de 3<sup>e</sup>.</div></details>
+  </div>
+  <div class="card"><h2>🎓 Formations (année de référence)</h2>
+    <p class="muted">Capacité = places offertes · Premiers vœux = demandes reçues en 1<sup>er</sup> vœu · Insertion = part des sortants en emploi ou poursuite d'études 12 mois après.</p>
+    <div class="scroll" id="tb-forms"></div>
+    <div class="rowline noprint"><button data-act="addform">➕ Ajouter une formation</button></div>
+  </div>
+  <div class="card"><h2>⚙️ Hypothèses et seuils (modifiables)</h2>
+    <div class="grid c2" id="tb-params"></div>
+    <details class="why"><summary>❓ Que signifient ces taux ?</summary><div><strong>Poursuite</strong> : part des élèves qui passent au niveau supérieur. <strong>Redoublement</strong> / <strong>départ en 3<sup>e</sup></strong> : parts qui restent en 3<sup>e</sup> ou qui quittent la voie. <strong>Écart des scénarios</strong> : variation de la demande appliquée aux scénarios bas (−) et haut (+). <strong>Seuils</strong> : niveaux de tension qui déclenchent les recommandations de l'écran Décider.</div></details>
+  </div>
+  <div class="card"><h2>💾 Importer / exporter (CSV)</h2>
+    <p class="muted">Le CSV s'ouvre dans Excel ou LibreOffice (séparateur « ; »). Aucune donnée nominative n'est concernée : uniquement des effectifs et des taux.</p>
+    <div class="rowline noprint">
+      <button data-act="csvout">📤 Exporter tout (CSV)</button>
+      <button data-act="csvmodel">📥 Télécharger le modèle (CSV)</button>
+      <label class="badge ok" style="cursor:pointer">📂 Importer un CSV<input type="file" id="csvin" accept=".csv,text/csv" style="display:none"></label>
+      <button class="d" data-act="reset">↩️ Revenir aux données fictives</button>
+    </div>
+    <p class="muted" id="csvmsg"></p>
+  </div>
+  <div class="card"><h2>☁️ Enregistrement</h2><p class="muted">Vos modifications sont enregistrées sur cet appareil <strong>et</strong> synchronisées automatiquement sur internet (clé partagée de l'équipe). Statut : <span id="cloudst" class="badge ok">local</span></p></div>
+</section>
+
+<section id="sec-proj" hidden>
+  <div class="card"><h2>🎛️ Scénario</h2>
+    <div class="rowline" id="scens"></div>
+    <p class="muted" id="scenhelp"></p>
+    <details class="why"><summary>❓ Comment c'est calculé ?</summary><div>Le scénario bas multiplie la demande par (1 − écart), le scénario haut par (1 + écart). L'écart (10 % par défaut) se modifie dans l'écran Données.</div></details>
+  </div>
+  <div id="proj-years"></div>
+</section>
+
+<section id="sec-sim" hidden>
+  <div class="card"><h2>🧪 Simuler des ouvertures ou des fermetures de places</h2>
+    <p class="muted">Ajoutez ou retirez des places et regardez immédiatement l'effet sur la tension et sur les jeunes sans leur 1<sup>er</sup> vœu (scénario <strong id="sim-scen"></strong>). Rien n'est engagé : c'est un brouillon de simulation.</p>
+    <div class="scroll" id="sim-table"></div>
+    <div class="rowline"><button data-act="simreset">↩️ Remettre la simulation à zéro</button></div>
+  </div>
+  <div class="card" id="sim-moyens"></div>
+</section>
+
+<section id="sec-dec" hidden>
+  <div class="card"><h2>🧭 Recommandation par formation</h2>
+    <p class="muted">Calculée sur le scénario central, en prenant l'année la plus tendue des 3. Les seuils se règlent dans l'écran Données.</p>
+    <div id="dec-list"></div>
+    <div class="banner lim noprint">⚖️ Rappel : cette lecture automatique est une <strong>aide à la décision</strong>. Elle ne remplace ni la concertation avec les équipes, ni l'analyse des moyens (locaux, enseignants, transports).</div>
+  </div>
+</section>
+
+<footer>Carte des formations — Vice-rectorat de la Nouvelle-Calédonie · DAFPIC · outil d'aide à la décision, données fictives par défaut · imprimable (🖨️)</footer>
+</div>
+
+<script src="../cloud.js"></script>
+<script>
+(function(){
+'use strict';
+var LSK='carte_formations_v1', DOC='carte_formations_cloud_v1';
+
+/* ---------- Données fictives (clairement signalées) ---------- */
+function defaut(){return {
+ annee0:2027,
+ bassins:[
+  {nom:'Grand Nouméa',e6:2400,e5:2300,e4:2200,e3:2100},
+  {nom:'Bassin Ouest',e6:1100,e5:1050,e4:1000,e3:950},
+  {nom:'Bassin Nord–Îles',e6:700,e5:680,e4:640,e3:620}
+ ],
+ formations:[
+  {nom:'CAP Maintenance des véhicules',bassin:'Grand Nouméa',cap:120,voeux:150,ins:78},
+  {nom:'Bac Pro Commerce',bassin:'Grand Nouméa',cap:180,voeux:210,ins:72},
+  {nom:'Bac Pro Électrotechnique',bassin:'Grand Nouméa',cap:120,voeux:118,ins:85},
+  {nom:'CAP Cuisine',bassin:'Grand Nouméa',cap:90,voeux:105,ins:70},
+  {nom:'Bac Pro Numérique',bassin:'Grand Nouméa',cap:90,voeux:130,ins:75},
+  {nom:'Bac Pro Logistique',bassin:'Bassin Ouest',cap:60,voeux:45,ins:68},
+  {nom:'CAP Maintenance agricole',bassin:'Bassin Ouest',cap:45,voeux:38,ins:62},
+  {nom:'CAP Esthétique',bassin:'Bassin Ouest',cap:35,voeux:40,ins:58},
+  {nom:'Bac Pro Métiers de la santé',bassin:'Bassin Nord–Îles',cap:40,voeux:55,ins:80},
+  {nom:'CAP Boulangerie',bassin:'Bassin Nord–Îles',cap:30,voeux:22,ins:65}
+ ],
+ params:{poursuite6:96,poursuite5:96,poursuite4:95,redo3:8,depart3:7,ecart:10,
+   seuilForte:115,seuilSurv:90,seuilFaible:70,seuilIns:55}
+};}
+
+var db=load(), scen=0, sim={}, tab='comp';
+function load(){try{var v=JSON.parse(localStorage.getItem(LSK));if(v&&v.bassins&&v.formations&&v.params)return v;}catch(e){}return defaut();}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(db));}catch(e){}}
+try{DCLOUD.sync({doc:DOC,keys:[LSK]});window.addEventListener('dcloud',function(e){if(e.detail&&e.detail.doc===DOC){var el=document.getElementById('cloudst');if(el)el.textContent='synchronisé sur internet ✓';}});}catch(e){}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function fr(n){return Math.round(n).toLocaleString('fr-FR');}
+function pc(n){return (Math.round(n*10)/10).toLocaleString('fr-FR')+' %';}
+
+/* ---------- Calculs (fonctions pures, testables) ---------- */
+function calcProjection(d,scen){
+ var p=d.params,surv=1-(p.redo3+p.depart3)/100;
+ var ecart=p.ecart/100,coef=scen<0?(1-ecart):scen>0?(1+ecart):1;
+ var ent={};
+ d.bassins.forEach(function(b){
+  var t1=b.e3, t2=b.e4*p.poursuite4/100+t1*p.redo3/100,
+      t3=b.e5*p.poursuite5/100*p.poursuite4/100+t2*p.redo3/100;
+  ent[b.nom]=[t1*surv,t2*surv,t3*surv];
+ });
+ var years=[];
+ for(var k=0;k<3;k++){
+  var tot=0,forms=d.formations.map(function(f,i){
+   var b=ent[f.bassin]||[0,0,0],e1=b[0];
+   var part=e1>0?f.voeux/e1:0;
+   var dem=b[k]*part*coef, cap=+f.cap||0;
+   var sans=Math.max(0,dem-cap); tot+=sans;
+   return {i:i,nom:f.nom,bassin:f.bassin,cap:cap,dem:dem,tens:cap>0?dem/cap:0,sans:sans,ins:+f.ins||0};
+  });
+  years.push({annee:d.annee0+1+k,forms:forms,total:tot,ent:JSON.parse(JSON.stringify(ent))});
+ }
+ return years;
+}
+function decision(f,p){
+ var t=f.tens;
+ if(t*100>=p.seuilForte) return {c:'g',lab:'🟢 Ouvrir / augmenter',
+  why:'Tension de '+pc(t*100)+' : la formation ne peut pas accueillir tous les premiers vœux ('+fr(f.sans)+' jeune(s) sans place). Il manque de la capacité.'};
+ if(t*100>=p.seuilSurv) return {c:'o',lab:'🟡 Surveiller',
+  why:'Tension de '+pc(t*100)+' : la formation approche de la saturation ('+fr(f.sans)+' jeune(s) sans place). À surveiller et préparer une réponse.'};
+ if(t*100<p.seuilFaible&&f.ins<p.seuilIns) return {c:'r',lab:'🔴 Réduire ou réorienter',
+  why:'Peu de demande (tension '+pc(t*100)+', sous le seuil de '+pc(p.seuilFaible/100*100)+') et une insertion à 12 mois de '+pc(f.ins/100*100)+', sous le seuil de '+pc(p.seuilIns)+' : les moyens pourraient être redéployés.'};
+ return {c:'b',lab:'🔵 Maintenir',
+  why:'Tension de '+pc(t*100)+' et insertion de '+pc(f.ins/100*100)+' : équilibre correct entre demande, capacité et débouchés.'};
+}
+
+/* ---------- Rendus ---------- */
+function renderComp(){
+ var y=calcProjection(db,0)[0], f0=y.forms[0], b=db.bassins[0], p=db.params;
+ var surv=1-(p.redo3+p.depart3)/100, part=y.forms[0]?f0.dem/(b.e3*surv):0;
+ document.getElementById('exemple').innerHTML='<h2>🔢 Exemple chiffré (avec vos données actuelles)</h2>'
+ +'<p>Formation : <strong>'+esc(f0?f0.nom:'—')+'</strong> · Bassin : <strong>'+esc(b.nom)+'</strong></p>'
+ +'<div class="kpi"><div><b>'+fr(b.e3)+'</b>élèves de 3<sup>e</sup> aujourd\'hui</div>'
+ +'<div><b>'+fr(b.e3*surv)+'</b>entrants en 2<sup>de</sup> à la rentrée '+fr(db.annee0+1)+'</div>'
+ +'<div><b>'+pc(part)+'</b>d\'entre eux demandent cette formation</div>'
+ +'<div><b>'+fr(f0?Math.round(f0.dem):0)+'</b>jeunes demandeurs (année 1)</div>'
+ +'<div><b>'+fr(f0?f0.cap:0)+'</b>places disponibles</div>'
+ +'<div><b>'+pc(f0?f0.tens*100:0)+'</b>tension</div>'
+ +'<div><b>'+fr(f0?Math.round(f0.sans):0)+'</b>jeunes sans leur 1<sup>er</sup> vœu</div></div>'
+ +'<p class="muted">Lecture : '+fr(Math.round(b.e3*surv))+' entrants × '+pc(part)+' = '+fr(Math.round(f0?f0.dem:0))+' demandeurs pour '+fr(f0?f0.cap:0)+' places. Chaque demande qui dépasse la capacité = un jeune sans son premier vœu.</p>';
+}
+function paramRows(){
+ var P=[['poursuite6','Poursuite 6e → 5e (%)'],['poursuite5','Poursuite 5e → 4e (%)'],['poursuite4','Poursuite 4e → 3e (%)'],
+ ['redo3','Redoublement en 3e (%)'],['depart3','Départ après la 3e (%)'],['ecart','Écart des scénarios bas/haut (± %)'],
+ ['seuilForte','Seuil « ouvrir » (tension %)'],['seuilSurv','Seuil « surveiller » (tension %)'],
+ ['seuilFaible','Seuil « réduire » (tension %)'],['seuilIns','Seuil insertion à 12 mois (%)']];
+ return P.map(function(x){return '<label class="f">'+x[1]+'<input type="number" step="any" min="0" max="200" data-set="param:'+x[0]+'" value="'+esc(db.params[x[0]])+'"></label>';}).join('');
+}
+function renderData(){
+ document.getElementById('lab-an').textContent=fr(db.annee0);
+ document.getElementById('tb-bassins').innerHTML='<table><tr><th>Bassin</th><th>6e</th><th>5e</th><th>4e</th><th>3e</th><th></th></tr>'
+ +db.bassins.map(function(b,i){return '<tr><td><input type="text" data-set="bassin:'+i+':nom" value="'+esc(b.nom)+'"></td>'
+  +['e6','e5','e4','e3'].map(function(k){return '<td><input type="number" min="0" data-set="bassin:'+i+':'+k+'" value="'+esc(b[k])+'"></td>';}).join('')
+  +'<td class="noprint"><button class="d" data-act="delbassin:'+i+'">✕</button></td></tr>';}).join('')+'</table>';
+ document.getElementById('tb-forms').innerHTML='<table><tr><th>Formation (nom modifiable)</th><th>Bassin</th><th>Capacité (places)</th><th>Premiers vœux</th><th>Insertion 12 mois (%)</th><th></th></tr>'
+ +db.formations.map(function(f,i){return '<tr><td><input type="text" data-set="form:'+i+':nom" value="'+esc(f.nom)+'"></td>'
+  +'<td><select data-set="form:'+i+':bassin">'+db.bassins.map(function(b){return '<option'+(b.nom===f.bassin?' selected':'')+'>'+esc(b.nom)+'</option>';}).join('')+'</select></td>'
+  +'<td><input type="number" min="0" data-set="form:'+i+':cap" value="'+esc(f.cap)+'"></td>'
+  +'<td><input type="number" min="0" data-set="form:'+i+':voeux" value="'+esc(f.voeux)+'"></td>'
+  +'<td><input type="number" min="0" max="100" data-set="form:'+i+':ins" value="'+esc(f.ins)+'"></td>'
+  +'<td class="noprint"><button class="d" data-act="delform:'+i+'">✕</button></td></tr>';}).join('')+'</table>';
+ document.getElementById('tb-params').innerHTML=paramRows();
+}
+function yearCard(y){
+ var p=db.params,maxd=Math.max.apply(null,y.forms.map(function(f){return Math.max(f.dem,f.cap);}).concat([1]));
+ return '<div class="card"><h2>📅 Rentrée de février '+fr(y.annee)+'</h2>'
+ +'<div class="kpi"><div><b>'+fr(y.total)+'</b>jeunes sans leur 1<sup>er</sup> vœu (total)</div>'
+ +'<div><b>'+fr(y.forms.reduce(function(s,f){return s+f.dem;},0))+'</b>jeunes demandeurs (toutes formations)</div>'
+ +'<div><b>'+fr(y.forms.reduce(function(s,f){return s+f.cap;},0))+'</b>places offertes</div></div>'
+ +'<div class="scroll"><table><tr><th>Formation</th><th>Demande vs places</th><th>Demande</th><th>Places</th><th>Tension</th><th>Sans 1er vœu</th></tr>'
+ +y.forms.map(function(f){
+   var t=f.tens*100, c=t>=p.seuilForte?'r':t>=p.seuilSurv?'o':'g';
+   return '<tr><td>'+esc(f.nom)+'<br><span class="muted">'+esc(f.bassin)+'</span></td>'
+   +'<td style="min-width:160px"><div class="bar"><i style="width:'+Math.min(100,f.dem/maxd*100)+'%"></i><i class="cap" style="left:'+(f.dem/maxd*100)+'%;width:'+Math.min(100-f.dem/maxd*100,100)+'%"></i></div></td>'
+   +'<td>'+fr(f.dem)+'</td><td>'+fr(f.cap)+'</td><td><span class="pill '+c+'">'+pc(t)+'</span></td>'
+   +'<td>'+(f.sans>0?'<span class="pill r">'+fr(f.sans)+'</span>':'0')+'</td></tr>';}).join('')
+ +'</table></div><p class="muted">Barre pleine = demande ; zone hachurée = places restantes. <strong>Tension</strong> = demande ÷ places (100 % = exactement assez de places).</p></div>';
+}
+function renderProj(){
+ document.getElementById('scens').innerHTML=[[-1,'🔻 Bas'],[0,'➡️ Central'],[1,'🔺 Haut']].map(function(s){
+  return '<button data-act="scen:'+s[0]+'" class="'+(scen===s[0]?'acc':'')+'">'+s[1]+'</button>';}).join('');
+ document.getElementById('scenhelp').innerHTML=scen<0?'Scénario bas : demande réduite de '+pc(db.params.ecart)+' (moins de jeunes demandent).'
+  :scen>0?'Scénario haut : demande augmentée de '+pc(db.params.ecart)+' (plus de jeunes demandent).'
+  :'Scénario central : la demande suit les chiffres saisis, sans variation.';
+ document.getElementById('proj-years').innerHTML=calcProjection(db,scen).map(yearCard).join('');
+}
+function renderSim(){
+ document.getElementById('sim-scen').textContent=scen<0?'bas':scen>0?'haut':'central';
+ var y=calcProjection(db,scen)[0],y3=calcProjection(db,scen)[2];
+ var before=y.forms.reduce(function(s,f){return s+f.sans;},0);
+ document.getElementById('sim-table').innerHTML='<table><tr><th>Formation</th><th>Places (base)</th><th class="noprint">Ajuster</th><th>Places simulées</th><th>Tension base → simulée (année 1)</th><th>Sans 1er vœu (année 1)</th></tr>'
+ +y.forms.map(function(f,i){
+  var d=sim[i]||0, cap2=Math.max(0,(+db.formations[i].cap||0)+d);
+  var t1=f.tens*100, t2=f.dem>0?(f.dem/cap2)*100:0, c2=t2>=db.params.seuilForte?'r':t2>=db.params.seuilSurv?'o':'g';
+  var s2=Math.max(0,f.dem-cap2);
+  return '<tr><td>'+esc(f.nom)+'</td><td>'+fr(f.cap)+'</td>'
+  +'<td class="noprint"><span class="simbtns"><button data-act="sim:'+i+':-10">−10</button><button data-act="sim:'+i+':-5">−5</button><button data-act="sim:'+i+':5">+5</button><button data-act="sim:'+i+':10">+10</button></span></td>'
+  +'<td><strong>'+fr(cap2)+'</strong>'+(d?' <span class="pill '+(d>0?'g':'o')+'">'+(d>0?'+':'')+d+'</span>':'')+'</td>'
+  +'<td><span class="pill '+(t1>=db.params.seuilForte?'r':t1>=db.params.seuilSurv?'o':'g')+'">'+pc(t1)+'</span> → <span class="pill '+c2+'">'+pc(t2)+'</span></td>'
+  +'<td>'+(f.sans>0?fr(f.sans):'0')+' → '+(s2>0?'<span class="pill r">'+fr(s2)+'</span>':'0')+'</td></tr>';}).join('')
+ +'</table>';
+ var add=0,rem=0;Object.keys(sim).forEach(function(k){if(sim[k]>0)add+=sim[k];else rem-=sim[k];});
+ var after=y3.forms.reduce(function(s,f,i){var cap2=Math.max(0,(+db.formations[i].cap||0)+(sim[i]||0));return s+Math.max(0,f.dem-cap2);},0);
+ document.getElementById('sim-moyens').innerHTML='<h2>🚚 Moyens déplacés</h2>'
+ +'<div class="kpi"><div><b>'+(add? '+'+fr(add):'0')+'</b>places ajoutées</div>'
+ +'<div><b>'+(rem?'−'+fr(rem):'0')+'</b>places retirées</div>'
+ +'<div><b>'+(add-rem>0?'+':'')+fr(add-rem)+'</b>solde de places</div>'
+ +'<div><b>'+fr(Math.abs(add-rem)/35*10)/10+'</b>classe(s) de 35 équivalentes</div></div>'
+ +'<p class="muted">Jeunes sans leur 1<sup>er</sup> vœu à la rentrée '+fr(db.annee0+3)+' : '+fr(before<1?y.forms.reduce(function(s,f){return s+f.sans;},0):before)+' avant simulation → <strong>'+fr(after)+'</strong> avec votre simulation.'
+ +(add-rem!==0?' Chaque place retirée ailleurs peut financer une place ouverte ici : le solde indique ce qu\'il reste à trouver ou à libérer.':'')+'</p>';
+}
+function renderDec(){
+ var y=calcProjection(db,0),p=db.params;
+ document.getElementById('dec-list').innerHTML=db.formations.map(function(f,i){
+  var worst=y[0].forms[i];y.forEach(function(yy){if(yy.forms[i].tens>worst.tens)worst=yy.forms[i];});
+  var d=decision(worst,p),bad=y.filter(function(yy){return yy.forms[i].sans>0;});
+  return '<div class="card"><h2>'+esc(f.nom)+' <span class="pill '+d.c+'">'+d.lab+'</span></h2>'
+  +'<p>'+d.why+'</p>'
+ +'<p class="muted">Bassin : '+esc(f.bassin)+' · Capacité : '+fr(f.cap)+' places · Insertion à 12 mois : '+pc(f.ins)
+  +' · Tension la plus forte : '+pc(worst.tens*100)+' (rentrée '+fr(worst.annee)+')'
+  +(bad.length?' · Années avec des jeunes sans place : '+bad.map(function(yy){return 'février '+fr(yy.annee)+' ('+fr(yy.forms[i].sans)+')';}).join(', '):' · Aucun jeune sans place sur les 3 ans')+'</p></div>';
+ }).join('');
+}
+function render(){
+ ['comp','dat','proj','sim','dec'].forEach(function(t){document.getElementById('sec-'+t).hidden=t!==tab;});
+ document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
+ if(tab==='comp')renderComp();if(tab==='dat')renderData();if(tab==='proj')renderProj();
+ if(tab==='sim')renderSim();if(tab==='dec')renderDec();
+}
+
+/* ---------- CSV ---------- */
+function csvOut(withData){
+ var rows=[['# Carte des formations — Vice-rectorat de la Nouvelle-Caledonie',''],['# Annee de reference',''+db.annee0],
+  ['type','nom','info1','info2','info3','info4'],
+  ['param','annee0',db.annee0,'','','']];
+ Object.keys(db.params).forEach(function(k){rows.push(['param',k,db.params[k],'','','']);});
+ db.bassins.forEach(function(b){rows.push(['bassin',b.nom,b.e6,b.e5,b.e4,b.e3]);});
+ db.formations.forEach(function(f){rows.push(['formation',f.nom,f.bassin,f.cap,f.voeux,f.ins]);});
+ return '\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(';');}).join('\r\n');
+}
+function download(name,txt){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvImport(text){
+ var lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(function(l){return l.trim()&&!/^#/.test(l.trim());});
+ var b=[],f=[],p={},n=0;
+ lines.forEach(function(l){
+  var c=l.split(';').map(function(x){x=x.trim();return x.length>1&&x[0]==='"'?x.slice(1,-1).replace(/""/g,'"'):x;});
+  if(c[0]==='param'){var v=parseFloat(c[2]);if(!isNaN(v)){if(c[1]==='annee0')p.annee0=v;else p[c[1]]=v;n++;}}
+  if(c[0]==='bassin')b.push({nom:c[1]||'Bassin',e6:+c[2]||0,e5:+c[3]||0,e4:+c[4]||0,e3:+c[5]||0});
+  if(c[0]==='formation')f.push({nom:c[1]||'Formation',bassin:c[2]||'',cap:+c[3]||0,voeux:+c[4]||0,ins:+c[5]||0});
+ });
+ if(!b.length||!f.length)throw 'Le fichier ne contient ni bassin ni formation.';
+ if(p.annee0===undefined)p.annee0=db.annee0;
+ Object.keys(db.params).forEach(function(k){if(p[k]===undefined)p[k]=db.params[k];});
+ db={annee0:p.annee0,bassins:b,formations:f,params:p};
+ save();render();return n;
+}
+
+/* ---------- Événements ---------- */
+document.body.addEventListener('click',function(e){
+ var t=e.target.closest('[data-act],[data-tab]');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0);return;}
+ var a=t.dataset.act.split(':');
+ if(a[0]==='scen'){scen=+a[1];render();}
+ if(a[0]==='sim'){var i=+a[1];sim[i]=(sim[i]||0)+ +a[2];render();}
+ if(a[0]==='simreset'){sim={};render();}
+ if(a[0]==='delbassin'&&confirm('Supprimer ce bassin ? Les formations liées garderont son nom.')){db.bassins.splice(+a[1],1);save();render();}
+ if(a[0]==='delform'&&confirm('Supprimer cette formation ?')){db.formations.splice(+a[1],1);delete sim[a[1]];save();render();}
+ if(a[0]==='addbassin'){db.bassins.push({nom:'Nouveau bassin',e6:0,e5:0,e4:0,e3:0});save();render();}
+ if(a[0]==='addform'){db.formations.push({nom:'Nouvelle formation',bassin:db.bassins[0]?db.bassins[0].nom:'',cap:0,voeux:0,ins:0});save();render();}
+ if(a[0]==='csvout'){download('carte-des-formations.csv',csvOut(true));}
+ if(a[0]==='csvmodel'){download('modele-carte-des-formations.csv',csvOut(true));}
+ if(a[0]==='reset'&&confirm('Revenir aux données fictives d\'exemple ? Vos chiffres saisis seront remplacés.')){db=defaut();sim={};save();render();}
+});
+document.body.addEventListener('input',function(e){
+ var t=e.target;if(!t.dataset.set)return;
+ var a=t.dataset.set.split(':');
+ if(a[0]==='param'){db.params[a[1]]=parseFloat(t.value)||0;}
+ if(a[0]==='bassin'){if(a[2]==='nom')db.bassins[+a[1]].nom=t.value;else db.bassins[+a[1]][a[2]]=parseFloat(t.value)||0;}
+ if(a[0]==='form'){var f=db.formations[+a[1]];if(a[2]==='cap'||a[2]==='voeux'||a[2]==='ins')f[a[2]]=parseFloat(t.value)||0;else f[a[2]]=t.value;}
+ save();
+});
+document.body.addEventListener('change',function(e){if(e.target.dataset.set)render();});
+document.getElementById('csvin').addEventListener('change',function(e){
+ var file=e.target.files[0];if(!file)return;
+ var r=new FileReader();
+ r.onload=function(){try{var n=csvImport(r.result);document.getElementById('csvmsg').textContent='✅ Import réussi : '+db.bassins.length+' bassin(s), '+db.formations.length+' formation(s), '+n+' valeur(s) lues.';}catch(err){document.getElementById('csvmsg').textContent='⚠️ Import impossible : '+err;}
+  e.target.value='';};
+ r.readAsText(file,'utf-8');
+});
+render();
+})();
+</script>
+</body>
+</html>
