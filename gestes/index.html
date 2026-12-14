@@ -2280,6 +2280,7 @@
 
     var acts = h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
     acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagPrint(s); } }, '🖨️ Imprimer / PDF'));
+    acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagPrintAutorisations(s); } }, '📝 Autorisations'));
     acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagXlsx([s]); } }, '📊 Excel'));
     if (edit) {
       acts.append(h('button', { class: 'btn primary', type: 'button', onclick: function() { stagAddRow(s.id); } }, '＋ Ajouter un stagiaire'));
@@ -2311,7 +2312,7 @@
     card.append(h('div', { class: 'staghead' },
       h('div', null,
         h('strong', null, fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin),
-        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires · liste : ' + rows.length + '/' + eff),
+        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires · liste : ' + rows.length + '/' + eff + (rows.length ? ' · autorisations parentales : ' + stagAutorCount(s) + '/' + rows.length : '')),
         h('div', { style: 'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center' },
           h('span', { class: 'chip ' + (sent ? 'ok' : (late ? 'refused' : 'pending')) },
             h('b', null, 'Croix-Rouge'),
@@ -2326,7 +2327,7 @@
     ));
 
     var tb = h('table', { class: 'stagtable' });
-    var headCells = [h('th', { class: 'num' }, 'N°'), h('th', null, 'Nom'), h('th', null, 'Prénom'), h('th', null, 'Date de naissance'), h('th', null, 'Lieu de naissance')];
+    var headCells = [h('th', { class: 'num' }, 'N°'), h('th', null, 'Nom'), h('th', null, 'Prénom'), h('th', null, 'Date de naissance'), h('th', null, 'Lieu de naissance'), h('th', { style: 'text-align:center' }, 'Autorisation')];
     if (edit) headCells.push(h('th', { class: 'del' }, ''));
     tb.append(h('thead', null, h('tr', null, headCells)));
 
@@ -2350,6 +2351,19 @@
           }
           tr.append(td);
         });
+        var tdA = h('td', { style: 'text-align:center' });
+        if (edit) {
+          var cb = h('input', { type: 'checkbox', 'aria-label': 'Autorisation parentale reçue pour le stagiaire ' + (i + 1) });
+          cb.checked = !!r.autorise;
+          cb.addEventListener('change', function() {
+            stagSet(s.id, i, 'autorise', cb.checked);
+            render();
+          });
+          tdA.append(cb);
+        } else {
+          tdA.textContent = r.autorise ? '✓' : '';
+        }
+        tr.append(tdA);
         if (edit) {
           tr.append(h('td', { class: 'del' }, h('button', {
             class: 'btn bad',
@@ -2362,7 +2376,7 @@
       });
     } else {
       tb2.append(h('tr', null, h('td', {
-        colspan: edit ? '6' : '5',
+        colspan: edit ? '7' : '6',
         style: 'text-align:center;padding:12px',
         class: 'meta'
       }, edit ? 'Liste vide : cliquez sur « ＋ Ajouter un stagiaire » pour saisir les élèves prévus.' : 'Aucun stagiaire enregistré sur cet appareil — la liste vous sera remise par l’établissement (papier ou canal sécurisé).')));
@@ -2391,7 +2405,7 @@
       var refTxt = stagRefText();
       if (refTxt) box.append(h('div', { style: 'font-size:12px;margin-bottom:4px;font-weight:bold' }, 'Référent de l’action : ' + refTxt));
       var tb = h('table');
-      tb.append(h('thead', null, h('tr', null, ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance'].map(function(x) { return h('th', null, x); }))));
+      tb.append(h('thead', null, h('tr', null, ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance', 'Autorisation'].map(function(x) { return h('th', null, x); }))));
       var tb2 = h('tbody');
       var total = Math.max(rows.length, eff);
       for (var i = 0; i < total; i++) {
@@ -2401,7 +2415,8 @@
           h('td', null, r.nom || ''),
           h('td', null, r.prenom || ''),
           h('td', null, r.ddn || ''),
-          h('td', null, r.ldn || '')
+          h('td', null, r.ldn || ''),
+          h('td', null, r.autorise ? 'Oui' : '')
         ));
       }
       tb.append(tb2);
@@ -2420,6 +2435,50 @@
 
   function stagPrint(s) { stagPrintDoc([s]); }
 
+  function stagAutorCount(s) {
+    return (stagLoad()[s.id] || []).filter(function(r) { return !!r.autorise; }).length;
+  }
+
+  function stagPrintAutorisations(s) {
+    var all = stagLoad()[s.id] || [];
+    var rows = all.filter(function(r) { return ((r.nom || '') + (r.prenom || '')).trim(); });
+    var eff = +s.effectif || NB_JEUNES;
+    var refTxt = stagRefText();
+    var cont = document.getElementById('stagPrint');
+    cont.replaceChildren();
+    var build = function(r, firstPage) {
+      var box = h('div', { class: firstPage ? null : 'pbreak' });
+      box.append(h('h2', { style: 'margin:0 0 2px 0;font-size:17px' }, 'Autorisation parentale — Gestes qui sauvent 2027'));
+      box.append(h('div', { style: 'font-size:12px;margin-bottom:8px' },
+        'Formation de 2 heures aux gestes de premiers secours, dispensée par la Croix-Rouge dans le cadre de la convention avec le vice-rectorat de la Nouvelle-Calédonie.',
+        h('br'),
+        'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab));
+      if (refTxt) box.append(h('div', { style: 'font-size:12px;margin-bottom:8px;font-weight:bold' }, 'Référent de l’action : ' + refTxt));
+      box.append(h('div', { style: 'font-size:13px;margin:12px 0' },
+        'Élève : ' + (r ? (r.prenom || '') + ' ' + (r.nom || '') + (r.ddn ? ' — né(e) le ' + r.ddn : '') : '') + ' …………………………………………  Classe : …………'));
+      box.append(h('p', { style: 'font-size:12.5px;line-height:1.5;margin:12px 0' },
+        'Je soussigné(e) ……………………………………………………………………………………, responsable légal de l’élève cité ci-dessus, l’autorise à participer à la formation « Gestes qui sauvent 2027 » dispensée par la Croix-Rouge, et à être pris(e) en charge en cas de besoin pendant toute la durée de la séance.'));
+      box.append(h('div', { style: 'font-size:12.5px;margin:16px 0 0 0' }, 'Téléphone en cas d’urgence : ……………………………………………………………'));
+      box.append(h('div', { style: 'font-size:12.5px;margin:16px 0 0 0' }, 'Fait à …………………………………………, le …… / …… / …………'));
+      box.append(h('div', { style: 'font-size:12.5px;margin:20px 0 0 0' }, 'Signature du responsable légal :'));
+      box.append(h('div', { style: 'border-bottom:1px solid #444;height:52px;margin-top:6px' }));
+      box.append(h('div', { class: 'pfoot' },
+        'À retourner signé au référent de l’établissement au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (une semaine avant la session). Document à conserver par l’établissement — ne pas transmettre par courriel ordinaire.'));
+      return box;
+    };
+    var first = true;
+    rows.forEach(function(r) {
+      cont.append(build(r, first));
+      first = false;
+    });
+    var nb = Math.max(1, eff - rows.length);
+    for (var i = 0; i < nb; i++) {
+      cont.append(build(null, first && i === 0));
+      first = false;
+    }
+    window.print();
+  }
+
   function stagPrintAll() {
     var sess = activeList().slice().sort(bySlot).filter(function(s) { return ((stagLoad()[s.id] || []).length) > 0; });
     if (!sess.length) { toast('Aucune liste n’est encore remplie.'); return; }
@@ -2436,9 +2495,9 @@
       out.push(q('À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant) — ne pas diffuser.'));
       if (stagRefText()) out.push(q('Référent de l’action : ' + stagRefText()));
       out.push('');
-      out.push(['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance'].map(q).join(';'));
+      out.push(['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance', 'Autorisation parentale'].map(q).join(';'));
       rows.forEach(function(r, i) {
-        out.push([i + 1, r.nom, r.prenom, r.ddn, r.ldn].map(q).join(';'));
+        out.push([i + 1, r.nom, r.prenom, r.ddn, r.ldn, r.autorise ? 'Oui' : 'Non'].map(q).join(';'));
       });
       var data = '\uFEFF' + out.join('\r\n');
       var blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
@@ -2513,11 +2572,11 @@
           (stagRefText() ? ['Référent de l’action : ' + stagRefText()] : []),
           ['Destinataires uniquement : établissement, vice-rectorat (DAFPIC), Croix-Rouge. Ne pas diffuser.'],
           [],
-          ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance']
+          ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance', 'Autorisation parentale']
         ];
-        rows.forEach(function(r, i) { aoa.push([i + 1, r.nom || '', r.prenom || '', r.ddn || '', r.ldn || '']); });
+        rows.forEach(function(r, i) { aoa.push([i + 1, r.nom || '', r.prenom || '', r.ddn || '', r.ldn || '', r.autorise ? 'Oui' : 'Non']); });
         var ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 28 }, { wch: 18 }, { wch: 24 }];
+        ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 28 }, { wch: 18 }, { wch: 24 }, { wch: 16 }];
         XLSX.utils.book_append_sheet(wb, ws, ('S ' + s.date + ' ' + s.debut.replace(':', 'h')).slice(0, 31));
       });
       XLSX.writeFile(wb, fname);
