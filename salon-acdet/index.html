@@ -77,7 +77,7 @@ details.more{margin:6px 0 14px}details.more>summary{cursor:pointer;font-weight:7
 <main>
 <div class="card warn"><strong>Recensement sans engagement.</strong> Ce document sert uniquement à recueillir des intentions, des propositions et des besoins. Il ne constitue ni une inscription, ni une réservation, ni un contrat. Ni l'ACDET ni la structure répondante ne sont engagées. La participation, les emplacements, le matériel, les conditions et le programme restent à étudier et à confirmer.</div>
 <div id="home" class="grid">
-<div class="card"><h2>Entreprises, organismes de formation, établissements scolaires</h2><p>Accès libre. Indiquez ce que vous pourriez proposer et vos besoins.</p><button type="button" id="go-exp">Remplir ma fiche</button></div>
+<div class="card"><h2>Entreprises, organismes de formation, établissements scolaires</h2><p>Accès libre. Indiquez ce que vous pourriez proposer et vos besoins.</p><button type="button" id="go-exp">Remplir ma fiche</button><p class="muted" style="font-size:.8rem;margin:8px 0 0">🔗 Lien direct à partager (ouvre directement cette fiche) : <code>?fiche=1</code> — pour un lycée : <code>?fiche=lycee</code></p></div>
 <div class="card"><h2>Administration ACDET</h2><p>Accès réservé, avec un code.</p><button type="button" class="s" id="go-adm">Espace administrateur</button></div></div>
 <div id="exp" hidden><p class="noprint"><button type="button" class="s" id="back-exp">← Accueil</button></p><form id="x-form"><div id="x-fields"></div>
 <div class="card"><label class="one"><input type="checkbox" required><span>J'accepte que l'ACDET utilise ces informations pour préparer le salon et me recontacter. Je peux demander leur correction ou leur suppression. Cette fiche est sans engagement. *</span></label>
@@ -199,6 +199,14 @@ const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-
 (()=>{
 const EMAIL_ACDET="acdetnc@gmail.com"; // Adresse de réception de l'ACDET
 const form=$("#x-form");buildForm($("#x-fields"));let rec;const id=uid();
+try{
+ const up=new URLSearchParams(location.search);
+ const want=up.get("fiche")||location.hash==="#fiche";
+ if(want){$("#home").hidden=true;$("#exp").hidden=false;scrollTo(0,0)}
+ const t=(up.get("type")||"").trim();
+ if(t&&TYPES.includes(t))form.elements["type"].value=t;
+ else if(/^lyc/i.test(up.get("fiche")||""))form.elements["type"].value="Établissement scolaire";
+}catch(e){}
 form.addEventListener("input",()=>$("#x-done").hidden=true);
 form.onsubmit=e=>{e.preventDefault();const o=readForm(form);
  if(!o.nom||!o.contact)return alert("Indiquez le nom de la structure et de la personne à contacter.");
