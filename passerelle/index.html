@@ -47,6 +47,8 @@ details.ivprog p{margin:6px 0 2px;white-space:pre-wrap}
 .repchips{display:flex;flex-wrap:wrap;gap:6px}
 .repchip{border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:rgba(127,127,127,.08)}
 .repchip.retenue{background:var(--okbg);color:var(--okfg);border-color:var(--okbd)}
+.repchip.clickable{cursor:pointer;transition:transform .08s,filter .08s}
+.repchip.clickable:hover{transform:translateY(-1px);filter:brightness(.95)}
 .esscard{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .esscard.urgent{border-color:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.12)}
 .esshead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -502,15 +504,32 @@ function repLines(it){
   return h("p",{class:"muted",style:"margin:2px 0"},"📅 "+(/^\d{4}-\d{2}-\d{2}$/.test(row.d)?fmtIso(row.d):row.d)+" — "+lab+(first&&r.note?" — "+r.note:""))})
 }
 
+function pickChip(it,d){
+ open_(it.sens==="proposition"?"prop":"rech",h("h2",null,"📅 Retenir cette date ?"),
+  h("p",null,"Vous retenez le "+fmtIso(d)+(it.horairesRet?" \u00b7 "+it.horairesRet:"")+" pour \u00ab "+(it.titre||"")+" \u00bb."),
+  h("p",{class:"muted"},"La fiche et l\u2019agenda \u00c9v\u00e9nements seront mis \u00e0 jour automatiquement \u2014 la date actuelle est remplac\u00e9e, pas de doublon."),
+  h("div",{class:"row"},
+   h("button",{onclick:()=>{$("#dlg").close();doValidate(it,d,it.horairesRet||"")}},"\u2705 Retenir cette date"),
+   h("button",{class:"ghost",onclick:()=>$("#dlg").close()},"Annuler")));
+}
 function ivRepsBlock(it){
- const w=h("div",{style:"margin:2px 0"},h("p",{style:"margin:0 0 4px;font-weight:700;font-size:.92rem"},"💬 R\u00e9ponses des \u00e9tablissements ("+((it.reps||[]).length)+")"));
+ const canPick=it.statut!=="attente";
+ const w=h("div",{style:"margin:2px 0"},
+  h("p",{style:"margin:0 0 4px;font-weight:700;font-size:.92rem"},"💬 R\u00e9ponses des \u00e9tablissements ("+((it.reps||[]).length)+")"),
+  canPick?h("p",{class:"muted",style:"margin:0 0 6px;font-size:.85rem"},"💡 Cliquez sur une date pour la retenir ou la corriger \u2014 l\u2019agenda \u00c9v\u00e9nements se met \u00e0 jour tout seul."):null);
  (it.reps||[]).forEach(function(r){
   const ds=(r.dates?String(r.dates).split(";").map(x=>x.trim()).filter(Boolean):[]);
+  const chips=ds.length?h("div",{class:"repchips"},...ds.map(d=>{
+   const props={class:"repchip"+(d===it.dateRet?" retenue":"")+(canPick?" clickable":"")};
+   if(canPick){props.onclick=function(){if(d===it.dateRet)validateInterv(it);else pickChip(it,d)};
+    props.title=d===it.dateRet?"Cliquez pour corriger / changer cette date":"Cliquez pour retenir cette date \u2014 l\u2019agenda se mettra \u00e0 jour tout seul";}
+   return h("span",props,(d===it.dateRet?"\u2705 ":"📅 ")+(/^\d{4}-\d{2}-\d{2}$/.test(d)?fmtIso(d):d));
+  }))
+   :h("span",{class:"muted",style:"font-size:.88rem"},"Pas encore de date propos\u00e9e");
   const row=h("div",{class:"reprow"},
    h("div",{class:"who"},(r.etab||"\u00c9tablissement")+(r.nom?" \u2014 "+r.nom:"")),
    r.contact?h("a",{href:"mailto:"+r.contact,style:"font-weight:600;font-size:.9rem"},"\u2709\ufe0f "+r.contact):null,
-   ds.length?h("div",{class:"repchips"},...ds.map(d=>h("span",{class:"repchip"+(d===it.dateRet?" retenue":"")},(d===it.dateRet?"\u2705 ":"📅 ")+(/^\d{4}-\d{2}-\d{2}$/.test(d)?fmtIso(d):d))))
-    :h("span",{class:"muted",style:"font-size:.88rem"},"Pas encore de date propos\u00e9e"),
+   chips,
    r.note?h("span",{class:"muted",style:"font-size:.88rem"},"Remarque : "+r.note):null);
   w.append(row);
  });
