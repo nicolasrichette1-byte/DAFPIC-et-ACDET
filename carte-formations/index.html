@@ -94,6 +94,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
     <div class="step"><div class="num">3</div><div><strong>Estimer la demande.</strong> Aujourd’hui, on connaît les premiers vœux. On suppose que la même part de jeunes demandera cette formation les années suivantes.</div></div>
     <div class="step"><div class="num">4</div><div><strong>Comparer demande et places.</strong> <strong>Tension = demande ÷ places</strong>. Au-delà de 100 %, certains jeunes n’auront pas leur premier vœu.</div></div>
   </div>
+  <div class="card" style="border-left-color:#1f6fb2"><h2>🗣️ En clair (sans maths)</h2><p>L’outil répond à <strong>une seule question</strong> : « Dans 3 ans, y aura-t-il assez de places dans chaque formation pour tous les jeunes qui la demanderont ? »</p><ul style="margin:6px 0;padding-left:20px"><li><strong>1. Il regarde les jeunes déjà au collège.</strong> Un élève de 3<sup>e</sup> sera en 2<sup>de</sup> l’an prochain, un élève de 4<sup>e</sup> dans 2 ans, un élève de 5<sup>e</sup> dans 3 ans. En comptant les collégiens d’aujourd’hui, on sait déjà qui arrivera au lycée — comme regarder la file d’attente pour voir qui va arriver.</li><li><strong>2. Il retire ceux qui n’iront pas au lycée.</strong> Quelques-uns redoublent ou partent ailleurs : l’outil les enlève du compte. C’est tout.</li><li><strong>3. Il devine combien demanderont chaque formation.</strong> Si cette année 12 jeunes sur 100 demandent « Cuisine », l’outil suppose que ce sera environ pareil les années suivantes. C’est sa seule supposition.</li><li><strong>4. Il compare avec les places.</strong> 100 jeunes et 100 places → parfait 🟢 · 120 jeunes et 100 places → 20 jeunes déçus 🔴 · 70 jeunes et 100 places → 30 places vides, qu’on pourrait déplacer ailleurs.</li></ul><p class="muted">En résumé : l’outil compte, vous jugez. Il prépare la décision, c’est vous qui décidez.</p></div>
   <div class="card" id="exemple"></div>
 </section>
 
@@ -126,6 +127,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
 </section>
 
 <section id="sec-prev" hidden>
+  <div class="card" style="border-left-color:#1f6fb2"><h2>👀 Comment lire cette page (en clair)</h2><ul style="margin:6px 0;padding-left:20px"><li><strong>La courbe verte</strong> = les jeunes qui demanderont la formation. <strong>La ligne pointillée</strong> = les places disponibles.</li><li>Courbe verte <strong>au-dessus</strong> des pointillés → il y aura <strong>plus de jeunes que de places</strong> : des jeunes resteront sans leur premier vœu 🔴.</li><li>Courbe verte <strong>en dessous</strong> → il restera <strong>des places vides</strong> : on pourrait les utiliser ailleurs 🟢.</li><li><strong>La jauge</strong> sous la courbe résume tout : vert = ça va, orange = ça se remplit, rouge = débordement.</li><li><strong>Les curseurs</strong> : glissez, tout bouge tout seul. Rien n’est engagé — c’est un brouillon pour essayer des idées.</li></ul></div>
   <div class="card"><h2>🎛️ Curseur de demande (scénario)</h2>
     <input type="range" id="scenSlider" class="noprint" min="-20" max="20" step="1" value="0">
     <div class="totline"><strong id="scenLab"></strong></div>
@@ -141,6 +143,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
 <section id="sec-dec" hidden>
   <div class="card"><h2>🧭 Recommandation par formation</h2>
     <p class="muted">Calculée sur le scénario central, en prenant l’année la plus tendue des 3. Les seuils se règlent dans Données.</p>
+    <p class="muted" style="border-left:4px solid #1f6fb2;padding-left:10px">Couleurs : <strong>🟢 Ouvrir</strong> = il manquera des places · <strong>🔵 Maintenir</strong> = équilibre correct · <strong>🟡 Surveiller</strong> = presque plein, à suivre · <strong>🔴 Réduire</strong> = peu de demande et peu de débouchés. Ce sont des <strong>suggestions</strong> : la décision reste la vôtre, après discussion avec les équipes.</p>
     <div id="dec-list"></div>
     <div class="banner lim noprint">⚖️ Rappel : cette lecture automatique est une <strong>aide à la décision</strong>. Elle ne remplace ni la concertation, ni l’analyse des moyens (locaux, enseignants, transports).</div>
   </div>
