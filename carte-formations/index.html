@@ -89,6 +89,18 @@ details.why{margin:6px 0;font-size:.88rem;color:var(--muted)}
 details.why summary{cursor:pointer;color:var(--blue);font-weight:800}
 details.why div{background:var(--bluebg);border-radius:12px;padding:10px 12px;margin-top:6px;color:var(--ink)}
 .totline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 2px}
+.pill.n{background:#eef2f1;color:#5f7370}
+#sec-post select,#sec-post input{padding:8px 10px;border:2px solid var(--l);border-radius:10px;font:inherit;font-size:.95rem;background:#fff;max-width:100%}
+#sec-post label{font-size:.9rem}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.pbgrid label{font-size:.7rem;font-weight:800;color:#5f7370;display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.03em}
+.pbgrid input{width:100%;box-sizing:border-box}
+.phead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.trow{border-top:1px dashed var(--l);padding:8px 0}
+#postPrint{display:none;font-size:13px;color:#111}
+#postPrint table{width:100%;border-collapse:collapse;margin:8px 0}
+#postPrint td{border:1px solid #bbb;padding:6px 8px;vertical-align:top}
+@media print{body.printpost>*{display:none!important}body.printpost #postPrint{display:block!important}#postPrint{display:block}}
 @media print{header.top .wrap>small,nav.tabs,button,.noprint,input[type=range],.sl{display:none!important}body{background:#fff;font-size:13px}.card,.fcard,.dcard{break-inside:avoid;box-shadow:none;border-width:1px}section{display:block!important}.gauge .mk{display:block}}
 footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
 </style>
@@ -108,6 +120,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
   <button data-tab="dat">2 · Données ✏️</button>
   <button data-tab="prev">3 · Prévoir 📈</button>
   <button data-tab="dec">4 · Décider 🧭</button>
+  <button data-tab="post">5 · Post-bac 🎓</button>
 </nav>
 
 <section id="sec-comp">
@@ -187,6 +200,48 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
     <div class="banner lim noprint">⚖️ Rappel : cette lecture automatique est une <strong>aide à la décision</strong>. Elle ne remplace ni la concertation, ni l’analyse des moyens (locaux, enseignants, transports).</div>
   </div>
 </section>
+
+<section id="sec-post" hidden>
+  <div class="card" style="border-left-color:var(--blue)">
+    <h2>🎓 Orientation post-bac — pour les Psy-EN</h2>
+    <p class="muted">Formations post-bac (BTS, CPGE, écoles…), places restantes, demande et métiers visés en tension. Exemples de démarrage marqués <strong>(FICTIF)</strong> : remplacez-les par vos données. Aucune donnée personnelle d’élève — jamais.</p>
+    <div id="postAlert" hidden style="background:var(--sunbg);color:#a5690a;border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0">⚠️ Certaines données ont <strong>plus de 30 jours</strong> : vérifiez la date de mise à jour avant d’informer un jeune.</div>
+    <p class="muted">Couleurs (toujours avec un texte) : <strong>🟢 bon</strong> · <strong>🟠 à surveiller</strong> · <strong>🔴 tendu/saturé</strong> · <strong>⚪ non communiqué</strong> (information inconnue — jamais zéro).</p>
+  </div>
+  <div class="card">
+    <h2>🔎 Filtres</h2>
+    <div class="rowline noprint" style="gap:10px">
+      <select id="pbF-filiere"></select>
+      <select id="pbF-prov"></select>
+      <select id="pbF-dip"></select>
+      <input type="text" id="pbF-bac" placeholder="bac d’origine (ex. STMG)" style="max-width:210px">
+      <label><input type="checkbox" id="pbF-places"> places disponibles seulement</label>
+      <button class="d" data-act="pbclear">Effacer les filtres</button>
+    </div>
+    <div id="post-list"></div>
+    <div class="rowline noprint">
+      <button class="acc" data-act="pbadd">➕ Ajouter une formation</button>
+      <button class="d" data-act="pbformout">⬇️ Exporter (CSV)</button>
+      <button class="d" data-act="pbformmodel">📄 Modèle CSV</button>
+      <input type="file" id="formFile" accept=".csv,text/csv" class="noprint">
+    </div>
+  </div>
+  <div class="card">
+    <h2>🔥 Métiers en tension</h2>
+    <p class="muted">Source officielle : jeu « Les métiers en tension en Nouvelle-Calédonie » sur <strong>data.gouv.nc</strong> — téléchargez le CSV sur le site, puis importez-le ici. Un métier est lié à une formation par son <strong>code ROME</strong>.</p>
+    <div id="tens-list"></div>
+    <div class="rowline noprint">
+      <button class="acc" data-act="pbtadd">➕ Ajouter un métier</button>
+      <button class="d" data-act="pbtenout">⬇️ Exporter</button>
+      <button class="d" data-act="pbtenmodel">📄 Modèle CSV</button>
+      <input type="file" id="tensFile" accept=".csv,text/csv" class="noprint">
+      <button class="d" data-act="pbreset">↩️ Revenir aux exemples FICTIFS</button>
+    </div>
+    <p class="muted noprint">Sauvegarde : <span id="cloudst2">local, enregistré automatiquement…</span></p>
+  </div>
+  <div class="banner lim noprint">⚖️ Cet onglet <strong>aide l’entretien d’orientation</strong> : il ne remplace ni le dialogue avec le jeune, ni ses intentions exprimées, ni la réalité des sélections (dossiers, avis, places réellement offertes).</div>
+</section>
+
 
 <footer>Carte des formations — Vice-rectorat de la Nouvelle-Calédonie · DAFPIC · outil d’aide à la décision, données : Vice-rectorat/DGE-SEP, rentrée 2024 (taux officiels) · imprimable (🖨️)</footer>
 </div>
@@ -389,9 +444,9 @@ function renderDec(){
  }).join('');
 }
 function render(){
- ['comp','dat','prev','dec'].forEach(function(t){document.getElementById('sec-'+t).hidden=t!==tab;});
+ ['comp','dat','prev','dec','post'].forEach(function(t){document.getElementById('sec-'+t).hidden=t!==tab;});
  document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
- if(tab==='comp')renderComp();if(tab==='dat')renderData();if(tab==='prev')renderPrev();if(tab==='dec')renderDec();
+ if(tab==='comp')renderComp();if(tab==='dat')renderData();if(tab==='prev')renderPrev();if(tab==='dec')renderDec();if(tab==='post')renderPost();
 }
 
 /* ---------- CSV ---------- */
@@ -433,6 +488,17 @@ document.body.addEventListener('click',function(e){
  if(a[0]==='csvout'){download('carte-des-formations.csv',csvOut());}
  if(a[0]==='csvmodel'){download('modele-carte-des-formations.csv',csvOut());}
  if(a[0]==='reset'&&confirm('Revenir aux données officielles du Vice-rectorat (rentrée 2024) ? Vos chiffres saisis seront remplacés.')){db=defaut();sim={};scenPct=0;save();render();}
+ if(a[0]==='pbadd'){pb.formations.push({nom:'Nouvelle formation post-bac',filiere:'',diplome:'',eta:'',commune:'',prov:'',bacs:'',cap:'',insc:'',voeux:'',rome:'',src:'',maj:''});savePB();renderPost();}
+ if(a[0]==='pbdel'&&confirm('Supprimer cette formation post-bac ?')){pb.formations.splice(+a[1],1);savePB();renderPost();}
+ if(a[0]==='pbtadd'){pb.tens.push({rome:'',metier:'Nouveau métier',tx:'',maj:'',src:''});savePB();renderPost();}
+ if(a[0]==='pbtdel'&&confirm('Supprimer ce métier ?')){pb.tens.splice(+a[1],1);savePB();renderPost();}
+ if(a[0]==='pbprint'){pbPrint(+a[1]);}
+ if(a[0]==='pbclear'){['pbF-filiere','pbF-prov','pbF-dip','pbF-bac'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('pbF-places').checked=false;renderPostList();}
+ if(a[0]==='pbformout'){download('formations-post-bac.csv',pbFormOut());}
+ if(a[0]==='pbformmodel'){download('modele-formations-post-bac.csv',pbFormModel());}
+ if(a[0]==='pbtenout'){download('metiers-en-tension.csv',pbTensOut());}
+ if(a[0]==='pbtenmodel'){download('modele-metiers-en-tension.csv',pbTensModel());}
+ if(a[0]==='pbreset'&&confirm('Revenir aux exemples FICTIFS ? Vos données post-bac seront remplacées.')){pb=pbDefaut();savePB();renderPost();}
 });
 document.body.addEventListener('input',function(e){
  var t=e.target;
@@ -472,9 +538,125 @@ function refreshPrev(){
  document.getElementById('totkpi').innerHTML=totKPIs();
  db.formations.forEach(function(f,i){refreshCard(i);});
 }
+/* ---------- Onglet 5 : Orientation post-bac (Psy-EN) ---------- */
+var LSK2='carte_formations_postbac_v1',DOC2='carte_formations_postbac_cloud_v1';
+function pbDefaut(){return{
+ formations:[
+  {nom:'BTS Comptabilité et gestion (FICTIF)',filiere:'BTS',diplome:'BTS CG',eta:'Lycée polyvalent (FICTIF)',commune:'Nouméa',prov:'Province Sud',bacs:'Général (SES, maths), STMG',cap:35,insc:28,voeux:52,rome:'M1205',src:'FICTIF',maj:'2026-12-01'},
+  {nom:'BTS Maintenance des systèmes (FICTIF)',filiere:'BTS',diplome:'BTS MS',eta:'Lycée technique (FICTIF)',commune:'Dumbéa',prov:'Province Sud',bacs:'Général (PC, maths), STI2D, Bac pro MEI',cap:24,insc:24,voeux:40,rome:'I1202',src:'FICTIF',maj:'2026-12-01'},
+  {nom:'Classe préparatoire PTSI (FICTIF)',filiere:'CPGE',diplome:'Prépa sciences',eta:'Lycée général (FICTIF)',commune:'Nouméa',prov:'Province Sud',bacs:'Général (maths, PC)',cap:20,insc:14,voeux:30,rome:'',src:'FICTIF',maj:'2026-12-05'},
+  {nom:'Formation infirmier — IFSI (FICTIF)',filiere:'Santé',diplome:'Diplôme d’État',eta:'IFSI (FICTIF)',commune:'Nouméa',prov:'Province Sud',bacs:'Général, ST2S',cap:90,insc:'',voeux:210,rome:'D1101',src:'FICTIF',maj:'2026-11-10'},
+  {nom:'FCIL Soudure (FICTIF)',filiere:'FCIL',diplome:'FCIL',eta:'Lycée professionnel (FICTIF)',commune:'Koné',prov:'Province Nord',bacs:'Bac pro, CAP',cap:'',insc:'',voeux:'',rome:'F1611',src:'FICTIF',maj:'2026-11-10'}
+ ],
+ tens:[
+  {rome:'D1101',metier:'Infirmier',tx:'2,1',maj:'2026-11-10',src:'FICTIF'},
+  {rome:'I1202',metier:'Électromécanicien',tx:'1,6',maj:'2026-11-10',src:'FICTIF'},
+  {rome:'F1611',metier:'Soudeur',tx:'1,4',maj:'2026-12-05',src:'FICTIF'},
+  {rome:'I1302',metier:'Mécanicien automobile',tx:'1,8',maj:'2026-12-05',src:'FICTIF'}
+ ]};}
+var pb=pbLoad();
+function pbLoad(){try{var v=JSON.parse(localStorage.getItem(LSK2));if(v&&v.formations&&v.tens)return v;}catch(e){}return pbDefaut();}
+function savePB(){try{localStorage.setItem(LSK2,JSON.stringify(pb));}catch(e){}}
+try{DCLOUD.sync({doc:DOC2,keys:[LSK2]});window.addEventListener('dcloud',function(e){if(e.detail&&e.detail.doc===DOC2){var el=document.getElementById('cloudst2');if(el)el.textContent='synchronisé sur internet ✓';}});}catch(e){}
+function num(x){return x===''||x===undefined||x===null?null:+x;}
+function pbPlaceRest(f){var c=num(f.cap),i=num(f.insc);return (c===null||i===null)?null:Math.max(0,c-i);}
+function pbVoeuxPlace(f){var v=num(f.voeux),c=num(f.cap);return (v===null||c===null||c===0)?null:v/c;}
+function pbTension(f,tens){var codes=String(f.rome||'').split(',').map(function(x){return x.trim().toUpperCase();}).filter(Boolean);if(!codes.length)return null;var best=null;tens.forEach(function(t){if(codes.indexOf(String(t.rome).trim().toUpperCase())>=0){var v=parseFloat(String(t.tx).replace(',','.'));if(!isNaN(v)&&(best===null||v>best.v))best={v:v,metier:t.metier};}});return best;}
+function pbDays(maj){if(!maj)return null;var t=Date.parse(maj);if(isNaN(t))return null;return Math.floor((Date.now()-t)/864e5);}
+function pbStaleData(fs,ts){var old=false;fs.forEach(function(f){var d=pbDays(f.maj);if(d!==null&&d>30)old=true;});ts.forEach(function(t){var d=pbDays(t.maj);if(d!==null&&d>30)old=true;});return old;}
+function pbPlaceHTML(f){var r=pbPlaceRest(f);if(r===null)return '<span class="pill n">⚪ places restantes non communiquées</span>';if(r===0)return '<span class="pill r">🔴 complet — 0 place restante</span>';if(r<5)return '<span class="pill o">🟠 peu de places : '+r+' restante(s)</span>';return '<span class="pill g">🟢 places suffisantes : '+r+' restante(s)</span>';}
+function pbVoeuxHTML(f){var v=pbVoeuxPlace(f);if(v===null)return '<span class="pill n">⚪ vœux par place non communiqués</span>';var t=(Math.round(v*10)/10).toLocaleString('fr-FR');if(v>2)return '<span class="pill r">🔴 '+t+' vœu(x) par place — très demandée</span>';if(v>=1)return '<span class="pill o">🟠 '+t+' vœu(x) par place — demandée</span>';return '<span class="pill g">🟢 '+t+' vœu(x) par place — sous-demandée</span>';}
+function pbTensionHTML(f){var t=pbTension(f,pb.tens);if(t===null)return '<span class="pill n">⚪ tension des métiers visés : aucune donnée</span>';if(t.v>1.5)return '<span class="pill r">🔴 forte tension : '+esc(t.metier)+' ('+String(t.v).replace('.',',')+' demandes par offre)</span>';if(t.v>=1)return '<span class="pill o">🟠 en tension : '+esc(t.metier)+' ('+String(t.v).replace('.',',')+' demandes par offre)</span>';return '<span class="pill g">🟢 équilibré : '+esc(t.metier)+' ('+String(t.v).replace('.',',')+')</span>';}
+function pbAgeBadge(maj){var d=pbDays(maj);if(d===null)return '';if(d>30)return ' <span class="pill o">⚠️ donnée de plus de 30 jours ('+d+' j)</span>';return '';}
+function pbFilterSelects(){var fs={},ps={},ds={};pb.formations.forEach(function(f){if(f.filiere)fs[f.filiere]=1;if(f.prov)ps[f.prov]=1;if(f.diplome)ds[f.diplome]=1;});
+ [['pbF-filiere',fs,'Toutes filières'],['pbF-prov',ps,'Toutes provinces'],['pbF-dip',ds,'Tous diplômes']].forEach(function(x){
+  var el=document.getElementById(x[0]),cur=el.value;
+  el.innerHTML='<option value="">'+x[2]+'</option>'+Object.keys(x[1]).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>';}).join('');});}
+function pbFiltered(){var ff=document.getElementById('pbF-filiere').value,fp=document.getElementById('pbF-prov').value,fd=document.getElementById('pbF-dip').value,fb=document.getElementById('pbF-bac').value.trim().toLowerCase(),pl=document.getElementById('pbF-places').checked;
+ return pb.formations.filter(function(f){
+  if(ff&&f.filiere!==ff)return false;if(fp&&f.prov!==fp)return false;if(fd&&f.diplome!==fd)return false;
+  if(fb&&String(f.bacs||'').toLowerCase().indexOf(fb)<0)return false;
+  if(pl){var r=pbPlaceRest(f);if(r===null||r<=0)return false;}
+  return true;});}
+function renderPostList(){pbFilterSelects();
+ var rows=pbFiltered();
+ document.getElementById('post-list').innerHTML=rows.length?rows.map(function(f){var i=pb.formations.indexOf(f);
+  return '<div class="prow"><div class="phead"><strong style="font-size:1.05rem">'+esc(f.nom)+'</strong><span class="noprint"><button class="acc" data-act="pbprint:'+i+'">🖨️ Fiche jeune</button> <button class="d del" data-act="pbdel:'+i+'">✕</button></span></div>'
+  +'<div style="margin:6px 0">'+pbPlaceHTML(f)+' '+pbVoeuxHTML(f)+'<br>'+pbTensionHTML(f)+pbAgeBadge(f.maj)+'</div>'
+  +'<div class="pbgrid">'
+  +'<div><label>Nom</label><input type="text" data-pb="f:nom:'+i+'" value="'+esc(f.nom)+'"></div>'
+  +'<div><label>Filière</label><input type="text" data-pb="f:filiere:'+i+'" value="'+esc(f.filiere)+'"></div>'
+  +'<div><label>Diplôme préparé</label><input type="text" data-pb="f:diplome:'+i+'" value="'+esc(f.diplome)+'"></div>'
+  +'<div><label>Établissement</label><input type="text" data-pb="f:eta:'+i+'" value="'+esc(f.eta)+'"></div>'
+  +'<div><label>Commune</label><input type="text" data-pb="f:commune:'+i+'" value="'+esc(f.commune)+'"></div>'
+  +'<div><label>Province</label><input type="text" data-pb="f:prov:'+i+'" value="'+esc(f.prov)+'"></div>'
+  +'<div><label>Bacs conseillés</label><input type="text" data-pb="f:bacs:'+i+'" value="'+esc(f.bacs)+'"></div>'
+  +'<div><label>Capacité</label><input type="number" data-pb="f:cap:'+i+'" value="'+(f.cap===''?'':esc(f.cap))+'" min="0"></div>'
+  +'<div><label>Inscrits</label><input type="number" data-pb="f:insc:'+i+'" value="'+(f.insc===''?'':esc(f.insc))+'" min="0"></div>'
+  +'<div><label>Premiers vœux</label><input type="number" data-pb="f:voeux:'+i+'" value="'+(f.voeux===''?'':esc(f.voeux))+'" min="0"></div>'
+  +'<div><label>Codes ROME</label><input type="text" data-pb="f:rome:'+i+'" value="'+esc(f.rome)+'" placeholder="ex. D1101,D1102"></div>'
+  +'<div><label>Source</label><input type="text" data-pb="f:src:'+i+'" value="'+esc(f.src)+'"></div>'
+  +'<div><label>Date de mise à jour</label><input type="date" data-pb="f:maj:'+i+'" value="'+esc(f.maj)+'"></div>'
+  +'</div></div>';}).join('')
+ :'<p class="muted">Aucune formation ne correspond aux filtres.</p>';}
+function renderTens(){document.getElementById('tens-list').innerHTML=pb.tens.length?pb.tens.map(function(t,i){
+ return '<div class="trow"><div class="phead"><strong>'+esc(t.metier||'Métier')+'</strong><span class="noprint"><button class="d del" data-act="pbtdel:'+i+'">✕</button></span></div>'
+ +'<div class="pbgrid">'
+ +'<div><label>Code ROME</label><input type="text" data-pb="t:rome:'+i+'" value="'+esc(t.rome)+'"></div>'
+ +'<div><label>Métier</label><input type="text" data-pb="t:metier:'+i+'" value="'+esc(t.metier)+'"></div>'
+ +'<div><label>Taux de tension</label><input type="text" inputmode="decimal" data-pb="t:tx:'+i+'" value="'+esc(t.tx)+'" placeholder="ex. 1,8"></div>'
+ +'<div><label>Date</label><input type="date" data-pb="t:maj:'+i+'" value="'+esc(t.maj)+'"></div>'
+ +'<div><label>Source</label><input type="text" data-pb="t:src:'+i+'" value="'+esc(t.src)+'"></div>'
+ +'</div>'+pbAgeBadge(t.maj)+'</div>';}).join(''):'<p class="muted">Aucun métier en tension enregistré. Importez le CSV officiel de data.gouv.nc.</p>';}
+function renderPost(){renderPostList();renderTens();document.getElementById('postAlert').hidden=!pbStaleData(pb.formations,pb.tens);}
+function pbCSV(rows){return '\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(';');}).join('\r\n');}
+function pbFormOut(){var rows=[['# Formations post-bac — onglet Psy-EN',''],['nom','filiere','diplome','etablissement','commune','province','bacs conseilles','capacite','inscrits','premiers voeux','codes ROME','source','date de mise a jour']];
+ pb.formations.forEach(function(f){rows.push([f.nom,f.filiere,f.diplome,f.eta,f.commune,f.prov,f.bacs,f.cap,f.insc,f.voeux,f.rome,f.src,f.maj]);});return pbCSV(rows);}
+function pbTensOut(){var rows=[['# Metiers en tension — source : data.gouv.nc',''],['rome','metier','taux de tension','date','source']];
+ pb.tens.forEach(function(t){rows.push([t.rome,t.metier,t.tx,t.maj,t.src]);});return pbCSV(rows);}
+function pbTensModel(){return pbCSV([['# Metiers en tension — Nouvelle-Caledonie — jeu officiel « Les métiers en tension » sur data.gouv.nc',''],['rome','metier','taux de tension','date','source'],['D1101','Infirmier (FICTIF)','2,1','2026-12-01','FICTIF']]);}
+function pbFormModel(){return pbCSV([['# Formations post-bac — modèle',''],['nom','filiere','diplome','etablissement','commune','province','bacs conseilles','capacite','inscrits','premiers voeux','codes ROME','source','date de mise a jour'],['BTS Comptabilité (FICTIF)','BTS','BTS CG','Lycée (FICTIF)','Nouméa','Province Sud','Général, STMG','35','28','52','M1205','FICTIF','2026-12-01']]);}
+function pbCSVparse(text){return text.replace(/^\ufeff/,'').split(/\r?\n/).map(function(l){return l.trim();}).filter(function(l){return l&&!/^#/.test(l);}).map(function(l){return l.split(';').map(function(x){x=x.trim();return x.length>1&&x[0]==='"'?x.slice(1,-1).replace(/""/g,'"'):x;});});}
+function pbTensImport(text){var c=pbCSVparse(text),n=0;c.forEach(function(r){if(!r[0]||/^rome$/i.test(r[0]))return;pb.tens.push({rome:r[0]||'',metier:r[1]||'',tx:r[2]!=null?r[2]:'',maj:r[3]||'',src:r[4]||'data.gouv.nc'});n++;});
+ if(!n)throw 'Aucune ligne reconnue (attendu : rome;metier;taux;date;source).';savePB();renderPost();return n;}
+function pbFormImport(text){var c=pbCSVparse(text),n=0;c.forEach(function(r){if(!r[0]||/^nom$/i.test(r[0]))return;
+ function v(x){return x==null||x===''?'':(isNaN(parseFloat(String(x).replace(',','.')))?'':parseFloat(String(x).replace(',','.')));}
+ pb.formations.push({nom:r[0]||'Formation',filiere:r[1]||'',diplome:r[2]||'',eta:r[3]||'',commune:r[4]||'',prov:r[5]||'',bacs:r[6]||'',cap:v(r[7]),insc:v(r[8]),voeux:v(r[9]),rome:r[10]||'',src:r[11]||'',maj:r[12]||''});n++;});
+ if(!n)throw 'Aucune ligne reconnue.';savePB();renderPost();return n;}
+function pbPrint(i){var f=pb.formations[i],t=pbTension(f,pb.tens),d=new Date().toLocaleDateString('fr-FR');
+ document.getElementById('postPrint').innerHTML=
+ '<h1 style="font-size:18px;margin:4px 0">Fiche orientation post-bac</h1>'
+ +'<p style="margin:2px 0;color:#555">Remise au jeune — générée le '+d+' — Vice-rectorat de la Nouvelle-Calédonie · outil d’aide, la décision reste au jeune</p>'
+ +'<h2 style="font-size:15px;margin:10px 0 4px">'+esc(f.nom)+'</h2>'
+ +'<table>'
+ +'<tr><td><strong>Filière / diplôme</strong></td><td>'+esc(f.filiere||'non communiqué')+' · '+esc(f.diplome||'non communiqué')+'</td></tr>'
+ +'<tr><td><strong>Établissement</strong></td><td>'+esc(f.eta||'non communiqué')+' — '+esc(f.commune||'non communiqué')+' ('+esc(f.prov||'non communiqué')+')</td></tr>'
+ +'<tr><td><strong>Bacs conseillés</strong></td><td>'+esc(f.bacs||'non communiqué')+'</td></tr>'
+ +'<tr><td><strong>Places restantes</strong></td><td>'+pbPlaceHTML(f)+'</td></tr>'
+ +'<tr><td><strong>Demande (premiers vœux)</strong></td><td>'+(num(f.voeux)===null?'non communiqué':fr(f.voeux)+' vœux')+' · '+pbVoeuxHTML(f)+'</td></tr>'
+ +'<tr><td><strong>Métiers visés — tension</strong></td><td>'+(t?('code ROME '+(f.rome||'non communiqué')+' : '+esc(t.metier)+', taux '+String(t.v).replace('.',',')+' demande(s) par offre'):'aucune donnée de tension pour '+(f.rome?('le code '+esc(f.rome)):'cette formation'))+'</td></tr>'
+ +'<tr><td><strong>Fraîcheur des données</strong></td><td>mise à jour : '+esc(f.maj||'non communiqué')+(pbDays(f.maj)!==null&&pbDays(f.maj)>30?' — ⚠️ plus de 30 jours, à vérifier':'')+'</td></tr>'
+ +'</table>'
+ +'<p style="color:#555">Source : '+esc(f.src||'non communiqué')+'. Aide à l’orientation — ne remplace pas le dialogue avec le jeune. Réalisation : Nicolas Richette.</p>';
+ document.body.classList.add('printpost');window.print();
+ setTimeout(function(){document.body.classList.remove('printpost');},400);}
+document.body.addEventListener('input',function(e){var t=e.target;if(!t.dataset.pb)return;
+ var p=t.dataset.pb.split(':'),k=p[1],i=+p[2];
+ if(p[0]==='f'){var it=pb.formations[i];if(k==='cap'||k==='insc'||k==='voeux'){it[k]=t.value===''?'':(+t.value||0);}else it[k]=t.value;}
+ else{var x=pb.tens[i];if(k==='tx')x.tx=t.value;else x[k]=t.value;}
+ savePB();});
+document.body.addEventListener('change',function(e){
+ var t=e.target;
+ if(t.id==='tensFile'||t.id==='formFile'){var file=t.files&&t.files[0];if(!file)return;
+  var rdr=new FileReader();rdr.onload=function(){try{var n=(t.id==='tensFile')?pbTensImport(rdr.result):pbFormImport(rdr.result);alert(n+' ligne(s) importée(s) avec succès.');}catch(err){alert('Import impossible : '+err);}t.value='';};rdr.readAsText(file,'utf-8');return;}
+ if(t.id&&t.id.indexOf('pbF-')===0){renderPostList();return;}
+ if(t.dataset.pb){savePB();renderPost();}
+});
+
 render();
 })();
 </script>
+<div id="postPrint"></div>
 <div style="text-align:center;color:#5f7370;font-size:.82rem;padding:12px 10px 24px">Réalisation : <strong>Nicolas Richette</strong> — DAFPIC · Vice-rectorat de la Nouvelle-Calédonie</div>
 </body>
 </html>
