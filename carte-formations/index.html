@@ -101,6 +101,9 @@ details.why div{background:var(--bluebg);border-radius:12px;padding:10px 12px;ma
 #postPrint table{width:100%;border-collapse:collapse;margin:8px 0}
 #postPrint td{border:1px solid #bbb;padding:6px 8px;vertical-align:top}
 @media print{body.printpost>*{display:none!important}body.printpost #postPrint{display:block!important}#postPrint{display:block}}
+.subnav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.subt{padding:10px 18px;border-radius:999px;border:2px solid var(--l);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.subt.on{background:var(--deep);border-color:var(--deep);color:#fff}
 .lvl{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:.85rem;color:#fff}
 .lvl.CAP{background:#e67e22}.lvl.BP{background:#2980b9}.lvl.CS{background:#8e44ad}.lvl.FCIL{background:#16a085}.lvl.BTS{background:#c0392b}.lvl.AU{background:#7f8c8d}
 .chip{padding:7px 14px;border-radius:999px;border:2px solid var(--l);background:#fff;font:inherit;font-weight:700;cursor:pointer;font-size:.9rem;color:var(--ink)}
@@ -211,6 +214,12 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
 </section>
 
 <section id="sec-post" hidden>
+  <div class="subnav" id="pbSubNav">
+    <button class="subt on" data-psub="carte">🗺️ Carte des formations</button>
+    <button class="subt" data-psub="ori">🧭 Aide à l’orientation</button>
+    <button class="subt" data-psub="next">✨ Prochainement</button>
+  </div>
+  <div id="psub-ori" hidden>
   <div class="card" style="border-left-color:var(--blue)">
     <h2>🎓 Toutes les formations — pour les Psy-EN et les jeunes suivis</h2>
     <p class="muted">CAP, Bac pro, certificats de spécialisation, FCIL, BTS… tout sur une page, simple et visuel. Exemples marqués <strong>(FICTIF)</strong> à remplacer par vos données. Aucune donnée personnelle d’élève — jamais.</p>
@@ -247,6 +256,26 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
     </div>
   </div>
   <div class="banner lim noprint">⚖️ Cet écran <strong>aide l’entretien d’orientation</strong> : il ne remplace pas le dialogue avec le jeune.</div>
+  </div>
+  <div id="psub-carte" hidden>
+    <div class="card" style="border-left-color:var(--blue)">
+      <h2>🗺️ Carte des formations — l’outil de projection à 3 ans</h2>
+      <p class="muted">L’outil d’anticipation de la carte des formations (données officielles du Vice-rectorat, rentrée 2024) occupe les écrans 1 à 4, en haut de la page. Accès direct :</p>
+      <div class="gcards">
+        <div class="gcard"><h3>1 · Comprendre</h3><div class="meta">La méthode en 4 étapes, expliquée avec des mots simples et un exemple chiffré.</div><button class="acc" data-tab="comp">Ouvrir l’écran</button></div>
+        <div class="gcard"><h3>2 · Données</h3><div class="meta">Effectifs par bassin et par formation — de grandes cases faciles à remplir.</div><button class="acc" data-tab="dat">Ouvrir l’écran</button></div>
+        <div class="gcard"><h3>3 · Prévoir</h3><div class="meta">Courbes de projection sur 3 ans (rentrées de février) et curseurs de simulation.</div><button class="acc" data-tab="prev">Ouvrir l’écran</button></div>
+        <div class="gcard"><h3>4 · Décider</h3><div class="meta">Ouvrir, maintenir, surveiller ou réduire — avec les raisons, formation par formation.</div><button class="acc" data-tab="dec">Ouvrir l’écran</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="psub-next" hidden>
+    <div class="card" style="border-left-color:var(--sun)">
+      <h2>✨ Prochainement — un nouvel outil</h2>
+      <p class="muted">Un nouvel outil est en préparation et prendra place ici. Son bouton apparaîtra automatiquement dans la barre ci-dessus dès qu’il sera prêt.</p>
+      <div class="banner lim">💡 Une idée pour ce futur outil ? Notez vos besoins du terrain et transmettez-les à <strong>Nicolas Richette</strong> — c’est en partant des besoins réels que l’outil sera utile.</div>
+    </div>
+  </div>
 </section>
 
 
@@ -565,7 +594,7 @@ function pbDefaut(){return{
   {rome:'F1611',metier:'Soudeur',tx:'1,4',maj:'2026-12-05',src:'FICTIF'},
   {rome:'D1211',metier:'Vendeur en magasin',tx:'1,2',maj:'2026-11-10',src:'FICTIF'}
  ]};}
-var pb=pbLoad(),pbNiv='',pbApres='',pbQ='';
+var pb=pbLoad(),pbNiv='',pbApres='',pbQ='',pbSub='carte';
 function pbLoad(){try{var v=JSON.parse(localStorage.getItem(LSK2));var ok2=v&&v.formations&&v.tens&&v.formations.every(function(f){return f&&f.niv&&!('filiere' in f);});if(ok2)return v;}catch(e){}return pbDefaut();}
 function savePB(){try{localStorage.setItem(LSK2,JSON.stringify(pb));}catch(e){}}
 try{DCLOUD.sync({doc:DOC2,keys:[LSK2]});window.addEventListener('dcloud',function(e){if(e.detail&&e.detail.doc===DOC2){var el=document.getElementById('cloudst2');if(el)el.textContent='synchronisé sur internet ✓';}});}catch(e){}
@@ -625,7 +654,8 @@ function renderTens(){document.getElementById('tens-list').innerHTML=pb.tens.len
  +'<div><label>Taux de tension</label><input type="text" inputmode="decimal" data-pb="t:tx:'+i+'" value="'+esc(t.tx)+'" placeholder="ex. 1,8"></div>'
  +'<div><label>Date</label><input type="date" data-pb="t:maj:'+i+'" value="'+esc(t.maj)+'"></div>'
  +'</div>'+pbAgeBadge(t.maj)+'</div>';}).join(''):'<p class="muted">Aucun métier en tension enregistré — importez le CSV de data.gouv.nc.</p>';}
-function renderPost(){renderPostList();renderTens();document.getElementById('postAlert').hidden=!pbStaleData(pb.formations,pb.tens);}
+function pbSubRender(){['ori','carte','next'].forEach(function(k){var el=document.getElementById('psub-'+k);if(el)el.hidden=k!==pbSub;});var nav=document.getElementById('pbSubNav');if(nav)Array.prototype.forEach.call(nav.querySelectorAll('.subt'),function(b){b.classList.toggle('on',b.dataset.psub===pbSub);});}
+function renderPost(){pbSubRender();renderPostList();renderTens();document.getElementById('postAlert').hidden=!pbStaleData(pb.formations,pb.tens);}
 function pbCSV(rows){return '\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(';');}).join('\r\n');}
 function pbFormOut(){var rows=[['# Formations — onglet Psy-EN (tous niveaux)',''],['nom','niveau','entree apres','etablissement','commune','places','inscrits','premiers voeux','metiers vises','date de mise a jour']];
  pb.formations.forEach(function(f){rows.push([f.nom,lvlName(f.niv),f.apres,f.eta,f.commune,f.places,f.insc,f.voeux,f.metiers,f.maj]);});return pbCSV(rows);}
@@ -664,7 +694,7 @@ document.body.addEventListener('input',function(e){var t=e.target;
  if(p[0]==='f'){var it=pb.formations[i];if(k==='places'||k==='insc'||k==='voeux'){it[k]=t.value===''?'':(+t.value||0);}else it[k]=t.value;}
  else{var x=pb.tens[i];if(k==='tx')x.tx=t.value;else x[k]=t.value;}
  savePB();});
-document.body.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-chip]'):null;if(!t)return;pbNiv=t.dataset.chip||'';renderPostList();});
+document.body.addEventListener('click',function(e){if(!e.target||!e.target.closest)return;var st=e.target.closest('[data-psub]');if(st){pbSub=st.dataset.psub;renderPost();return;}var t=e.target.closest('[data-chip]');if(!t)return;pbNiv=t.dataset.chip||'';renderPostList();});
 document.body.addEventListener('change',function(e){
  var t=e.target;
  if(t.id==='tensFile'||t.id==='formFile'){var file=t.files&&t.files[0];if(!file)return;
