@@ -1009,6 +1009,7 @@
 <div class="toast" id="toast" hidden role="status"></div>
 <div id="stagPrint"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2099,6 +2100,7 @@
 
   /* --- STAGIAIRES : LISTE PRIVÉE (RGPD — stockage local uniquement) --- */
   var STAG_KEY = 'gestes_2027_stagiaires_priv_v1';
+  var STAG_META_KEY = 'gestes_2027_stagiaires_meta_v1';
 
   function stagLoad() {
     try {
@@ -2167,10 +2169,22 @@
       h('b', null, 'uniquement sur cet appareil'),
       ' — elles ne sont jamais envoyées sur le cloud ni visibles depuis un autre poste. Elles ne sont communiquées qu’à la ',
       h('b', null, 'Croix-Rouge'),
-      ', via la liste imprimée remise en main propre ou par canal sécurisé — ',
+      ', via la liste imprimée ou le fichier Excel, remis en main propre ou par canal sécurisé — ',
       h('b', null, 'jamais par courriel ordinaire'),
+      ', et ',
+      h('b', null, 'au plus tard 1 semaine avant chaque session'),
       '. Finalité : constitution des groupes et sécurité des mineurs (convention « Gestes qui sauvent 2027 »). À la fin du dispositif, pensez à vider la liste de l’appareil.'
     ));
+
+    var metas = stagMetaLoad();
+    var lateList = sess.filter(function(s) {
+      var m2 = metas[s.id];
+      return !(m2 && m2.at) && (stagLoad()[s.id] || []).length > 0 && stagTodayIso() > stagDeadlineIso(s);
+    });
+    if (lateList.length) {
+      wrap.append(h('div', { class: 'notice bad', style: 'margin-bottom:12px' },
+        '⚠️ Échéance dépassée : la liste devait être transmise à la Croix-Rouge pour la session du ' + lateList.map(function(s) { return fmtLong(s.date); }).join(', ') + '. Transmettez-la sans attendre (papier, Excel ou canal sécurisé), puis marquez-la « Transmise ».'));
+    }
 
     if (!sess.length) {
       wrap.append(h('div', { class: 'empty' }, 'Aucune session pour l’instant. Proposez d’abord une session dans le calendrier, puis complétez ici la liste des élèves.'));
@@ -2180,6 +2194,7 @@
     if (stagEditable()) {
       var top = h('div', { class: 'stagactions', style: 'margin-bottom:12px' });
       top.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagPrintAll(); } }, '🖨️ Imprimer toutes les listes (PDF)'));
+      top.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagXlsxAll(); } }, '📊 Exporter toutes les listes (Excel)'));
       wrap.append(top);
     }
 
@@ -2194,12 +2209,22 @@
     var eff = +s.effectif || NB_JEUNES;
     var card = h('div', { class: 'stagcard' });
 
+    var meta = stagMetaLoad()[s.id];
+    var sent = !!(meta && meta.at);
+    var dlIso = stagDeadlineIso(s);
+    var late = !sent && stagTodayIso() > dlIso;
+
     var acts = h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
     acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagPrint(s); } }, '🖨️ Imprimer / PDF'));
-    acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagCsv(s); } }, 'CSV'));
+    acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagXlsx([s]); } }, '📊 Excel'));
     if (edit) {
       acts.append(h('button', { class: 'btn primary', type: 'button', onclick: function() { stagAddRow(s.id); } }, '＋ Ajouter un stagiaire'));
       if (rows.length) {
+        if (!sent) {
+          acts.append(h('button', { class: 'btn ok', type: 'button', onclick: function() { stagMarkSent(s); } }, '✅ Transmise à la Croix-Rouge'));
+        } else {
+          acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagUnmarkSent(s); } }, '↩️ Annuler la transmission'));
+        }
         var vid = 'stag_' + s.id;
         acts.append(h('button', {
           class: 'btn bad',
@@ -2222,7 +2247,16 @@
     card.append(h('div', { class: 'staghead' },
       h('div', null,
         h('strong', null, fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin),
-        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires · liste : ' + rows.length + '/' + eff)
+        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires · liste : ' + rows.length + '/' + eff),
+        h('div', { style: 'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center' },
+          h('span', { class: 'chip ' + (sent ? 'ok' : (late ? 'refused' : 'pending')) },
+            h('b', null, 'Croix-Rouge'),
+            sent
+              ? 'Transmise le ' + new Date(meta.at).toLocaleDateString('fr-FR')
+              : (late ? 'EN RETARD — à transmettre depuis le ' : 'À transmettre avant le ') + fmtLong(dlIso)
+          ),
+          !sent && rows.length < eff ? h('span', { class: 'chip pending' }, h('b', null, 'Liste'), 'à compléter (' + rows.length + '/' + eff + ')') : null
+        )
       ),
       acts
     ));
@@ -2286,6 +2320,10 @@
       box.append(h('div', { style: 'font-size:12.5px;margin-bottom:6px' },
         'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.contact ? ' · Contact sur place : ' + s.contact : '')));
       box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px;font-weight:bold' }, 'Document confidentiel — remis uniquement à la Croix-Rouge. Ne pas diffuser.'));
+      var sentMeta = stagMetaLoad()[s.id];
+      box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px' },
+        'À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (une semaine avant la session).' +
+        (sentMeta && sentMeta.at ? ' Transmise le ' + new Date(sentMeta.at).toLocaleDateString('fr-FR') + (sentMeta.by ? ' par ' + sentMeta.by : '') + '.' : '')));
       var tb = h('table');
       tb.append(h('thead', null, h('tr', null, ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance'].map(function(x) { return h('th', null, x); }))));
       var tb2 = h('tbody');
@@ -2329,6 +2367,7 @@
       var out = [];
       out.push(q('Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'));
       out.push(q('Session : ' + fmtLong(s.date) + ' ' + s.debut + '-' + s.fin + ' — ' + s.etab + ' — ' + s.classe));
+      out.push(q('À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant) — ne pas diffuser.'));
       out.push('');
       out.push(['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance'].map(q).join(';'));
       rows.forEach(function(r, i) {
@@ -2348,6 +2387,82 @@
     } catch (e) {
       toast('Export impossible dans ce navigateur.');
     }
+  }
+
+  function stagMetaLoad() {
+    try {
+      var raw = localStorage.getItem(STAG_META_KEY);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (e) {}
+    return {};
+  }
+
+  function stagMetaSave(data) {
+    try { localStorage.setItem(STAG_META_KEY, JSON.stringify(data)); } catch (e) { toast('Enregistrement local impossible (stockage plein ?).'); }
+  }
+
+  function stagTodayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function stagDeadlineIso(s) {
+    var t = new Date(s.date + 'T00:00:00Z');
+    t.setUTCDate(t.getUTCDate() - 7);
+    return t.toISOString().slice(0, 10);
+  }
+
+  function stagMarkSent(s) {
+    var m = stagMetaLoad();
+    m[s.id] = { by: who(), at: new Date().toISOString() };
+    stagMetaSave(m);
+    render();
+    toast('Marqué « transmise à la Croix-Rouge » pour la session du ' + fmtLong(s.date) + '. Pensez à remettre la liste (papier ou Excel) par canal sécurisé.');
+  }
+
+  function stagUnmarkSent(s) {
+    var m = stagMetaLoad();
+    delete m[s.id];
+    stagMetaSave(m);
+    render();
+    toast('Transmission annulée pour la session du ' + fmtLong(s.date) + '.');
+  }
+
+  function stagXlsx(sessions) {
+    var fname = sessions.length === 1 ? 'stagiaires-gestes-2027-' + sessions[0].date + '.xlsx' : 'stagiaires-gestes-2027-toutes-sessions.xlsx';
+    try {
+      if (typeof XLSX === 'undefined' || !XLSX.utils) {
+        sessions.forEach(function(s) { stagCsv(s); });
+        toast('Moteur Excel non chargé (hors ligne ?) : fichiers CSV fournis à la place.');
+        return;
+      }
+      var d = stagLoad();
+      var wb = XLSX.utils.book_new();
+      sessions.forEach(function(s) {
+        var rows = d[s.id] || [];
+        var aoa = [
+          ['Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'],
+          ['Session : ' + fmtLong(s.date) + ' · ' + s.debut + '-' + s.fin + ' · ' + s.etab + ' · ' + s.classe],
+          ['À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant la session).'],
+          ['Destinataires uniquement : établissement, vice-rectorat (DAFPIC), Croix-Rouge. Ne pas diffuser.'],
+          [],
+          ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance']
+        ];
+        rows.forEach(function(r, i) { aoa.push([i + 1, r.nom || '', r.prenom || '', r.ddn || '', r.ldn || '']); });
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 28 }, { wch: 18 }, { wch: 24 }];
+        XLSX.utils.book_append_sheet(wb, ws, ('S ' + s.date + ' ' + s.debut.replace(':', 'h')).slice(0, 31));
+      });
+      XLSX.writeFile(wb, fname);
+      toast('Fichier Excel téléchargé — à transmettre uniquement par canal sécurisé.');
+    } catch (e) {
+      toast('Export Excel impossible dans ce navigateur.');
+    }
+  }
+
+  function stagXlsxAll() {
+    var sess = activeList().slice().sort(bySlot).filter(function(s) { return ((stagLoad()[s.id] || []).length) > 0; });
+    if (!sess.length) { toast('Aucune liste n’est encore remplie.'); return; }
+    stagXlsx(sess);
   }
 
   /* --- DÉMARRAGE --- */
