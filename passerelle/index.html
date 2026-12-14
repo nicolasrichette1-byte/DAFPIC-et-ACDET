@@ -537,6 +537,7 @@ function ivCard(it){
    it.statut==="attente"?h("button",{style:color(c),onclick:()=>approveInterv(it)},"\u2705 Donner le feu vert DAFPIC"):null,
    it.statut==="dafpicok"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Copier le lien de r\u00e9ponse"):null,
    it.statut==="dafpicok"?h("button",{onclick:()=>validateInterv(it)},"📅 Fixer la date moi-m\u00eame"):null,
+   (it.statut==="validee"||it.statut==="fixee")?h("button",{onclick:()=>validateInterv(it)},"📅 D\u00e9caler / corriger la date"):null,
    h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 R\u00e9cap \u00e0 envoyer"),
    done?h("button",{class:"ghost",onclick:()=>recapsEtabs(it)},"\u2709\ufe0f Dates choisies \u2014 par \u00e9tablissement"):null,
    done?h("a",{href:"../evenements/",class:"lnk"},"🗓️ Voir dans \u00c9v\u00e9nements"):null,
@@ -587,11 +588,12 @@ function validateInterv(it){
    if(!d.dateRet){toast("Indiquez la date proposée par l'établissement.");return}
    doValidate(it,String(d.dateRet),String(d.horaires||"").trim())}},
   h("p",{class:"muted"},it.sens==="proposition"?"Fixez ici la date retenue — l'intervention sera ajoutée automatiquement dans l'outil Événements, visible par tous. (Les établissements et l'organisateur peuvent aussi la fixer eux-mêmes en ligne via le lien 🔗 — dans ce cas vous n'avez rien à faire.)":"Un intervenant a été trouvé : choisissez la date retenue — l'intervention sera ajoutée automatiquement dans l'outil Événements, visible par tous."),
-  field(it.sens==="proposition"?"Date proposée par l'établissement":"Date retenue",h("input",{name:"dateRet",type:"date",required:"",value:prefillDate(it)})),
+  ((it.statut==="validee"||it.statut==="fixee")?h("p",{class:"muted",style:"color:#a05a00;font-weight:600"},"🔄 Vous remplacez la date actuellement retenue ("+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")+"). La nouvelle prend la place de l'ancienne partout, y compris dans l'agenda Événements — pas de doublon."):null),
+  field(it.sens==="proposition"?"Date proposée par l'établissement":"Date retenue",h("input",{name:"dateRet",type:"date",required:"",value:it.dateRet||prefillDate(it)})),
   field("Horaires (facultatif)",h("input",{name:"horaires",placeholder:"Ex. : 9h – 11h"})),
   (it.reps&&it.reps.length)?h("p",{class:"muted"},"🏫 Réponses reçues : "+it.reps.map(function(r){return (r.etab||"?")+" — "+(r.dates?r.dates.split(";").map(function(x){return fmtIso(x.trim())}).join(" ou "):"(date à préciser)")+(r.nom?" ("+r.nom+")":"")}).join(" · ")):null,
   h("div",{class:"row"},h("button",{type:"button",class:"ghost",onclick:()=>$("#dlg").close()},"Annuler"),h("button",{type:"submit"},"✅ Confirmer et inscrire à l'agenda")));
- open_(it.sens==="proposition"?"prop":"rech",h("h2",null,"Valider l'intervention"),form)
+ open_(it.sens==="proposition"?"prop":"rech",h("h2",null,(it.statut==="validee"||it.statut==="fixee")?"📅 D\u00e9caler / corriger la date":"Valider l'intervention"),form)
 }
 function doValidate(it,dateRet,horaires){
  it.statut="validee";it.dateRet=dateRet;it.horairesRet=horaires||"";
