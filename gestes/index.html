@@ -828,6 +828,134 @@
       max-width: calc(100% - 32px);
     }
 
+    /* Stagiaires — liste privée (RGPD) */
+    .stagcard {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .staghead {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .stagtable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .stagtable th,
+    .stagtable td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .stagtable th {
+      background: var(--surface2);
+      font-size: 12.5px;
+    }
+
+    .stagtable input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font: inherit;
+      padding: 2px 0;
+      color: var(--fg);
+    }
+
+    .stagtable input:focus {
+      outline: 2px solid var(--accent);
+      border-radius: 4px;
+    }
+
+    .stagtable .num {
+      width: 34px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .stagtable .del {
+      width: 44px;
+      text-align: center;
+    }
+
+    .stagactions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    #stagPrint {
+      display: none;
+    }
+
+    @media print {
+      body > *:not(#stagPrint) {
+        display: none !important;
+      }
+
+      #stagPrint {
+        display: block !important;
+        color: #000;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 12.5px;
+      }
+
+      #stagPrint table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+
+      #stagPrint th,
+      #stagPrint td {
+        border: 1px solid #444;
+        padding: 6px 8px;
+        text-align: left;
+      }
+
+      #stagPrint th {
+        background: #eee;
+      }
+
+      #stagPrint .pfoot {
+        margin-top: 10px;
+        font-size: 10.5px;
+        color: #333;
+      }
+
+      #stagPrint .psign {
+        margin-top: 14px;
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+
+      #stagPrint .psign div {
+        flex: 1;
+        border-top: 1px solid #444;
+        padding-top: 4px;
+        min-width: 220px;
+      }
+
+      #stagPrint .pbreak {
+        page-break-before: always;
+      }
+    }
+
     @media (max-width: 520px) {
       .who {
         margin-left: 0;
@@ -879,6 +1007,7 @@
 
 <div class="overlay" id="overlay" hidden></div>
 <div class="toast" id="toast" hidden role="status"></div>
+<div id="stagPrint"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1427,6 +1556,15 @@
       onclick: function() { S.tab = 'sessions'; render(); }
     }, 'Sessions', tc ? h('span', { class: 'badge', 'aria-label': tc + ' à traiter' }, String(tc)) : null));
 
+    if (S.role !== 'gp') {
+      t.append(h('button', {
+        class: 'tab',
+        role: 'tab',
+        'aria-selected': S.tab === 'stag' ? 'true' : 'false',
+        onclick: function() { S.tab = 'stag'; render(); }
+      }, 'Stagiaires', stagBadge()));
+    }
+
     t.append(h('span', { class: 'grow' }));
 
     if (S.role === 'etab') {
@@ -1444,7 +1582,7 @@
   function renderMain() {
     var m = $('#main');
     m.replaceChildren();
-    m.append(S.tab === 'cal' ? calView() : sessionsView());
+    m.append(S.tab === 'cal' ? calView() : (S.tab === 'stag' ? stagView() : sessionsView()));
   }
 
   /* --- VUE CALENDRIER --- */
@@ -1727,9 +1865,10 @@
   function delSession(s) {
     S.store.deleteSession(s.id)
       .then(function() {
+        stagDrop(s.id);
         S.confirmDel = null;
         render();
-        toast('Session retirée.');
+        toast('Session retirée. La liste des stagiaires liée a été supprimée de cet appareil.');
       })
       .catch(function(e) { toast(errText(e)); });
   }
@@ -1953,6 +2092,259 @@
       document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
       toast('Export CSV téléchargé.');
+    } catch (e) {
+      toast('Export impossible dans ce navigateur.');
+    }
+  }
+
+  /* --- STAGIAIRES : LISTE PRIVÉE (RGPD — stockage local uniquement) --- */
+  var STAG_KEY = 'gestes_2027_stagiaires_priv_v1';
+
+  function stagLoad() {
+    try {
+      var raw = localStorage.getItem(STAG_KEY);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (e) {}
+    return {};
+  }
+
+  function stagSave(data) {
+    try { localStorage.setItem(STAG_KEY, JSON.stringify(data)); } catch (e) { toast('Enregistrement local impossible (stockage plein ?).'); }
+  }
+
+  function stagCountAll() {
+    var d = stagLoad(), n = 0;
+    Object.keys(d).forEach(function(k) { n += (d[k] || []).length; });
+    return n;
+  }
+
+  function stagBadge() {
+    var n = stagCountAll();
+    return n ? h('span', { class: 'badge', 'aria-label': n + ' stagiaires enregistrés sur cet appareil' }, String(n)) : null;
+  }
+
+  function stagDrop(sessionId) {
+    var d = stagLoad();
+    if (d[sessionId]) { delete d[sessionId]; stagSave(d); }
+  }
+
+  function stagAddRow(sessionId) {
+    var d = stagLoad();
+    d[sessionId] = d[sessionId] || [];
+    d[sessionId].push({ nom: '', prenom: '', ddn: '', ldn: '' });
+    stagSave(d);
+    render();
+  }
+
+  function stagSet(sessionId, idx, field, value) {
+    var d = stagLoad();
+    if (d[sessionId] && d[sessionId][idx]) {
+      d[sessionId][idx][field] = value;
+      stagSave(d);
+    }
+  }
+
+  function stagDel(sessionId, idx) {
+    var d = stagLoad();
+    if (d[sessionId]) {
+      d[sessionId].splice(idx, 1);
+      stagSave(d);
+      render();
+    }
+  }
+
+  function stagEditable() {
+    return S.role === 'etab' || S.role === 'dafpic';
+  }
+
+  function stagView() {
+    var wrap = h('div');
+    var sess = activeList().slice().sort(bySlot);
+
+    wrap.append(h('div', { class: 'notice', style: 'margin-bottom:12px' },
+      h('strong', null, '🔒 Liste privée — protégeons les données des élèves. '),
+      'Nom, prénom, date et lieu de naissance : ces informations restent ',
+      h('b', null, 'uniquement sur cet appareil'),
+      ' — elles ne sont jamais envoyées sur le cloud ni visibles depuis un autre poste. Elles ne sont communiquées qu’à la ',
+      h('b', null, 'Croix-Rouge'),
+      ', via la liste imprimée remise en main propre ou par canal sécurisé — ',
+      h('b', null, 'jamais par courriel ordinaire'),
+      '. Finalité : constitution des groupes et sécurité des mineurs (convention « Gestes qui sauvent 2027 »). À la fin du dispositif, pensez à vider la liste de l’appareil.'
+    ));
+
+    if (!sess.length) {
+      wrap.append(h('div', { class: 'empty' }, 'Aucune session pour l’instant. Proposez d’abord une session dans le calendrier, puis complétez ici la liste des élèves.'));
+      return wrap;
+    }
+
+    if (stagEditable()) {
+      var top = h('div', { class: 'stagactions', style: 'margin-bottom:12px' });
+      top.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagPrintAll(); } }, '🖨️ Imprimer toutes les listes (PDF)'));
+      wrap.append(top);
+    }
+
+    sess.forEach(function(s) { wrap.append(stagSessionCard(s)); });
+    return wrap;
+  }
+
+  function stagSessionCard(s) {
+    var d = stagLoad();
+    var rows = d[s.id] || [];
+    var edit = stagEditable();
+    var eff = +s.effectif || NB_JEUNES;
+    var card = h('div', { class: 'stagcard' });
+
+    var acts = h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
+    acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagPrint(s); } }, '🖨️ Imprimer / PDF'));
+    acts.append(h('button', { class: 'btn', type: 'button', onclick: function() { stagCsv(s); } }, 'CSV'));
+    if (edit) {
+      acts.append(h('button', { class: 'btn primary', type: 'button', onclick: function() { stagAddRow(s.id); } }, '＋ Ajouter un stagiaire'));
+      if (rows.length) {
+        var vid = 'stag_' + s.id;
+        acts.append(h('button', {
+          class: 'btn bad',
+          type: 'button',
+          onclick: function() {
+            if (S.confirmDel === vid) {
+              stagDrop(s.id);
+              S.confirmDel = null;
+              render();
+              toast('Liste supprimée de cet appareil.');
+            } else {
+              S.confirmDel = vid;
+              render();
+            }
+          }
+        }, S.confirmDel === vid ? 'Confirmer la suppression' : 'Vider la liste'));
+      }
+    }
+
+    card.append(h('div', { class: 'staghead' },
+      h('div', null,
+        h('strong', null, fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin),
+        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires · liste : ' + rows.length + '/' + eff)
+      ),
+      acts
+    ));
+
+    var tb = h('table', { class: 'stagtable' });
+    var headCells = [h('th', { class: 'num' }, 'N°'), h('th', null, 'Nom'), h('th', null, 'Prénom'), h('th', null, 'Date de naissance'), h('th', null, 'Lieu de naissance')];
+    if (edit) headCells.push(h('th', { class: 'del' }, ''));
+    tb.append(h('thead', null, h('tr', null, headCells)));
+
+    var tb2 = h('tbody');
+    if (rows.length) {
+      rows.forEach(function(r, i) {
+        var tr = h('tr', null, h('td', { class: 'num' }, String(i + 1)));
+        ['nom', 'prenom', 'ddn', 'ldn'].forEach(function(f) {
+          var td = h('td');
+          if (edit) {
+            var inp = h('input', {
+              type: f === 'ddn' ? 'date' : 'text',
+              'aria-label': (f === 'nom' ? 'Nom' : f === 'prenom' ? 'Prénom' : f === 'ddn' ? 'Date de naissance' : 'Lieu de naissance') + ' du stagiaire ' + (i + 1),
+              maxlength: f === 'ddn' ? null : '80'
+            });
+            inp.value = r[f] || '';
+            inp.addEventListener('input', function() { stagSet(s.id, i, f, inp.value); });
+            td.append(inp);
+          } else {
+            td.textContent = r[f] || '';
+          }
+          tr.append(td);
+        });
+        if (edit) {
+          tr.append(h('td', { class: 'del' }, h('button', {
+            class: 'btn bad',
+            type: 'button',
+            'aria-label': 'Supprimer le stagiaire ' + (i + 1),
+            onclick: function() { stagDel(s.id, i); }
+          }, '✕')));
+        }
+        tb2.append(tr);
+      });
+    } else {
+      tb2.append(h('tr', null, h('td', {
+        colspan: edit ? '6' : '5',
+        style: 'text-align:center;padding:12px',
+        class: 'meta'
+      }, edit ? 'Liste vide : cliquez sur « ＋ Ajouter un stagiaire » pour saisir les élèves prévus.' : 'Aucun stagiaire enregistré sur cet appareil — la liste vous sera remise par l’établissement (papier ou canal sécurisé).')));
+    }
+    tb.append(tb2);
+    card.append(tb);
+    return card;
+  }
+
+  function stagPrintDoc(sessions) {
+    var d = stagLoad();
+    var cont = document.getElementById('stagPrint');
+    cont.replaceChildren();
+    sessions.forEach(function(s, si) {
+      var rows = (d[s.id] || []).filter(function(r) { return ((r.nom || '') + (r.prenom || '') + (r.ddn || '') + (r.ldn || '')).trim(); });
+      var eff = +s.effectif || NB_JEUNES;
+      var box = h('div', { class: si ? 'pbreak' : null });
+      box.append(h('h2', { style: 'margin:0 0 2px 0;font-size:17px' }, 'Gestes qui sauvent 2027 — Liste des élèves stagiaires'));
+      box.append(h('div', { style: 'font-size:12.5px;margin-bottom:6px' },
+        'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.contact ? ' · Contact sur place : ' + s.contact : '')));
+      box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px;font-weight:bold' }, 'Document confidentiel — remis uniquement à la Croix-Rouge. Ne pas diffuser.'));
+      var tb = h('table');
+      tb.append(h('thead', null, h('tr', null, ['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance'].map(function(x) { return h('th', null, x); }))));
+      var tb2 = h('tbody');
+      var total = Math.max(rows.length, eff);
+      for (var i = 0; i < total; i++) {
+        var r = rows[i] || { nom: '', prenom: '', ddn: '', ldn: '' };
+        tb2.append(h('tr', null,
+          h('td', null, String(i + 1)),
+          h('td', null, r.nom || ''),
+          h('td', null, r.prenom || ''),
+          h('td', null, r.ddn || ''),
+          h('td', null, r.ldn || '')
+        ));
+      }
+      tb.append(tb2);
+      box.append(tb);
+      box.append(h('div', { class: 'psign' },
+        h('div', null, 'Remis par (établissement) : '),
+        h('div', null, 'Reçu par (Croix-Rouge) : '),
+        h('div', null, 'Date et signature : ')
+      ));
+      box.append(h('div', { class: 'pfoot' },
+        'RGPD — Finalité : constitution des groupes et sécurité des mineurs dans le cadre de la convention « Gestes qui sauvent 2027 » (vice-rectorat de la Nouvelle-Calédonie / Croix-Rouge). Destinataires : l’établissement, le vice-rectorat (DAFPIC) et la Croix-Rouge, uniquement. Durée de conservation : le temps du dispositif, puis suppression. Droits d’accès, de rectification et d’effacement : s’adresser au chef d’établissement. Document édité le ' + new Date().toLocaleDateString('fr-FR') + ' depuis l’outil « Gestes qui sauvent 2027 » — liste saisie localement, sans stockage cloud.'));
+      cont.append(box);
+    });
+    window.print();
+  }
+
+  function stagPrint(s) { stagPrintDoc([s]); }
+
+  function stagPrintAll() {
+    var sess = activeList().slice().sort(bySlot).filter(function(s) { return ((stagLoad()[s.id] || []).length) > 0; });
+    if (!sess.length) { toast('Aucune liste n’est encore remplie.'); return; }
+    stagPrintDoc(sess);
+  }
+
+  function stagCsv(s) {
+    try {
+      var rows = stagLoad()[s.id] || [];
+      var q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      var out = [];
+      out.push(q('Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'));
+      out.push(q('Session : ' + fmtLong(s.date) + ' ' + s.debut + '-' + s.fin + ' — ' + s.etab + ' — ' + s.classe));
+      out.push('');
+      out.push(['N°', 'Nom', 'Prénom', 'Date de naissance', 'Lieu de naissance'].map(q).join(';'));
+      rows.forEach(function(r, i) {
+        out.push([i + 1, r.nom, r.prenom, r.ddn, r.ldn].map(q).join(';'));
+      });
+      var data = '\uFEFF' + out.join('\r\n');
+      var blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'stagiaires-gestes-2027-' + s.date + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      toast('Liste CSV téléchargée — à transmettre uniquement par canal sécurisé.');
     } catch (e) {
       toast('Export impossible dans ce navigateur.');
     }
