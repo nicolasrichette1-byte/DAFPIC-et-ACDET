@@ -98,6 +98,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
     <button class="btn btn-ghost btn-sm" onclick="eqCollect(true)">🔄 Actualiser</button>
     <button class="btn btn-ghost btn-sm" onclick="eqPrintRep()">🖨️ Imprimer l’analyse (PDF)</button>
     <button class="btn btn-ghost btn-sm" onclick="eqCsv()">⬇️ Export CSV</button>
+    <button class="btn btn-ghost btn-sm" onclick="eqXlsx()">📊 Export Excel (.xlsx)</button>
     <button class="btn btn-ghost btn-sm" onclick="eqCloseRep()">✕ Fermer</button></span></h2>
   <div id="eqRep"></div>
 </div>
@@ -130,6 +131,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 </div>
 
 <script src="../cloud.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ================= ENQUÊTES — RÉPONSES PRIVÉES (chiffrées) ================= */
 const EQ_KEY='enquetes_v1',EQ_PRIV='enquetes_prives',EQ_REPS='enquetes_reps';
@@ -462,6 +464,40 @@ function eqCsv(){
   let csv='Date;'+qsC.map((q,i)=>'Q'+(i+1)+' - '+String(q.txt).replace(/;/g,',')).join(';')+'\n';
   reps.forEach(r=>{csv+=String(r.t||'').replace(/;/g,',')+';'+qsC.map(q=>{const v=r.ans?r.ans[q.id]:'';return String(v==null?'':v).replace(/;/g,',');}).join(';')+'\n';});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='reponses-'+s.pk+'.csv';a.click();
+}
+function eqXlsx(){
+  const s=eqGet(eqRepCur);if(!s)return;
+  const reps=repCache[s.pk]||[];
+  if(typeof XLSX==='undefined'||!XLSX.utils){alert('La librairie Excel n\u2019a pas pu être chargée (connexion ?). Utilisez \u2b07\ufe0f Export CSV — il s\u2019ouvre aussi dans Excel.');return}
+  const qsC=(s.questions||[]).filter(q=>q.type!=='titre');
+  const fdate=t=>{try{const d=new Date(t);return isNaN(d)?String(t||''):d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(e){return String(t||'')}};
+  const aoa=[['Date de réponse'].concat(qsC.map((q,i)=>'Q'+(i+1)+' — '+q.txt))];
+  reps.forEach(r=>{aoa.push([fdate(r.t)].concat(qsC.map(q=>{const v=r.ans?r.ans[q.id]:'';return Array.isArray(v)?v.join(' ; '):(v==null?'':v)})))});
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=[{wch:17}].concat(qsC.map(q=>({wch:Math.min(40,Math.max(14,String(q.txt).length))})));
+  XLSX.utils.book_append_sheet(wb,ws,'Réponses');
+  const syn=[['Question','Réponse / choix','Nombre','% des répondants']];
+  qsC.forEach((q,i)=>{
+    if(q.type==='texte'){
+      const vs=reps.map(r=>r.ans?r.ans[q.id]:'').filter(Boolean);
+      if(!vs.length)syn.push(['Q'+(i+1)+' — '+q.txt,'(aucune réponse)','0','']);
+      else vs.forEach(v=>syn.push(['Q'+(i+1)+' — '+q.txt,String(v),'','']));
+      syn.push(['','','','']);
+      return;
+    }
+    const opts=(q.options&&q.options.length)?q.options:(q.type==='note'?['1','2','3','4','5']:['Oui','Non']);
+    syn.push(['Q'+(i+1)+' — '+q.txt,'','','']);
+    let tot=0;const cnt={};
+    reps.forEach(r=>{const v=r.ans?r.ans[q.id]:null;if(v==null||(Array.isArray(v)&&!v.length))return;tot++;const vs=Array.isArray(v)?v:[v];vs.forEach(x=>{cnt[x]=(cnt[x]||0)+1})});
+    opts.forEach(o=>{const n=cnt[o]||0;if(n||cnt[o])syn.push(['',String(o),n,tot?Math.round(100*n/tot)+' %':''])});
+    Object.keys(cnt).forEach(k=>{if(opts.indexOf(k)<0)syn.push(['',(k==='1'||k==='2'||k==='3'||k==='4')?k:String(k),cnt[k],tot?Math.round(100*cnt[k]/tot)+' %':''])});
+    syn.push(['','','','']);
+  });
+  const ws2=XLSX.utils.aoa_to_sheet(syn);
+  ws2['!cols']=[{wch:45},{wch:32},{wch:10},{wch:18}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Synthèse des besoins');
+  XLSX.writeFile(wb,'reponses-'+s.pk+'.xlsx');
 }
 /* ---------- clé d’ouverture : export / import ---------- */
 function eqExportKeys(){
