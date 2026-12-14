@@ -509,7 +509,7 @@ function ivRepsBlock(it){
   const row=h("div",{class:"reprow"},
    h("div",{class:"who"},(r.etab||"\u00c9tablissement")+(r.nom?" \u2014 "+r.nom:"")),
    r.contact?h("a",{href:"mailto:"+r.contact,style:"font-weight:600;font-size:.9rem"},"\u2709\ufe0f "+r.contact):null,
-   ds.length?h("div",{class:"repchips"},ds.map(d=>h("span",{class:"repchip"+(d===it.dateRet?" retenue":"")},(d===it.dateRet?"\u2705 ":"📅 ")+(/^\d{4}-\d{2}-\d{2}$/.test(d)?fmtIso(d):d))))
+   ds.length?h("div",{class:"repchips"},...ds.map(d=>h("span",{class:"repchip"+(d===it.dateRet?" retenue":"")},(d===it.dateRet?"\u2705 ":"📅 ")+(/^\d{4}-\d{2}-\d{2}$/.test(d)?fmtIso(d):d))))
     :h("span",{class:"muted",style:"font-size:.88rem"},"Pas encore de date propos\u00e9e"),
    r.note?h("span",{class:"muted",style:"font-size:.88rem"},"Remarque : "+r.note):null);
   w.append(row);
