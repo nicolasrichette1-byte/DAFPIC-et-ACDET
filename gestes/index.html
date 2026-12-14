@@ -252,6 +252,57 @@
     }
 
     /* Synthèse */
+    .esscard {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .esscard.urgent {
+      border-color: #d64545;
+      box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.12);
+    }
+
+    .esshead {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .essitem {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+
+    .essitem.bad {
+      background: rgba(214, 69, 69, 0.1);
+    }
+
+    .essitem.warn {
+      background: rgba(230, 160, 30, 0.12);
+    }
+
+    .essitem.ok {
+      background: rgba(46, 160, 90, 0.1);
+    }
+
+    .essquick {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .summary {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -997,6 +1048,7 @@
   </div>
 
   <div id="notices" aria-live="polite"></div>
+  <section id="essentiel" aria-label="L’essentiel"></section>
   <section class="summary" id="summary" aria-label="Synthèse"></section>
 
   <div class="tabbar" role="tablist" id="tabbar"></div>
@@ -1486,6 +1538,7 @@
     }
     S.pending = false;
     renderNotices();
+    renderEssentiel();
     renderSummary();
     renderTabs();
     renderMain();
@@ -1558,6 +1611,107 @@
       h('span', null, h('i', { class: 'sw pending' }), 'En attente'),
       h('span', null, h('i', { class: 'sw free' }), 'Place libre')
     ));
+  }
+
+  /* --- L’ESSENTIEL : ce qui est prioritaire, calculé automatiquement --- */
+  function daysUntil(iso) {
+    var ms = new Date(iso + 'T00:00:00Z') - new Date(stagTodayIso() + 'T00:00:00Z');
+    return Math.round(ms / 86400000);
+  }
+
+  function dlLabel(d) {
+    if (d < 0) return 'échéance dépassée de ' + (-d) + ' jour' + (d < -1 ? 's' : '');
+    if (d === 0) return 'c’est aujourd’hui';
+    return 'il reste ' + d + ' jour' + (d > 1 ? 's' : '');
+  }
+
+  function essentielItems() {
+    var items = [];
+    var act = activeList();
+    var today = stagTodayIso();
+
+    if (S.role === 'etab') {
+      var metas = stagMetaLoad();
+      var stag = stagLoad();
+      var late = [], soon = [], incomplet = [], autor = [];
+      act.forEach(function(s) {
+        if (stateOf(s) === 'refused') return;
+        var m2 = metas[s.id];
+        var rows = stag[s.id] || [];
+        var sent = !!(m2 && m2.at);
+        var d = daysUntil(stagDeadlineIso(s));
+        if (!sent && d < 0) late.push({ s: s, d: d, n: rows.length });
+        else if (!sent && d <= 7) soon.push({ s: s, d: d, n: rows.length, eff: +s.effectif || 0 });
+        if (!sent && rows.length > 0 && rows.length < (+s.effectif || 0)) incomplet.push({ s: s, n: (+s.effectif || 0) - rows.length });
+        var na = stagAutorCount(s);
+        if (rows.length > 0 && na < rows.length) autor.push({ s: s, n: rows.length - na });
+      });
+
+      late.forEach(function(x) {
+        items.push({ sev: 'bad', txt: '🚨 Session du ' + fmtLong(x.s.date) + ' : la liste devait être transmise à la Croix-Rouge avant le ' + fmtLong(stagDeadlineIso(x.s)) + ' (' + dlLabel(x.d) + '). Transmettez-la sans attendre.', act: function() { S.tab = 'stag'; render(); }, actLabel: 'Ouvrir Stagiaires' });
+      });
+      soon.forEach(function(x) {
+        if (x.n === 0) {
+          items.push({ sev: 'warn', txt: '⏳ Session du ' + fmtLong(x.s.date) + ' : la liste des élèves n’est pas saisie. À transmettre à la Croix-Rouge avant le ' + fmtLong(stagDeadlineIso(x.s)) + ' (' + dlLabel(x.d) + ').', act: function() { S.tab = 'stag'; render(); }, actLabel: 'Saisir la liste' });
+        } else {
+          items.push({ sev: x.d <= 3 ? 'bad' : 'warn', txt: '⏳ Session du ' + fmtLong(x.s.date) + ' : transmettre la liste (' + x.n + ' élève' + (x.n > 1 ? 's' : '') + ') à la Croix-Rouge avant le ' + fmtLong(stagDeadlineIso(x.s)) + ' — ' + dlLabel(x.d) + '.', act: function() { S.tab = 'stag'; render(); }, actLabel: 'Ouvrir Stagiaires' });
+        }
+      });
+      incomplet.forEach(function(x) {
+        items.push({ sev: 'warn', txt: '✍️ Session du ' + fmtLong(x.s.date) + ' : liste incomplète (' + x.n + ' élève' + (x.n > 1 ? 's' : '') + ' manquant' + (x.n > 1 ? 's' : '') + ').', act: function() { S.tab = 'stag'; render(); }, actLabel: 'Compléter' });
+      });
+      var autorTot = autor.reduce(function(a, x) { return a + x.n; }, 0);
+      if (autorTot > 0) {
+        items.push({ sev: 'warn', txt: '📝 ' + autorTot + ' autorisation' + (autorTot > 1 ? 's' : '') + ' parentale' + (autorTot > 1 ? 's' : '') + ' encore manquante' + (autorTot > 1 ? 's' : '') + ' (les formulaires prêts à imprimer existent déjà).', act: function() { S.tab = 'stag'; render(); }, actLabel: 'Voir / imprimer' });
+      }
+      if (stagEditable() && !((stagRefLoad().nom || '').trim())) {
+        items.push({ sev: 'warn', txt: '👤 Renseignez le référent de l’action : la Croix-Rouge doit savoir qui contacter.', act: function() { S.tab = 'stag'; render(); }, actLabel: 'Renseigner' });
+      }
+      var att = act.filter(function(s) { return stateOf(s) === 'pending'; }).length;
+      if (att > 0) {
+        items.push({ sev: 'ok', txt: '🔎 ' + att + ' session' + (att > 1 ? 's' : '') + ' en attente de validation par la Croix-Rouge' + (act.some(function(s) { return !s.supp; }) ? ' (et Groupama pour les sessions financées)' : '') + '. Rien à faire : vous serez prévenu en un coup d’œil ici.', act: function() { S.tab = 'sessions'; render(); }, actLabel: 'Voir le suivi' });
+      }
+    } else {
+      var pend = S.sessions.filter(function(s) {
+        return !(s.supp && (S.role === 'gp' || S.role === 'dafpic')) && stateOf(s) !== 'refused' && ownState(s, S.role) === 'pending';
+      });
+      if (pend.length) {
+        items.push({ sev: 'warn', txt: '⏳ ' + pend.length + ' session' + (pend.length > 1 ? 's' : '') + ' attend' + (pend.length > 1 ? 'ent' : '') + ' votre décision.', act: function() { S.tab = 'sessions'; S.filter = 'todo'; render(); }, actLabel: 'À valider' });
+      }
+      var next = act.filter(function(s) { return s.date >= today; }).sort(bySlot)[0];
+      if (next) {
+        items.push({ sev: 'ok', txt: '📅 Prochaine session : ' + fmtLong(next.date) + ' à ' + next.debut + ' — ' + next.etab + ' (' + next.effectif + ' stagiaires).', act: function() { S.tab = 'cal'; render(); }, actLabel: 'Voir au calendrier' });
+      }
+    }
+    return items;
+  }
+
+  function renderEssentiel() {
+    var el = $('#essentiel');
+    el.replaceChildren();
+    var items = essentielItems();
+    var card = h('div', { class: 'esscard' + (items.some(function(i) { return i.sev === 'bad'; }) ? ' urgent' : '') });
+    card.append(h('div', { class: 'esshead' },
+      h('strong', null, '⭐ L’essentiel'),
+      h('span', { class: 'meta' }, S.role === 'etab' ? 'Vos actions prioritaires, mises à jour automatiquement' : 'Ce qui attend une décision, mis à jour automatiquement')
+    ));
+    if (!items.length) {
+      card.append(h('div', { class: 'essitem ok' }, '✅ Tout est à jour — rien d’urgent. Vous pouvez avancer sereinement.'));
+    } else {
+      items.forEach(function(it) {
+        var row = h('div', { class: 'essitem ' + it.sev });
+        row.append(h('span', { class: 'esstxt' }, it.txt));
+        if (it.act && it.actLabel) row.append(h('button', { class: 'btn', type: 'button', onclick: it.act }, it.actLabel));
+        card.append(row);
+      });
+    }
+    if (S.role === 'etab' && canAct()) {
+      var quick = h('div', { class: 'essquick' });
+      quick.append(h('button', { class: 'btn primary', type: 'button', onclick: function() { stagPrintAll(); } }, '🖨️ Préparer les listes (PDF)'));
+      quick.append(h('button', { class: 'btn primary', type: 'button', onclick: function() { stagXlsxAll(); } }, '📊 Préparer le fichier Excel'));
+      card.append(quick);
+    }
+    el.append(card);
   }
 
   function todoCount() {
@@ -1972,7 +2126,7 @@
     var classe = h('select', { id: 'f-classe' }, ['4e', '3e', '5e', '6e', 'Classes mélangées', 'Autre'].map(function(c) {
       return h('option', { value: c, selected: c === '4e' ? true : null }, c === '4e' ? '4e (niveau prioritaire)' : c);
     }));
-    var eff = h('input', { id: 'f-eff', type: 'number', min: '1', max: String(NB_JEUNES), inputmode: 'numeric', value: String(NB_JEUNES) });
+    var eff = h('input', { id: 'f-eff', type: 'number', min: '1', max: String(NB_JEUNES), inputmode: 'numeric', value: '10' });
     var suppCb = h('input', { type: 'checkbox', id: 'f-supp' });
     var coutL = h('div', { class: 'msg' });
 
@@ -2152,7 +2306,7 @@
       h('div', { class: 'field' }, h('label', { for: 'f-etab' }, 'Établissement'), etab),
       h('div', { class: 'row2' },
         h('div', { class: 'field' }, h('label', { for: 'f-classe' }, 'Niveau'), classe),
-        h('div', { class: 'field' }, h('label', { for: 'f-eff' }, 'Nombre de stagiaires (12 max)'), eff)
+        h('div', { class: 'field' }, h('label', { for: 'f-eff' }, 'Nombre de stagiaires (privilégiez 10, 12 max)'), eff)
       ),
       h('div', { style: 'display:flex;align-items:center;gap:8px' },
         suppCb,
