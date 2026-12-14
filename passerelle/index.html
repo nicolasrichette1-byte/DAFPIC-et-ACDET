@@ -35,6 +35,18 @@ input,select,textarea{background:var(--card);border:1px solid var(--line);border
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{border:1px solid var(--c);color:var(--c);border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:600}
 .actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ivinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:2px 0}
+.ivinfo>div{border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.ivinfo .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.ivinfo .v{font-weight:600;margin-top:2px;font-size:.95rem}
+details.ivprog{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:2px 0}
+details.ivprog summary{cursor:pointer;font-weight:700;font-size:.9rem}
+details.ivprog p{margin:6px 0 2px;white-space:pre-wrap}
+.reprow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.reprow .who{font-weight:700}
+.repchips{display:flex;flex-wrap:wrap;gap:6px}
+.repchip{border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:rgba(127,127,127,.08)}
+.repchip.retenue{background:var(--okbg);color:var(--okfg);border-color:var(--okbd)}
 .info{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:grid;gap:8px}
 .empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:14px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;width:min(520px,calc(100% - 32px));padding:20px;max-height:90%}
@@ -462,32 +474,47 @@ function repLines(it){
   return h("p",{class:"muted",style:"margin:2px 0"},"📅 "+(/^\d{4}-\d{2}-\d{2}$/.test(row.d)?fmtIso(row.d):row.d)+" — "+lab+(first&&r.note?" — "+r.note:""))})
 }
 
+function ivRepsBlock(it){
+ const w=h("div",{style:"margin:2px 0"},h("p",{style:"margin:0 0 4px;font-weight:700;font-size:.92rem"},"💬 R\u00e9ponses des \u00e9tablissements ("+((it.reps||[]).length)+")"));
+ (it.reps||[]).forEach(function(r){
+  const ds=(r.dates?String(r.dates).split(";").map(x=>x.trim()).filter(Boolean):[]);
+  const row=h("div",{class:"reprow"},
+   h("div",{class:"who"},(r.etab||"\u00c9tablissement")+(r.nom?" \u2014 "+r.nom:"")),
+   r.contact?h("a",{href:"mailto:"+r.contact,style:"font-weight:600;font-size:.9rem"},"\u2709\ufe0f "+r.contact):null,
+   ds.length?h("div",{class:"repchips"},ds.map(d=>h("span",{class:"repchip"+(d===it.dateRet?" retenue":"")},(d===it.dateRet?"\u2705 ":"📅 ")+(/^\d{4}-\d{2}-\d{2}$/.test(d)?fmtIso(d):d))))
+    :h("span",{class:"muted",style:"font-size:.88rem"},"Pas encore de date propos\u00e9e"),
+   r.note?h("span",{class:"muted",style:"font-size:.88rem"},"Remarque : "+r.note):null);
+  w.append(row);
+ });
+ return w;
+}
 function ivCard(it){
  const c=it.sens==="proposition"?"prop":"rech";
  const done=it.statut==="validee"||it.statut==="fixee";
+ const info=h("div",{class:"ivinfo"},
+  h("div",null,h("div",{class:"k"},it.sens==="proposition"?"👤 Propos\u00e9 par":"👤 Recherche port\u00e9e par"),h("div",{class:"v"},it.qui||"\u2014")),
+  it.etabs?h("div",null,h("div",{class:"k"},"🎯 Pour"),h("div",{class:"v"},it.etabs)):null,
+  it.dates?h("div",null,h("div",{class:"k"},"📅 Dates souhait\u00e9es"),h("div",{class:"v"},it.dates)):null,
+  h("div",null,h("div",{class:"k"},"📞 Contact"),h("div",{class:"v"},it.contact||"\u00e0 demander")));
  return h("article",{class:"card",style:"--c:var(--"+c+");border-left:6px solid var(--"+c+")"},
   h("div",{class:"tags"},
    h("span",{class:"tag"},it.sens==="proposition"?"🙋 Proposition":"🔎 Recherche"),
    it.domaine?h("span",{class:"tag"},it.domaine):null),
   h("h3",null,it.titre),
-  h("p",{class:"muted"},(it.sens==="proposition"?"Proposé par ":"Recherche portée par ")+it.qui+(it.etabs?" · Pour : "+it.etabs:"")),
-  it.dates?h("p",{class:"muted"},"📅 Dates souhaitées : "+it.dates):null,
-  it.programme?h("p",null,it.programme):null,
-  (it.reps&&it.reps.length)?h("div",{style:"margin:6px 0"},h("p",{style:"margin:0 0 4px;font-weight:600;font-size:.92rem"},"🏫 Réponses des établissements ("+it.reps.length+")"),...repLines(it)):null,
-  h("div",{class:"tags"},h("span",{class:"st "+(done?"validee":"attente")},done?(it.statut==="fixee"?"🤝 Date fixée en ligne par l'organisateur — inscrite dans l'agenda Événements":"🟢 Validée — inscrite dans l'agenda Événements"):(it.statut==="dafpicok"?"🤝 Feu vert DAFPIC donné — les dates arrivent en ligne (⏳)":"🟡 Projet à valider par le DAFPIC (avant la mise en relation)"))),
-  it.statut==="dafpicok"?h("p",{class:"muted",style:"margin:2px 0"},"🧭 Et maintenant, sans vous : les établissements proposent leurs dates avec le lien 🔗 (points ⏳ dans le calendrier), puis l’organisateur (ex. : Pépite) fixe la date définitive en ligne, sur cette même page de réponse — l’agenda s’alimente tout seul."):null,
-  done?h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")+(valideTrace(it)?" — validé par "+valideTrace(it):"")):null,
-  h("p",{class:"muted"},"📞 "+(it.contact||"contact à demander")),
+  recapValide(it),
+  info,
+  it.programme?h("details",{class:"ivprog"},h("summary",null,"📋 Programme (voir)"),h("p",null,it.programme)):null,
+  (it.reps&&it.reps.length)?ivRepsBlock(it):null,
   h("div",{class:"actions"},
-   it.statut==="attente"?h("button",{style:color(c),onclick:()=>approveInterv(it)},"✅ DAFPIC : OK pour ce projet — lancer la mise en relation"):null,
-   it.statut==="dafpicok"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Copier le lien à envoyer (lycées + Pépite)"):null,
-   it.statut==="dafpicok"?h("button",{onclick:()=>validateInterv(it)},"✅ Fixer la date moi-même (secours)"):null,
-   h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
-   done?h("button",{class:"ghost",onclick:()=>recapsEtabs(it)},"📅 Dates choisies — par établissement"):null,
-   done?h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans Événements"):null,
-   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider », la page de réponse se verrouille à nouveau et l’événement est retiré de l’agenda Événements — rien n’est perdu : les réponses sont conservées, et vous pourrez refixer la date (la bonne) ensuite."))return;it.statut="attente";it.validePar="";it.valideLe="";if(it.evtId)withdrawFromEvenements(it.evtId);saveIv();render();toast("Fiche remise en attente — l’événement a été retiré de l’agenda Événements")}},"↩ Remettre en attente"):null,
-   h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
-   sure("Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);st.items=st.items.filter(x=>String(x.id).indexOf("prov-"+it.id)!==0);saveIv();save();render();toast("Fiche effacée")})))
+   it.statut==="attente"?h("button",{style:color(c),onclick:()=>approveInterv(it)},"\u2705 Donner le feu vert DAFPIC"):null,
+   it.statut==="dafpicok"?h("button",{class:"ghost",onclick:()=>copyRepLink(it)},"🔗 Copier le lien de r\u00e9ponse"):null,
+   it.statut==="dafpicok"?h("button",{onclick:()=>validateInterv(it)},"📅 Fixer la date moi-m\u00eame"):null,
+   h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 R\u00e9cap \u00e0 envoyer"),
+   done?h("button",{class:"ghost",onclick:()=>recapsEtabs(it)},"\u2709\ufe0f Dates choisies \u2014 par \u00e9tablissement"):null,
+   done?h("a",{href:"../evenements/",class:"lnk"},"🗓️ Voir dans \u00c9v\u00e9nements"):null,
+   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en \u00ab \u00e0 valider \u00bb, la page de r\u00e9ponse se verrouille \u00e0 nouveau et l\u2019\u00e9v\u00e9nement est retir\u00e9 de l\u2019agenda \u00c9v\u00e9nements \u2014 rien n\u2019est perdu : les r\u00e9ponses sont conserv\u00e9es, et vous pourrez refixer la date (la bonne) ensuite."))return;it.statut="attente";it.validePar="";it.valideLe="";if(it.evtId)withdrawFromEvenements(it.evtId);saveIv();render();toast("Fiche remise en attente \u2014 l\u2019\u00e9v\u00e9nement a \u00e9t\u00e9 retir\u00e9 de l\u2019agenda \u00c9v\u00e9nements")}},"\u21a9 Remettre en attente"):null,
+   h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"\u270f\ufe0f Modifier"),
+   sure("🗑️ Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);st.items=st.items.filter(x=>String(x.id).indexOf("prov-"+it.id)!==0);saveIv();save();render();toast("Fiche effac\u00e9e")})));
 }
 function openIntervForm(sens,old){
  const prop=sens==="proposition";
