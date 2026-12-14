@@ -1411,8 +1411,12 @@
   function dayNum(s) { return +s.slice(8); }
   function monAbbr(s) { return MOIS_C[+s.slice(5, 7) - 1]; }
 
+  function validatorsOf(s) {
+    return s && s.supp ? ['cr'] : VALIDATORS;
+  }
+
   function stateOf(s) {
-    var v = s.val || {}, st = VALIDATORS.map(function(k) { return (v[k] && v[k].state) || 'pending'; });
+    var v = s.val || {}, st = validatorsOf(s).map(function(k) { return (v[k] && v[k].state) || 'pending'; });
     if (st.indexOf('refused') >= 0) return 'refused';
     if (st.every(function(x) { return x === 'ok'; })) return 'valid';
     return 'pending';
@@ -1513,6 +1517,8 @@
     var valid = act.filter(function(s) { return stateOf(s) === 'valid'; }).length;
     var pend = act.length - valid;
     var jeunes = act.reduce(function(a, s) { return a + (+s.effectif || 0); }, 0);
+    var supp = act.filter(function(s) { return s.supp; });
+    var coutTot = supp.reduce(function(a, s) { return a + (+s.cout || ((+s.effectif || 0) * 3500)); }, 0);
 
     var stat = function(v, total, k) {
       return h('div', { class: 'stat' },
@@ -1521,12 +1527,14 @@
       );
     };
 
-    el.append(h('div', { class: 'stats' },
-      stat(act.length, NB_SESSIONS, 'sessions proposées'),
-      stat(jeunes, TOTAL, 'stagiaires inscrits'),
+    el.append(h('div', { class: 'stats', style: 'flex-wrap:wrap' },
+      stat(act.length, NB_SESSIONS, 'sessions financées proposées'),
+      stat(jeunes, TOTAL, 'stagiaires inscrits (financées)'),
       stat(valid, null, 'validées'),
       stat(pend, null, 'non encore validées'),
-      stat(act.filter(function(s) { return s.classe === '4e'; }).length, null, 'sessions en 4e (prioritaire)')
+      stat(act.filter(function(s) { return s.classe === '4e'; }).length, null, 'sessions en 4e (prioritaire)'),
+      stat(supp.length, null, 'sessions supplémentaires (payantes)'),
+      stat(coutTot ? coutTot.toLocaleString('fr-FR') + ' F' : '—', 'coût extras estimé')
     ));
 
     var slots = h('div', {
@@ -1555,7 +1563,7 @@
   function todoCount() {
     if (S.role === 'etab') return 0;
     return S.sessions.filter(function(s) {
-      return stateOf(s) !== 'refused' && ownState(s, S.role) === 'pending';
+      return !(s.supp && (S.role === 'gp' || S.role === 'dafpic')) && stateOf(s) !== 'refused' && ownState(s, S.role) === 'pending';
     }).length;
   }
 
@@ -1787,6 +1795,7 @@
     body.append(h('div', { class: 'ctitle' },
       h('strong', null, s.etab),
       h('span', { class: 'meta' }, s.classe + ' · ' + s.effectif + ' stagiaires'),
+      s.supp ? h('span', { class: 'tag' }, 'Session supplémentaire — 3 500 F/élève') : null,
       s.classe !== '4e' ? h('span', { class: 'tag' }, 'Hors 4e') : null,
       isE
         ? (st === 'valid' ? h('span', { class: 'tag ok' }, 'Validée') : h('span', { class: 'tag' }, 'Non validée'))
@@ -1795,7 +1804,7 @@
       !info.open ? h('span', { class: 'tag bad' }, 'Date indisponible : ' + info.label) : null
     ));
 
-    body.append(h('div', { class: 'meta' }, s.debut + ' – ' + s.fin + (s.salle ? ' · Classe/salle : ' + s.salle : '') + (s.contact ? ' · Contact : ' + s.contact : '')));
+    body.append(h('div', { class: 'meta' }, s.debut + ' – ' + s.fin + (s.salle ? ' · Classe/salle : ' + s.salle : '') + (s.contact ? ' · Contact : ' + s.contact : '') + (s.supp ? ' · Coût : ' + ((+s.cout || ((+s.effectif || 0) * 3500))).toLocaleString('fr-FR') + ' F (' + s.effectif + ' × 3 500 F) — à la charge de l’établissement' : '')));
 
     var dtsAll = stagDatesOf(s);
     if (dtsAll.length > 1) {
@@ -1816,8 +1825,8 @@
     if (s.note) body.append(h('div', { class: 'meta' }, 'Remarque : ' + s.note));
 
     if (!isE) {
-      body.append(h('div', { class: 'chips' }, VALIDATORS.map(function(o) { return chip(o, s); })));
-      VALIDATORS.forEach(function(o) {
+      body.append(h('div', { class: 'chips' }, validatorsOf(s).map(function(o) { return chip(o, s); })));
+      validatorsOf(s).forEach(function(o) {
         var v = (s.val && s.val[o]) || {};
         if (v.state === 'refused' && v.note) {
           body.append(h('div', { class: 'msg bad' }, VAL_LABEL[o] + ' : ' + v.note + (v.by ? ' (' + v.by + ')' : '')));
@@ -1828,7 +1837,7 @@
     }
 
     var acts = h('div', { class: 'cactions' });
-    if (VALIDATORS.indexOf(S.role) >= 0) {
+    if (validatorsOf(s).indexOf(S.role) >= 0) {
       var own = ownState(s, S.role);
       if (S.refusing[s.id]) {
         var ta = h('textarea', { 'aria-label': 'Motif du refus', placeholder: 'Motif du refus (obligatoire)' });
@@ -1964,6 +1973,32 @@
       return h('option', { value: c, selected: c === '4e' ? true : null }, c === '4e' ? '4e (niveau prioritaire)' : c);
     }));
     var eff = h('input', { id: 'f-eff', type: 'number', min: '1', max: String(NB_JEUNES), inputmode: 'numeric', value: String(NB_JEUNES) });
+    var suppCb = h('input', { type: 'checkbox', id: 'f-supp' });
+    var coutL = h('div', { class: 'msg' });
+
+    function updateCout() {
+      var n2 = +eff.value || 0;
+      if (suppCb.checked) {
+        coutL.className = 'msg warn';
+        coutL.textContent = 'Coût estimé : ' + (n2 * 3500).toLocaleString('fr-FR') + ' F (' + n2 + ' × 3 500 F) — à la charge de l’établissement, facturé par la Croix-Rouge.';
+      } else if (n2 > 10) {
+        coutL.className = 'msg';
+        coutL.textContent = 'Si possible, privilégiez des groupes de 10 élèves par session.';
+      } else {
+        coutL.className = 'msg';
+        coutL.textContent = '';
+      }
+    }
+    suppCb.addEventListener('change', function() {
+      if (suppCb.checked) {
+        eff.min = '10';
+        if (!(+eff.value >= 10)) eff.value = '10';
+      } else {
+        eff.min = '1';
+      }
+      updateCout();
+    });
+    eff.addEventListener('input', updateCout);
     var dt = h('input', { id: 'f-date', type: 'date', min: RENTREE, max: FIN_ANNEE, value: date || '' });
     var deb = h('select', { id: 'f-deb' }, slotOptions('08:00'));
 
@@ -2044,6 +2079,7 @@
         var errs = [], d = dt.value, e = etab.value.trim(), n = +eff.value;
         if (!e) errs.push('Indiquez le nom de l’établissement.');
         if (!(n >= 1 && n <= NB_JEUNES)) errs.push('Le nombre de stagiaires doit être compris entre 1 et ' + NB_JEUNES + '.');
+        if (suppCb.checked && !(n >= 10 && n <= 12)) errs.push('Une session supplémentaire doit compter entre 10 et 12 élèves.');
         if (!d) errs.push('Choisissez une date.');
         else {
           var info = dayInfo(d, S.closures.days);
@@ -2080,11 +2116,15 @@
           debut: deb.value,
           fin: fromMin(toMin(deb.value) + 120),
           salle: salleF.value.trim(),
+          supp: suppCb.checked,
+          cout: suppCb.checked ? n * 3500 : 0,
           contact: contact.value.trim(),
           note: note.value.trim(),
           createdBy: who(),
           createdAt: new Date().toISOString(),
-          val: {
+          val: suppCb.checked ? {
+            cr: { state: 'pending' }
+          } : {
             dafpic: { state: 'pending' },
             cr: { state: 'pending' },
             gp: { state: 'pending' }
@@ -2114,6 +2154,11 @@
         h('div', { class: 'field' }, h('label', { for: 'f-classe' }, 'Niveau'), classe),
         h('div', { class: 'field' }, h('label', { for: 'f-eff' }, 'Nombre de stagiaires (12 max)'), eff)
       ),
+      h('div', { style: 'display:flex;align-items:center;gap:8px' },
+        suppCb,
+        h('label', { for: 'f-supp', style: 'font-weight:normal;font-size:13.5px' }, 'Session supplémentaire (hors financement Groupama) : 3 500 F par élève, groupe de 10 à 12 — privilégiez 10 — validée par la Croix-Rouge seule')
+      ),
+      coutL,
       h('div', { class: 'row2' },
         h('div', { class: 'field' }, h('label', { for: 'f-date' }, 'Date en 2027'), dt),
         h('div', { class: 'field' }, h('label', { for: 'f-deb' }, 'Début'), deb)
@@ -2177,7 +2222,7 @@
     try {
       var q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
       var lab = { pending: 'En attente', ok: 'Validé', refused: 'Refusé' };
-      var rows = [['Date', 'Début', 'Fin', 'Établissement', 'Niveau', 'Stagiaires', 'Contact', 'DAFPIC', 'Croix-Rouge', 'Groupama', 'Statut', 'Remarques']];
+      var rows = [['Date', 'Début', 'Fin', 'Établissement', 'Niveau', 'Stagiaires', 'Contact', 'DAFPIC', 'Croix-Rouge', 'Groupama', 'Statut', 'Coût (F)', 'Remarques']];
       S.sessions.slice().sort(bySlot).forEach(function(s) {
         rows.push([
           s.date,
@@ -2187,10 +2232,11 @@
           s.classe,
           s.effectif,
           s.contact,
-          lab[ownState(s, 'dafpic')],
+          s.supp ? '—' : lab[ownState(s, 'dafpic')],
           lab[ownState(s, 'cr')],
-          lab[ownState(s, 'gp')],
-          { valid: 'Validée par les 3 parties', pending: 'En attente', refused: 'Refusée' }[stateOf(s)],
+          s.supp ? '—' : lab[ownState(s, 'gp')],
+          { valid: s.supp ? 'Validée (Croix-Rouge)' : 'Validée par les 3 parties', pending: 'En attente', refused: 'Refusée' }[stateOf(s)],
+          s.supp ? (+s.cout || ((+s.effectif || 0) * 3500)) : '',
           s.note
         ]);
       });
@@ -2452,7 +2498,7 @@
     card.append(h('div', { class: 'staghead' },
       h('div', null,
         h('strong', null, fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin),
-        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires · liste : ' + rows.length + '/' + eff + (rows.length ? ' · autorisations parentales : ' + stagAutorCount(s) + '/' + rows.length : '')),
+        h('div', { class: 'meta' }, s.etab + ' · ' + s.classe + ' · prévu ' + eff + ' stagiaires' + (s.supp ? ' · session supplémentaire (payante)' : '') + ' · liste : ' + rows.length + '/' + eff + (rows.length ? ' · autorisations parentales : ' + stagAutorCount(s) + '/' + rows.length : '')),
         stagDatesOf(s).length > 1 ? h('div', { class: 'meta' }, 'Dates proposées : ' + stagDatesOf(s).map(function(dd) { return fmtLong(dd) + (s.retDate === dd ? ' (retenue)' : ''); }).join(' · ')) : null,
         h('div', { style: 'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center' },
           h('span', { class: 'chip ' + (sent ? 'ok' : (late ? 'refused' : 'pending')) },
@@ -2537,7 +2583,7 @@
       var box = h('div', { class: si ? 'pbreak' : null });
       box.append(h('h2', { style: 'margin:0 0 2px 0;font-size:17px' }, 'Gestes qui sauvent 2027 — Liste des élèves stagiaires'));
       box.append(h('div', { style: 'font-size:12.5px;margin-bottom:6px' },
-        'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.salle ? ' · Classe/salle : ' + s.salle : '') + stagDatesAlt(s) + (s.contact ? ' · Contact sur place : ' + s.contact : '')));
+        'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.salle ? ' · Classe/salle : ' + s.salle : '') + stagDatesAlt(s) + (s.supp ? ' · Session supplémentaire (payante, 3 500 F/élève)' : '') + (s.contact ? ' · Contact sur place : ' + s.contact : '')));
       box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px;font-weight:bold' }, 'Document confidentiel — remis uniquement à la Croix-Rouge. Ne pas diffuser.'));
       var sentMeta = stagMetaLoad()[s.id];
       box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px' },
@@ -2632,7 +2678,7 @@
       var q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
       var out = [];
       out.push(q('Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'));
-      out.push(q('Session : ' + fmtLong(s.date) + ' ' + s.debut + '-' + s.fin + ' — ' + s.etab + ' — ' + s.classe + (s.salle ? ' — Classe/salle : ' + s.salle : '') + stagDatesAlt(s)));
+      out.push(q('Session : ' + fmtLong(s.date) + ' ' + s.debut + '-' + s.fin + ' — ' + s.etab + ' — ' + s.classe + (s.salle ? ' — Classe/salle : ' + s.salle : '') + stagDatesAlt(s) + (s.supp ? ' — Session supplémentaire (payante, 3 500 F/élève)' : '')));
       out.push(q('À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant) — ne pas diffuser.'));
       if (stagRefText()) out.push(q('Référent de l’action : ' + stagRefText()));
       out.push('');
@@ -2708,7 +2754,7 @@
         var rows = d[s.id] || [];
         var aoa = [
           ['Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'],
-          ['Session : ' + fmtLong(s.date) + ' · ' + s.debut + '-' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.salle ? ' · Classe/salle : ' + s.salle : '') + stagDatesAlt(s)],
+          ['Session : ' + fmtLong(s.date) + ' · ' + s.debut + '-' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.salle ? ' · Classe/salle : ' + s.salle : '') + stagDatesAlt(s) + (s.supp ? ' · Session supplémentaire (payante, 3 500 F/élève)' : '')],
           ['À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant la session).'],
           (stagRefText() ? ['Référent de l’action : ' + stagRefText()] : []),
           ['Destinataires uniquement : établissement, vice-rectorat (DAFPIC), Croix-Rouge. Ne pas diffuser.'],
@@ -2785,12 +2831,13 @@
     var sess = activeList();
     var stag = stagLoad();
     var byEtab = {}, byNiveau = {};
-    var tot = { etabs: 0, sessions: sess.length, validees: 0, effectif: 0, saisis: 0, autor: 0 };
+    var tot = { etabs: 0, sessions: sess.length, validees: 0, effectif: 0, saisis: 0, autor: 0, supp: 0, cout: 0 };
     sess.forEach(function(s) {
       var rows = stag[s.id] || [];
       var autor = rows.filter(function(r) { return !!r.autorise; }).length;
       var okS = stateOf(s) === 'valid';
       if (okS) tot.validees++;
+      if (s.supp) { tot.supp++; tot.cout += (+s.cout || ((+s.effectif || 0) * 3500)); }
       tot.effectif += (+s.effectif || 0);
       tot.saisis += rows.length;
       tot.autor += autor;
@@ -2866,7 +2913,9 @@
       stat(d.tot.validees + ' / ' + d.tot.sessions, 'sessions validées / proposées'),
       stat(d.tot.effectif, 'stagiaires prévus'),
       stat(d.tot.saisis, 'élèves saisis (listes)'),
-      stat(d.tot.autor, 'autorisations reçues')
+      stat(d.tot.autor, 'autorisations reçues'),
+      stat(d.tot.supp, 'sessions supplémentaires (payantes)'),
+      stat(d.tot.cout.toLocaleString('fr-FR') + ' F', 'coût des extras (3 500 F/élève)')
     ));
 
     wrap.append(h('h3', null, 'Par établissement'));
@@ -2890,7 +2939,7 @@
     box.append(h('h2', { style: 'margin:0 0 2px 0;font-size:17px' }, 'Gestes qui sauvent 2027 — Bilan des formations'));
     box.append(h('div', { style: 'font-size:12px;margin-bottom:8px' }, 'Édité le ' + new Date().toLocaleDateString('fr-FR') + ' — vice-rectorat de la Nouvelle-Calédonie (DAFPIC). Document interne.'));
     box.append(h('div', { style: 'font-size:12.5px;margin-bottom:8px' },
-      d.tot.etabs + ' établissement(s) · ' + d.tot.validees + '/' + d.tot.sessions + ' sessions validées · ' + d.tot.effectif + ' stagiaires prévus · ' + d.tot.saisis + ' élèves saisis · ' + d.tot.autor + ' autorisations reçues'));
+      d.tot.etabs + ' établissement(s) · ' + d.tot.validees + '/' + d.tot.sessions + ' sessions validées · ' + d.tot.effectif + ' stagiaires prévus · ' + d.tot.saisis + ' élèves saisis · ' + d.tot.autor + ' autorisations reçues · ' + d.tot.supp + ' session(s) supplémentaire(s) pour ' + d.tot.cout.toLocaleString('fr-FR') + ' F'));
     box.append(h('div', { style: 'font-weight:bold;margin:8px 0 4px 0' }, 'Par établissement'));
     box.append(statsTableEtab(d, true));
     box.append(h('div', { style: 'font-weight:bold;margin:12px 0 4px 0' }, 'Par niveau'));
@@ -2916,7 +2965,9 @@
         ['Sessions validées', d.tot.validees],
         ['Stagiaires prévus', d.tot.effectif],
         ['Élèves saisis (listes)', d.tot.saisis],
-        ['Autorisations reçues', d.tot.autor]
+        ['Autorisations reçues', d.tot.autor],
+        ['Sessions supplémentaires (payantes)', d.tot.supp],
+        ['Coût des extras (F)', d.tot.cout]
       ]);
       XLSX.utils.book_append_sheet(wb, s1, 'Synthèse');
       var aoa2 = [['Établissement', 'Sessions', 'Validées', 'Niveaux (classes)', 'Prévus', 'Saisis', 'Autorisations', 'Dates retenues']];
@@ -2960,6 +3011,8 @@
       out.push(['Stagiaires prévus', d.tot.effectif].map(q).join(';'));
       out.push(['Élèves saisis (listes)', d.tot.saisis].map(q).join(';'));
       out.push(['Autorisations reçues', d.tot.autor].map(q).join(';'));
+      out.push(['Sessions supplémentaires (payantes)', d.tot.supp].map(q).join(';'));
+      out.push(['Coût des extras (F)', d.tot.cout].map(q).join(';'));
       out.push('');
       out.push(['Établissement', 'Sessions', 'Validées', 'Niveaux (classes)', 'Prévus', 'Saisis', 'Autorisations', 'Dates retenues'].map(q).join(';'));
       Object.keys(d.etabs).sort(function(a, c) { return a.localeCompare(c); }).forEach(function(k) {
