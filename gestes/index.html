@@ -1157,6 +1157,15 @@
             return list;
           });
         },
+        updateField: function(sessionId, patch) {
+          return sbRmw('gqs_2027_sessions', function(list) {
+            list = list || [];
+            var item = list.find(function(s) { return s.id === sessionId; });
+            if (!item) return null;
+            Object.keys(patch).forEach(function(k) { item[k] = patch[k]; });
+            return list;
+          });
+        },
         deleteSession: function(sessionId) {
           return sbRmw('gqs_2027_sessions', function(list) {
             list = list || [];
@@ -1352,6 +1361,13 @@
         if (item) {
           item.val = item.val || {};
           item.val[orgKey] = valObj;
+          notify();
+        }
+      },
+      updateField: async function(sessionId, patch) {
+        var item = memSessions.find(function(s) { return s.id === sessionId; });
+        if (item) {
+          Object.keys(patch).forEach(function(k) { item[k] = patch[k]; });
           notify();
         }
       },
@@ -1775,7 +1791,7 @@
       !info.open ? h('span', { class: 'tag bad' }, 'Date indisponible : ' + info.label) : null
     ));
 
-    body.append(h('div', { class: 'meta' }, s.debut + ' – ' + s.fin + (s.contact ? ' · Contact : ' + s.contact : '')));
+    body.append(h('div', { class: 'meta' }, s.debut + ' – ' + s.fin + (s.salle ? ' · Classe/salle : ' + s.salle : '') + (s.contact ? ' · Contact : ' + s.contact : '')));
     if (s.note) body.append(h('div', { class: 'meta' }, 'Remarque : ' + s.note));
 
     if (!isE) {
@@ -1904,6 +1920,7 @@
     var eff = h('input', { id: 'f-eff', type: 'number', min: '1', max: String(NB_JEUNES), inputmode: 'numeric', value: String(NB_JEUNES) });
     var dt = h('input', { id: 'f-date', type: 'date', min: RENTREE, max: FIN_ANNEE, value: date || '' });
     var deb = h('select', { id: 'f-deb' }, slotOptions('08:00'));
+    var salleF = h('input', { id: 'f-salle', type: 'text', maxlength: '80', placeholder: 'Ex. salle 12, labo SVT, gymnase…' });
     var contact = h('input', { id: 'f-contact', type: 'text', maxlength: '100', placeholder: 'Nom du référent, téléphone ou e-mail', value: memPrefs.contact || '' });
     var note = h('textarea', { id: 'f-note', maxlength: '300', placeholder: 'Salle, accès, besoins particuliers…' });
     var dmsg = h('div', { class: 'msg' });
@@ -1971,6 +1988,7 @@
           date: d,
           debut: deb.value,
           fin: fromMin(toMin(deb.value) + 120),
+          salle: salleF.value.trim(),
           contact: contact.value.trim(),
           note: note.value.trim(),
           createdBy: who(),
@@ -2011,6 +2029,7 @@
       ),
       dmsg,
       fin,
+      h('div', { class: 'field' }, h('label', { for: 'f-salle' }, 'Classe / salle (pour la Croix-Rouge)'), salleF),
       h('div', { class: 'field' }, h('label', { for: 'f-contact' }, 'Contact sur place'), contact),
       h('div', { class: 'field' }, h('label', { for: 'f-note' }, 'Remarques (facultatif)'), note),
       emsg,
@@ -2158,6 +2177,15 @@
 
   function stagEditable() {
     return S.role === 'etab' || S.role === 'dafpic';
+  }
+
+  function stagSetSalle(s, value) {
+    if (!S.store || !S.store.updateField) {
+      toast('Modification indisponible pour le moment.');
+      return;
+    }
+    S.store.updateField(s.id, { salle: value })
+      .catch(function(e) { toast(errText(e)); });
   }
 
   function stagView() {
@@ -2309,6 +2337,25 @@
       }
     }
 
+    var srow = h('div', { style: 'margin:8px 0 10px 0' });
+    if (edit) {
+      var inpSalle = h('input', {
+        type: 'text',
+        'aria-label': 'Classe / salle où se déroule la formation',
+        placeholder: 'Classe / salle pour la Croix-Rouge (ex. salle 12, labo SVT, gymnase)…',
+        maxlength: '80',
+        style: 'width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--fg);background:var(--surface)'
+      });
+      inpSalle.value = s.salle || '';
+      inpSalle.addEventListener('input', function() { stagSetSalle(s, inpSalle.value); });
+      srow.append(h('div', { class: 'field' },
+        h('label', { style: 'font-size:13px;font-weight:600' }, 'Classe / salle où se déroule la formation (communiquée à la Croix-Rouge)'),
+        inpSalle));
+    } else {
+      srow.append(h('div', { class: 'meta' }, 'Classe / salle : ' + (s.salle || 'à préciser par l’établissement')));
+    }
+    card.append(srow);
+
     card.append(h('div', { class: 'staghead' },
       h('div', null,
         h('strong', null, fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin),
@@ -2396,7 +2443,7 @@
       var box = h('div', { class: si ? 'pbreak' : null });
       box.append(h('h2', { style: 'margin:0 0 2px 0;font-size:17px' }, 'Gestes qui sauvent 2027 — Liste des élèves stagiaires'));
       box.append(h('div', { style: 'font-size:12.5px;margin-bottom:6px' },
-        'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.contact ? ' · Contact sur place : ' + s.contact : '')));
+        'Session du ' + fmtLong(s.date) + ' · ' + s.debut + '–' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.salle ? ' · Classe/salle : ' + s.salle : '') + (s.contact ? ' · Contact sur place : ' + s.contact : '')));
       box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px;font-weight:bold' }, 'Document confidentiel — remis uniquement à la Croix-Rouge. Ne pas diffuser.'));
       var sentMeta = stagMetaLoad()[s.id];
       box.append(h('div', { style: 'font-size:11.5px;margin-bottom:4px' },
@@ -2491,7 +2538,7 @@
       var q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
       var out = [];
       out.push(q('Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'));
-      out.push(q('Session : ' + fmtLong(s.date) + ' ' + s.debut + '-' + s.fin + ' — ' + s.etab + ' — ' + s.classe));
+      out.push(q('Session : ' + fmtLong(s.date) + ' ' + s.debut + '-' + s.fin + ' — ' + s.etab + ' — ' + s.classe + (s.salle ? ' — Classe/salle : ' + s.salle : '')));
       out.push(q('À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant) — ne pas diffuser.'));
       if (stagRefText()) out.push(q('Référent de l’action : ' + stagRefText()));
       out.push('');
@@ -2567,7 +2614,7 @@
         var rows = d[s.id] || [];
         var aoa = [
           ['Gestes qui sauvent 2027 — Liste des élèves stagiaires — CONFIDENTIEL'],
-          ['Session : ' + fmtLong(s.date) + ' · ' + s.debut + '-' + s.fin + ' · ' + s.etab + ' · ' + s.classe],
+          ['Session : ' + fmtLong(s.date) + ' · ' + s.debut + '-' + s.fin + ' · ' + s.etab + ' · ' + s.classe + (s.salle ? ' · Classe/salle : ' + s.salle : '')],
           ['À remettre à la Croix-Rouge au plus tard le ' + fmtLong(stagDeadlineIso(s)) + ' (1 semaine avant la session).'],
           (stagRefText() ? ['Référent de l’action : ' + stagRefText()] : []),
           ['Destinataires uniquement : établissement, vice-rectorat (DAFPIC), Croix-Rouge. Ne pas diffuser.'],
