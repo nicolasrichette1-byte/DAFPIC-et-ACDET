@@ -485,7 +485,7 @@ function ivCard(it){
    h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
    done?h("button",{class:"ghost",onclick:()=>recapsEtabs(it)},"📅 Dates choisies — par établissement"):null,
    done?h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans Événements"):null,
-   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider » et la page de réponse se verrouille à nouveau — rien n’est perdu : les réponses et la date retenue sont conservées."))return;it.statut="attente";it.validePar="";it.valideLe="";saveIv();render();toast("Fiche remise en attente — pensez à effacer l’événement dans l’agenda si besoin")}},"↩ Remettre en attente"):null,
+   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider », la page de réponse se verrouille à nouveau et l’événement est retiré de l’agenda Événements — rien n’est perdu : les réponses sont conservées, et vous pourrez refixer la date (la bonne) ensuite."))return;it.statut="attente";it.validePar="";it.valideLe="";if(it.evtId)withdrawFromEvenements(it.evtId);saveIv();render();toast("Fiche remise en attente — l’événement a été retiré de l’agenda Événements")}},"↩ Remettre en attente"):null,
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
    sure("Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);st.items=st.items.filter(x=>String(x.id).indexOf("prov-"+it.id)!==0);saveIv();save();render();toast("Fiche effacée")})))
 }
@@ -556,6 +556,11 @@ function doValidate(it,dateRet,horaires){
   .then(()=>toast("Validé ! L'intervention est inscrite dans l'agenda \u00c9vénements, visible par tous"))
   .catch(()=>toast("Validé ! Enregistré ici — il sera partagé sur internet dès que la connexion reviendra"));
  render();
+}
+function withdrawFromEvenements(evtId){
+ try{const a=JSON.parse(localStorage.getItem("dafpic_evenements_v1")||"[]");if(Array.isArray(a)){const na=a.filter(x=>x&&x.id!==evtId);localStorage.setItem("dafpic_evenements_v1",JSON.stringify(na))}}catch(e){}
+ const DC=window.DCLOUD;
+ if(DC&&DC.read&&DC.write){DC.read("evenements_cloud_v1").then(d=>{d=(d&&typeof d==="object")?d:{};let remote=[];try{remote=JSON.parse(d["dafpic_evenements_v1"]||"[]")}catch(e){}if(!Array.isArray(remote))remote=[];const na=remote.filter(x=>x&&x.id!==evtId);d["dafpic_evenements_v1"]=JSON.stringify(na);d.maj=new Date().toISOString();DC.write("evenements_cloud_v1",d).catch(()=>{})}).catch(()=>{})}
 }
 function publishToEvenements(ev){
  const readArr=()=>{try{const a=JSON.parse(localStorage.getItem("dafpic_evenements_v1")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
