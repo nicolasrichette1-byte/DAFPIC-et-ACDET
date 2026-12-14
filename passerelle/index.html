@@ -293,6 +293,11 @@ function interest(it){
 }
 /* ---------- onglet Interventions : proposer / chercher / valider ---------- */
 function fmtIso(iso){try{const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return iso}}
+function valideTrace(it){
+ if(!it||(!it.validePar&&!it.valideLe))return "";
+ var q="";try{if(it.valideLe){var d=new Date(it.valideLe);if(!isNaN(d))q=d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0")}}catch(e){}
+ return (it.validePar||"—")+(q?" · le "+q:"");
+}
 function ivRappels(){
  var t=new Date();t.setHours(0,0,0,0);var out=[];
  iv.items.forEach(function(it){
@@ -349,7 +354,7 @@ function recapText(it){
  const done=it.statut==="validee"||it.statut==="fixee";
  L.push("RÉCAPITULATIF — "+(it.titre||"Intervention"));
  L.push(done
-  ?"✅ VALIDATION : OUI — date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")+" (fixée par "+(it.qui||"l’organisateur")+(it.statut==="fixee"?" en ligne":" — secours DAFPIC")+")"
+  ?"✅ VALIDATION : OUI — date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")+" (fixée par "+(it.qui||"l’organisateur")+(it.statut==="fixee"?" en ligne":" — secours DAFPIC")+")"+(valideTrace(it)?"\n   Qui et quand : "+valideTrace(it):"")
   :(it.statut==="dafpicok"
     ?"⏳ VALIDATION : PAS ENCORE — "+(it.qui||"l’organisateur")+" n’a pas encore fixé la date définitive (les établissements proposent leurs dates)."
     :"⏳ VALIDATION : PAS ENCORE — en attente du feu vert DAFPIC."));
@@ -378,7 +383,8 @@ function recapValide(it){
  const done=it.statut==="validee"||it.statut==="fixee";
  if(done)return h("div",{style:"border-left:6px solid #2e8b57;background:#eef7f1;border-radius:10px;padding:10px 12px;margin-bottom:10px"},
   h("p",{style:"margin:0;font-weight:800;font-size:1.05rem;color:#1e6b45"},"✅ VALIDÉ — "+(it.qui||"l’organisateur")+" a fixé la date"),
-  h("p",{style:"margin:2px 0 0;font-weight:700;font-size:1rem"},"📅 "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")));
+  h("p",{style:"margin:2px 0 0;font-weight:700;font-size:1rem"},"📅 "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")),
+  valideTrace(it)?h("p",{style:"margin:2px 0 0;font-size:.9rem;color:#1e6b45"},"👤 Qui et quand : "+valideTrace(it)):null);
  if(it.statut==="dafpicok")return h("div",{style:"border-left:6px solid #e8a13a;background:#fdf6ec;border-radius:10px;padding:10px 12px;margin-bottom:10px"},
   h("p",{style:"margin:0;font-weight:800;font-size:1.05rem;color:#9c6b10"},"⏳ PAS ENCORE VALIDÉ"),
   h("p",{style:"margin:2px 0 0"},"Les établissements proposent leurs dates ; "+(it.qui||"l’organisateur")+" fixera ensuite la date définitive en ligne."));
@@ -470,7 +476,7 @@ function ivCard(it){
   (it.reps&&it.reps.length)?h("div",{style:"margin:6px 0"},h("p",{style:"margin:0 0 4px;font-weight:600;font-size:.92rem"},"🏫 Réponses des établissements ("+it.reps.length+")"),...repLines(it)):null,
   h("div",{class:"tags"},h("span",{class:"st "+(done?"validee":"attente")},done?(it.statut==="fixee"?"🤝 Date fixée en ligne par l'organisateur — inscrite dans l'agenda Événements":"🟢 Validée — inscrite dans l'agenda Événements"):(it.statut==="dafpicok"?"🤝 Feu vert DAFPIC donné — les dates arrivent en ligne (⏳)":"🟡 Projet à valider par le DAFPIC (avant la mise en relation)"))),
   it.statut==="dafpicok"?h("p",{class:"muted",style:"margin:2px 0"},"🧭 Et maintenant, sans vous : les établissements proposent leurs dates avec le lien 🔗 (points ⏳ dans le calendrier), puis l’organisateur (ex. : Pépite) fixe la date définitive en ligne, sur cette même page de réponse — l’agenda s’alimente tout seul."):null,
-  done?h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")):null,
+  done?h("p",{class:"muted"},"✅ Date retenue : "+fmtIso(it.dateRet)+(it.horairesRet?" · "+it.horairesRet:"")+(valideTrace(it)?" — validé par "+valideTrace(it):"")):null,
   h("p",{class:"muted"},"📞 "+(it.contact||"contact à demander")),
   h("div",{class:"actions"},
    it.statut==="attente"?h("button",{style:color(c),onclick:()=>approveInterv(it)},"✅ DAFPIC : OK pour ce projet — lancer la mise en relation"):null,
@@ -479,7 +485,7 @@ function ivCard(it){
    h("button",{class:"ghost",onclick:()=>recapInterv(it)},"📄 Récap à envoyer"),
    done?h("button",{class:"ghost",onclick:()=>recapsEtabs(it)},"📅 Dates choisies — par établissement"):null,
    done?h("a",{href:"../evenements/",class:"lnk"},"📅 Voir dans Événements"):null,
-   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider » et la page de réponse se verrouille à nouveau — rien n’est perdu : les réponses et la date retenue sont conservées."))return;it.statut="attente";saveIv();render();toast("Fiche remise en attente — pensez à effacer l’événement dans l’agenda si besoin")}},"↩ Remettre en attente"):null,
+   done?h("button",{class:"ghost",onclick:()=>{if(!confirm("Remettre cette fiche en attente ? Elle repasse en « à valider » et la page de réponse se verrouille à nouveau — rien n’est perdu : les réponses et la date retenue sont conservées."))return;it.statut="attente";it.validePar="";it.valideLe="";saveIv();render();toast("Fiche remise en attente — pensez à effacer l’événement dans l’agenda si besoin")}},"↩ Remettre en attente"):null,
    h("button",{class:"ghost",onclick:()=>openIntervForm(it.sens,it)},"Modifier"),
    sure("Effacer",()=>{iv.items=iv.items.filter(x=>x.id!==it.id);st.items=st.items.filter(x=>String(x.id).indexOf("prov-"+it.id)!==0);saveIv();save();render();toast("Fiche effacée")})))
 }
@@ -534,6 +540,7 @@ function validateInterv(it){
 }
 function doValidate(it,dateRet,horaires){
  it.statut="validee";it.dateRet=dateRet;it.horairesRet=horaires||"";
+ it.validePar="DAFPIC — fixé depuis l’outil";it.valideLe=new Date().toISOString();
  if(!it.evtId||String(it.evtId).indexOf("pw-ev-")!==0)it.evtId="pw-ev-"+it.id;
  saveIv();
  st.items=st.items.filter(function(x){return x&&String(x.id).indexOf("prov-"+it.id)!==0});save();
@@ -736,6 +743,7 @@ loadItem(function(res){
    var nom=box.querySelector("#r-nom").value.trim(),ctc=box.querySelector("#r-contact").value.trim();
    if(ctc)it.contact=(etabName?etabName+(nom?" · "+nom:"")+" · ":"")+ctc;
    it.statut="fixee";it.dateRet=fixd;it.horairesRet=box.querySelector("#r-horaires").value.trim();
+   it.validePar=(etabName?etabName+(nom?" — "+nom:""):"Page de réponse")+" (fixé en ligne)";it.valideLe=new Date().toISOString();
    d[KEYIV]=JSON.stringify(ivObj);
    try{if(d["passerelle-v2"]){var st2=null;try{st2=JSON.parse(d["passerelle-v2"])}catch(e){st2=null}
     if(st2&&st2.items&&Array.isArray(st2.items)){st2.items=st2.items.filter(function(x){return x&&String(x.id).indexOf("prov-"+REP)!==0});d["passerelle-v2"]=JSON.stringify(st2)}}}catch(e){}
@@ -790,7 +798,7 @@ loadItem(function(res){
    var it=null;for(var i=0;i<ivObj.items.length;i++)if(ivObj.items[i].id===REP)it=ivObj.items[i];
    if(!it){msg2("Projet introuvable.");return}
    if(it.statut!=="fixee"&&it.statut!=="validee"){msg2("Aucune date fixée — rien à annuler.");return}
-   it.statut="dafpicok";it.dateRet="";it.horairesRet="";
+   it.statut="dafpicok";it.dateRet="";it.horairesRet="";it.validePar="";it.valideLe="";
    d[KEYIV]=JSON.stringify(ivObj);d.maj=new Date().toISOString();
    window.DCLOUD.write(DOC,d).then(function(){
     window.DCLOUD.read("evenements_cloud_v1").then(function(d2){
