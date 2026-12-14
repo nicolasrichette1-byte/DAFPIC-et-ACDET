@@ -5,69 +5,92 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carte des formations — projection à 3 ans — Vice-rectorat de la Nouvelle-Calédonie</title>
 <meta name="description" content="Outil d'anticipation de la carte des formations en Nouvelle-Calédonie à 3 ans : courbes, jauges de tension, curseurs de scénario et de places, aide à la décision. Données fictives modifiables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f5f4;--card:#fff;--ink:#1d2b28;--muted:#5f7370;--l:#dde6e3;--acc:#0e7a5f;--acc2:#e7f4ef;--warn:#b7791f;--warnbg:#fdf6e3;--bad:#c0392b;--badbg:#fdecea;--blue:#1f6fb2;--bluebg:#e8f1fa}
+:root{--bg:#eef6f3;--card:#fff;--ink:#17332c;--muted:#5f7a72;--l:#d7e8e1;--acc:#0e8a68;--acc2:#e3f5ee;--deep:#0a5c48;--sun:#f4a22b;--sunbg:#fdf3dd;--coral:#e8654f;--coralbg:#fdeae6;--blue:#1f6fb2;--bluebg:#e8f1fa;--bad:#d64541;--badbg:#fdecea}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-.wrap{max-width:1080px;margin:0 auto;padding:12px}
-header.top{background:linear-gradient(135deg,#0e7a5f,#0a5c48);color:#fff;padding:18px 12px}
+body{margin:0;font-family:'Nunito','Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px}
+header.top{background:linear-gradient(135deg,#0e8a68 0%,#0a6b52 55%,#0a5c6b 100%);color:#fff;padding:22px 12px;border-radius:0 0 22px 22px;box-shadow:0 4px 14px rgba(10,92,72,.25)}
 header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-header.top h1{font-size:1.25rem;margin:0;flex:1;min-width:240px}
-header.top small{display:block;font-weight:400;opacity:.85}
-.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
-.badge.fict{background:#fff3cd;color:#7a5b00;border:1px solid #e6d28a}
+header.top h1{font-size:1.35rem;margin:0;flex:1;min-width:240px;font-weight:800;letter-spacing:.2px}
+header.top small{display:block;font-weight:600;opacity:.9;font-size:.82rem}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.78rem;font-weight:800}
+.badge.fict{background:#fff3cd;color:#7a5b00;border:1.5px solid #e6d28a}
 .badge.ok{background:var(--acc2);color:var(--acc)}
-button{font:inherit;cursor:pointer;border:1px solid var(--l);background:#fff;color:var(--ink);border-radius:9px;padding:7px 12px}
-button:hover{background:var(--acc2)}
+button{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--l);background:#fff;color:var(--ink);border-radius:12px;padding:9px 15px;transition:all .15s}
+button:hover{background:var(--acc2);border-color:var(--acc);transform:translateY(-1px)}
+button.acc{background:linear-gradient(135deg,var(--acc),var(--deep));border-color:var(--deep);color:#fff;box-shadow:0 2px 8px rgba(14,138,104,.35)}
 button.d{color:var(--bad)}
-nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--l)}
-nav.tabs button{border-radius:99px;font-size:.9rem}
-nav.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.card{background:var(--card);border:1px solid var(--l);border-left:5px solid var(--acc);border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.card h2{margin:0 0 8px;font-size:1.08rem}
-.card h3{margin:0 0 6px;font-size:1rem}
-.muted{color:var(--muted);font-size:.9rem}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--l)}
+nav.tabs button{border-radius:99px;font-size:.95rem;padding:9px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+nav.tabs button.on{background:linear-gradient(135deg,var(--acc),var(--deep));border-color:var(--deep);color:#fff;box-shadow:0 3px 10px rgba(14,138,104,.4)}
+.card{background:var(--card);border:1px solid var(--l);border-left:6px solid var(--acc);border-radius:16px;padding:16px 18px;margin:14px 0;box-shadow:0 3px 10px rgba(23,51,44,.06)}
+.card h2{margin:0 0 10px;font-size:1.12rem;font-weight:800}
+.card h3{margin:0 0 6px;font-size:1.02rem;font-weight:800}
+.card.blue{border-left-color:var(--blue)}
+.muted{color:var(--muted);font-size:.92rem}
 .grid{display:grid;gap:12px}
 @media(min-width:760px){.grid.c2{grid-template-columns:1fr 1fr}}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
-th,td{border-bottom:1px solid var(--l);padding:6px 7px;text-align:left;vertical-align:middle}
-th{background:var(--acc2);color:var(--acc);font-size:.82rem;white-space:nowrap}
-td input,td select{font:inherit;padding:4px 6px;border:1px solid var(--l);border-radius:7px;width:100%;min-width:52px}
-td input[type=number]{max-width:78px}
-.kpi{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
-.kpi>div{flex:1;min-width:130px;background:var(--acc2);border-radius:10px;padding:8px 12px}
-.kpi b{font-size:1.35rem;display:block;color:var(--acc)}
-.kpi .bad b,div.bad b{color:var(--bad)}
-.step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
-.step .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
-.pill.g{background:var(--acc2);color:var(--acc)}.pill.o{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--bad)}.pill.b{background:var(--bluebg);color:var(--blue)}
-.fcard{background:#fff;border:1px solid var(--l);border-radius:12px;padding:12px 14px;margin:10px 0}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.kpi>div{flex:1;min-width:140px;background:linear-gradient(135deg,var(--acc2),#f2fbf7);border-radius:14px;padding:10px 14px;border:1px solid var(--l)}
+.kpi b{font-size:1.5rem;display:block;color:var(--acc);font-weight:800}
+.kpi .bad b,div.bad b{color:var(--coral)}
+.step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.step .num{flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--deep));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;box-shadow:0 2px 6px rgba(14,138,104,.35)}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:800}
+.pill.g{background:var(--acc2);color:var(--acc)}.pill.o{background:var(--sunbg);color:#a5690a}.pill.r{background:var(--coralbg);color:var(--coral)}.pill.b{background:var(--bluebg);color:var(--blue)}
+.fcard{background:#fff;border:1.5px solid var(--l);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(23,51,44,.05)}
 .fcard h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.cwrap svg{width:100%;height:auto;max-width:460px;display:block}
-.csvg .cap{stroke:#8aa39c;stroke-width:2;stroke-dasharray:6 4}
-.csvg .dem{stroke:var(--acc);stroke-width:2.5;fill:none}
-.csvg .dot{fill:var(--acc)}
-.csvg .lab{font-size:9px;fill:var(--muted)}
-.csvg .val{font-size:9px;fill:var(--acc);font-weight:700}
-.gauge{position:relative;height:18px;border-radius:99px;margin:8px 0 4px;background:linear-gradient(to right,#d9efe6 0 45%,#fdf3d7 45% 57.5%,#fadbd7 57.5% 100%)}
-.gauge .mk{position:absolute;top:-4px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid var(--ink);transform:translateX(-7px);transition:left .15s}
-.gscale{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
-input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
-.sl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
-.sl label{font-size:.86rem;font-weight:600;min-width:150px}
-.sl .out{font-weight:700;color:var(--acc);min-width:150px}
-.banner{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.92rem}
-.banner.lim{background:var(--warnbg);border:1px solid #ecd9a0}
-.banner.fict{background:#fff8e1;border:1px solid #e6d28a}
-.rowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-details.why{margin:4px 0;font-size:.86rem;color:var(--muted)}
-details.why summary{cursor:pointer;color:var(--blue);font-weight:600}
-details.why div{background:var(--bluebg);border-radius:8px;padding:8px 10px;margin-top:4px;color:var(--ink)}
+.cwrap svg{width:100%;height:auto;max-width:470px;display:block}
+.csvg .cap{stroke:#7fa89c;stroke-width:2;stroke-dasharray:6 4}
+.csvg .dem{stroke:var(--acc);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.csvg .dot{fill:var(--acc);stroke:#fff;stroke-width:1.5}
+.csvg .lab{font-size:9.5px;fill:var(--muted);font-family:'Nunito',Arial}
+.csvg .val{font-size:9.5px;fill:var(--acc);font-weight:800;font-family:'Nunito',Arial}
+.gauge{position:relative;height:20px;border-radius:99px;margin:10px 0 4px;background:linear-gradient(to right,#bfe8d9 0 45%,#fde9bd 45% 57.5%,#f9c4bb 57.5% 100%);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.gauge .mk{position:absolute;top:-5px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--ink);transform:translateX(-8px);transition:left .15s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.gscale{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0;height:32px}
+input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+.sl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;background:var(--acc2);border-radius:12px;padding:8px 12px}
+.sl label{font-size:.88rem;font-weight:800;min-width:150px}
+.sl .out{font-weight:800;color:var(--acc);min-width:150px}
+/* Cases à remplir : grandes, claires, agréables */
+.dcard{background:#fff;border:1.5px solid var(--l);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(23,51,44,.05)}
+.dcard.bassin{border-left:6px solid var(--sun)}
+.dcard.form{border-left:6px solid var(--blue)}
+.dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dhead .del{flex:0 0 auto;padding:5px 11px}
+input.nameinp{flex:1;font:inherit;font-weight:800;font-size:1.05rem;color:var(--ink);background:#fbfdfc;border:2px solid var(--l);border-radius:12px;padding:9px 12px;min-width:0}
+input.nameinp:focus{outline:none;border-color:var(--acc);background:#fff;box-shadow:0 0 0 3px rgba(14,138,104,.15)}
+.ngrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.ngrid{grid-template-columns:repeat(2,1fr)}}
+.ngrid.f3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.ngrid.f3{grid-template-columns:repeat(2,1fr)}}
+.ngrid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:800;color:var(--muted);text-align:center}
+.ngrid input{font:inherit;font-weight:800;font-size:1.2rem;color:var(--ink);text-align:center;background:#fbfdfc;border:2px solid var(--l);border-radius:12px;padding:9px 6px;width:100%}
+.ngrid input:focus{outline:none;border-color:var(--acc);background:#fff;box-shadow:0 0 0 3px rgba(14,138,104,.15)}
+select.selb{font:inherit;font-weight:700;padding:8px 10px;border:2px solid var(--l);border-radius:12px;background:#fbfdfc;color:var(--ink);width:100%;max-width:320px}
+select.selb:focus{outline:none;border-color:var(--blue);background:#fff}
+.selwrap{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:800;color:var(--muted);margin-bottom:10px}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:640px){.pgrid{grid-template-columns:1fr}}
+.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:800;color:var(--muted)}
+.pgrid input{font:inherit;font-weight:800;font-size:1.1rem;color:var(--ink);background:#fbfdfc;border:2px solid var(--l);border-radius:12px;padding:9px 12px;width:100%}
+.pgrid input:focus{outline:none;border-color:var(--sun);background:#fff;box-shadow:0 0 0 3px rgba(244,162,43,.2)}
+.banner{border-radius:14px;padding:12px 16px;margin:12px 0;font-size:.94rem;font-weight:600}
+.banner.lim{background:var(--sunbg);border:1.5px solid #ecd9a0}
+.banner.fict{background:#fff8e1;border:1.5px solid #e6d28a}
+.rowline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+details.why{margin:6px 0;font-size:.88rem;color:var(--muted)}
+details.why summary{cursor:pointer;color:var(--blue);font-weight:800}
+details.why div{background:var(--bluebg);border-radius:12px;padding:10px 12px;margin-top:6px;color:var(--ink)}
 .totline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 2px}
-@media print{header.top .wrap>small,nav.tabs,button,.noprint,input[type=range]{display:none!important}body{background:#fff}.card,.fcard{break-inside:avoid;box-shadow:none}section{display:block!important}.gauge .mk{display:block}}
-footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
+@media print{header.top .wrap>small,nav.tabs,button,.noprint,input[type=range],.sl{display:none!important}body{background:#fff;font-size:13px}.card,.fcard,.dcard{break-inside:avoid;box-shadow:none;border-width:1px}section{display:block!important}.gauge .mk{display:block}}
+footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
 </style>
 </head>
 <body>
@@ -82,35 +105,44 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
 
 <nav class="tabs noprint">
   <button data-tab="comp" class="on">1 · Comprendre</button>
-  <button data-tab="dat">2 · Données</button>
-  <button data-tab="prev">3 · Prévoir</button>
-  <button data-tab="dec">4 · Décider</button>
+  <button data-tab="dat">2 · Données ✏️</button>
+  <button data-tab="prev">3 · Prévoir 📈</button>
+  <button data-tab="dec">4 · Décider 🧭</button>
 </nav>
 
 <section id="sec-comp">
+  <div class="card blue"><h2>🗣️ En clair (sans maths)</h2>
+    <p>L’outil répond à <strong>une seule question</strong> : « Dans 3 ans, y aura-t-il assez de places dans chaque formation pour tous les jeunes qui la demanderont ? »</p>
+    <ul style="margin:6px 0;padding-left:20px">
+    <li><strong>1. Il regarde les jeunes déjà au collège.</strong> Un élève de 3<sup>e</sup> sera en 2<sup>de</sup> l’an prochain, un élève de 4<sup>e</sup> dans 2 ans, un élève de 5<sup>e</sup> dans 3 ans. En comptant les collégiens d’aujourd’hui, on sait déjà qui arrivera au lycée — comme regarder la file d’attente pour voir qui va arriver.</li>
+    <li><strong>2. Il retire ceux qui n’iront pas au lycée.</strong> Quelques-uns redoublent ou partent ailleurs : l’outil les enlève du compte. C’est tout.</li>
+    <li><strong>3. Il devine combien demanderont chaque formation.</strong> Si cette année 12 jeunes sur 100 demandent « Cuisine », l’outil suppose que ce sera environ pareil les années suivantes. C’est sa seule supposition.</li>
+    <li><strong>4. Il compare avec les places.</strong> 100 jeunes et 100 places → parfait 🟢 · 120 jeunes et 100 places → 20 jeunes déçus 🔴 · 70 jeunes et 100 places → 30 places vides, qu’on pourrait déplacer ailleurs.</li>
+    </ul>
+    <p class="muted">En résumé : l’outil compte, vous jugez. Il prépare la décision, c’est vous qui décidez.</p></div>
   <div class="card"><h2>🧭 La méthode en 4 étapes</h2>
     <div class="step"><div class="num">1</div><div><strong>Compter les jeunes déjà là.</strong> Les effectifs de 6<sup>e</sup> à 3<sup>e</sup> de chaque bassin sont connus : ils arriveront en lycée dans les 3 prochaines années (rentrée en <strong>février</strong>).</div></div>
     <div class="step"><div class="num">2</div><div><strong>Estimer les entrants en 2<sup>de</sup>.</strong> De la 3<sup>e</sup>, certains redoublent ou partent. Le reste arrive en 2<sup>de</sup>. <span class="muted">Exemple : 100 élèves de 3<sup>e</sup> → 100 × (1 − 8 % − 7 %) = <strong>85 entrants</strong>.</span></div></div>
     <div class="step"><div class="num">3</div><div><strong>Estimer la demande.</strong> Aujourd’hui, on connaît les premiers vœux. On suppose que la même part de jeunes demandera cette formation les années suivantes.</div></div>
     <div class="step"><div class="num">4</div><div><strong>Comparer demande et places.</strong> <strong>Tension = demande ÷ places</strong>. Au-delà de 100 %, certains jeunes n’auront pas leur premier vœu.</div></div>
   </div>
-  <div class="card" style="border-left-color:#1f6fb2"><h2>🗣️ En clair (sans maths)</h2><p>L’outil répond à <strong>une seule question</strong> : « Dans 3 ans, y aura-t-il assez de places dans chaque formation pour tous les jeunes qui la demanderont ? »</p><ul style="margin:6px 0;padding-left:20px"><li><strong>1. Il regarde les jeunes déjà au collège.</strong> Un élève de 3<sup>e</sup> sera en 2<sup>de</sup> l’an prochain, un élève de 4<sup>e</sup> dans 2 ans, un élève de 5<sup>e</sup> dans 3 ans. En comptant les collégiens d’aujourd’hui, on sait déjà qui arrivera au lycée — comme regarder la file d’attente pour voir qui va arriver.</li><li><strong>2. Il retire ceux qui n’iront pas au lycée.</strong> Quelques-uns redoublent ou partent ailleurs : l’outil les enlève du compte. C’est tout.</li><li><strong>3. Il devine combien demanderont chaque formation.</strong> Si cette année 12 jeunes sur 100 demandent « Cuisine », l’outil suppose que ce sera environ pareil les années suivantes. C’est sa seule supposition.</li><li><strong>4. Il compare avec les places.</strong> 100 jeunes et 100 places → parfait 🟢 · 120 jeunes et 100 places → 20 jeunes déçus 🔴 · 70 jeunes et 100 places → 30 places vides, qu’on pourrait déplacer ailleurs.</li></ul><p class="muted">En résumé : l’outil compte, vous jugez. Il prépare la décision, c’est vous qui décidez.</p></div>
   <div class="card" id="exemple"></div>
 </section>
 
 <section id="sec-dat" hidden>
   <div class="banner fict">🧪 <strong>Rappel : les chiffres ci-dessous sont entièrement fictifs.</strong> Remplacez-les par vos données : tout est modifiable et s’enregistre automatiquement. Aucune donnée nominative.</div>
   <div class="card"><h2>👶 Effectifs par bassin — collège (année de référence <span id="lab-an"></span>)</h2>
-    <div class="scroll" id="tb-bassins"></div>
-    <div class="rowline noprint"><button data-act="addbassin">➕ Ajouter un bassin</button></div>
+    <p class="muted">Touchez une case pour la remplir. Ces cohortes avancent d’un niveau chaque année.</p>
+    <div id="tb-bassins"></div>
+    <div class="rowline noprint"><button class="acc" data-act="addbassin">➕ Ajouter un bassin</button></div>
   </div>
   <div class="card"><h2>🎓 Formations (noms et chiffres modifiables)</h2>
-    <p class="muted">Capacité = places offertes · Premiers vœux = demandes actuelles · Insertion = part des sortants en emploi ou études 12 mois après.</p>
-    <div class="scroll" id="tb-forms"></div>
-    <div class="rowline noprint"><button data-act="addform">➕ Ajouter une formation</button></div>
+    <p class="muted">🎓 Places = capacité · ⭐ Premiers vœux = demandes actuelles · 💼 Insertion = part des sortants en emploi ou études 12 mois après.</p>
+    <div id="tb-forms"></div>
+    <div class="rowline noprint"><button class="acc" data-act="addform">➕ Ajouter une formation</button></div>
   </div>
   <div class="card"><h2>⚙️ Hypothèses et seuils (modifiables)</h2>
-    <div class="grid c2" id="tb-params"></div>
+    <div class="pgrid" id="tb-params"></div>
     <details class="why"><summary>❓ Que signifient ces taux ?</summary><div><strong>Poursuite</strong> : élèves qui passent au niveau supérieur. <strong>Redoublement / départ en 3<sup>e</sup></strong> : parts qui restent en 3<sup>e</sup> ou quittent la voie. <strong>Amplitude du curseur</strong> : écart maximal entre scénario bas et haut. <strong>Seuils</strong> : tensions qui déclenchent les couleurs et les recommandations.</div></details>
   </div>
   <div class="card"><h2>💾 Importer / exporter (CSV)</h2>
@@ -118,7 +150,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
     <div class="rowline noprint">
       <button data-act="csvout">📤 Exporter tout (CSV)</button>
       <button data-act="csvmodel">📥 Télécharger le modèle (CSV)</button>
-      <label class="badge ok" style="cursor:pointer">📂 Importer un CSV<input type="file" id="csvin" accept=".csv,text/csv" style="display:none"></label>
+      <label class="badge ok" style="cursor:pointer;padding:9px 15px">📂 Importer un CSV<input type="file" id="csvin" accept=".csv,text/csv" style="display:none"></label>
       <button class="d" data-act="reset">↩️ Revenir aux données fictives</button>
     </div>
     <p class="muted" id="csvmsg"></p>
@@ -127,7 +159,14 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
 </section>
 
 <section id="sec-prev" hidden>
-  <div class="card" style="border-left-color:#1f6fb2"><h2>👀 Comment lire cette page (en clair)</h2><ul style="margin:6px 0;padding-left:20px"><li><strong>La courbe verte</strong> = les jeunes qui demanderont la formation. <strong>La ligne pointillée</strong> = les places disponibles.</li><li>Courbe verte <strong>au-dessus</strong> des pointillés → il y aura <strong>plus de jeunes que de places</strong> : des jeunes resteront sans leur premier vœu 🔴.</li><li>Courbe verte <strong>en dessous</strong> → il restera <strong>des places vides</strong> : on pourrait les utiliser ailleurs 🟢.</li><li><strong>La jauge</strong> sous la courbe résume tout : vert = ça va, orange = ça se remplit, rouge = débordement.</li><li><strong>Les curseurs</strong> : glissez, tout bouge tout seul. Rien n’est engagé — c’est un brouillon pour essayer des idées.</li></ul></div>
+  <div class="card blue"><h2>👀 Comment lire cette page (en clair)</h2>
+    <ul style="margin:6px 0;padding-left:20px">
+    <li><strong>La courbe verte</strong> = les jeunes qui demanderont la formation. <strong>La ligne pointillée</strong> = les places disponibles.</li>
+    <li>Courbe verte <strong>au-dessus</strong> des pointillés → il y aura <strong>plus de jeunes que de places</strong> : des jeunes resteront sans leur premier vœu 🔴.</li>
+    <li>Courbe verte <strong>en dessous</strong> → il restera <strong>des places vides</strong> : on pourrait les utiliser ailleurs 🟢.</li>
+    <li><strong>La jauge</strong> sous la courbe résume tout : vert = ça va, orange = ça se remplit, rouge = débordement.</li>
+    <li><strong>Les curseurs</strong> : glissez, tout bouge tout seul. Rien n’est engagé — c’est un brouillon pour essayer des idées.</li>
+    </ul></div>
   <div class="card"><h2>🎛️ Curseur de demande (scénario)</h2>
     <input type="range" id="scenSlider" class="noprint" min="-20" max="20" step="1" value="0">
     <div class="totline"><strong id="scenLab"></strong></div>
@@ -143,7 +182,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.82rem;text-align:center}
 <section id="sec-dec" hidden>
   <div class="card"><h2>🧭 Recommandation par formation</h2>
     <p class="muted">Calculée sur le scénario central, en prenant l’année la plus tendue des 3. Les seuils se règlent dans Données.</p>
-    <p class="muted" style="border-left:4px solid #1f6fb2;padding-left:10px">Couleurs : <strong>🟢 Ouvrir</strong> = il manquera des places · <strong>🔵 Maintenir</strong> = équilibre correct · <strong>🟡 Surveiller</strong> = presque plein, à suivre · <strong>🔴 Réduire</strong> = peu de demande et peu de débouchés. Ce sont des <strong>suggestions</strong> : la décision reste la vôtre, après discussion avec les équipes.</p>
+    <p class="muted" style="border-left:4px solid var(--blue);padding-left:10px">Couleurs : <strong>🟢 Ouvrir</strong> = il manquera des places · <strong>🔵 Maintenir</strong> = équilibre correct · <strong>🟡 Surveiller</strong> = presque plein, à suivre · <strong>🔴 Réduire</strong> = peu de demande et peu de débouchés. Ce sont des <strong>suggestions</strong> : la décision reste la vôtre, après discussion avec les équipes.</p>
     <div id="dec-list"></div>
     <div class="banner lim noprint">⚖️ Rappel : cette lecture automatique est une <strong>aide à la décision</strong>. Elle ne remplace ni la concertation, ni l’analyse des moyens (locaux, enseignants, transports).</div>
   </div>
@@ -232,17 +271,17 @@ function chartSVG(i,coef,delta){
  var dems=y.map(function(yy){return Math.max(0,yy.forms[i].dem);});
  var cap=Math.max(0,(+f.cap||0)+delta);
  var max=Math.max(dems[0],dems[1],dems[2],cap,1);
- var W=300,H=120,pl=34,pr=44,pt=8,pb=20,xb=W-pl-pr,yb=H-pb-pt;
+ var W=300,H=124,pl=36,pr=48,pt=8,pb=20,xb=W-pl-pr,yb=H-pb-pt;
  function X(k){return pl+k*xb/2;}
  function Y(v){return pt+yb-(v/max)*yb;}
  var pts=dems.map(function(v,k){return X(k)+','+Y(v).toFixed(1);}).join(' ');
- var dots=dems.map(function(v,k){return '<circle class="dot" cx="'+X(k)+'" cy="'+Y(v).toFixed(1)+'" r="3"/><text class="val" x="'+(X(k)-6)+'" y="'+(Y(v)-6).toFixed(1)+'">'+fr(v)+'</text>';}).join('');
+ var dots=dems.map(function(v,k){return '<circle class="dot" cx="'+X(k)+'" cy="'+Y(v).toFixed(1)+'" r="3.4"/><text class="val" x="'+(X(k)-6)+'" y="'+(Y(v)-7).toFixed(1)+'">'+fr(v)+'</text>';}).join('');
  var ylab='<text class="lab" x="2" y="'+(Y(max)+3).toFixed(1)+'">'+fr(max)+'</text><text class="lab" x="2" y="'+(H-pb+3)+'">0</text>';
  var xl=[0,1,2].map(function(k){return '<text class="lab" x="'+(X(k)-8)+'" y="'+(H-6)+'">févr. '+String(db.annee0+1+k).slice(2)+'</text>';}).join('');
- var caplab='<text class="lab" x="'+(W-pr+4)+'" y="'+(Y(cap)+3).toFixed(1)+'" fill="#8aa39c">'+fr(cap)+' pl.</text>';
+ var caplab='<text class="lab" x="'+(W-pr+4)+'" y="'+(Y(cap)+3).toFixed(1)+'" fill="#7fa89c">'+fr(cap)+' pl.</text>';
  return '<svg class="csvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Courbe demande vs places">'
- +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#dde6e3"/>'
- +'<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#dde6e3"/>'
+ +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#d7e8e1"/>'
+ +'<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#d7e8e1"/>'
  +'<line class="cap" x1="'+pl+'" y1="'+Y(cap).toFixed(1)+'" x2="'+(W-pr)+'" y2="'+Y(cap).toFixed(1)+'"/>'
  +caplab+ylab+xl
  +'<polyline class="dem" points="'+pts+'"/>'+dots+'</svg>';
@@ -255,14 +294,14 @@ function gaugeHTML(t){
 function totSVG(coef){
  var y=calc(db,coef),tot=y.map(function(yy){return yy.total;});
  var max=Math.max(tot[0],tot[1],tot[2],1);
- var W=300,H=110,pl=34,pr=20,pt=8,pb=20,xb=W-pl-pr,yb=H-pb-pt;
+ var W=300,H=110,pl=36,pr=20,pt=8,pb=20,xb=W-pl-pr,yb=H-pb-pt;
  function X(k){return pl+k*xb/2;}
  function Y(v){return pt+yb-(v/max)*yb;}
  var pts=tot.map(function(v,k){return X(k)+','+Y(v).toFixed(1);}).join(' ');
- var dots=tot.map(function(v,k){return '<circle class="dot" cx="'+X(k)+'" cy="'+Y(v).toFixed(1)+'" r="3"/><text class="val" x="'+(X(k)-6)+'" y="'+(Y(v)-6).toFixed(1)+'">'+fr(v)+'</text>';}).join('');
+ var dots=tot.map(function(v,k){return '<circle class="dot" cx="'+X(k)+'" cy="'+Y(v).toFixed(1)+'" r="3.4"/><text class="val" x="'+(X(k)-6)+'" y="'+(Y(v)-7).toFixed(1)+'">'+fr(v)+'</text>';}).join('');
  return '<svg class="csvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Total des jeunes sans premier vœu">'
- +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#dde6e3"/>'
- +'<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#dde6e3"/>'
+ +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#d7e8e1"/>'
+ +'<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#d7e8e1"/>'
  +[0,1,2].map(function(k){return '<text class="lab" x="'+(X(k)-8)+'" y="'+(H-6)+'">févr. '+String(db.annee0+1+k).slice(2)+'</text>';}).join('')
  +'<polyline class="dem" points="'+pts+'"/>'+dots+'</svg>';
 }
@@ -288,21 +327,28 @@ function paramRows(){
  ['redo3','Redoublement en 3e (%)'],['depart3','Départ après la 3e (%)'],['ecart','Amplitude du curseur (± %)'],
  ['seuilForte','Seuil « ouvrir » (tension %)'],['seuilSurv','Seuil « surveiller » (tension %)'],
  ['seuilFaible','Seuil « réduire » (tension %)'],['seuilIns','Seuil insertion à 12 mois (%)']];
- return P.map(function(x){return '<label class="f">'+x[1]+'<input type="number" step="any" min="0" max="200" data-set="param:'+x[0]+'" value="'+esc(db.params[x[0]])+'"></label>';}).join('');
+ return P.map(function(x){return '<label>'+x[1]+'<input type="number" step="any" min="0" max="200" data-set="param:'+x[0]+'" value="'+esc(db.params[x[0]])+'"></label>';}).join('');
 }
 function renderData(){
  document.getElementById('lab-an').textContent=fr(db.annee0);
- document.getElementById('tb-bassins').innerHTML='<table><tr><th>Bassin</th><th>6e</th><th>5e</th><th>4e</th><th>3e</th><th></th></tr>'
- +db.bassins.map(function(b,i){return '<tr><td><input type="text" data-set="bassin:'+i+':nom" value="'+esc(b.nom)+'"></td>'
-  +['e6','e5','e4','e3'].map(function(k){return '<td><input type="number" min="0" data-set="bassin:'+i+':'+k+'" value="'+esc(b[k])+'"></td>';}).join('')
-  +'<td class="noprint"><button class="d" data-act="delbassin:'+i+'">✕</button></td></tr>';}).join('')+'</table>';
- document.getElementById('tb-forms').innerHTML='<table><tr><th>Formation</th><th>Bassin</th><th>Capacité (places)</th><th>Premiers vœux</th><th>Insertion 12 mois (%)</th><th></th></tr>'
- +db.formations.map(function(f,i){return '<tr><td><input type="text" data-set="form:'+i+':nom" value="'+esc(f.nom)+'"></td>'
-  +'<td><select data-set="form:'+i+':bassin">'+db.bassins.map(function(b){return '<option'+(b.nom===f.bassin?' selected':'')+'>'+esc(b.nom)+'</option>';}).join('')+'</select></td>'
-  +'<td><input type="number" min="0" data-set="form:'+i+':cap" value="'+esc(f.cap)+'"></td>'
-  +'<td><input type="number" min="0" data-set="form:'+i+':voeux" value="'+esc(f.voeux)+'"></td>'
-  +'<td><input type="number" min="0" max="100" data-set="form:'+i+':ins" value="'+esc(f.ins)+'"></td>'
-  +'<td class="noprint"><button class="d" data-act="delform:'+i+'">✕</button></td></tr>';}).join('')+'</table>';
+ document.getElementById('tb-bassins').innerHTML=db.bassins.map(function(b,i){
+  return '<div class="dcard bassin"><div class="dhead"><input class="nameinp" data-set="bassin:'+i+':nom" value="'+esc(b.nom)+'" aria-label="Nom du bassin">'
+  +'<button class="d del noprint" data-act="delbassin:'+i+'" title="Supprimer ce bassin">✕</button></div>'
+  +'<div class="ngrid">'
+  +'<label>6<sup>e</sup><input type="number" min="0" inputmode="numeric" data-set="bassin:'+i+':e6" value="'+esc(b.e6)+'"></label>'
+  +'<label>5<sup>e</sup><input type="number" min="0" inputmode="numeric" data-set="bassin:'+i+':e5" value="'+esc(b.e5)+'"></label>'
+  +'<label>4<sup>e</sup><input type="number" min="0" inputmode="numeric" data-set="bassin:'+i+':e4" value="'+esc(b.e4)+'"></label>'
+  +'<label>3<sup>e</sup><input type="number" min="0" inputmode="numeric" data-set="bassin:'+i+':e3" value="'+esc(b.e3)+'"></label>'
+  +'</div></div>';}).join('');
+ document.getElementById('tb-forms').innerHTML=db.formations.map(function(f,i){
+  return '<div class="dcard form"><div class="dhead"><input class="nameinp" data-set="form:'+i+':nom" value="'+esc(f.nom)+'" aria-label="Nom de la formation">'
+  +'<button class="d del noprint" data-act="delform:'+i+'" title="Supprimer cette formation">✕</button></div>'
+  +'<div class="selwrap">Bassin<select class="selb" data-set="form:'+i+':bassin">'+db.bassins.map(function(b){return '<option'+(b.nom===f.bassin?' selected':'')+'>'+esc(b.nom)+'</option>';}).join('')+'</select></div>'
+  +'<div class="ngrid f3">'
+  +'<label>🎓 Places<input type="number" min="0" inputmode="numeric" data-set="form:'+i+':cap" value="'+esc(f.cap)+'"></label>'
+  +'<label>⭐ Premiers vœux<input type="number" min="0" inputmode="numeric" data-set="form:'+i+':voeux" value="'+esc(f.voeux)+'"></label>'
+  +'<label>💼 Insertion (%)<input type="number" min="0" max="100" inputmode="numeric" data-set="form:'+i+':ins" value="'+esc(f.ins)+'"></label>'
+  +'</div></div>';}).join('');
  document.getElementById('tb-params').innerHTML=paramRows();
 }
 function fcardHTML(i,coef,delta){
@@ -314,7 +360,7 @@ function fcardHTML(i,coef,delta){
  +'<div data-out="gauge">'+gaugeHTML(y.tens)+'</div>'
  +'<p class="muted" data-out="sans">Demande '+fr(y.dem)+' · Places '+fr(cap2)+' · <strong>Jeunes sans 1<sup>er</sup> vœu : '+fr(Math.max(0,y.dem-cap2))+'</strong></p>'
  +'<div class="sl noprint"><label>🎚️ Places de cette formation</label>'
- +'<input type="range" min="-60" max="60" step="5" value="'+delta+'" data-slider="'+i+'">'
+ +'<input type="range" min="-60" max="60" step="5" value="'+delta+'" data-slider="'+i+'" aria-label="Ajuster les places">'
  +'<span class="out" data-out="cap">'+fr(cap2)+' places simulées</span></div></div>';
 }
 function totKPIs(){
