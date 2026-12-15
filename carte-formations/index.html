@@ -95,6 +95,7 @@ details.why div{background:var(--bluebg);border-radius:12px;padding:10px 12px;ma
 .pbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
 .pbgrid label{font-size:.7rem;font-weight:800;color:#5f7370;display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.03em}
 .pbgrid input{width:100%;box-sizing:border-box}
+.pbgrid textarea{width:100%;box-sizing:border-box;font:inherit;border:2px solid var(--l);border-radius:10px;padding:8px;min-height:60px;resize:vertical;background:#fff}
 .phead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .trow{border-top:1px dashed var(--l);padding:8px 0}
 #postPrint{display:none;font-size:13px;color:#111}
@@ -217,6 +218,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
   <div class="subnav" id="pbSubNav">
     <button class="subt on" data-psub="carte">🗺️ Carte des formations</button>
     <button class="subt" data-psub="ori">🧭 Aide à l’orientation</button>
+    <button class="subt" data-psub="jeunes">🧑‍🎓 Suivi des jeunes</button>
     <button class="subt" data-psub="next">✨ Prochainement</button>
   </div>
   <div id="psub-ori" hidden>
@@ -268,6 +270,28 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
         <div class="gcard"><h3>4 · Décider</h3><div class="meta">Ouvrir, maintenir, surveiller ou réduire — avec les raisons, formation par formation.</div><button class="acc" data-tab="dec">Ouvrir l’écran</button></div>
       </div>
     </div>
+  </div>
+  <div id="psub-jeunes" hidden>
+    <div class="card" style="border-left-color:var(--coral)">
+      <h2>🧑‍🎓 Suivi des jeunes — orienter un par un</h2>
+      <p class="muted">Pour chaque jeune suivi : ses <strong>envies</strong>, ses <strong>repères scolaires</strong>, l’<strong>avis des professeurs</strong>… et le verdict automatique « possible / très demandée / complet », calculé d’après les places de l’onglet « 🧭 Aide à l’orientation ». Les fiches se mettent à jour toutes seules quand les places changent.</p>
+      <div class="banner lim" style="margin:8px 0">🔒 <strong>Confidentiel — RGPD :</strong> ces données personnelles restent enregistrées <strong>sur cet ordinateur uniquement</strong>, elles ne sont <strong>jamais envoyées sur internet</strong>. Conservez-les conformément aux règles de votre établissement (dossier confidentiel, durée de conservation).</div>
+      <p class="muted">Verdicts (calculés automatiquement) : <strong>🟢 possible</strong> · <strong>🟠 très demandée — peu de places ou forte demande</strong> · <strong>🔴 complet</strong> · <strong>⚪ information non communiquée</strong>.</p>
+    </div>
+    <div class="card noprint">
+      <div class="rowline" style="gap:10px">
+        <input type="text" id="jrF-q" placeholder="🔍 Rechercher un jeune (nom, classe…)" style="max-width:280px">
+        <button class="acc" data-act="jradd">➕ Ajouter un jeune</button>
+        <button class="d" data-act="jrexample">↩️ Exemples FICTIFS</button>
+      </div>
+      <div class="rowline" style="gap:10px;margin-top:8px">
+        <button class="d" data-act="jrout">⬇️ Exporter (CSV)</button>
+        <button class="d" data-act="jrmodel">📄 Modèle CSV</button>
+        <input type="file" id="jrFile" accept=".csv,text/csv">
+      </div>
+    </div>
+    <datalist id="jrDL"></datalist>
+    <div class="gcards" id="jeunes-list"></div>
   </div>
   <div id="psub-next" hidden>
     <div class="card" style="border-left-color:var(--sun)">
@@ -534,6 +558,12 @@ document.body.addEventListener('click',function(e){
  if(a[0]==='pbformmodel'){download('modele-formations-tous-niveaux.csv',pbFormModel());}
  if(a[0]==='pbtenout'){download('metiers-en-tension.csv',pbTensOut());}
  if(a[0]==='pbtenmodel'){download('modele-metiers-en-tension.csv',pbTensModel());}
+ if(a[0]==='jradd'){pbSub='jeunes';jr.push({nom:'',cl:'',moy:'',notes:'',avis:'',v1:'',v2:'',v3:'',ent:'',suivi:'',maj:jrToday()});jrSave();renderPost();}
+ if(a[0]==='jrdel'&&confirm('Supprimer la fiche de ce jeune ? Cette action est définitive.')){jr.splice(+a[1],1);jrSave();renderPost();}
+ if(a[0]==='jrprint'){jrPrint(+a[1]);}
+ if(a[0]==='jrexample'){if(confirm('Revenir aux exemples FICTIFS ? Vos fiches saisies seront remplacées.')){jr=jrDefaut();jrSave();renderPost();}}
+ if(a[0]==='jrout'){download('suivi-jeunes-CONFIDENTIEL.csv',jrOut());}
+ if(a[0]==='jrmodel'){download('modele-suivi-jeunes.csv',jrModel());}
  if(a[0]==='pbreset'&&confirm('Revenir aux exemples FICTIFS ? Vos données post-bac seront remplacées.')){pb=pbDefaut();savePB();renderPost();}
 });
 document.body.addEventListener('input',function(e){
@@ -595,6 +625,7 @@ function pbDefaut(){return{
   {rome:'D1211',metier:'Vendeur en magasin',tx:'1,2',maj:'2026-11-10',src:'FICTIF'}
  ]};}
 var pb=pbLoad(),pbNiv='',pbApres='',pbQ='',pbSub='carte';
+var jr=jrLoad(),jrQ='';
 function pbLoad(){try{var v=JSON.parse(localStorage.getItem(LSK2));var ok2=v&&v.formations&&v.tens&&v.formations.every(function(f){return f&&f.niv&&!('filiere' in f);});if(ok2)return v;}catch(e){}return pbDefaut();}
 function savePB(){try{localStorage.setItem(LSK2,JSON.stringify(pb));}catch(e){}}
 try{DCLOUD.sync({doc:DOC2,keys:[LSK2]});window.addEventListener('dcloud',function(e){if(e.detail&&e.detail.doc===DOC2){var el=document.getElementById('cloudst2');if(el)el.textContent='synchronisé sur internet ✓';}});}catch(e){}
@@ -655,7 +686,8 @@ function renderTens(){document.getElementById('tens-list').innerHTML=pb.tens.len
  +'<div><label>Date</label><input type="date" data-pb="t:maj:'+i+'" value="'+esc(t.maj)+'"></div>'
  +'</div>'+pbAgeBadge(t.maj)+'</div>';}).join(''):'<p class="muted">Aucun métier en tension enregistré — importez le CSV de data.gouv.nc.</p>';}
 function pbSubRender(){['ori','carte','next'].forEach(function(k){var el=document.getElementById('psub-'+k);if(el)el.hidden=k!==pbSub;});var nav=document.getElementById('pbSubNav');if(nav)Array.prototype.forEach.call(nav.querySelectorAll('.subt'),function(b){b.classList.toggle('on',b.dataset.psub===pbSub);});}
-function renderPost(){pbSubRender();renderPostList();renderTens();document.getElementById('postAlert').hidden=!pbStaleData(pb.formations,pb.tens);}
+function pbSubRender(){['ori','carte','jeunes','next'].forEach(function(k){var el=document.getElementById('psub-'+k);if(el)el.hidden=k!==pbSub;});var nav=document.getElementById('pbSubNav');if(nav)Array.prototype.forEach.call(nav.querySelectorAll('.subt'),function(b){b.classList.toggle('on',b.dataset.psub===pbSub);});}
+function renderPost(){pbSubRender();renderPostList();renderTens();jrRender();document.getElementById('postAlert').hidden=!pbStaleData(pb.formations,pb.tens);}
 function pbCSV(rows){return '\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(';');}).join('\r\n');}
 function pbFormOut(){var rows=[['# Formations — onglet Psy-EN (tous niveaux)',''],['nom','niveau','entree apres','etablissement','commune','places','inscrits','premiers voeux','metiers vises','date de mise a jour']];
  pb.formations.forEach(function(f){rows.push([f.nom,lvlName(f.niv),f.apres,f.eta,f.commune,f.places,f.insc,f.voeux,f.metiers,f.maj]);});return pbCSV(rows);}
@@ -689,6 +721,8 @@ function pbPrint(i){var f=pb.formations[i],t=pbTension(f,pb.tens),d=new Date().t
  setTimeout(function(){document.body.classList.remove('printpost');},400);}
 document.body.addEventListener('input',function(e){var t=e.target;
  if(t.id==='pbF-q'){pbQ=t.value;renderPostList();return;}
+ if(t.id==='jrF-q'){jrQ=t.value;jrRender();return;}
+ if(t.dataset&&t.dataset.jr){var pj=t.dataset.jr.split(':'),kj=pj[0],ij=+pj[1];if(jr[ij]){jr[ij][kj]=t.value;jr[ij].maj=jrToday();jrSave();}return;}
  if(!t.dataset.pb)return;
  var p=t.dataset.pb.split(':'),k=p[1],i=+p[2];
  if(p[0]==='f'){var it=pb.formations[i];if(k==='places'||k==='insc'||k==='voeux'){it[k]=t.value===''?'':(+t.value||0);}else it[k]=t.value;}
@@ -699,11 +733,79 @@ document.body.addEventListener('change',function(e){
  var t=e.target;
  if(t.id==='tensFile'||t.id==='formFile'){var file=t.files&&t.files[0];if(!file)return;
   var rdr=new FileReader();rdr.onload=function(){try{var n=(t.id==='tensFile')?pbTensImport(rdr.result):pbFormImport(rdr.result);alert(n+' ligne(s) importée(s) avec succès.');}catch(err){alert('Import impossible : '+err);}t.value='';};rdr.readAsText(file,'utf-8');return;}
+ if(t.id==='jrFile'){var jf=t.files&&t.files[0];if(!jf)return;var jrdr=new FileReader();jrdr.onload=function(){try{var n=jrImport(jrdr.result);alert(n+' fiche(s) importée(s). Rappel : ces données restent sur cet ordinateur (RGPD).');}catch(err){alert('Import impossible : '+err);}t.value='';};jrdr.readAsText(jf,'utf-8');return;}
  if(t.id==='pbF-apres'){pbApres=t.value;renderPostList();return;}
  if(t.id==='pbF-places'){renderPostList();return;}
+ if(t.dataset&&t.dataset.jr){var pj2=t.dataset.jr.split(':'),kj2=pj2[0],ij2=+pj2[1];if(jr[ij2]){jr[ij2][kj2]=t.value;jr[ij2].maj=jrToday();jrSave();}return;}
  if(t.dataset.pb){savePB();renderPost();}
 });
 
+/* ---------- Suivi des jeunes (stockage local UNIQUEMENT — RGPD) ---------- */
+var LSK3='carte_formations_jeunes_v1';
+function jrToday(){return new Date().toISOString().slice(0,10);}
+function jrDefaut(){return[
+ {nom:'Marie T. (FICTIF)',cl:'3eA',moy:'12,4',notes:'Très manuelle, aimée de l’équipe ; maths : 9 de moyenne.',avis:'Prof d’atelier : très motivée pour la cuisine. Principal : envisager aussi la 2de générale.',v1:'CAP Cuisine (FICTIF)',v2:'Bac pro Commerce (FICTIF)',v3:'',ent:'2027-01-15',suivi:'Entretien prévu avec la famille en janvier.',maj:'2026-12-10'},
+ {nom:'Luc B. (FICTIF)',cl:'3eC',moy:'15,1',notes:'Bon en sciences et en français.',avis:'Principal : vise le bac général puis les études de santé.',v1:'Formation infirmier — IFSI (FICTIF)',v2:'BTS Comptabilité et gestion (FICTIF)',v3:'',ent:'',suivi:'',maj:'2026-12-11'}];}
+function jrLoad(){try{var v=JSON.parse(localStorage.getItem(LSK3));if(Object.prototype.toString.call(v)==='[object Array]')return v;}catch(e){}return jrDefaut();}
+function jrSave(){try{localStorage.setItem(LSK3,JSON.stringify(jr));}catch(e){}}
+function jrFindForm(nom){if(!nom)return null;var q=String(nom).toLowerCase().trim();
+ var ex=pb.formations.filter(function(f){return String(f.nom).toLowerCase()===q;})[0];if(ex)return ex;
+ return pb.formations.filter(function(f){var n=String(f.nom).toLowerCase();return n.indexOf(q)>=0||q.indexOf(n)>=0;})[0];}
+function jrVoeu(nom){if(!nom)return{cls:'n',txt:'⚪ vœu non renseigné',f:null};
+ var f=jrFindForm(nom);if(!f)return{cls:'n',txt:'⚪ formation inconnue — vérifiez l’orthographe (ou ajoutez-la dans « Aide à l’orientation »)',f:null};
+ var r=pbPlaceRest(f),v=pbVoeuxPlace(f);var vt=v===null?'':' · '+(Math.round(v*10)/10).toLocaleString('fr-FR')+' vœu(x) par place';
+ if(r===null)return{cls:'n',txt:'⚪ places non communiquées'+vt,f:f};
+ if(r===0)return{cls:'r',txt:'🔴 complet — 0 place restante'+vt,f:f};
+ if(r<5||(v!==null&&v>1.5))return{cls:'o',txt:'🟠 très demandée — '+r+' place(s) restante(s)'+vt,f:f};
+ return{cls:'g',txt:'🟢 possible — '+r+' place(s) restante(s)'+vt,f:f};}
+function jrFiltered(){var q=jrQ.toLowerCase();if(!q)return jr.map(function(j,i){return{j:j,i:i};});
+ return jr.map(function(j,i){return{j:j,i:i};}).filter(function(o){return (String(o.j.nom)+' '+String(o.j.cl)+' '+String(o.j.v1)+' '+String(o.j.v2)+' '+String(o.j.v3)).toLowerCase().indexOf(q)>=0;});}
+function jrVoeuLine(lbl,nom){if(!nom)return '';var t=jrVoeu(nom);return '<div class="meta" style="margin:4px 0"><strong>'+lbl+'</strong> '+esc(nom)+'<br><span class="pill '+t.cls+'">'+esc(t.txt)+'</span></div>';}
+function jrRender(){var dl=document.getElementById('jrDL');if(dl)dl.innerHTML=pb.formations.map(function(f){return '<option value="'+esc(f.nom)+'">';}).join('');
+ var rows=jrFiltered();document.getElementById('jeunes-list').innerHTML=rows.length?rows.map(function(o){var j=o.j,i=o.i;
+  return '<div class="gcard"><h3>🧑‍🎓 '+esc(j.nom||'Jeune')+(j.cl?' <span class="pill b">'+esc(j.cl)+'</span>':'')+'</h3>'
+  +(j.moy?'<div class="meta">📚 Moyenne générale : <strong>'+esc(j.moy)+'</strong></div>':'')
+  +(j.notes?'<div class="meta">✏️ Repères : '+esc(j.notes)+'</div>':'')
+  +(j.avis?'<div class="meta">👨‍🏫 Avis des professeurs : '+esc(j.avis)+'</div>':'')
+  +(j.ent?'<div class="meta">🗓️ Entretien : '+esc(j.ent)+'</div>':'')
+  +'<div style="margin-top:8px">'+(jrVoeuLine('⭐ Vœu 1 :',j.v1)+jrVoeuLine('⭐ Vœu 2 :',j.v2)+jrVoeuLine('⭐ Vœu 3 :',j.v3)||'<div class="meta">Aucun vœu saisi — cliquez sur ✏️ Modifier</div>')+'</div>'
+  +(j.suivi?'<div class="meta">📝 Suivi : '+esc(j.suivi)+'</div>':'')
+  +(j.maj?'<div class="meta">'+pbAgeBadge(j.maj)+'</div>':'')
+  +'<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="acc" data-act="jrprint:'+i+'">🖨️ Fiche du jeune</button></div>'
+  +'<details class="noprint" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--acc)">✏️ Modifier</summary><div class="pbgrid">'
+  +'<div><label>Nom et prénom</label><input type="text" data-jr="nom:'+i+'" value="'+esc(j.nom)+'"></div>'
+  +'<div><label>Classe</label><input type="text" data-jr="cl:'+i+'" value="'+esc(j.cl)+'"></div>'
+  +'<div><label>Moyenne générale</label><input type="text" data-jr="moy:'+i+'" value="'+esc(j.moy)+'"></div>'
+  +'<div><label>Date d’entretien</label><input type="date" data-jr="ent:'+i+'" value="'+esc(j.ent)+'"></div>'
+  +'<div style="grid-column:1/-1"><label>Repères (notes, points forts, matières…)</label><textarea data-jr="notes:'+i+'">'+esc(j.notes)+'</textarea></div>'
+  +'<div style="grid-column:1/-1"><label>Avis des professeurs</label><textarea data-jr="avis:'+i+'">'+esc(j.avis)+'</textarea></div>'
+  +'<div><label>⭐ Vœu 1</label><input type="text" list="jrDL" data-jr="v1:'+i+'" value="'+esc(j.v1)+'"></div>'
+  +'<div><label>⭐ Vœu 2</label><input type="text" list="jrDL" data-jr="v2:'+i+'" value="'+esc(j.v2)+'"></div>'
+  +'<div><label>⭐ Vœu 3</label><input type="text" list="jrDL" data-jr="v3:'+i+'" value="'+esc(j.v3)+'"></div>'
+  +'<div style="grid-column:1/-1"><label>Compte-rendu / suivi (dates, décisions…)</label><textarea data-jr="suivi:'+i+'">'+esc(j.suivi)+'</textarea></div>'
+  +'<div style="align-self:end"><button class="d del" data-act="jrdel:'+i+'">🗑️ Supprimer</button></div>'
+  +'</div></details></div>';}).join(''):'<p class="muted">Aucun jeune pour l’instant — cliquez sur « ➕ Ajouter un jeune » ou importez un CSV.</p>';}
+function jrOut(){var rows=[['# Suivi des jeunes — CONFIDENTIEL (donnees personnelles : a conserver localement)',''],['nom','classe','moyenne','reperes','avis des professeurs','voeu 1','voeu 2','voeu 3','entretien','suivi','date de mise a jour']];
+ jr.forEach(function(j){rows.push([j.nom,j.cl,j.moy,j.notes,j.avis,j.v1,j.v2,j.v3,j.ent,j.suivi,j.maj]);});return pbCSV(rows);}
+function jrModel(){return pbCSV([['# Suivi des jeunes — modele (CONFIDENTIEL : a garder sur votre ordinateur uniquement)',''],['nom','classe','moyenne','reperes','avis des professeurs','voeu 1','voeu 2','voeu 3','entretien','suivi','date de mise a jour'],['Nom Prenom (FICTIF)','3eA','12,4','Tres manuelle','Tres motivee','CAP Cuisine (FICTIF)','','','2027-01-15','','2026-12-10']]);}
+function jrImport(text){var c=pbCSVparse(text),n=0;c.forEach(function(r){if(!r[0]||/^nom$/i.test(r[0]))return;
+ jr.push({nom:r[0]||'',cl:r[1]||'',moy:r[2]||'',notes:r[3]||'',avis:r[4]||'',v1:r[5]||'',v2:r[6]||'',v3:r[7]||'',ent:r[8]||'',suivi:r[9]||'',maj:r[10]||jrToday()});n++;});
+ if(!n)throw 'Aucune ligne reconnue (attendu : nom;classe;moyenne;reperes;avis;voeu1;voeu2;voeu3;entretien;suivi;date).';jrSave();renderPost();return n;}
+function jrPrint(i){var j=jr[i];
+ var rows=[['Vœu 1',j.v1],['Vœu 2',j.v2],['Vœu 3',j.v3]].map(function(o){if(!o[1])return '';var t=jrVoeu(o[1]);return '<tr><td><strong>'+o[0]+'</strong></td><td>'+esc(o[1])+'</td><td>'+esc(t.txt)+'</td></tr>';}).join('');
+ document.getElementById('postPrint').innerHTML=
+ '<h1 style="font-size:18px;margin:4px 0">Fiche de suivi d’orientation — '+esc(j.nom||'jeune')+'</h1>'
+ +'<p style="margin:2px 0;color:#555">Classe : '+esc(j.cl||'non communiquée')+' · entretien : '+esc(j.ent||'à planifier')+' · document <strong>confidentiel</strong> (données personnelles) — Vice-rectorat de la Nouvelle-Calédonie, généré le '+new Date().toLocaleDateString('fr-FR')+'</p>'
+ +'<h2 style="font-size:15px;margin:10px 0 4px">Repères scolaires</h2>'
+ +'<table><tr><td style="width:30%"><strong>Moyenne générale</strong></td><td>'+esc(j.moy||'non communiquée')+'</td></tr>'
+ +'<tr><td><strong>Notes / points forts</strong></td><td>'+esc(j.notes||'non communiqués')+'</td></tr>'
+ +'<tr><td><strong>Avis des professeurs</strong></td><td>'+esc(j.avis||'non communiqué')+'</td></tr></table>'
+ +'<h2 style="font-size:15px;margin:10px 0 4px">Envies du jeune et faisabilité (calculée d’après les places connues)</h2>'
+ +'<table><tr><td><strong>Envie</strong></td><td><strong>Formation</strong></td><td><strong>Verdict</strong></td></tr>'+(rows||'<tr><td colspan="3">Aucun vœu saisi</td></tr>')+'</table>'
+ +'<h2 style="font-size:15px;margin:10px 0 4px">Suivi de l’entretien</h2><p>'+esc(j.suivi||'—')+'</p>'
+ +'<p style="color:#555">Le verdict est un calcul automatique : c’est une aide, il ne remplace pas le dialogue avec le jeune et la famille. Document confidentiel : à conserver conformément aux règles de votre établissement. Réalisation : Nicolas Richette.</p>';
+ document.body.classList.add('printpost');window.print();
+ setTimeout(function(){document.body.classList.remove('printpost');},400);}
 render();
 })();
 </script>
