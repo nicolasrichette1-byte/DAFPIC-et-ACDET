@@ -1058,7 +1058,7 @@
   <p class="foot">Calendrier scolaire 2027 de Nouvelle-Calédonie : rentrée des élèves le 15 février, vacances du 3 au 18 avril, du 5 au 20 juin, du 7 au 22 août et du 9 au 24 octobre, vacances d’été à partir du 18 décembre. Les jours fériés sont ceux de 2027. Les ponts éventuels ne sont pas connus : la DAFPIC peut marquer un jour comme indisponible dans le calendrier. À contrôler par la DAFPIC avant validation.</p>
 
   <div style="text-align:center;margin-top:8px">
-    <button type="button" id="statsGate" class="btn" style="font-size:12px;opacity:.7">🔑 Statistiques — accès DAFPIC</button>
+    <button type="button" id="statsGate" class="btn" style="font-size:12px;opacity:.7">🔑 Espace valideurs — validations &amp; statistiques</button>
   </div>
 </div>
 
@@ -2979,7 +2979,7 @@
         }
       }
     },
-      h('h2', null, '🔒 Statistiques — espace réservé'),
+      h('h2', null, '🔒 Espace valideurs — validations & statistiques'),
       h('p', { class: 'muted small' }, 'Espace réservé au DAFPIC (vice-rectorat de la Nouvelle-Calédonie). Les listes d’élèves comptabilisées sont celles enregistrées sur cet appareil.'),
       h('div', { class: 'field' }, h('label', { for: 'f-code' }, 'Code d’accès'), codeIn),
       msg,
@@ -3073,11 +3073,54 @@
     return t;
   }
 
+  function validRows() {
+    return activeList().slice().sort(function(a, b) {
+      return ((a.retDate || a.date) + (a.debut || '')).localeCompare((b.retDate || b.date) + (b.debut || ''));
+    }).map(function(s) {
+      var v = s.val || {};
+      var cell = function(k) {
+        var o = v[k];
+        if (!o || !o.state) return validatorsOf(s).indexOf(k) < 0 ? '— (non concerné)' : 'En attente';
+        if (o.state === 'ok') return 'Validé par ' + (o.by || '?') + (o.at ? ', le ' + new Date(o.at).toLocaleDateString('fr-FR') : '');
+        if (o.state === 'refused') return 'Refusé' + (o.by ? ' (par ' + o.by + ')' : '') + (o.note ? ' — ' + o.note : '');
+        return 'En attente';
+      };
+      var st = stateOf(s);
+      return { date: s.retDate || s.date, etab: (s.etab || '(sans nom)'), classe: s.classe, eff: s.effectif, supp: !!s.supp,
+        dafpic: cell('dafpic'), cr: cell('cr'), gp: cell('gp'),
+        st: st === 'valid' ? 'Validée ✓' : (st === 'refused' ? 'Refusée' : 'En attente') };
+    });
+  }
+
+  function statsTableValid(rows, forPrint) {
+    var t = h('table', { class: forPrint ? null : 'stagtable' });
+    t.append(h('thead', null, h('tr', null, ['Date', 'Établissement', 'Classe', 'DAFPIC', 'Croix-Rouge', 'Groupama', 'État'].map(function(x) { return h('th', null, x); }))));
+    var b = h('tbody');
+    rows.forEach(function(r) {
+      b.append(h('tr', null,
+        h('td', null, fmtLong(r.date)),
+        h('td', null, r.etab + (r.supp ? ' · session supplémentaire (payante)' : '')),
+        h('td', { style: 'text-align:center' }, r.classe + ' · ' + r.eff),
+        h('td', null, r.dafpic),
+        h('td', null, r.cr),
+        h('td', null, r.gp),
+        h('td', null, r.st)
+      ));
+    });
+    if (!rows.length) b.append(h('tr', null, h('td', { colspan: '7', style: 'text-align:center;color:#777' }, 'Aucune session pour l’instant.')));
+    t.append(b);
+    return t;
+  }
+
   function statsSheet() {
     var d = statsData();
     var wrap = h('div');
     wrap.append(h('h2', null, '📊 Statistiques des formations'));
     wrap.append(h('p', { class: 'muted small' }, 'Calculé automatiquement à partir des sessions et des listes d’élèves enregistrées sur cet appareil. Document interne DAFPIC — ne pas diffuser.'));
+
+    wrap.append(h('h3', null, '✅ Validation — tout ce qui a été validé ou non'));
+    wrap.append(h('p', { class: 'muted small' }, 'Chaque session, organisation par organisation : qui a validé, quand, et ce qui reste à traiter. Les sessions supplémentaires payantes ne sont validées que par la Croix-Rouge.'));
+    wrap.append(statsTableValid(validRows(), false));
 
     var stat = function(v, lbl) { return h('div', { class: 'stat' }, h('div', { class: 'v' }, String(v)), h('div', { class: 'k' }, lbl)); };
     wrap.append(h('div', { class: 'stats', style: 'flex-wrap:wrap' },
@@ -3116,6 +3159,8 @@
     box.append(statsTableEtab(d, true));
     box.append(h('div', { style: 'font-weight:bold;margin:12px 0 4px 0' }, 'Par niveau'));
     box.append(statsTableNiveau(d, true));
+    box.append(h('div', { style: 'font-weight:bold;margin:12px 0 4px 0' }, 'Validation — tout ce qui a été validé ou non'));
+    box.append(statsTableValid(validRows(), true));
     cont.append(box);
     window.print();
   }
@@ -3162,6 +3207,13 @@
       var aoa3 = [['Niveau', 'Sessions', 'Effectif prévu']];
       d.niveaux.forEach(function(n) { aoa3.push([n, d.byNiveau[n].sessions, d.byNiveau[n].effectif]); });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa3), 'Par niveau');
+      var aoa4 = [['Date', 'Établissement', 'Classe', 'DAFPIC', 'Croix-Rouge', 'Groupama', 'État']];
+      validRows().forEach(function(r) {
+        aoa4.push([fmtLong(r.date), r.etab + (r.supp ? ' — session supplémentaire (payante)' : ''), r.classe + ' · ' + r.eff, r.dafpic, r.cr, r.gp, r.st]);
+      });
+      var s4 = XLSX.utils.aoa_to_sheet(aoa4);
+      s4['!cols'] = [{ wch: 22 }, { wch: 32 }, { wch: 10 }, { wch: 32 }, { wch: 32 }, { wch: 32 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, s4, 'Validation');
       XLSX.writeFile(wb, 'bilan-gestes-2027.xlsx');
       toast('Bilan Excel téléchargé.');
     } catch (e) {
@@ -3199,6 +3251,11 @@
       out.push('');
       out.push(['Niveau', 'Sessions', 'Effectif prévu'].map(q).join(';'));
       d.niveaux.forEach(function(n) { out.push([n, d.byNiveau[n].sessions, d.byNiveau[n].effectif].map(q).join(';')); });
+      out.push('');
+      out.push(['Date', 'Établissement', 'Classe', 'DAFPIC', 'Croix-Rouge', 'Groupama', 'État'].map(q).join(';'));
+      validRows().forEach(function(r) {
+        out.push([fmtLong(r.date), r.etab + (r.supp ? ' — session supplémentaire (payante)' : ''), r.classe + ' · ' + r.eff, r.dafpic, r.cr, r.gp, r.st].map(q).join(';'));
+      });
       var data = '\uFEFF' + out.join('\r\n');
       var blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
