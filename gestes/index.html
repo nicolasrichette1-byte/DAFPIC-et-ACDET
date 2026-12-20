@@ -1126,6 +1126,7 @@
   var S = {
     role: 'etab',
     valRole: 'dafpic',
+    valUnlocked: false,
     who: '',
     tab: 'cal',
     month: 2,
@@ -1498,6 +1499,42 @@
     return S.who.trim() || ROLES[S.role];
   }
 
+  /* --- PORTE À CODE POUR L'ENTRÉE VALIDEURS --- */
+  function openValGate(next) {
+    var ov = $('#overlay');
+    ov.replaceChildren();
+    ov.hidden = false;
+    var codeIn = h('input', { type: 'password', 'aria-label': 'Code d’accès', placeholder: 'Code d’accès', maxlength: '20', autocomplete: 'off' });
+    var msg = h('div', { class: 'msg bad' });
+    var sheet = h('form', {
+      class: 'sheet',
+      novalidate: true,
+      onsubmit: function(ev) {
+        ev.preventDefault();
+        if (statsCheckCode(codeIn.value)) {
+          S.valUnlocked = true;
+          closeForm();
+          next();
+        } else {
+          msg.textContent = 'Code incorrect.';
+          codeIn.value = '';
+          codeIn.focus();
+        }
+      }
+    },
+      h('h2', null, '🔒 Espace valideurs — accès protégé'),
+      h('p', { class: 'muted small' }, 'Entrée réservée aux valideurs (DAFPIC, Croix-Rouge, Groupama). Les établissements n’ont pas accès à cet espace et ne savent pas qui a validé ou non.'),
+      h('div', { class: 'field' }, h('label', null, 'Code d’accès'), codeIn),
+      msg,
+      h('div', { style: 'display:flex;gap:8px;margin-top:10px' },
+        h('button', { class: 'btn primary', type: 'submit' }, 'Entrer'),
+        h('button', { class: 'btn', type: 'button', onclick: closeForm }, 'Annuler')
+      )
+    );
+    ov.append(sheet);
+    setTimeout(function() { codeIn.focus(); }, 30);
+  }
+
   /* --- SÉLECTEUR DE RÔLE --- */
   function buildRole() {
     var seg = $('#roleSeg'), vs = $('#valSeg');
@@ -1514,11 +1551,15 @@
         } }, '🏫 Établissement'),
       h('button', { type: 'button', 'aria-pressed': isVal ? 'true' : 'false', onclick: function() {
           if (isVal) return;
-          S.role = S.valRole || 'dafpic';
-          memPrefs.role = S.role;
-          S.tab = 'sessions'; S.filter = 'todo';
-          S.refusing = {}; S.confirmDel = null;
-          buildRole(); render();
+          var go = function() {
+            S.role = S.valRole || 'dafpic';
+            memPrefs.role = S.role;
+            S.tab = 'sessions'; S.filter = 'todo';
+            S.refusing = {}; S.confirmDel = null;
+            buildRole(); render();
+          };
+          if (!S.valUnlocked) { openValGate(go); return; }
+          go();
         } }, '✅ Valideurs')
     );
     vs.hidden = !isVal;
@@ -1988,23 +2029,13 @@
             : null
         ));
       });
-      if (!s.retDate) dWrap.append(h('span', { class: 'meta small' }, isE ? 'La date retenue vous sera communiquée.' : 'En attente du choix de la Croix-Rouge.'));
-      else if (s.retBy) dWrap.append(h('span', { class: 'meta small' }, isE ? 'Date retenue ✓' : 'Choisie par ' + s.retBy + '.'));
+      if (!s.retDate) dWrap.append(h('span', { class: 'meta small' }, isE ? 'La date retenue vous sera communiquée.' : 'En attente du choix de la date.'));
+      else if (s.retBy) dWrap.append(h('span', { class: 'meta small' }, 'Date retenue ✓'));
       body.append(dWrap);
     }
     if (s.note) body.append(h('div', { class: 'meta' }, 'Remarque : ' + s.note));
 
-    if (!isE) {
-      body.append(h('div', { class: 'chips' }, validatorsOf(s).map(function(o) { return chip(o, s); })));
-      validatorsOf(s).forEach(function(o) {
-        var v = (s.val && s.val[o]) || {};
-        if (v.state === 'refused' && v.note) {
-          body.append(h('div', { class: 'msg bad' }, VAL_LABEL[o] + ' : ' + v.note + (v.by ? ' (' + v.by + ')' : '')));
-        } else if (v.state === 'ok' && v.by) {
-          body.append(h('div', { class: 'meta small' }, VAL_LABEL[o] + ' : validé par ' + v.by + (v.at ? ', le ' + new Date(v.at).toLocaleDateString('fr-FR') : '')));
-        }
-      });
-    }
+    // Les détails de validation (qui a validé, quand, motifs) ne sont visibles que dans l'Espace valideurs protégé par code.
 
     var acts = h('div', { class: 'cactions' });
     if (validatorsOf(s).indexOf(S.role) >= 0) {
