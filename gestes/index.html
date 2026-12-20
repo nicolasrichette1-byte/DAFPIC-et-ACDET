@@ -1499,47 +1499,13 @@
     return S.who.trim() || ROLES[S.role];
   }
 
-  /* --- PORTE À CODE POUR L'ENTRÉE VALIDEURS --- */
-  function openValGate(next) {
-    var ov = $('#overlay');
-    ov.replaceChildren();
-    ov.hidden = false;
-    var codeIn = h('input', { type: 'password', 'aria-label': 'Code d’accès', placeholder: 'Code d’accès', maxlength: '20', autocomplete: 'off' });
-    var msg = h('div', { class: 'msg bad' });
-    var sheet = h('form', {
-      class: 'sheet',
-      novalidate: true,
-      onsubmit: function(ev) {
-        ev.preventDefault();
-        if (statsCheckCode(codeIn.value)) {
-          S.valUnlocked = true;
-          closeForm();
-          next();
-        } else {
-          msg.textContent = 'Code incorrect.';
-          codeIn.value = '';
-          codeIn.focus();
-        }
-      }
-    },
-      h('h2', null, '🔒 Espace valideurs — accès protégé'),
-      h('p', { class: 'muted small' }, 'Entrée réservée aux valideurs (DAFPIC, Croix-Rouge, Groupama). Les établissements n’ont pas accès à cet espace et ne savent pas qui a validé ou non.'),
-      h('div', { class: 'field' }, h('label', null, 'Code d’accès'), codeIn),
-      msg,
-      h('div', { style: 'display:flex;gap:8px;margin-top:10px' },
-        h('button', { class: 'btn primary', type: 'submit' }, 'Entrer'),
-        h('button', { class: 'btn', type: 'button', onclick: closeForm }, 'Annuler')
-      )
-    );
-    ov.append(sheet);
-    setTimeout(function() { codeIn.focus(); }, 30);
-  }
-
   /* --- SÉLECTEUR DE RÔLE --- */
   function buildRole() {
     var seg = $('#roleSeg'), vs = $('#valSeg');
     seg.replaceChildren(); vs.replaceChildren();
     var isVal = S.role !== 'etab';
+    /* L'entrée valideurs n'est plus dans la barre du haut : elle se trouve
+       uniquement dans l'espace valideurs du bas de page (protégé par code). */
     seg.append(
       h('button', { type: 'button', 'aria-pressed': !isVal ? 'true' : 'false', onclick: function() {
           if (S.role === 'etab') return;
@@ -1548,19 +1514,7 @@
           S.tab = 'cal'; S.filter = 'all';
           S.refusing = {}; S.confirmDel = null;
           buildRole(); render();
-        } }, '🏫 Établissement'),
-      h('button', { type: 'button', 'aria-pressed': isVal ? 'true' : 'false', onclick: function() {
-          if (isVal) return;
-          var go = function() {
-            S.role = S.valRole || 'dafpic';
-            memPrefs.role = S.role;
-            S.tab = 'sessions'; S.filter = 'todo';
-            S.refusing = {}; S.confirmDel = null;
-            buildRole(); render();
-          };
-          if (!S.valUnlocked) { openValGate(go); return; }
-          go();
-        } }, '✅ Valideurs')
+        } }, '🏫 Établissement')
     );
     vs.hidden = !isVal;
     if (isVal) {
@@ -1957,6 +1911,7 @@
     });
     f.append(h('span', { style: 'flex:1' }));
     if (all.length && S.role !== 'etab') {
+      f.append(h('button', { class: 'btn', type: 'button', onclick: openStats }, '📊 Validations & statistiques'));
       f.append(h('button', { class: 'btn', type: 'button', onclick: exportCsv }, 'Exporter (CSV)'));
     }
     wrap.append(f);
@@ -2990,6 +2945,15 @@
     return String(code || '') === STATS_CODE;
   }
 
+  /* --- ENTRÉE DANS L'ESPACE VALIDEURS (depuis le bas de page, protégé par code) --- */
+  function enterVal() {
+    S.role = S.valRole || 'dafpic';
+    memPrefs.role = S.role;
+    S.tab = 'sessions'; S.filter = 'todo';
+    S.refusing = {}; S.confirmDel = null;
+    buildRole(); render();
+  }
+
   function openStatsGate() {
     var ov = $('#overlay');
     ov.replaceChildren();
@@ -3002,6 +2966,8 @@
       onsubmit: function(ev) {
         ev.preventDefault();
         if (statsCheckCode(codeIn.value)) {
+          S.valUnlocked = true;
+          enterVal();
           openStats();
         } else {
           msg.textContent = 'Code incorrect.';
@@ -3010,12 +2976,12 @@
         }
       }
     },
-      h('h2', null, '🔒 Espace valideurs — validations & statistiques'),
-      h('p', { class: 'muted small' }, 'Espace réservé au DAFPIC (vice-rectorat de la Nouvelle-Calédonie). Les listes d’élèves comptabilisées sont celles enregistrées sur cet appareil.'),
+      h('h2', null, '🔒 Espace valideurs — accès protégé'),
+      h('p', { class: 'muted small' }, 'Entrée réservée aux valideurs (DAFPIC — vice-rectorat de la Nouvelle-Calédonie, Croix-Rouge, Groupama). Les établissements n’ont pas accès à cet espace et ne savent pas qui a validé ou non. À l’intérieur : validations, suivi et statistiques.'),
       h('div', { class: 'field' }, h('label', { for: 'f-code' }, 'Code d’accès'), codeIn),
       msg,
       h('div', { style: 'display:flex;gap:8px;margin-top:10px' },
-        h('button', { class: 'btn primary', type: 'submit' }, 'Voir les statistiques'),
+        h('button', { class: 'btn primary', type: 'submit' }, 'Entrer dans l’espace valideurs'),
         h('button', { class: 'btn', type: 'button', onclick: closeForm }, 'Annuler')
       )
     );
