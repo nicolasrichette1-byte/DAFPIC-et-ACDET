@@ -1036,14 +1036,15 @@
   <header>
     <h1>Gestes qui sauvent 2027</h1>
     <p class="sub">Formation de 2 h pour les collégiens de Nouvelle-Calédonie, financée par Groupama pour le vice-rectorat et mise en œuvre par la Croix-Rouge dans le cadre d’une convention. 13 sessions de 12 stagiaires, soit 150 parcours visés (156 places). Les dates sont retenues par les valideurs selon l’organisation générale et la facilité de mise en place, en répartissant les formations dans un maximum d’établissements différents.</p>
+  <p class="sub" style="margin-top:6px">👉 <strong>Vous êtes un établissement ?</strong> Ouvrez l’onglet « Sessions », cliquez sur « Proposer une session » et proposez <strong>plusieurs dates possibles (idéalement 3)</strong> : nous vous prévenons ici dès qu’une date est retenue.</p>
   </header>
 
   <div class="rolebar">
-    <span class="lbl">Entrée</span>
+    <span class="lbl">Vous êtes :</span>
     <div class="seg" id="roleSeg" role="group" aria-label="Mon entrée"></div>
     <div class="seg" id="valSeg" role="group" aria-label="Organisation valideuse" hidden></div>
     <div class="who">
-      <label class="small muted" for="who">Mon nom</label>
+      <label class="small muted" for="who">Votre nom (référent)</label>
       <input type="text" id="who" maxlength="60" placeholder="Prénom Nom" autocomplete="name">
     </div>
   </div>
@@ -1058,7 +1059,7 @@
   <p class="foot">Calendrier scolaire 2027 de Nouvelle-Calédonie : rentrée des élèves le 15 février, vacances du 3 au 18 avril, du 5 au 20 juin, du 7 au 22 août et du 9 au 24 octobre, vacances d’été à partir du 18 décembre. Les jours fériés sont ceux de 2027. Les ponts éventuels ne sont pas connus : la DAFPIC peut marquer un jour comme indisponible dans le calendrier. À contrôler par la DAFPIC avant validation.</p>
 
   <div style="text-align:center;margin-top:8px">
-    <button type="button" id="statsGate" class="btn" style="font-size:12px;opacity:.7">🔑 Espace valideurs — validations &amp; statistiques</button>
+    <button type="button" id="statsGate" class="btn" style="font-size:12px;opacity:.7">🔑 Espace valideurs — validations &amp; statistiques (accès par code)</button>
   </div>
 </div>
 
@@ -1318,62 +1319,7 @@
     // Stockage local persistant (navigateur) avec données de démonstration réalistes en Nouvelle-Calédonie
     var LS_KEY_SESS = 'gestes_2027_sessions_v1';
     var LS_KEY_CLOS = 'gestes_2027_closures_v1';
-    var memSessions = [
-      {
-        id: 'demo-1',
-        etab: 'Collège de Magenta (Nouméa)',
-        classe: '4e',
-        effectif: 12,
-        date: '2027-03-11',
-        debut: '08:00',
-        fin: '10:00',
-        contact: 'M. Laurent (CPE) - 27.45.10',
-        note: 'Salle polyvalente au rez-de-chaussée, accès véhicule Croix-Rouge par le portail nord.',
-        createdBy: 'Collège de Magenta',
-        createdAt: '2027-02-18T09:15:00.000Z',
-        val: {
-          dafpic: { state: 'ok', by: 'A. Moreau (DAFPIC)', at: '2027-02-19T14:00:00.000Z', note: '' },
-          cr: { state: 'ok', by: 'S. Tein (Croix-Rouge)', at: '2027-02-20T10:30:00.000Z', note: '' },
-          gp: { state: 'ok', by: 'C. Garnier (Groupama)', at: '2027-02-21T08:45:00.000Z', note: '' }
-        }
-      },
-      {
-        id: 'demo-2',
-        etab: 'Collège de Dumbéa-sur-Mer',
-        classe: '4e',
-        effectif: 12,
-        date: '2027-03-25',
-        debut: '13:30',
-        fin: '15:30',
-        contact: 'Mme Wamo (Infirmière scolaire)',
-        note: 'Groupe de 12 élèves délégués de 4e.',
-        createdBy: 'Collège de Dumbéa-sur-Mer',
-        createdAt: '2027-02-22T11:20:00.000Z',
-        val: {
-          dafpic: { state: 'ok', by: 'A. Moreau (DAFPIC)', at: '2027-02-23T09:10:00.000Z', note: '' },
-          cr: { state: 'pending' },
-          gp: { state: 'pending' }
-        }
-      },
-      {
-        id: 'demo-3',
-        etab: 'Collège de Koné (Paiamboué)',
-        classe: '4e',
-        effectif: 12,
-        date: '2027-04-29',
-        debut: '08:30',
-        fin: '10:30',
-        contact: 'Direction - 47.21.88',
-        note: 'Intervention de l’antenne Croix-Rouge Province Nord.',
-        createdBy: 'Collège de Koné',
-        createdAt: '2027-02-24T15:05:00.000Z',
-        val: {
-          dafpic: { state: 'pending' },
-          cr: { state: 'pending' },
-          gp: { state: 'pending' }
-        }
-      }
-    ];
+    var memSessions = [];
     var memClosures = { days: {} };
     var sessionListeners = [];
     var closureListeners = [];
@@ -1391,7 +1337,7 @@
     function lsSave(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
-    memSessions = lsLoad(LS_KEY_SESS, memSessions);
+    memSessions = lsLoad(LS_KEY_SESS, memSessions).filter(function(s) { return s && String(s.id || '').indexOf('demo-') !== 0; });
     memClosures = lsLoad(LS_KEY_CLOS, memClosures);
 
     function notify() {
@@ -1910,9 +1856,9 @@
       }, x[1] + ' (' + x[2] + ')'));
     });
     f.append(h('span', { style: 'flex:1' }));
-    if (all.length && S.role !== 'etab') {
+    if (S.role !== 'etab') {
       f.append(h('button', { class: 'btn', type: 'button', onclick: openStats }, '📊 Validations & statistiques'));
-      f.append(h('button', { class: 'btn', type: 'button', onclick: exportCsv }, 'Exporter (CSV)'));
+      if (all.length) f.append(h('button', { class: 'btn', type: 'button', onclick: exportCsv }, 'Exporter (CSV)'));
     }
     wrap.append(f);
 
@@ -2976,7 +2922,7 @@
         }
       }
     },
-      h('h2', null, '🔒 Espace valideurs — accès protégé'),
+      h('h2', null, '🔒 Espace valideurs — accès protégé par code'),
       h('p', { class: 'muted small' }, 'Entrée réservée aux valideurs (DAFPIC — vice-rectorat de la Nouvelle-Calédonie, Croix-Rouge, Groupama). Les établissements n’ont pas accès à cet espace et ne savent pas qui a validé ou non. À l’intérieur : validations, suivi et statistiques.'),
       h('div', { class: 'field' }, h('label', { for: 'f-code' }, 'Code d’accès'), codeIn),
       msg,
