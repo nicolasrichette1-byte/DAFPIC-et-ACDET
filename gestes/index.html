@@ -1830,10 +1830,33 @@
   }
 
   /* --- VUE SESSIONS --- */
+  /* --- INFO : ACHETER DES SESSIONS DIRECTEMENT AUPRÈS DE LA CROIX-ROUGE --- */
+  function crInfoCard() {
+    var body = h('div', { class: 'cbody' });
+    body.append(h('div', { class: 'ctitle' }, h('strong', null, '📞 Envie de plus de sessions ? Contactez directement la Croix-Rouge')));
+    body.append(h('div', { class: 'meta', style: 'margin-top:4px' }, 'En plus des sessions financées par Groupama (13 sessions, priorité aux classes de 4e), votre établissement peut organiser des sessions supplémentaires en s’adressant directement à la Croix-Rouge — tarif et organisation à convenir avec elle.'));
+    body.append(h('div', { style: 'margin-top:8px' },
+      h('strong', null, 'Délégation territoriale de Nouvelle-Calédonie'),
+      h('div', { class: 'meta' }, '📍 Montravel — 26 rue du Docteur Georges Collard, 98800 Nouméa'),
+      h('div', { class: 'meta' }, '🕗 Horaires : 7 h 30 – 12 h 00 et 13 h 00 – 16 h 00'),
+      h('div', { class: 'meta' }, '☎️ 27 21 76'),
+      h('div', { class: 'meta' }, h('a', { href: 'mailto:dt.nouvellecaledonie@croix-rouge.fr' }, 'dt.nouvellecaledonie@croix-rouge.fr'))
+    ));
+    body.append(h('div', { style: 'margin-top:8px' },
+      h('strong', null, 'Programme de la formation (2 h) :'),
+      h('div', { class: 'meta' }, '1. La protection · 2. L’alerte · 3. L’examen · 4. La position d’attente'),
+      h('div', { class: 'meta' }, '5. Une personne saigne abondamment · 6. Une personne est inconsciente · 7. Une personne ne respire pas')
+    ));
+    return h('article', { class: 'card', style: 'margin-bottom:14px' }, body);
+  }
+
   function sessionsView() {
     var wrap = h('div');
     if (S.role !== 'etab') {
       wrap.append(h('div', { class: 'notice' }, '🧭 Comment les dates sont retenues : selon l’organisation générale (calendrier, déplacements, équilibre des périodes) et la facilité de mise en place, en essayant de répartir les formations dans un maximum d’établissements différents. N’hésitez pas à demander aux établissements plusieurs dates possibles : c’est plus facile de les placer. ⭐ Priorité de financement : les classes de 4e d’abord (Groupama finance en priorité les 4e) — traitez-les avant les autres niveaux.'));
+    }
+    if (S.role === 'etab') {
+      wrap.append(crInfoCard());
     }
     var all = S.sessions.slice().sort(bySlot);
     var filters = [['all', 'Toutes', all.length]];
@@ -2336,6 +2359,7 @@
         h('label', { for: 'f-supp', style: 'font-weight:normal;font-size:13.5px' }, 'Session supplémentaire (hors financement Groupama) : 3 500 F par élève, groupe de 10 à 12 — privilégiez 10 — validée par la Croix-Rouge seule')
       ),
       coutL,
+      h('div', { class: 'muted', style: 'font-size:12.5px;margin-top:4px' }, '💡 Autre possibilité : acheter des sessions directement auprès de la Croix-Rouge — Délégation de Nouvelle-Calédonie (Montravel) : ☎️ 27 21 76 · ✉️ dt.nouvellecaledonie@croix-rouge.fr'),
       h('div', { class: 'row2' },
         h('div', { class: 'field' }, h('label', { for: 'f-date' }, 'Date en 2027'), dt),
         h('div', { class: 'field' }, h('label', { for: 'f-deb' }, 'Début'), deb)
