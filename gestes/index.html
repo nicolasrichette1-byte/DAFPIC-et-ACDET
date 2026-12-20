@@ -160,6 +160,24 @@
     }
 
     /* Bandeau de rôle */
+    .logos {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .logos img {
+      height: 58px;
+      width: auto;
+      max-width: 200px;
+      object-fit: contain;
+    }
+    @media print {
+      .logos { gap: 14px; }
+      .logos img { height: 48px; }
+    }
     .rolebar {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -1034,6 +1052,11 @@
 
 <div class="wrap">
   <header>
+    <div class="logos" aria-label="Partenaires : Groupama Pacifique, Croix-Rouge française de Nouvelle-Calédonie, vice-rectorat de la Nouvelle-Calédonie">
+      <img src="logos/logo-vice-rectorat.png" alt="Vice-rectorat de la Nouvelle-Calédonie — Direction générale des enseignements">
+      <img src="logos/logo-groupama.png" alt="Groupama Pacifique">
+      <img src="logos/logo-croix-rouge.png" alt="Croix-Rouge française de Nouvelle-Calédonie">
+    </div>
     <h1>Gestes qui sauvent 2027</h1>
     <p class="sub">Formation de 2 h pour les collégiens de Nouvelle-Calédonie, financée par Groupama pour le vice-rectorat (en priorité pour les classes de 4e) et mise en œuvre par la Croix-Rouge dans le cadre d’une convention. 13 sessions de 12 stagiaires, soit 150 parcours visés (156 places). Les dates sont retenues par les valideurs selon l’organisation générale et la facilité de mise en place, en répartissant les formations dans un maximum d’établissements différents.</p>
   <p class="sub" style="margin-top:6px">👉 <strong>Vous êtes un établissement ?</strong> Ouvrez l’onglet « Sessions », cliquez sur « Proposer une session » et proposez <strong>plusieurs dates possibles (idéalement 3)</strong> : nous vous prévenons ici dès qu’une date est retenue.</p>
