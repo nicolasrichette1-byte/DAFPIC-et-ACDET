@@ -224,7 +224,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
   <div id="psub-ori" hidden>
   <div class="card" style="border-left-color:var(--blue)">
     <h2>🎓 Toutes les formations — pour les Psy-EN et les jeunes suivis</h2>
-    <p class="muted">CAP, Bac pro, certificats de spécialisation, FCIL, BTS… tout sur une page, simple et visuel. Exemples marqués <strong>(FICTIF)</strong> à remplacer par vos données. Aucune donnée personnelle d’élève — jamais.</p>
+    <p class="muted">CAP, Bac pro, certificats de spécialisation, FCIL, BTS… tout sur une page, simple et visuel. <strong>Liste de départ réelle</strong> : les formations des lycées publics du Vice-rectorat (LP Pétro Attiti, LPCH Auguste Escoffier, lycée polyvalent du Mont-Dore, LP Augustin Ty — source : sites des établissements et guide « Après la 3e » 2027). Les chiffres (places, inscrits, vœux) sont à compléter par vos soins : ils s’affichent « non communiqué » tant que vous ne les saisissez pas. Aucune donnée personnelle d’élève — jamais.</p>
     <div id="postAlert" hidden style="background:var(--sunbg);color:#a5690a;border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0">⚠️ Certaines données ont <strong>plus de 30 jours</strong> : vérifiez avant d’informer un jeune.</div>
     <p class="muted">Couleurs (toujours avec un texte) : <strong>🟢 bon</strong> · <strong>🟠 à surveiller</strong> · <strong>🔴 tendu/saturé</strong> · <strong>⚪ non communiqué</strong>.</p>
   </div>
@@ -254,7 +254,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
       <button class="d" data-act="pbtenout">⬇️ Exporter</button>
       <button class="d" data-act="pbtenmodel">📄 Modèle CSV</button>
       <input type="file" id="tensFile" accept=".csv,text/csv">
-      <button class="d" data-act="pbreset">↩️ Exemples FICTIFS</button>
+      <button class="d" data-act="pbreset">↩️ Liste de départ officielle</button>
     </div>
   </div>
   <div class="banner lim noprint">⚖️ Cet écran <strong>aide l’entretien d’orientation</strong> : il ne remplace pas le dialogue avec le jeune.</div>
@@ -282,7 +282,7 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
       <div class="rowline" style="gap:10px">
         <input type="text" id="jrF-q" placeholder="🔍 Rechercher un jeune (nom, classe…)" style="max-width:280px">
         <button class="acc" data-act="jradd">➕ Ajouter un jeune</button>
-        <button class="d" data-act="jrexample">↩️ Exemples FICTIFS</button>
+        <button class="d" data-act="jrexample">🗑️ Repartir de zéro</button>
       </div>
       <div class="rowline" style="gap:10px;margin-top:8px">
         <button class="d" data-act="jrout">⬇️ Exporter (CSV)</button>
@@ -295,8 +295,8 @@ footer{margin:20px 0 34px;color:var(--muted);font-size:.82rem;text-align:center}
   </div>
   <div id="psub-next" hidden>
     <div class="card" style="border-left-color:var(--sun)">
-      <h2>✨ Prochainement — un nouvel outil</h2>
-      <p class="muted">Un nouvel outil est en préparation et prendra place ici. Son bouton apparaîtra automatiquement dans la barre ci-dessus dès qu’il sera prêt.</p>
+      <h2>✨ Prochainement — « Cheminement inversé »</h2>
+      <p class="muted">La liste des formations professionnelles est fixée (elle n’est pas extensible) : quand toutes les places d’une filière pro sont prises, où proposer au jeune d’aller ? Ce futur outil fera le cheminement inverse : à partir du projet du jeune, il listera les passerelles possibles vers les filières technologiques et générales, puis les poursuites qui ramènent vers le métier visé après le bac (BTS, licences, concours…).</p>
       <div class="banner lim">💡 Une idée pour ce futur outil ? Notez vos besoins du terrain et transmettez-les à <strong>Nicolas Richette</strong> — c’est en partant des besoins réels que l’outil sera utile.</div>
     </div>
   </div>
@@ -561,10 +561,10 @@ document.body.addEventListener('click',function(e){
  if(a[0]==='jradd'){pbSub='jeunes';jr.push({nom:'',cl:'',moy:'',notes:'',avis:'',v1:'',v2:'',v3:'',ent:'',suivi:'',maj:jrToday()});jrSave();renderPost();}
  if(a[0]==='jrdel'&&confirm('Supprimer la fiche de ce jeune ? Cette action est définitive.')){jr.splice(+a[1],1);jrSave();renderPost();}
  if(a[0]==='jrprint'){jrPrint(+a[1]);}
- if(a[0]==='jrexample'){if(confirm('Revenir aux exemples FICTIFS ? Vos fiches saisies seront remplacées.')){jr=jrDefaut();jrSave();renderPost();}}
+ if(a[0]==='jrexample'){if(confirm('Effacer toutes les fiches jeunes ? Cette action est définitive.')){jr=[];jrSave();renderPost();}}
  if(a[0]==='jrout'){download('suivi-jeunes-CONFIDENTIEL.csv',jrOut());}
  if(a[0]==='jrmodel'){download('modele-suivi-jeunes.csv',jrModel());}
- if(a[0]==='pbreset'&&confirm('Revenir aux exemples FICTIFS ? Vos données post-bac seront remplacées.')){pb=pbDefaut();savePB();renderPost();}
+ if(a[0]==='pbreset'&&confirm('Revenir à la liste de départ officielle (formations réelles des lycées publics, sans les chiffres saisis) ? Vos données seront remplacées.')){pb=pbDefaut();savePB();renderPost();}
 });
 document.body.addEventListener('input',function(e){
  var t=e.target;
@@ -605,25 +605,54 @@ function refreshPrev(){
  db.formations.forEach(function(f,i){refreshCard(i);});
 }
 /* ---------- Onglet 5 : Formations (Psy-EN & jeunes) ---------- */
-var LSK2='carte_formations_postbac_v1',DOC2='carte_formations_postbac_cloud_v1';
+var LSK2='carte_formations_postbac_v2',DOC2='carte_formations_postbac_cloud_v1';
 var LVL={CAP:['🛠️','CAP'],BP:['📋','Bac pro'],CS:['🎖️','Certificat de spécialisation'],FCIL:['⚙️','FCIL'],BTS:['🎓','BTS'],AU:['📚','Autre']};
 function lvlBadge(n){var k=LVL[n]?n:'AU';return '<span class="lvl '+k+'">'+LVL[k][0]+' '+LVL[k][1]+'</span>';}
 function lvlName(n){var k=LVL[n]?n:'AU';return LVL[k][1];}
 function pbDefaut(){return{
  formations:[
-  {nom:'CAP Cuisine (FICTIF)',niv:'CAP',apres:'la 3e',eta:'Lycée professionnel (FICTIF)',commune:'Nouméa',places:90,insc:82,voeux:'',metiers:'Cuisinier, Pâtissier',maj:'2026-12-01'},
-  {nom:'Bac pro Commerce (FICTIF)',niv:'BP',apres:'la 3e',eta:'Lycée professionnel (FICTIF)',commune:'Dumbéa',places:120,insc:118,voeux:'',metiers:'Vendeur en magasin',maj:'2026-11-10'},
-  {nom:'Certificat de spécialisation Soudure (FICTIF)',niv:'CS',apres:'un CAP ou un bac pro',eta:'Lycée professionnel (FICTIF)',commune:'Koné',places:15,insc:12,voeux:'',metiers:'Soudeur',maj:'2026-12-05'},
-  {nom:'FCIL Maintenance bois (FICTIF)',niv:'FCIL',apres:'la 3e',eta:'Lycée professionnel (FICTIF)',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Menuisier',maj:'2026-11-10'},
-  {nom:'BTS Comptabilité et gestion (FICTIF)',niv:'BTS',apres:'le bac',eta:'Lycée polyvalent (FICTIF)',commune:'Nouméa',places:35,insc:28,voeux:52,metiers:'Comptable',maj:'2026-12-01'},
-  {nom:'Formation infirmier — IFSI (FICTIF)',niv:'BTS',apres:'le bac',eta:'IFSI (FICTIF)',commune:'Nouméa',places:90,insc:'',voeux:210,metiers:'Infirmier, D1101',maj:'2026-12-05'}
+  {nom:'CAP Maçon',niv:'CAP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Maçon',maj:'2026-12-20'},
+  {nom:'CAP Installateur sanitaire',niv:'CAP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Plombier, installateur sanitaire',maj:'2026-12-20'},
+  {nom:'CAP Préparation et réalisation d’ouvrages électriques',niv:'CAP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Électricien d’équipement',maj:'2026-12-20'},
+  {nom:'CAP Peintre applicateur de revêtements',niv:'CAP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Peintre en bâtiment',maj:'2026-12-20'},
+  {nom:'Mention complémentaire Plaquiste',niv:'AU',apres:'un CAP',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Plaquiste',maj:'2026-12-20'},
+  {nom:'Bac pro Organisation de réalisation du gros œuvre (ORGO)',niv:'BP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Chef d’équipe gros œuvre, maçonnerie',maj:'2026-12-20'},
+  {nom:'Bac pro Électrotechnique, énergie, équipements communicants (ELEEC)',niv:'BP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Électricien, technicien électrotechnique',maj:'2026-12-20'},
+  {nom:'Bac pro Technicien d’installation et de systèmes énergétiques et climatiques (TISEC)',niv:'BP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Installateur en chauffage et climatisation',maj:'2026-12-20'},
+  {nom:'Bac pro Technicien du froid et du conditionnement d’air (TFCA)',niv:'BP',apres:'la 3e',eta:'LP Pétro Attiti',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Technicien du froid',maj:'2026-12-20'},
+  {nom:'CAP Commercialisation et services en hôtel-café-restaurant (CAH)',niv:'CAP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Employé de restaurant, réceptionniste',maj:'2026-12-20'},
+  {nom:'CAP Agent de sécurité',niv:'CAP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Agent de sécurité',maj:'2026-12-20'},
+  {nom:'Bac pro Hôtellerie-restauration',niv:'BP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Cuisinier, chef de rang',maj:'2026-12-20'},
+  {nom:'Bac pro Métiers du commerce et de la vente, option B',niv:'BP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Vendeur, commercial',maj:'2026-12-20'},
+  {nom:'Bac pro Assistance à la gestion des organisations et de leurs activités (AGOrA)',niv:'BP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Assistant administratif',maj:'2026-12-20'},
+  {nom:'Bac pro Organisation de transport de marchandises (OTM)',niv:'BP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Agent d’exploitation transport, logistique',maj:'2026-12-20'},
+  {nom:'Bac pro Métiers de la sécurité',niv:'BP',apres:'la 3e',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Agent de prévention et de sécurité',maj:'2026-12-20'},
+  {nom:'BTS Gestion des transports et logistique associée (GTLA)',niv:'BTS',apres:'le bac',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Responsable logistique, exploitant transport',maj:'2026-12-20'},
+  {nom:'BTS Management en hôtellerie-restauration (MHR)',niv:'BTS',apres:'le bac',eta:'LPCH Auguste Escoffier',commune:'Nouméa',places:'',insc:'',voeux:'',metiers:'Manager d’hôtellerie-restauration',maj:'2026-12-20'},
+  {nom:'CAP agricole Horticulture – Maraîchage',niv:'CAP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Maraîcher, horticulteur',maj:'2026-12-20'},
+  {nom:'CAP agricole Jardinier Paysagiste',niv:'CAP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Jardinier paysagiste',maj:'2026-12-20'},
+  {nom:'CAP Valorisation des Matières et Propreté (VMP)',niv:'CAP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Agent de propreté urbaine, tri des déchets',maj:'2026-12-20'},
+  {nom:'Bac pro Hygiène – Propreté – Stérilisation (HPS)',niv:'BP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Agent d’hygiène et propreté, préposé de stérilisation',maj:'2026-12-20'},
+  {nom:'Bac pro Maintenance Environnementale et Propreté (MEP)',niv:'BP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien assainissement et gestion des déchets',maj:'2026-12-20'},
+  {nom:'Bac pro Gestion des Pollutions et Protection de l’Environnement (GPPE)',niv:'BP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien de l’environnement',maj:'2026-12-20'},
+  {nom:'Bac pro Cybersécurité, Informatique et Réseaux, Électronique (CIEL)',niv:'BP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien électronique, informatique et réseaux',maj:'2026-12-20'},
+  {nom:'Bac pro Systèmes Numériques (SN)',niv:'BP',apres:'la 3e',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien systèmes numériques',maj:'2026-12-20'},
+  {nom:'BTS CIEL, option Informatique et Réseaux (IR)',niv:'BTS',apres:'le bac',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien supérieur informatique et réseaux',maj:'2026-12-20'},
+  {nom:'BTS CIEL, option Électronique et Réseaux (ER)',niv:'BTS',apres:'le bac',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien supérieur électronique',maj:'2026-12-20'},
+  {nom:'BTS Métiers des Services à l’Environnement (MSE)',niv:'BTS',apres:'le bac',eta:'Lycée polyvalent du Mont-Dore',commune:'Mont-Dore',places:'',insc:'',voeux:'',metiers:'Technicien des services à l’environnement',maj:'2026-12-20'},
+  {nom:'CAP Cuisine et Restaurant',niv:'CAP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Cuisinier, commis de restaurant',maj:'2026-12-20'},
+  {nom:'CAP Préparation et réalisation d’ouvrages électriques (ProElec)',niv:'CAP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Électricien',maj:'2026-12-20'},
+  {nom:'CAP Installateur en froid',niv:'CAP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Frigoriste, installateur de froid',maj:'2026-12-20'},
+  {nom:'CAP Réparation des équipements électroménagers (REEP)',niv:'CAP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Réparateur d’électroménager',maj:'2026-12-20'},
+  {nom:'Bac pro Métiers de l’électricité et de ses environnements connectés (MELEC)',niv:'BP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Électricien installateur',maj:'2026-12-20'},
+  {nom:'Bac pro Cuisine et Restauration (CSR)',niv:'BP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Cuisinier, serveur',maj:'2026-12-20'},
+  {nom:'Bac pro AGOrA (gestion-administration)',niv:'BP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Assistant administratif',maj:'2026-12-20'},
+  {nom:'Bac pro Accompagnement, Soins et Services à la Personne (ASSP)',niv:'BP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Accompagnant éducatif et social, aide à domicile',maj:'2026-12-20'},
+  {nom:'Bac pro Maintenance Nautique',niv:'BP',apres:'la 3e',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Mécanicien naval, réparateur de bateaux',maj:'2026-12-20'},
+  {nom:'FCIL (Formation Complémentaire d’Initiative Locale)',niv:'FCIL',apres:'un CAP ou un bac pro',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'À consulter au lycée',maj:'2026-12-20'},
+  {nom:'Certificat de spécialisation Aide à domicile (ouverture 2027)',niv:'CS',apres:'un CAP ou un bac pro',eta:'LP Augustin Ty',commune:'Touho',places:'',insc:'',voeux:'',metiers:'Aide à domicile',maj:'2026-12-20'}
  ],
- tens:[
-  {rome:'D1101',metier:'Infirmier',tx:'2,1',maj:'2026-11-10',src:'FICTIF'},
-  {rome:'G1102',metier:'Cuisinier',tx:'1,3',maj:'2026-12-05',src:'FICTIF'},
-  {rome:'F1611',metier:'Soudeur',tx:'1,4',maj:'2026-12-05',src:'FICTIF'},
-  {rome:'D1211',metier:'Vendeur en magasin',tx:'1,2',maj:'2026-11-10',src:'FICTIF'}
- ]};}
+ tens:[]};}
 var pb=pbLoad(),pbNiv='',pbApres='',pbQ='',pbSub='carte';
 var jr=jrLoad(),jrQ='';
 function pbLoad(){try{var v=JSON.parse(localStorage.getItem(LSK2));var ok2=v&&v.formations&&v.tens&&v.formations.every(function(f){return f&&f.niv&&!('filiere' in f);});if(ok2)return v;}catch(e){}return pbDefaut();}
@@ -693,8 +722,8 @@ function pbFormOut(){var rows=[['# Formations — onglet Psy-EN (tous niveaux)',
  pb.formations.forEach(function(f){rows.push([f.nom,lvlName(f.niv),f.apres,f.eta,f.commune,f.places,f.insc,f.voeux,f.metiers,f.maj]);});return pbCSV(rows);}
 function pbTensOut(){var rows=[['# Metiers en tension — source : data.gouv.nc',''],['rome','metier','taux de tension','date','source']];
  pb.tens.forEach(function(t){rows.push([t.rome,t.metier,t.tx,t.maj,t.src]);});return pbCSV(rows);}
-function pbTensModel(){return pbCSV([['# Metiers en tension — jeu officiel « Les métiers en tension » sur data.gouv.nc',''],['rome','metier','taux de tension','date','source'],['D1101','Infirmier (FICTIF)','2,1','2026-12-01','FICTIF']]);}
-function pbFormModel(){return pbCSV([['# Formations — modèle (tous niveaux : CAP, Bac pro, CS, FCIL, BTS…)',''],['nom','niveau','entree apres','etablissement','commune','places','inscrits','premiers voeux','metiers vises','date de mise a jour'],['CAP Cuisine (FICTIF)','CAP','la 3e','LP (FICTIF)','Nouméa','90','82','','Cuisinier','2026-12-01']]);}
+function pbTensModel(){return pbCSV([['# Metiers en tension — jeu officiel « Les métiers en tension » sur data.gouv.nc',''],['rome','metier','taux de tension','date','source'],['D1101','Infirmier (exemple)','2,1','2026-12-20','exemple a remplacer']]);}
+function pbFormModel(){return pbCSV([['# Formations — modèle (tous niveaux : CAP, Bac pro, CS, FCIL, BTS…)',''],['nom','niveau','entree apres','etablissement','commune','places','inscrits','premiers voeux','metiers vises','date de mise a jour'],['CAP Maçon','CAP','la 3e','LP Pétro Attiti','Nouméa','','','','Maçon','2026-12-20']]);}
 function pbCSVparse(text){return text.replace(/^\ufeff/,'').split(/\r?\n/).map(function(l){return l.trim();}).filter(function(l){return l&&!/^#/.test(l);}).map(function(l){return l.split(';').map(function(x){x=x.trim();return x.length>1&&x[0]==='"'?x.slice(1,-1).replace(/""/g,'"'):x;});});}
 function pbNivKey(s){var x=String(s||'').toLowerCase();var map={cap:'CAP','bac pro':'BP',bp:'BP',cs:'CS','certificat':'CS',fcil:'FCIL',bts:'BTS',autre:'AU'};for(var k in map){if(x.indexOf(k)>=0)return map[k];}return 'AU';}
 function pbTensImport(text){var c=pbCSVparse(text),n=0;c.forEach(function(r){if(!r[0]||/^rome$/i.test(r[0]))return;pb.tens.push({rome:r[0]||'',metier:r[1]||'',tx:r[2]!=null?r[2]:'',maj:r[3]||'',src:r[4]||'data.gouv.nc'});n++;});
@@ -743,9 +772,7 @@ document.body.addEventListener('change',function(e){
 /* ---------- Suivi des jeunes (stockage local UNIQUEMENT — RGPD) ---------- */
 var LSK3='carte_formations_jeunes_v1';
 function jrToday(){return new Date().toISOString().slice(0,10);}
-function jrDefaut(){return[
- {nom:'Marie T. (FICTIF)',cl:'3eA',moy:'12,4',notes:'Très manuelle, aimée de l’équipe ; maths : 9 de moyenne.',avis:'Prof d’atelier : très motivée pour la cuisine. Principal : envisager aussi la 2de générale.',v1:'CAP Cuisine (FICTIF)',v2:'Bac pro Commerce (FICTIF)',v3:'',ent:'2027-01-15',suivi:'Entretien prévu avec la famille en janvier.',maj:'2026-12-10'},
- {nom:'Luc B. (FICTIF)',cl:'3eC',moy:'15,1',notes:'Bon en sciences et en français.',avis:'Principal : vise le bac général puis les études de santé.',v1:'Formation infirmier — IFSI (FICTIF)',v2:'BTS Comptabilité et gestion (FICTIF)',v3:'',ent:'',suivi:'',maj:'2026-12-11'}];}
+function jrDefaut(){return[];}
 function jrLoad(){try{var v=JSON.parse(localStorage.getItem(LSK3));if(Object.prototype.toString.call(v)==='[object Array]')return v;}catch(e){}return jrDefaut();}
 function jrSave(){try{localStorage.setItem(LSK3,JSON.stringify(jr));}catch(e){}}
 function jrFindForm(nom){if(!nom)return null;var q=String(nom).toLowerCase().trim();
@@ -787,7 +814,7 @@ function jrRender(){var dl=document.getElementById('jrDL');if(dl)dl.innerHTML=pb
   +'</div></details></div>';}).join(''):'<p class="muted">Aucun jeune pour l’instant — cliquez sur « ➕ Ajouter un jeune » ou importez un CSV.</p>';}
 function jrOut(){var rows=[['# Suivi des jeunes — CONFIDENTIEL (donnees personnelles : a conserver localement)',''],['nom','classe','moyenne','reperes','avis des professeurs','voeu 1','voeu 2','voeu 3','entretien','suivi','date de mise a jour']];
  jr.forEach(function(j){rows.push([j.nom,j.cl,j.moy,j.notes,j.avis,j.v1,j.v2,j.v3,j.ent,j.suivi,j.maj]);});return pbCSV(rows);}
-function jrModel(){return pbCSV([['# Suivi des jeunes — modele (CONFIDENTIEL : a garder sur votre ordinateur uniquement)',''],['nom','classe','moyenne','reperes','avis des professeurs','voeu 1','voeu 2','voeu 3','entretien','suivi','date de mise a jour'],['Nom Prenom (FICTIF)','3eA','12,4','Tres manuelle','Tres motivee','CAP Cuisine (FICTIF)','','','2027-01-15','','2026-12-10']]);}
+function jrModel(){return pbCSV([['# Suivi des jeunes — modele (CONFIDENTIEL : a garder sur votre ordinateur uniquement)',''],['nom','classe','moyenne','reperes','avis des professeurs','voeu 1','voeu 2','voeu 3','entretien','suivi','date de mise a jour'],['Nom Prenom','3eA','12,4','reperes a saisir','avis a saisir','CAP Maçon','','','2027-01-15','','2026-12-20']]);}
 function jrImport(text){var c=pbCSVparse(text),n=0;c.forEach(function(r){if(!r[0]||/^nom$/i.test(r[0]))return;
  jr.push({nom:r[0]||'',cl:r[1]||'',moy:r[2]||'',notes:r[3]||'',avis:r[4]||'',v1:r[5]||'',v2:r[6]||'',v3:r[7]||'',ent:r[8]||'',suivi:r[9]||'',maj:r[10]||jrToday()});n++;});
  if(!n)throw 'Aucune ligne reconnue (attendu : nom;classe;moyenne;reperes;avis;voeu1;voeu2;voeu3;entretien;suivi;date).';jrSave();renderPost();return n;}
