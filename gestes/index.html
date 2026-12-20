@@ -1972,6 +1972,10 @@
       }
     }
 
+    if (isE && st !== 'valid') {
+      acts.append(h('button', { class: 'btn', type: 'button', disabled: !canAct(), onclick: function() { openForm(s.date, s); } }, '✏️ Modifier'));
+    }
+
     if (S.role === 'etab' || S.role === 'dafpic') {
       if (S.confirmDel === s.id) {
         acts.append(
@@ -2064,11 +2068,11 @@
     });
   }
 
-  function openForm(date) {
+  function openForm(date, edit) {
     var ov = $('#overlay');
     ov.replaceChildren();
     ov.hidden = false;
-    var full = activeList().length >= NB_SESSIONS;
+    var full = !edit && activeList().length >= NB_SESSIONS;
 
     var etab = h('input', { id: 'f-etab', type: 'text', maxlength: '80', autocomplete: 'organization', placeholder: 'Ex. Collège de …', value: memPrefs.etab || '' });
     var classe = h('select', { id: 'f-classe' }, ['4e', '3e', '5e', '6e', 'Classes mélangées', 'Autre'].map(function(c) {
@@ -2130,10 +2134,36 @@
     var salleF = h('input', { id: 'f-salle', type: 'text', maxlength: '80', placeholder: 'Ex. salle 12, labo SVT, gymnase…' });
     var contact = h('input', { id: 'f-contact', type: 'text', maxlength: '100', placeholder: 'Nom du référent, téléphone ou e-mail', value: memPrefs.contact || '' });
     var note = h('textarea', { id: 'f-note', maxlength: '300', placeholder: 'Salle, accès, besoins particuliers…' });
+    /* Mode modification : pré-remplir avec les valeurs de la session existante */
+    var dateLockee = !!(edit && edit.retDate);
+    var dateNote = '';
+    if (edit) {
+      etab.value = edit.etab || '';
+      classe.value = edit.classe || '4e';
+      eff.value = String(edit.effectif || 10);
+      suppCb.checked = !!edit.supp;
+      dt.value = edit.date || '';
+      deb.value = edit.debut || '08:00';
+      salleF.value = edit.salle || '';
+      contact.value = edit.contact || '';
+      note.value = edit.note || '';
+      updateCout();
+      if (dateLockee) {
+        dt.disabled = true;
+        extraWrap.style.display = 'none';
+        addDateBtn.style.display = 'none';
+        dateNote = '🔒 La date de cette session a été retenue par les valideurs : elle ne peut plus être changée ici. Pour proposer une autre date, retirez la session puis reproposez-la, ou contactez la Croix-Rouge.';
+      } else {
+        stagDatesOf(edit).filter(function(dd) { return dd !== edit.date; }).forEach(function(dd) {
+          addExtra();
+          extras[extras.length - 1].inp.value = dd;
+        });
+      }
+    }
     var dmsg = h('div', { class: 'msg' });
     var emsg = h('div', { class: 'msg bad' });
     var fin = h('div', { class: 'muted small' });
-    var submit = h('button', { class: 'btn primary', type: 'submit' }, 'Proposer cette session');
+    var submit = h('button', { class: 'btn primary', type: 'submit' }, edit ? 'Enregistrer les modifications' : 'Proposer cette session');
 
     function check() {
       var errs = [], d = dt.value;
@@ -2196,7 +2226,7 @@
         }
         if (d && e) {
           var dup = overlapsOf(d, deb.value).filter(function(s) {
-            return s.etab.trim().toLowerCase() === e.toLowerCase();
+            return (!edit || s.id !== edit.id) && s.etab.trim().toLowerCase() === e.toLowerCase();
           });
           if (dup.length) errs.push('Votre établissement a déjà une session sur ce créneau.');
         }
@@ -2234,6 +2264,36 @@
           }
         };
 
+        if (edit) {
+          var patch = {
+            etab: e,
+            classe: classe.value,
+            effectif: n,
+            date: d,
+            dates: allDates,
+            debut: deb.value,
+            fin: fromMin(toMin(deb.value) + 120),
+            salle: salleF.value.trim(),
+            supp: suppCb.checked,
+            cout: suppCb.checked ? n * 3500 : 0,
+            contact: contact.value.trim(),
+            note: note.value.trim()
+          };
+          if (edit.supp !== suppCb.checked) {
+            patch.val = suppCb.checked ? { cr: { state: 'pending' } } : { dafpic: { state: 'pending' }, cr: { state: 'pending' }, gp: { state: 'pending' } };
+          }
+          S.store.updateField(edit.id, patch)
+            .then(function() {
+              closeForm();
+              render();
+              toast('✅ Modifications enregistrées pour la session du ' + fmtLong(d) + '.');
+            })
+            .catch(function(err) {
+              submit.disabled = false;
+              emsg.textContent = errText(err);
+            });
+          return;
+        }
         S.store.addSession(payload)
           .then(function() {
             memPrefs.etab = e;
@@ -2250,7 +2310,7 @@
           });
       }
     },
-      h('h2', null, 'Proposer une session'),
+      h('h2', null, edit ? '✏️ Modifier la session' : 'Proposer une session'),
       full ? h('div', { class: 'notice bad' }, 'Les 13 sessions financées sont déjà proposées. Une session refusée ou retirée libère une place.') : null,
       h('div', { class: 'field' }, h('label', { for: 'f-etab' }, 'Établissement'), etab),
       h('div', { class: 'row2' },
@@ -2266,6 +2326,7 @@
         h('div', { class: 'field' }, h('label', { for: 'f-date' }, 'Date en 2027'), dt),
         h('div', { class: 'field' }, h('label', { for: 'f-deb' }, 'Début'), deb)
       ),
+      dateNote ? h('div', { class: 'msg warn' }, dateNote) : null,
       dmsg,
       fin,
       extraWrap,
