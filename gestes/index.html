@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
   <style>
-    /* Layout: bandeau de rôle, synthèse 10 sessions / 150 jeunes, puis onglets Calendrier et Sessions. Ambiance sobre, vert santé, rouge réservé aux refus. */
+    /* Layout: entrée Établissement / Valideurs, synthèse 13 sessions / 150 parcours visés, puis onglets Calendrier et Sessions. Ambiance sobre, vert santé, rouge réservé aux refus. */
     :root {
       color-scheme: light;
       box-sizing: border-box;
@@ -1035,12 +1035,13 @@
 <div class="wrap">
   <header>
     <h1>Gestes qui sauvent 2027</h1>
-    <p class="sub">Formation de 2 h pour les collégiens de Nouvelle-Calédonie, financée par Groupama pour le vice-rectorat et mise en œuvre par la Croix-Rouge dans le cadre d’une convention. 10 sessions de 12 stagiaires, soit 120 parcours.</p>
+    <p class="sub">Formation de 2 h pour les collégiens de Nouvelle-Calédonie, financée par Groupama pour le vice-rectorat et mise en œuvre par la Croix-Rouge dans le cadre d’une convention. 13 sessions de 12 stagiaires, soit 150 parcours visés (156 places). Les dates sont retenues par les valideurs selon l’organisation générale et la facilité de mise en place, en répartissant les formations dans un maximum d’établissements différents.</p>
   </header>
 
   <div class="rolebar">
-    <span class="lbl">Je suis</span>
-    <div class="seg" id="roleSeg" role="group" aria-label="Mon rôle"></div>
+    <span class="lbl">Entrée</span>
+    <div class="seg" id="roleSeg" role="group" aria-label="Mon entrée"></div>
+    <div class="seg" id="valSeg" role="group" aria-label="Organisation valideuse" hidden></div>
     <div class="who">
       <label class="small muted" for="who">Mon nom</label>
       <input type="text" id="who" maxlength="60" placeholder="Prénom Nom" autocomplete="name">
@@ -1111,7 +1112,7 @@
   function fromMin(n) { return pad(Math.floor(n / 60)) + ':' + pad(n % 60); }
 
   /* --- CONSTANTES & ÉTAT --- */
-  var NB_SESSIONS = 10, NB_JEUNES = 12, TOTAL = NB_SESSIONS * NB_JEUNES;
+  var NB_SESSIONS = 13, NB_JEUNES = 12, TOTAL = NB_SESSIONS * NB_JEUNES;
   var ROLES = { etab: 'Établissement', dafpic: 'DAFPIC', cr: 'Croix-Rouge', gp: 'Groupama' };
   var VALIDATORS = ['dafpic', 'cr', 'gp'];
   var VAL_LABEL = { dafpic: 'DAFPIC', cr: 'Croix-Rouge', gp: 'Groupama' };
@@ -1124,6 +1125,7 @@
 
   var S = {
     role: 'etab',
+    valRole: 'dafpic',
     who: '',
     tab: 'cal',
     month: 2,
@@ -1498,29 +1500,40 @@
 
   /* --- SÉLECTEUR DE RÔLE --- */
   function buildRole() {
-    var seg = $('#roleSeg');
-    seg.replaceChildren();
-    Object.keys(ROLES).forEach(function(k) {
-      seg.append(h('button', {
-        type: 'button',
-        'aria-pressed': S.role === k ? 'true' : 'false',
-        onclick: function() {
-          S.role = k;
-          memPrefs.role = k;
-          if (k === 'etab') {
-            S.tab = 'cal';
-            S.filter = 'all';
-          } else {
-            S.tab = 'sessions';
-            S.filter = 'todo';
+    var seg = $('#roleSeg'), vs = $('#valSeg');
+    seg.replaceChildren(); vs.replaceChildren();
+    var isVal = S.role !== 'etab';
+    seg.append(
+      h('button', { type: 'button', 'aria-pressed': !isVal ? 'true' : 'false', onclick: function() {
+          if (S.role === 'etab') return;
+          S.role = 'etab';
+          memPrefs.role = 'etab';
+          S.tab = 'cal'; S.filter = 'all';
+          S.refusing = {}; S.confirmDel = null;
+          buildRole(); render();
+        } }, '🏫 Établissement'),
+      h('button', { type: 'button', 'aria-pressed': isVal ? 'true' : 'false', onclick: function() {
+          if (isVal) return;
+          S.role = S.valRole || 'dafpic';
+          memPrefs.role = S.role;
+          S.tab = 'sessions'; S.filter = 'todo';
+          S.refusing = {}; S.confirmDel = null;
+          buildRole(); render();
+        } }, '✅ Valideurs')
+    );
+    vs.hidden = !isVal;
+    if (isVal) {
+      Object.keys(VAL_LABEL).forEach(function(k) {
+        vs.append(h('button', {
+          type: 'button',
+          'aria-pressed': S.role === k ? 'true' : 'false',
+          onclick: function() {
+            S.role = k; S.valRole = k; memPrefs.role = k;
+            buildRole(); render();
           }
-          S.refusing = {};
-          S.confirmDel = null;
-          buildRole();
-          render();
-        }
-      }, ROLES[k]));
-    });
+        }, VAL_LABEL[k]));
+      });
+    }
   }
 
   $('#who').value = S.who;
@@ -1553,7 +1566,7 @@
     n.replaceChildren();
     var act = activeList();
     if (act.length > NB_SESSIONS) {
-      n.append(h('div', { class: 'notice bad' }, act.length + ' sessions sont proposées pour ' + NB_SESSIONS + ' financées. Les sessions au-delà de la dixième (par ordre de dépôt) sont repérées en rouge : refusez-les ou retirez-les.'));
+      n.append(h('div', { class: 'notice bad' }, act.length + ' sessions sont proposées pour ' + NB_SESSIONS + ' financées. Les sessions au-delà de la treizième (par ordre de dépôt) sont repérées en rouge : refusez-les ou retirez-les.'));
     }
     if (S.store && !S.loaded && S.slow) {
       n.append(h('div', { class: 'notice warn' }, 'Les données n’ont pas encore répondu. Ce que vous voyez peut ne pas être à jour.'));
@@ -1583,8 +1596,8 @@
     el.append(h('div', { class: 'stats', style: 'flex-wrap:wrap' },
       stat(act.length, NB_SESSIONS, 'sessions financées proposées'),
       stat(jeunes, TOTAL, 'stagiaires inscrits (financées)'),
-      stat(valid, null, 'validées'),
-      stat(pend, null, 'non encore validées'),
+      stat(valid, null, S.role === 'etab' ? 'programmées' : 'validées'),
+      stat(pend, null, S.role === 'etab' ? 'en cours d’étude' : 'non encore validées'),
       stat(act.filter(function(s) { return s.classe === '4e'; }).length, null, 'sessions en 4e (prioritaire)'),
       stat(supp.length, null, 'sessions supplémentaires (payantes)'),
       stat(coutTot ? coutTot.toLocaleString('fr-FR') + ' F' : '—', 'coût extras estimé')
@@ -1593,7 +1606,7 @@
     var slots = h('div', {
       class: 'slots',
       role: 'img',
-      'aria-label': valid + ' sessions validées, ' + pend + ' en attente, ' + Math.max(0, NB_SESSIONS - act.length) + ' places libres'
+      'aria-label': valid + ' sessions ' + (S.role === 'etab' ? 'programmées' : 'validées') + ', ' + pend + (S.role === 'etab' ? ' en cours d’étude, ' : ' en attente, ') + Math.max(0, NB_SESSIONS - act.length) + ' places libres'
     });
     var ord = act.slice().sort(function(a, b) {
       return (stateOf(a) === 'valid' ? 0 : 1) - (stateOf(b) === 'valid' ? 0 : 1);
@@ -1607,8 +1620,8 @@
     el.append(slots);
 
     el.append(h('div', { class: 'legend' },
-      h('span', null, h('i', { class: 'sw valid' }), 'Validée'),
-      h('span', null, h('i', { class: 'sw pending' }), 'En attente'),
+      h('span', null, h('i', { class: 'sw valid' }), S.role === 'etab' ? 'Programmée' : 'Validée'),
+      h('span', null, h('i', { class: 'sw pending' }), S.role === 'etab' ? 'En étude' : 'En attente'),
       h('span', null, h('i', { class: 'sw free' }), 'Place libre')
     ));
   }
@@ -1669,7 +1682,7 @@
       }
       var att = act.filter(function(s) { return stateOf(s) === 'pending'; }).length;
       if (att > 0) {
-        items.push({ sev: 'ok', txt: '🔎 ' + att + ' session' + (att > 1 ? 's' : '') + ' en attente de validation par la Croix-Rouge' + (act.some(function(s) { return !s.supp; }) ? ' (et Groupama pour les sessions financées)' : '') + '. Rien à faire : vous serez prévenu en un coup d’œil ici.', act: function() { S.tab = 'sessions'; render(); }, actLabel: 'Voir le suivi' });
+        items.push({ sev: 'ok', txt: '🔎 ' + att + ' proposition' + (att > 1 ? 's' : '') + ' à l’étude par l’organisation. Rien à faire : vous serez prévenu ici dès qu’une date est retenue.', act: function() { S.tab = 'sessions'; render(); }, actLabel: 'Voir le suivi' });
       }
     } else {
       var pend = S.sessions.filter(function(s) {
@@ -1832,7 +1845,7 @@
         p.append(h('div', { class: 'mini' },
           h('span', { class: 't' }, x.debut + ' – ' + x.fin),
           h('span', { class: 'e' }, x.etab + ' · ' + x.classe + ' · ' + x.effectif + ' stagiaires'),
-          h('span', { class: 'tag ' + (stateOf(x) === 'valid' ? 'ok' : '') }, stateOf(x) === 'valid' ? 'Validée' : (S.role === 'etab' ? 'Non validée' : 'En attente'))
+          h('span', { class: 'tag ' + (stateOf(x) === 'valid' ? 'ok' : '') }, stateOf(x) === 'valid' ? (S.role === 'etab' ? 'Programmée' : 'Validée') : (S.role === 'etab' ? 'Proposée' : 'En attente'))
         ));
       });
     } else if (info.open) {
@@ -1848,7 +1861,7 @@
         disabled: !canAct() || full,
         onclick: function() { openForm(s); }
       }, 'Proposer une session ce jour'));
-      if (full) acts.append(h('span', { class: 'msg warn' }, 'Les 10 sessions financées sont déjà proposées.'));
+      if (full) acts.append(h('span', { class: 'msg warn' }, 'Les 13 sessions financées sont déjà proposées.'));
     }
 
     if (S.role === 'dafpic') {
@@ -1878,12 +1891,15 @@
   /* --- VUE SESSIONS --- */
   function sessionsView() {
     var wrap = h('div');
+    if (S.role !== 'etab') {
+      wrap.append(h('div', { class: 'notice' }, '🧭 Comment les dates sont retenues : selon l’organisation générale (calendrier, déplacements, équilibre des périodes) et la facilité de mise en place, en essayant de répartir les formations dans un maximum d’établissements différents. N’hésitez pas à demander aux établissements plusieurs dates possibles : c’est plus facile de les placer.'));
+    }
     var all = S.sessions.slice().sort(bySlot);
     var filters = [['all', 'Toutes', all.length]];
     if (S.role !== 'etab') filters.push(['todo', 'À traiter', todoCount()]);
-    filters.push(['valid', 'Validées', all.filter(function(s) { return stateOf(s) === 'valid'; }).length]);
+    filters.push(['valid', S.role === 'etab' ? 'Programmées' : 'Validées', all.filter(function(s) { return stateOf(s) === 'valid'; }).length]);
     if (S.role === 'etab') {
-      filters.push(['unvalid', 'Non validées', all.filter(function(s) { return stateOf(s) !== 'valid'; }).length]);
+      filters.push(['unvalid', 'En étude', all.filter(function(s) { return stateOf(s) !== 'valid'; }).length]);
     } else {
       filters.push(['pending', 'En attente', all.filter(function(s) { return stateOf(s) === 'pending'; }).length]);
       filters.push(['refused', 'Refusées', all.filter(function(s) { return stateOf(s) === 'refused'; }).length]);
@@ -1952,9 +1968,9 @@
       s.supp ? h('span', { class: 'tag' }, 'Session supplémentaire — 3 500 F/élève') : null,
       s.classe !== '4e' ? h('span', { class: 'tag' }, 'Hors 4e') : null,
       isE
-        ? (st === 'valid' ? h('span', { class: 'tag ok' }, 'Validée') : h('span', { class: 'tag' }, 'Non validée'))
+        ? (st === 'valid' ? h('span', { class: 'tag ok' }, 'Programmée ✓') : (st === 'refused' ? h('span', { class: 'tag' }, 'Non retenue — l’équipe vous recontactera') : h('span', { class: 'tag' }, 'Proposée — en cours d’étude')))
         : (st === 'valid' ? h('span', { class: 'tag ok' }, 'Validée') : (st === 'refused' ? h('span', { class: 'tag bad' }, 'Refusée') : null)),
-      over ? h('span', { class: 'tag bad' }, 'Au-delà des 10 sessions') : null,
+      over ? h('span', { class: 'tag bad' }, 'Au-delà des 13 sessions') : null,
       !info.open ? h('span', { class: 'tag bad' }, 'Date indisponible : ' + info.label) : null
     ));
 
@@ -1972,8 +1988,8 @@
             : null
         ));
       });
-      if (!s.retDate) dWrap.append(h('span', { class: 'meta small' }, 'En attente du choix de la Croix-Rouge.'));
-      else if (s.retBy) dWrap.append(h('span', { class: 'meta small' }, 'Choisie par ' + s.retBy + '.'));
+      if (!s.retDate) dWrap.append(h('span', { class: 'meta small' }, isE ? 'La date retenue vous sera communiquée.' : 'En attente du choix de la Croix-Rouge.'));
+      else if (s.retBy) dWrap.append(h('span', { class: 'meta small' }, isE ? 'Date retenue ✓' : 'Choisie par ' + s.retBy + '.'));
       body.append(dWrap);
     }
     if (s.note) body.append(h('div', { class: 'meta' }, 'Remarque : ' + s.note));
@@ -2252,7 +2268,7 @@
           });
           if (dup.length) errs.push('Votre établissement a déjà une session sur ce créneau.');
         }
-        if (activeList().length >= NB_SESSIONS) errs.push('Les 10 sessions financées sont déjà proposées.');
+        if (activeList().length >= NB_SESSIONS) errs.push('Les 13 sessions financées sont déjà proposées.');
         if (!S.store) errs.push('Enregistrement impossible : stockage indisponible.');
         if (errs.length) {
           emsg.textContent = errs.join(' ');
@@ -2261,6 +2277,7 @@
         submit.disabled = true;
         var altDates = extras.map(function(x) { return x.inp.value; }).filter(Boolean);
         var allDates = [d].concat(altDates).filter(function(v, i, a) { return a.indexOf(v) === i; });
+        if (allDates.length < 2 && !confirm('Vous n’avez proposé qu’une seule date. Proposer plusieurs dates facilite beaucoup l’organisation : les valideurs peuvent placer votre établissement plus facilement. Envoyer quand même avec une seule date ?')) { submit.disabled = false; return; }
         var payload = {
           etab: e,
           classe: classe.value,
@@ -2293,7 +2310,7 @@
             S.tab = 'sessions';
             S.filter = 'all';
             render();
-            toast('Session proposée le ' + fmtLong(d) + '. Elle sera examinée avant validation.');
+            toast('Session proposée le ' + fmtLong(d) + '. Elle est à l’étude : vous serez prévenu dès qu’une date est retenue.');
           })
           .catch(function(err) {
             submit.disabled = false;
@@ -2302,7 +2319,7 @@
       }
     },
       h('h2', null, 'Proposer une session'),
-      full ? h('div', { class: 'notice bad' }, 'Les 10 sessions financées sont déjà proposées. Une session refusée ou retirée libère une place.') : null,
+      full ? h('div', { class: 'notice bad' }, 'Les 13 sessions financées sont déjà proposées. Une session refusée ou retirée libère une place.') : null,
       h('div', { class: 'field' }, h('label', { for: 'f-etab' }, 'Établissement'), etab),
       h('div', { class: 'row2' },
         h('div', { class: 'field' }, h('label', { for: 'f-classe' }, 'Niveau'), classe),
@@ -2321,6 +2338,7 @@
       fin,
       extraWrap,
       addDateBtn,
+      h('div', { class: 'muted', style: 'font-size:13px;margin-top:6px' }, '💡 Proposez plusieurs dates possibles (idéalement 3) : plus il y a de dates, plus il est facile de placer votre établissement. Les dates sont retenues selon l’organisation générale et la facilité de mise en place, avec le souci de faire bénéficier un maximum d’établissements différents.'),
       h('div', { class: 'field' }, h('label', { for: 'f-salle' }, 'Classe / salle (pour la Croix-Rouge)'), salleF),
       h('div', { class: 'field' }, h('label', { for: 'f-contact' }, 'Contact sur place'), contact),
       h('div', { class: 'field' }, h('label', { for: 'f-note' }, 'Remarques (facultatif)'), note),
