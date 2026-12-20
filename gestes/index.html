@@ -1035,7 +1035,7 @@
 <div class="wrap">
   <header>
     <h1>Gestes qui sauvent 2027</h1>
-    <p class="sub">Formation de 2 h pour les collégiens de Nouvelle-Calédonie, financée par Groupama pour le vice-rectorat et mise en œuvre par la Croix-Rouge dans le cadre d’une convention. 13 sessions de 12 stagiaires, soit 150 parcours visés (156 places). Les dates sont retenues par les valideurs selon l’organisation générale et la facilité de mise en place, en répartissant les formations dans un maximum d’établissements différents.</p>
+    <p class="sub">Formation de 2 h pour les collégiens de Nouvelle-Calédonie, financée par Groupama pour le vice-rectorat (en priorité pour les classes de 4e) et mise en œuvre par la Croix-Rouge dans le cadre d’une convention. 13 sessions de 12 stagiaires, soit 150 parcours visés (156 places). Les dates sont retenues par les valideurs selon l’organisation générale et la facilité de mise en place, en répartissant les formations dans un maximum d’établissements différents.</p>
   <p class="sub" style="margin-top:6px">👉 <strong>Vous êtes un établissement ?</strong> Ouvrez l’onglet « Sessions », cliquez sur « Proposer une session » et proposez <strong>plusieurs dates possibles (idéalement 3)</strong> : nous vous prévenons ici dès qu’une date est retenue.</p>
   </header>
 
@@ -1833,7 +1833,7 @@
   function sessionsView() {
     var wrap = h('div');
     if (S.role !== 'etab') {
-      wrap.append(h('div', { class: 'notice' }, '🧭 Comment les dates sont retenues : selon l’organisation générale (calendrier, déplacements, équilibre des périodes) et la facilité de mise en place, en essayant de répartir les formations dans un maximum d’établissements différents. N’hésitez pas à demander aux établissements plusieurs dates possibles : c’est plus facile de les placer.'));
+      wrap.append(h('div', { class: 'notice' }, '🧭 Comment les dates sont retenues : selon l’organisation générale (calendrier, déplacements, équilibre des périodes) et la facilité de mise en place, en essayant de répartir les formations dans un maximum d’établissements différents. N’hésitez pas à demander aux établissements plusieurs dates possibles : c’est plus facile de les placer. ⭐ Priorité de financement : les classes de 4e d’abord (Groupama finance en priorité les 4e) — traitez-les avant les autres niveaux.'));
     }
     var all = S.sessions.slice().sort(bySlot);
     var filters = [['all', 'Toutes', all.length]];
@@ -2105,6 +2105,18 @@
       updateCout();
     });
     eff.addEventListener('input', updateCout);
+    /* Priorité de financement : les classes de 4e d'abord (Groupama) */
+    var clsMsg = h('div', { class: 'msg' });
+    function updateCls() {
+      if (classe.value === '4e') {
+        clsMsg.className = 'msg ok';
+        clsMsg.textContent = '✅ Classe de 4e : financée en priorité par Groupama.';
+      } else {
+        clsMsg.className = 'msg warn';
+        clsMsg.textContent = '⚠️ Hors 4e : votre session sera étudiée après les classes de 4e (le financement Groupama porte en priorité sur les 4e). Vous pouvez quand même la proposer.';
+      }
+    }
+    classe.addEventListener('change', updateCls);
     var dt = h('input', { id: 'f-date', type: 'date', min: RENTREE, max: FIN_ANNEE, value: date || '' });
     var deb = h('select', { id: 'f-deb' }, slotOptions('08:00'));
 
@@ -2148,6 +2160,7 @@
       contact.value = edit.contact || '';
       note.value = edit.note || '';
       updateCout();
+      updateCls();
       if (dateLockee) {
         dt.disabled = true;
         extraWrap.style.display = 'none';
@@ -2317,6 +2330,7 @@
         h('div', { class: 'field' }, h('label', { for: 'f-classe' }, 'Niveau'), classe),
         h('div', { class: 'field' }, h('label', { for: 'f-eff' }, 'Nombre de stagiaires (privilégiez 10, 12 max)'), eff)
       ),
+      clsMsg,
       h('div', { style: 'display:flex;align-items:center;gap:8px' },
         suppCb,
         h('label', { for: 'f-supp', style: 'font-weight:normal;font-size:13.5px' }, 'Session supplémentaire (hors financement Groupama) : 3 500 F par élève, groupe de 10 à 12 — privilégiez 10 — validée par la Croix-Rouge seule')
@@ -2343,6 +2357,7 @@
     );
 
     if (full) submit.disabled = true;
+    updateCls();
     ov.append(sheet);
     check();
     setTimeout(function() { (date ? etab : dt).focus(); }, 30);
